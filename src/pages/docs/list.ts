@@ -38,6 +38,7 @@ export const forms: Entry[] = [
   { slug: 'one-time-code', name: 'One-time code', intro: 'Take the short code sent to a phone or an email address.' },
   { slug: 'select', name: 'Select', intro: 'Pick one from a short list. Type a letter to jump to a match.' },
   { slug: 'search-select', name: 'Search select', intro: 'Type to find one, or several, in a long list.' },
+  { slug: 'select2', name: 'Select2', intro: 'Search, group, load from a server and add your own, all in one select.' },
   { slug: 'tags', name: 'Tags', intro: 'Collect words that people make up themselves.' },
   { slug: 'radio', name: 'Radio', intro: 'Pick one with every choice in view, as dots, rows, chips or colours.' },
   { slug: 'checkbox', name: 'Checkbox', intro: 'Turn options on, one by one or all together.' },

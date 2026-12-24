@@ -6,6 +6,7 @@ import { cx } from '@/lib/cx'
 import { count, price as euros } from '@/lib/format'
 import { Accordion } from '@/ui/accordion'
 import { Button, LinkButton } from '@/ui/button'
+import { Rolling } from '@/ui/figures'
 import { Offcanvas } from '@/ui/offcanvas'
 import { RadioPick } from '@/ui/radio'
 import { Select } from '@/ui/select'
@@ -44,8 +45,8 @@ function BasketPanel({ basket, change, open, setOpen }: { basket: Basket; change
       title="Your basket"
       open={open}
       onOpenChange={setOpen}
-      trigger={<Button look="secondary"><BasketIcon aria-hidden />Basket<span className="min-w-[1ch]">{number}</span></Button>}
-      actions={lines.length ? <LinkButton to="/widgets/payment" size="large" className="w-full">Pay {euros(total + (free ? 0 : DELIVERY))}</LinkButton> : undefined}
+      trigger={<Button look="secondary"><BasketIcon aria-hidden />Basket<Rolling value={number} className="min-w-[1ch]" /></Button>}
+      actions={lines.length ? <LinkButton to="/widgets/payment" size="large" className="w-full">Pay <Rolling value={total + (free ? 0 : DELIVERY)} format={euros} /></LinkButton> : undefined}
     >
       {lines.length ? (
         <>
@@ -54,14 +55,14 @@ function BasketPanel({ basket, change, open, setOpen }: { basket: Basket; change
               <li key={id} className="grid grid-cols-[auto_minmax(0,1fr)_auto] gap-x-4 gap-y-3 py-4">
                 <Tile id={id} size={64} className="row-span-2 rounded-lg" />
                 <p><span className="font-[560]">{tiles[id].name}</span><br /><span className="text-ink-2">{count(n * PER_BOX)} tiles</span></p>
-                <p>{euros(n * boxPrice(id))}</p>
+                <p><Rolling value={n * boxPrice(id)} format={euros} /></p>
                 <Stepper hideLabel label={`Boxes of ${tiles[id].name}`} value={n} max={400} onChange={(v) => change(id, v)} />
                 <Button look="quiet" icon aria-label={`Take out ${tiles[id].name}`} onClick={() => { change(id, 0); toast(`${tiles[id].name} taken out`, { undo: () => change(id, n) }) }}><TrashIcon /></Button>
               </li>
             ))}
           </ul>
           <dl className="grid grid-cols-[1fr_auto] gap-y-2 border-t border-line pt-4">
-            <dt>Tiles</dt><dd>{euros(total)}</dd>
+            <dt>Tiles</dt><dd><Rolling value={total} format={euros} /></dd>
             <dt>Delivery</dt><dd>{free ? 'Free' : euros(DELIVERY)}</dd>
           </dl>
           {!free && <p className="mt-3 text-ink-2">Add {euros(FREE_FROM - total)} more for free delivery.</p>}

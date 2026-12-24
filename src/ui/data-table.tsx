@@ -19,6 +19,7 @@ import {
 } from '@tanstack/react-table'
 import { type ReactNode, useMemo, useState } from 'react'
 import { saveFile, toCsv } from '@/lib/csv'
+import { useMoves } from '@/lib/motion'
 import { cx } from '@/lib/cx'
 import { count } from '@/lib/format'
 import { useSettings } from '@/lib/settings'
@@ -125,6 +126,8 @@ export function DataTable<T extends object>({ label, rows, columns, getId, nameR
     onColumnPinningChange: setPins,
   })
 
+  // Rows slide to their new places when someone sorts.
+  const moves = useMoves<HTMLTableSectionElement>({ swap: true })
   const byId = new Map(columns.map((c) => [c.id, c]))
   const body = table.getRowModel().rows
   const heads = table.getHeaderGroups()[0]?.headers ?? []
@@ -258,12 +261,12 @@ export function DataTable<T extends object>({ label, rows, columns, getId, nameR
               {adjust && <td />}
             </tr>
           </thead>
-          <tbody>
+          <tbody ref={moves}>
             {body.map((row) => {
               const on = !!picked[row.id]
               const ground = on ? 'bg-fill' : 'bg-panel group-hover:bg-side'
               return (
-                <tr key={row.id} className={cx('group border-b border-line', on ? 'bg-fill' : 'hover:bg-side')}>
+                <tr key={row.id} data-move={row.id} className={cx('group border-b border-line', on ? 'bg-fill' : 'hover:bg-side')}>
                   {actions && (
                     <td className={cx('px-3 py-2.5', pins.start.length > 0 && cx('sticky start-0 z-1', ground))}>
                       <Checkbox aria-label={`Select ${nameRow(row.original)}`} checked={on} onCheckedChange={(next) => row.toggleSelected(next)} />

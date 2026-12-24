@@ -160,6 +160,8 @@
     ::before,
     ::after {
       transition-duration: 0.01ms !important;
+      transition-delay: 0s !important;
+      animation-delay: 0s !important;
       animation-duration: 0.01ms !important;
       animation-iteration-count: 1 !important;
     }
@@ -173,6 +175,39 @@
   to {
     margin-inline-start: 100%;
   }
+}
+
+/* A row that drifts past. It holds its content twice, so half of its width brings it back to the start. */
+@keyframes drift {
+  to {
+    transform: translateX(var(--way, -50%));
+  }
+}
+@utility drift {
+  animation: drift 40s linear infinite;
+}
+
+/* A tile set down on the floor. */
+@keyframes lay {
+  from {
+    opacity: 0;
+    transform: scale(1.25) rotate(-12deg);
+  }
+}
+@utility lay {
+  animation: lay 320ms cubic-bezier(0.2, 0.8, 0.2, 1) backwards;
+}
+
+/* When one thing grows into another, the rest of the page stays still. */
+::view-transition-old(root) {
+  display: none;
+}
+::view-transition-new(root) {
+  animation: none;
+}
+::view-transition-group(*) {
+  animation-duration: 320ms;
+  animation-timing-function: cubic-bezier(0.2, 0.8, 0.2, 1);
 }
 
 /* Popups grow out of the control that opened them. */

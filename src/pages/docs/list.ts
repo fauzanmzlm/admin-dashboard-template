@@ -119,6 +119,12 @@ export const advanced: Entry[] = [
   { slug: 'code', name: 'Code block', intro: 'Coloured code with line numbers and a copy button.' },
   { slug: 'notices', name: 'Notification centre', intro: 'What happened while someone was away.' },
   { slug: 'hold', name: 'Hold to confirm', intro: 'A button that needs a moment, so slips do nothing.' },
+  { slug: 'motion-basics', name: 'Basics', group: 'Animation', intro: 'Four ways for something to come in, and how fast it should.' },
+  { slug: 'moving-lists', name: 'Moving lists', group: 'Animation', intro: 'Rows slide to their new places, so people can follow what changed.' },
+  { slug: 'numbers-and-text', name: 'Numbers and text', group: 'Animation', intro: 'Figures that count, digits that roll, and text that appears as it is written.' },
+  { slug: 'open-and-change', name: 'Open and change', group: 'Animation', intro: 'One thing turns into another, so it is clear they belong together.' },
+  { slug: 'on-scroll', name: 'On scroll', group: 'Animation', intro: 'Small changes that follow the reader down the page.' },
+  { slug: 'tiles-in-motion', name: 'Tiles in motion', group: 'Animation', intro: 'Floors that lay themselves, turn over and drift past.' },
 ]
 
 /** Every part of the menu that uses the shared page layout. The key is its folder, and `path` its address. */

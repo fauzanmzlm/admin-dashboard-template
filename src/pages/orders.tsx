@@ -22,6 +22,7 @@ import { Tile, type TileId, tileIds, tiles } from '@/demo/tiles'
 import { useData } from '@/lib/api'
 import { cx } from '@/lib/cx'
 import { count, day, money } from '@/lib/format'
+import { useMoves } from '@/lib/motion'
 import { Button } from '@/ui/button'
 import { Checkbox } from '@/ui/checkbox'
 import { TextField } from '@/ui/field'
@@ -101,6 +102,7 @@ export function Orders() {
     setRowSelection({})
   }, [search, tile, status])
 
+  const moves = useMoves<HTMLTableSectionElement>({ swap: true })
   const table = useTable({
     features,
     columns,
@@ -211,7 +213,7 @@ export function Orders() {
                   </tr>
                 ))}
               </thead>
-              <tbody className="max-sm:block">
+              <tbody ref={moves} className="max-sm:block">
                 {page.map((row) => {
                   const o = row.original
                   const more = (
@@ -228,7 +230,7 @@ export function Orders() {
                     />
                   )
                   return (
-                    <tr key={row.id} className={cx('border-b border-line max-sm:grid max-sm:grid-cols-[minmax(0,1fr)_auto_2.75rem] max-sm:items-center max-sm:gap-x-2 max-sm:py-2', rowSelection[row.id] ? 'bg-fill' : 'hover:bg-side')}>
+                    <tr key={row.id} data-move={row.id} className={cx('border-b border-line max-sm:grid max-sm:grid-cols-[minmax(0,1fr)_auto_2.75rem] max-sm:items-center max-sm:gap-x-2 max-sm:py-2', rowSelection[row.id] ? 'bg-fill' : 'hover:bg-side')}>
                       <td className="py-2 max-sm:hidden">
                         <Checkbox aria-label={`Select order ${o.id}`} checked={!!rowSelection[row.id]} onCheckedChange={(on) => row.toggleSelected(on)} />
                       </td>

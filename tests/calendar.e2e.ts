@@ -100,7 +100,7 @@ test('the month moves an event to another day, and holidays stay put', async ({ 
   const to: [number, number] = [sunday.x + sunday.width / 2, sunday.y + sunday.height / 2]
   await drag(page, await at(/^Unload kiln 3/), to)
   await expect(page.getByText('Unload kiln 3 is now on Sunday 20 December 2026, 08:00 to 09:30')).toBeVisible()
-  await drag(page, await at(/^Christmas Day/), to)
+  await drag(page, await at(/^Christmas Day, /), to)
   await expect(page.getByRole('alert').getByText("Christmas Day can't be moved")).toBeVisible()
 })
 
@@ -117,4 +117,76 @@ test('a phone shows dots, and the chosen day under the month', async ({ page }) 
   await page.goto('/calendar')
   await page.getByRole('button', { name: /^Tuesday 29 December 2026/ }).click()
   await expect(page.getByRole('region', { name: 'Tuesday 29 December 2026' }).getByRole('button', { name: /Hotel Brisa leaves/ })).toBeVisible()
+})
+
+test('the year shows what is on a day, and opens its month', async ({ page }) => {
+  await page.goto('/calendar')
+  await page.getByRole('link', { name: 'Year', exact: true }).click()
+  await expect(page.getByRole('heading', { level: 1 })).toHaveText('2026')
+  const today = page.getByRole('button', { name: /^Thursday 24 December 2026, / })
+  await today.focus()
+  await page.keyboard.press('ArrowDown')
+  await expect(page.getByRole('button', { name: /^Thursday 31 December 2026, / })).toBeFocused()
+  await page.keyboard.press('ArrowDown')
+  await expect(page.getByRole('button', { name: /^Thursday 31 December 2026, / })).toBeFocused()
+  await page.keyboard.press('PageUp')
+  await page.keyboard.press('PageDown')
+  await page.keyboard.press('ArrowLeft')
+  await page.keyboard.press('ArrowLeft')
+  await page.keyboard.press('Enter')
+  const box = page.getByRole('dialog', { name: 'Monday 28 December 2026' })
+  await expect(box.getByRole('button', { name: /Restart kilns 1 and 2/ })).toBeVisible()
+  const { violations } = await new AxeBuilder({ page }).include('[role=dialog]').analyze()
+  expect(violations.map((v) => v.id)).toEqual([])
+  await page.keyboard.press('Escape')
+  await expect(page.getByRole('button', { name: /^Monday 28 December 2026, 2 planned/ })).toBeFocused()
+
+  await page.keyboard.press('Enter')
+  await box.getByRole('button', { name: 'New event' }).click()
+  const form = page.getByRole('dialog', { name: 'New event' })
+  await form.getByRole('textbox', { name: 'Name' }).fill('Count the stock')
+  await form.getByRole('button', { name: 'Add', exact: true }).click()
+  await expect(page.getByRole('button', { name: /^Monday 28 December 2026, 3 planned/ })).toBeVisible()
+
+  await page.getByRole('button', { name: 'Later', exact: true }).click()
+  await expect(page.getByRole('heading', { level: 1 })).toHaveText('2027')
+  await page.getByRole('button', { name: 'Open March 2027' }).click()
+  await expect(page).toHaveURL(/month\/2027-03-01$/)
+  await expect(page.getByRole('button', { name: /^Lisbon fair/ }).first()).toBeVisible()
+})
+
+test('ready-made events are dragged onto a day or an hour, or pressed', async ({ page }) => {
+  await page.goto('/calendar/week/2026-12-29')
+  const ready = page.getByRole('region', { name: 'Ready-made events' })
+  const centre = async (name: string) => {
+    await ready.getByRole('button', { name }).scrollIntoViewIfNeeded()
+    const box = await ready.getByRole('button', { name }).boundingBox()
+    if (!box) throw new Error('Not on the page')
+    return [box.x + box.width / 2, box.y + box.height / 2] as [number, number]
+  }
+  const packing = await middle(page, /^Pack samples/)
+  // Pack samples starts at 09:00, so this is 13:00.
+  await drag(page, await centre('Meeting'), [packing.cx, packing.y + 4 * 52])
+  await expect(page.getByText('Meeting added on Thursday 31 December 2026')).toBeVisible()
+  await expect(plan(page, /^Meeting ?13:00 to 14:00/)).toBeVisible()
+  await page.getByRole('button', { name: 'Undo' }).click()
+  await expect(plan(page, /^Meeting/)).toHaveCount(0)
+
+  await page.getByRole('link', { name: 'Month' }).click()
+  const sunday = await page.locator('[data-day="2026-12-20"]:not(button)').boundingBox()
+  if (!sunday) throw new Error('No Sunday')
+  await drag(page, await centre('Day off'), [sunday.x + sunday.width / 2, sunday.y + sunday.height / 2])
+  await expect(page.getByRole('button', { name: /^Day off, Sunday 20 December 2026, all day/ })).toBeVisible()
+
+  await ready.getByRole('button', { name: 'Kiln check' }).click()
+  await expect(page.getByRole('dialog', { name: 'New event' }).getByRole('textbox', { name: 'Name' })).toHaveValue('Kiln check')
+})
+
+test('the next events are listed, from now', async ({ page }) => {
+  await page.goto('/calendar')
+  const next = page.getByRole('region', { name: 'Coming up' })
+  await expect(next.getByRole('button').first()).toHaveText(/Interviews for the kiln job.*Today, 15:00/)
+  await expect(next.getByRole('button')).toHaveCount(4)
+  await next.getByRole('button').first().click()
+  await expect(page.getByRole('dialog', { name: 'Interviews for the kiln job' })).toBeVisible()
 })

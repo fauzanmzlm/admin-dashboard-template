@@ -1,18 +1,19 @@
 import { PlusIcon } from '@phosphor-icons/react'
 import { useState } from 'react'
 import { type Plan, weekPlans } from '@/demo/week'
-import { longDate } from '@/lib/dates'
+import { longDate, monthName } from '@/lib/dates'
 import { clock } from '@/lib/format'
 import { Button } from '@/ui/button'
 import { Dialog, DialogClose } from '@/ui/dialog'
 import { TextField } from '@/ui/field'
 import { toast } from '@/ui/toast'
 import { Week } from '@/ui/week'
+import { Year } from '@/ui/year'
 import type { Page } from '../types'
 
 export const page: Page = {
   when: 'Use it when the time of day matters and plans can clash. For one or two plans a day, a simple list says more in less room.',
-  examples: [{ show: 'Workshop', title: 'A week in the workshop', note: 'Press a plan to open it, or drag it to another time. Press an empty spot to add one. Plans at the same time share the width.', wide: true }],
+  examples: [{ show: 'Workshop', title: 'A week in the workshop', note: 'Press a plan to open it, or drag it to another time. Press an empty spot to add one. Plans at the same time share the width.', wide: true }, { show: 'WholeYear', title: 'A whole year', note: 'Dots show which days have plans. Press a day to see them.', wide: true }],
   options: [
     ['plans', 'Each has a title, a day, and from and to in hours, so 9.5 is 09:30.'],
     ['day, onDay', 'Any day of the week to show, and what happens when people move.'],
@@ -52,6 +53,23 @@ export function Workshop() {
       <Dialog open={!!draft} onOpenChange={(o) => !o && setDraft(undefined)} title="New plan" intro={draft && `${longDate(draft.day)}, ${clock(draft.from)} to ${clock(draft.from + 1)}`} actions={<><DialogClose render={<Button look="secondary" />}>Cancel</DialogClose><Button disabled={!title.trim()} onClick={save}>Add</Button></>}>
         <form onSubmit={(e) => { e.preventDefault(); save() }}><TextField label="What is it?" value={title} onValueChange={setTitle} /></form>
       </Dialog>
+    </>
+  )
+}
+
+export function WholeYear() {
+  const [month, setMonth] = useState('')
+  return (
+    <>
+      <Year className="max-h-110" label="Plans in 2026" plans={weekPlans} day="2026-12-24" today="2026-12-24" onMonth={setMonth}>
+        {(day, plans) => (
+          <div className="p-2">
+            <p className="font-[560]">{longDate(day)}</p>
+            {plans.length ? <ul className="mt-1 grid gap-1">{plans.map((p) => <li key={p.id}>{clock(p.from)} {p.title}</li>)}</ul> : <p className="text-ink-2">Nothing planned</p>}
+          </div>
+        )}
+      </Year>
+      <p role="status" className="mt-3 text-ink-2">{month && `You opened ${monthName(month)}.`}</p>
     </>
   )
 }

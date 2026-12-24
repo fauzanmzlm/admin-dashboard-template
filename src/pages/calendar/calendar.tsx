@@ -1,11 +1,11 @@
 import { CalendarBlankIcon, CaretDownIcon, CaretLeftIcon, CaretRightIcon, ClockIcon, MagnifyingGlassIcon, MapPinIcon, NoteIcon, PencilSimpleIcon, PlusIcon, RepeatIcon, SlidersHorizontalIcon, UsersIcon } from '@phosphor-icons/react'
-import { type ReactNode, useState } from 'react'
+import { type ReactNode, useRef, useState } from 'react'
 import { useNavigate, useParams } from 'react-router'
-import { type CalendarEvent, type CalendarId, calendars } from '@/demo/calendar'
+import { type CalendarEvent, type CalendarId, calendars, type ReadyMade } from '@/demo/calendar'
 import { now, today } from '@/demo/data'
 import { useData } from '@/lib/api'
 import { cx } from '@/lib/cx'
-import { addDays, addMonths, daysBetween, longDate, monthName, monthOf, readDate, shortDate, weekday } from '@/lib/dates'
+import { addDays, addMonths, daysBetween, longDate, monthName, readDate, shortDate, startOf, weekday } from '@/lib/dates'
 import { clock, day as dayAndMonth } from '@/lib/format'
 import { createStore } from '@/lib/store'
 import { AvatarGroup } from '@/ui/avatar'
@@ -22,12 +22,14 @@ import { PopBox } from '@/ui/popover'
 import { Failed, Waiting } from '@/ui/panel'
 import { toast } from '@/ui/toast'
 import { Week } from '@/ui/week'
+import { Year } from '@/ui/year'
 import { apply, between, change, events, type Happening, newId, remove, type Scope } from './events'
 import { Dot, EventForm, repeats, ScopeDialog } from './form'
+import { ComingUp, ReadyMades } from './side'
 
-const views = ['month', 'week', 'day', 'list'] as const
+const views = ['year', 'month', 'week', 'day', 'list'] as const
 type View = (typeof views)[number]
-const names: Record<View, string> = { month: 'Month', week: 'Week', day: 'Day', list: 'List' }
+const names: Record<View, string> = { year: 'Year', month: 'Month', week: 'Week', day: 'Day', list: 'List' }
 /** Which calendars are switched off. Stays while someone visits other pages. */
 const hidden = createStore<ReadonlySet<CalendarId>>(new Set())
 const plain = (text: string) => text.normalize('NFD').replace(/\p{M}/gu, '').toLowerCase()
@@ -84,10 +86,10 @@ export function CalendarPage() {
 
   const monday = addDays(day, -weekday(day))
   const range: Record<View, readonly [string, string]> = {
-    month: [monthDays(day)[0] ?? day, monthDays(day).at(-1) ?? day], week: [monday, addDays(monday, 6)], day: [day, day], list: [day, addDays(day, 60)],
+    year: [`${day.slice(0, 4)}-01-01`, `${day.slice(0, 4)}-12-31`], month: [monthDays(day)[0] ?? day, monthDays(day).at(-1) ?? day], week: [monday, addDays(monday, 6)], day: [day, day], list: [day, addDays(day, 60)],
   }
-  const step = (n: number) => show(view === 'month' ? addMonths(day, n) : addDays(day, n * { week: 7, day: 1, list: 30 }[view]))
-  const title = view === 'day' ? longDate(day) : view === 'list' ? `From ${shortDate(day)}` : view === 'week' && monthName(monday) !== monthName(addDays(monday, 6)) ? `${shortDate(monday)} to ${shortDate(addDays(monday, 6))}` : monthName(day)
+  const step = (n: number) => show(view === 'year' ? addMonths(day, n * 12) : view === 'month' ? addMonths(day, n) : addDays(day, n * { week: 7, day: 1, list: 30 }[view]))
+  const title = view === 'year' ? day.slice(0, 4) : view === 'day' ? longDate(day) : view === 'list' ? `From ${shortDate(day)}` : view === 'week' && monthName(monday) !== monthName(addDays(monday, 6)) ? `${shortDate(monday)} to ${shortDate(addDays(monday, 6))}` : monthName(day)
   const visible = data?.length ? all.filter((e) => !off.has(e.calendar)) : []
   const words = plain(search.trim())
   // Searching looks a year ahead, because the thing someone wants is often further away.
@@ -95,6 +97,7 @@ export function CalendarPage() {
   const onDay = list.filter((h) => h.day <= day && (h.last ?? h.day) >= day)
 
   const create = (d = day, from?: number, to?: number) => setForm({ draft: { title: '', calendar: 'team', day: d, from, to: from === undefined ? undefined : Math.min(24, to ?? from + 1), people: [] } })
+  const draftOf = ({ title, calendar, people = [], place, hours }: ReadyMade, to: { day: string; from?: number; to?: number }) => ({ title, calendar, people, place, ...to, ...(hours && to.from === undefined && { from: 9, to: 9 + hours }) })
   const fixed = (h: Happening) => !!calendars.find((c) => c.id === h.event.calendar)?.fixed
 
   /** Asks which ones first, when the event repeats. */
@@ -130,11 +133,15 @@ export function CalendarPage() {
     toast(`${next.title} added on ${longDate(next.day)}`, { undo })
   }
 
+  const main = useRef<HTMLElement>(null)
   const [jump, setJump] = useState(false)
   const add = <Button onClick={() => create(day, 9)}><PlusIcon aria-hidden />New event</Button>
-  const pickers = (key: string) => (
+  // The small days of a year, and a list, have nowhere to drop.
+  const canDrop = view !== 'year' && view !== 'list'
+  const pickers = (key: 'side' | 'panel') => (
     <>
       <Calendar key={`${key}${day}`} label="Go to a day" today={today} value={{ from: day, to: day }} onPick={(d) => { show(d); setSide(false) }} />
+      <div className="mt-6"><ReadyMades area={main} onDrop={key === 'side' && canDrop ? (r, to) => save(draftOf(r, to)) : undefined} onPick={(r) => { setSide(false); setForm({ draft: draftOf(r, { day }) }) }} /></div>
       <fieldset className="mt-6">
         <legend className="mb-2 font-[560]">Calendars</legend>
         <div className="grid gap-1.5">
@@ -145,23 +152,24 @@ export function CalendarPage() {
           ))}
         </div>
       </fieldset>
+      <div className="mt-6"><ComingUp list={between(visible, today, addDays(today, 60))} open={(h) => { setSide(false); setOpened(h) }} /></div>
     </>
   )
   const nothing = <Empty className="py-6" title="Nothing planned" action={<Button look="secondary" size="small" onClick={() => create(day, 9)}>New event</Button>} />
   const e = opened?.event
 
   return (
-    <div className={cx('flex lg:-ms-2 lg:-mb-16 lg:h-[calc(100dvh-4.5rem)] lg:min-h-150', (view === 'week' || view === 'day') && '-mb-16 h-[calc(100dvh-4.5rem)] min-h-125')}>
+    <div className={cx('flex lg:-ms-2 lg:-mb-16 lg:h-[calc(100dvh-4.5rem)] lg:min-h-150', (view === 'year' || view === 'week' || view === 'day') && '-mb-16 h-[calc(100dvh-4.5rem)] min-h-125')}>
       <div className="w-70 shrink-0 overflow-y-auto border-e border-line px-2 pb-6 max-xl:hidden">
         <div className="mb-5 grid p-1 [&>button]:w-full">{add}</div>
         {pickers('side')}
       </div>
-      <section aria-label="Events" className="flex min-w-0 flex-1 flex-col lg:pb-4 xl:ps-5">
+      <section ref={main} aria-label="Events" className="flex min-w-0 flex-1 flex-col lg:pb-4 xl:ps-5">
         <div className="flex flex-wrap items-center gap-2 pb-4">
           <h1 aria-live="polite" className="me-auto max-sm:w-full">
-            <PopBox label="Go to a month" open={jump} onOpenChange={setJump} trigger={<button type="button" className="-mx-2 flex items-center gap-2 rounded-lg px-2 text-start hover:bg-fill"><bdi>{title}</bdi><CaretDownIcon aria-hidden className="size-4 text-ink-3" /></button>}>
+            <PopBox label={view === 'year' ? 'Go to a year' : 'Go to a month'} open={jump} onOpenChange={setJump} trigger={<button type="button" className="-mx-2 flex items-center gap-2 rounded-lg px-2 text-start hover:bg-fill"><bdi>{title}</bdi><CaretDownIcon aria-hidden className="size-4 text-ink-3" /></button>}>
               <div className="w-63 text-sm font-[450] tracking-normal">
-                <PeriodGrid autoFocus unit="month" label="Go to a month" today={today} value={{ from: day }} onPick={(month) => { show(month === monthOf(today) ? today : month); setJump(false) }} />
+                <PeriodGrid autoFocus unit={view === 'year' ? 'year' : 'month'} label={view === 'year' ? 'Go to a year' : 'Go to a month'} today={today} value={{ from: day }} onPick={(d) => { show(d === startOf(today, view === 'year' ? 'year' : 'month') ? today : d); setJump(false) }} />
               </div>
             </PopBox>
           </h1>
@@ -178,7 +186,26 @@ export function CalendarPage() {
           <Button icon aria-label="New event" className="sm:hidden" onClick={() => create(day, 9)}><PlusIcon aria-hidden /></Button>
         </div>
 
-        {failed ? <Failed what="Your calendar" retry={reload} /> : !data ? <Waiting what="your calendar" className="min-h-100 flex-1" /> : view === 'month' ? (
+        {failed ? <Failed what="Your calendar" retry={reload} /> : !data ? <Waiting what="your calendar" className="min-h-100 flex-1" /> : view === 'year' ? (
+          <Year className="min-h-0 flex-1" label={`Year ${title}`} plans={list} day={day} today={today} onMonth={(m) => show(m === startOf(today, 'month') ? today : m, 'month')}>
+            {(d, some, close) => (
+              <>
+                <p className="px-2 pt-1.5 pb-1 font-[560]">{longDate(d)}</p>
+                {some.length ? (
+                  <ul className="max-h-56 overflow-y-auto">
+                    {some.map((h) => (
+                      <li key={h.id}><button type="button" onClick={() => { close(); setOpened(h) }} className="flex w-full items-baseline gap-2.5 rounded-lg px-2 py-1.5 text-start hover:bg-fill"><Dot colour={h.colour} /><span className="min-w-0"><span className="block font-[560]">{h.title}</span><bdi className="text-[0.8125rem] text-ink-2">{timeOf(h)}</bdi></span></button></li>
+                    ))}
+                  </ul>
+                ) : <p className="px-2 pb-1 text-ink-2">Nothing planned</p>}
+                <div className="mt-1.5 flex gap-2 border-t border-line px-1 pt-2 pb-0.5">
+                  <Button size="small" onClick={() => { close(); create(d, 9) }}><PlusIcon aria-hidden />New event</Button>
+                  <LinkButton look="quiet" size="small" to={at('day', d)}>Open the day</LinkButton>
+                </div>
+              </>
+            )}
+          </Year>
+        ) : view === 'month' ? (
           <>
             <Month label={title} plans={list} day={day} today={today} onDay={(d) => (matchMedia('(min-width: 40rem)').matches ? show(d, 'day') : show(d))} onOpen={setOpened} onAdd={(d) => create(d, 9)} onMove={(h, d) => reschedule(h, { day: d, ...(!h.allDay && { from: h.from, to: h.to }) })} />
             <div className="mt-6 sm:hidden">{onDay.length ? <Days list={onDay.map((h) => ({ ...h, day }))} open={(h) => setOpened(onDay.find((x) => x.id === h.id))} /> : nothing}</div>

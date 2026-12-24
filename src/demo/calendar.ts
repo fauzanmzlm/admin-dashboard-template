@@ -27,6 +27,15 @@ export type CalendarEvent = {
   /** Days it leaves out. */
   skip?: string[]
 }
+/** Events people add often. Without hours, it takes the whole day. */
+export type ReadyMade = { title: string; calendar: CalendarId; hours?: number; people?: string[]; place?: string }
+export const readyMade: ReadyMade[] = [
+  { title: 'Meeting', calendar: 'team', hours: 1 },
+  { title: 'Kiln check', calendar: 'kilns', hours: 0.5, people: ['Joost van Rijn'] },
+  { title: 'Customer call', calendar: 'customers', hours: 0.5 },
+  { title: 'Van pickup', calendar: 'deliveries', hours: 0.5, people: ['Rui Teles'], place: 'Yard' },
+  { title: 'Day off', calendar: 'team' },
+]
 const ines = 'Inês Matos'
 const teresa = 'Teresa Quintela'
 const joost = 'Joost van Rijn'

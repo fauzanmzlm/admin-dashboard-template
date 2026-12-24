@@ -4,7 +4,8 @@
 @custom-variant dark (&:where([data-theme='dark'], [data-theme='dark'] *));
 
 /* Change the brand here. Every screen reads these names, never a raw colour. */
-:root {
+:root,
+[data-theme='light'] {
   color-scheme: light;
   --bg: #ffffff;
   --side: #fafafa;
@@ -23,6 +24,7 @@
   --bad: #a32a1c;
   --bad-fill: #fbeeec;
   --good: #1e6b4f;
+  --warn: #85570a;
   --focus: #1f3fb5;
   --chart-1: #1f3fb5;
   --chart-2: #e3a72f;
@@ -50,6 +52,7 @@
   --bad: #f0958a;
   --bad-fill: #3a2424;
   --good: #8fcdb0;
+  --warn: #ecc069;
   --focus: #94abf7;
   --chart-1: #7e98f2;
   --chart-2: #e3a72f;
@@ -77,6 +80,7 @@
   --color-bad: var(--bad);
   --color-bad-fill: var(--bad-fill);
   --color-good: var(--good);
+  --color-warn: var(--warn);
   --color-chart-1: var(--chart-1);
   --color-chart-2: var(--chart-2);
   --color-chart-3: var(--chart-3);
@@ -139,6 +143,15 @@
       animation-duration: 0.01ms !important;
       animation-iteration-count: 1 !important;
     }
+  }
+}
+
+@keyframes slide {
+  from {
+    margin-inline-start: -40%;
+  }
+  to {
+    margin-inline-start: 100%;
   }
 }
 

@@ -1,8 +1,8 @@
 import AxeBuilder from '@axe-core/playwright'
 import { expect, type Page, test } from '@playwright/test'
-import { components } from '../src/pages/components/list'
+import { base, forms } from '../src/pages/docs/list'
 
-const pages = ['/', '/orders', '/sign-in', '/sign-in/centred', '/levels/fourth', '/nowhere', ...components.map((c) => `/ui/${c.slug}`)]
+const pages = ['/', '/orders', '/sign-in', '/sign-in/centred', '/levels/fourth', '/nowhere', ...base.map((c) => `/ui/${c.slug}`), ...forms.map((c) => `/forms/${c.slug}`)]
 const open = async (page: Page, path: string, settings = {}) => {
   await page.addInitScript((s) => {
     if (!localStorage.getItem('azulo-settings')) localStorage.setItem('azulo-settings', s)
@@ -127,4 +127,74 @@ test('the phone menu opens, goes somewhere and closes', async ({ page }) => {
   await page.getByRole('link', { name: 'Orders', exact: true }).click()
   await expect(page.locator('h1')).toHaveText('Orders')
   await expect(page.getByRole('button', { name: 'Close menu' })).toBeHidden()
+})
+
+test('copies the code of an example', async ({ page, context }) => {
+  await context.grantPermissions(['clipboard-read', 'clipboard-write'])
+  await open(page, '/ui/buttons')
+  await page.getByRole('button', { name: 'Code for Four looks' }).click()
+  await page.getByRole('button', { name: 'Copy code for Four looks' }).click()
+  const copied = await page.evaluate(() => navigator.clipboard.readText())
+  expect(copied).toMatch(/^import \{ Button \} from '@\/ui\/button'\n\nexport function Looks/)
+})
+
+test('a modal and a side panel give focus back when closed', async ({ page }) => {
+  for (const [path, name] of [['/ui/modals', 'Delete order'], ['/ui/offcanvas', 'See order 48209']] as const) {
+    await open(page, path)
+    const trigger = page.locator('main').getByRole('button', { name })
+    await trigger.focus()
+    await page.keyboard.press('Enter')
+    await expect(page.locator('[role=dialog], [role=alertdialog]')).toBeVisible()
+    await page.keyboard.press('Escape')
+    await expect(trigger).toBeFocused()
+  }
+})
+
+test('the add a glaze form stays open until it is filled in', async ({ page }) => {
+  await open(page, '/ui/modals')
+  await page.getByRole('button', { name: 'Add a glaze' }).click()
+  const dialog = page.getByRole('dialog', { name: 'Add a glaze' })
+  await dialog.getByLabel('Name').press('Enter')
+  await expect(dialog.getByText('Give the glaze a name')).toBeVisible()
+  await dialog.getByLabel('Name').fill('Sea green')
+  await dialog.getByLabel('Name').press('Enter')
+  await expect(dialog).toBeHidden()
+  await expect(page.getByText('Sea green added')).toBeVisible()
+})
+
+for (const dir of ['ltr', 'rtl'])
+  test(`the carousel moves with its buttons in ${dir}`, async ({ page }) => {
+    await open(page, '/ui/carousel', { dir })
+    const collection = page.getByRole('region', { name: 'One at a time' })
+    await expect(collection.getByText('1 of 3')).toBeVisible()
+    await collection.getByRole('button', { name: /next/i }).click()
+    await expect(collection.getByText('2 of 3')).toBeVisible()
+  })
+
+test('the sample video plays, and YouTube waits to be asked', async ({ page }) => {
+  await open(page, '/ui/embed-video')
+  const played = await page.locator('video').first().evaluate(async (v: HTMLVideoElement) => {
+    v.muted = true
+    await v.play()
+    return v.duration
+  })
+  expect(played).toBeGreaterThan(7)
+  await expect(page.locator('iframe')).toHaveCount(0)
+})
+
+test('a notification that fails says so with the right icon', async ({ page }) => {
+  await open(page, '/ui/notifications')
+  await page.getByRole('button', { name: 'Book, and let it fail' }).click()
+  await expect(page.getByText('Booking the courier')).toBeVisible()
+  const failed = page.getByRole('dialog').filter({ hasText: "The courier didn't answer" })
+  await expect(failed.locator('[data-mark=bad]')).toBeVisible()
+})
+
+test('a long modal keeps its title and button on screen', async ({ page }) => {
+  await page.setViewportSize({ width: 390, height: 600 })
+  await open(page, '/ui/modals')
+  await page.getByRole('button', { name: 'Read the terms' }).click()
+  const dialog = page.getByRole('dialog', { name: 'Terms of sale' })
+  await expect(dialog.getByRole('heading', { name: 'Terms of sale' })).toBeInViewport({ ratio: 1 })
+  await expect(dialog.getByRole('button', { name: 'Done' })).toBeInViewport({ ratio: 1 })
 })

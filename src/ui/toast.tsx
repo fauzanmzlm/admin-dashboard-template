@@ -1,5 +1,5 @@
 import { Toast as Base } from '@base-ui/react/toast'
-import { CheckCircleIcon, WarningCircleIcon, XIcon } from '@phosphor-icons/react'
+import { CheckCircleIcon, CircleNotchIcon, WarningCircleIcon, XIcon } from '@phosphor-icons/react'
 import type { ReactNode } from 'react'
 import { Button } from './button'
 
@@ -22,6 +22,16 @@ export function toast(title: string, { detail, undo, bad }: { detail?: string; u
   })
 }
 
+/** One message that changes as the work goes on. */
+export function toastWork<T>(work: Promise<T>, words: { busy: string; done: string | ((result: T) => string); failed: string }) {
+  // The library names these three states loading, success and error.
+  return manager.promise(work, {
+    loading: { title: words.busy },
+    success: (result) => ({ title: typeof words.done === 'function' ? words.done(result) : words.done }),
+    error: { title: words.failed },
+  })
+}
+
 function List() {
   const { toasts } = Base.useToastManager()
   return toasts.map((t) => (
@@ -32,8 +42,10 @@ function List() {
       className="absolute inset-x-0 bottom-0 z-[calc(100-var(--toast-index))] h-(--toast-height) translate-x-(--toast-swipe-movement-x) translate-y-[calc(var(--toast-swipe-movement-y)-var(--toast-index)*0.625rem)] scale-[calc(1-var(--toast-index)*0.05)] rounded-xl bg-pop shadow-pop transition-[translate,scale,opacity] duration-300 ease-out data-ending-style:opacity-0 data-expanded:translate-y-[calc(var(--toast-offset-y)*-1-var(--toast-index)*0.5rem+var(--toast-swipe-movement-y))] data-expanded:scale-100 data-limited:opacity-0 data-starting-style:translate-y-full data-starting-style:opacity-0"
     >
       <Base.Content className="flex items-center gap-3 p-3 ps-4 transition-opacity data-behind:opacity-0 data-expanded:opacity-100">
-        {t.type === 'bad' ? (
-          <WarningCircleIcon size={20} weight="fill" className="shrink-0 text-bad" aria-hidden />
+        {t.type === 'bad' || t.type === 'error' ? (
+          <WarningCircleIcon size={20} weight="fill" className="shrink-0 text-bad" data-mark="bad" aria-hidden />
+        ) : t.type === 'loading' ? (
+          <CircleNotchIcon size={20} className="shrink-0 animate-spin" aria-hidden />
         ) : (
           <CheckCircleIcon size={20} weight="fill" className="shrink-0 text-good" aria-hidden />
         )}

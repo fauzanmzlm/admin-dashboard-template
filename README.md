@@ -25,4 +25,4 @@ npm run dev
 - **Real data:** set `VITE_API_URL`. Every screen reads through `src/lib/api.ts`, which lists the paths your server should answer.
 - **Sign in:** connect your own service in `src/pages/sign-in.tsx`. The demo accepts any valid entry.
 
-Components live in `src/ui`. Each has a page in the app with live controls and code to copy.
+Components live in `src/ui`, and their pages in `src/pages/docs`. To add a page, put its name in `list.ts` and add a file with the same slug. Each example's code is cut from that file, so what people copy is what runs.

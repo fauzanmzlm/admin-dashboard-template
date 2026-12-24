@@ -6,6 +6,11 @@ import { Shell } from './shell/shell'
 /** Each page downloads when someone first opens it. */
 const page = (load: () => Promise<ComponentType>) => ({ lazy: async () => ({ Component: await load() }) })
 
+async function docs(section: 'base' | 'forms') {
+  const [{ DocsPage }, { loader }] = await Promise.all([import('./pages/docs/page'), import('./pages/docs/load')])
+  return { Component: DocsPage, loader: loader(section) }
+}
+
 export const routes: RouteObject[] = [
   {
     element: <Shell />,
@@ -13,7 +18,8 @@ export const routes: RouteObject[] = [
     children: [
       { path: '/', ...page(async () => (await import('./pages/production/production')).Production) },
       { path: '/orders', ...page(async () => (await import('./pages/orders')).Orders) },
-      { path: '/ui/:slug', ...page(async () => (await import('./pages/components/page')).ComponentPage) },
+      { path: '/ui/:slug', lazy: () => docs('base') },
+      { path: '/forms/:slug', lazy: () => docs('forms') },
       { path: '/levels/:level', ...page(async () => (await import('./pages/level')).LevelPage) },
     ],
   },

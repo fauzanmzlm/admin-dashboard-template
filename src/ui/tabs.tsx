@@ -3,25 +3,26 @@ import type { ReactNode } from 'react'
 import { cx } from '@/lib/cx'
 
 type Props = {
-  tabs: { value: string; label: string; count?: number; panel?: ReactNode }[]
+  tabs: { value: string; label: string; icon?: ReactNode; count?: number; panel?: ReactNode }[]
   value?: string
   defaultValue?: string
   onChange?: (value: string) => void
   look?: 'line' | 'fill'
+  vertical?: boolean
   label: string
   /** One panel shared by every tab, for filters. */
   children?: ReactNode
 }
 
-export function Tabs({ tabs, value, defaultValue = tabs[0]?.value, onChange, look = 'line', label, children }: Props) {
+export function Tabs({ tabs, value, defaultValue = tabs[0]?.value, onChange, look = 'line', vertical, label, children }: Props) {
   const line = look === 'line'
   return (
-    <Base.Root value={value} defaultValue={value === undefined ? defaultValue : undefined} onValueChange={(next) => onChange?.(String(next))}>
+    <Base.Root orientation={vertical ? 'vertical' : 'horizontal'} className={vertical ? 'flex gap-6' : undefined} value={value} defaultValue={value === undefined ? defaultValue : undefined} onValueChange={(next) => onChange?.(String(next))}>
       <Base.List
         aria-label={label}
         className={cx(
           'relative isolate flex overflow-x-auto [scrollbar-width:none]',
-          line ? 'gap-5 shadow-[inset_0_-1px_var(--line)]' : 'w-fit max-w-full rounded-[10px] bg-fill p-1',
+          vertical ? 'shrink-0 flex-col gap-0.5' : line ? 'gap-5 shadow-[inset_0_-1px_var(--line)]' : 'w-fit max-w-full rounded-[10px] bg-fill p-1',
         )}
       >
         {tabs.map((t) => (
@@ -30,23 +31,24 @@ export function Tabs({ tabs, value, defaultValue = tabs[0]?.value, onChange, loo
             value={t.value}
             className={cx(
               'flex shrink-0 items-center gap-1.5 whitespace-nowrap text-ink-2 -outline-offset-2 hover:text-ink data-active:text-ink data-active:font-[560]',
-              line ? 'h-10' : 'h-8 rounded-md px-3',
+              vertical ? 'h-9 rounded-lg px-3' : line ? 'h-10' : 'h-8 rounded-md px-3',
             )}
           >
+            {t.icon}
             {t.label}
             {t.count !== undefined && <span className="text-[0.8125rem] font-[450] text-ink-3">{t.count}</span>}
           </Base.Tab>
         ))}
         <Base.Indicator
           className={cx(
-            'absolute left-(--active-tab-left) -z-10 w-(--active-tab-width) transition-[left,width] duration-200 ease-out',
-            line ? 'bottom-0 h-0.5 bg-ink' : 'top-1 h-8 rounded-md bg-panel shadow-[0_1px_2px_rgb(0_0_0/0.12)]',
+            'absolute left-(--active-tab-left) -z-10 w-(--active-tab-width) transition-[left,top,width] duration-200 ease-out',
+            vertical ? 'top-(--active-tab-top) h-9 rounded-lg bg-fill-strong' : line ? 'bottom-0 h-0.5 bg-ink' : 'top-1 h-8 rounded-md bg-panel shadow-[0_1px_2px_rgb(0_0_0/0.12)]',
           )}
         />
       </Base.List>
       {children
         ? tabs.map((t) => <Base.Panel key={t.value} value={t.value} tabIndex={-1} className="outline-none">{children}</Base.Panel>)
-        : tabs.map((t) => t.panel && <Base.Panel key={t.value} value={t.value} className="pt-4">{t.panel}</Base.Panel>)}
+        : tabs.map((t) => t.panel && <Base.Panel key={t.value} value={t.value} className={vertical ? 'min-w-0 flex-1 py-1.5' : 'pt-4'}>{t.panel}</Base.Panel>)}
     </Base.Root>
   )
 }

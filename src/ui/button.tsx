@@ -1,6 +1,6 @@
 import { Button as Base } from '@base-ui/react/button'
 import { CircleNotchIcon } from '@phosphor-icons/react'
-import type { ComponentProps } from 'react'
+import type { ComponentProps, ReactNode } from 'react'
 import { cx } from '@/lib/cx'
 
 const looks = {
@@ -40,5 +40,14 @@ export function Button({ look = 'primary', size = 'medium', busy, icon, disabled
       {busy && <CircleNotchIcon className="animate-spin" aria-hidden />}
       {children}
     </Base>
+  )
+}
+
+/** Joins related buttons into one block. */
+export function ButtonGroup({ label, children }: { label: string; children: ReactNode }) {
+  return (
+    <div role="group" aria-label={label} className="inline-flex -space-x-px *:rounded-none *:first:rounded-s-lg *:last:rounded-e-lg *:focus-visible:z-1 rtl:space-x-reverse">
+      {children}
+    </div>
   )
 }

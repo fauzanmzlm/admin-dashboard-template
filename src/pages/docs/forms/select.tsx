@@ -1,0 +1,46 @@
+import { useState } from 'react'
+import { Tile, type TileId, tileIds, tiles } from '@/demo/tiles'
+import { Select } from '@/ui/select'
+import { flag, type Page, text } from '../types'
+
+function Kiln({ label, disabled }: { label: string; disabled: boolean }) {
+  const [kiln, setKiln] = useState('2')
+  return <Select className="w-56" label={label} disabled={disabled} value={kiln} onChange={setKiln} options={['1', '2', '3', '4'].map((k) => ({ value: k, label: `Kiln ${k}` }))} />
+}
+
+export const page: Page = {
+  when: 'Use it to pick one of about five to fifteen choices. With fewer, show them all as cards or radio buttons. For a list of actions, use a dropdown.',
+  bench: {
+    controls: [text('label', 'Label', 'Kiln'), flag('disabled', 'Disabled')],
+    show: (v) => <Kiln label={String(v.label)} disabled={!!v.disabled} />,
+    code: (v) => `<Select\n  label="${v.label}"${v.disabled ? '\n  disabled' : ''}\n  value={kiln}\n  onChange={setKiln}\n  options={[\n    { value: '1', label: 'Kiln 1' },\n    { value: '2', label: 'Kiln 2' },\n  ]}\n/>`,
+  },
+  examples: [
+    { show: 'WithArt', title: 'With pictures' },
+    { show: 'SomeOff', title: 'Some not available' },
+  ],
+  options: [
+    ['label', 'Always needed, even when hidden.'],
+    ['options', 'Each has a value and label, and can have a picture or be disabled.'],
+    ['value, onChange', 'The chosen value, and what to do when it changes.'],
+    ['hideLabel', 'Keeps the label for screen readers only.', 'shown above'],
+  ],
+}
+
+export function WithArt() {
+  const [tile, setTile] = useState<TileId>('alfama')
+  return <Select className="w-60" label="Tile" value={tile} onChange={setTile} options={tileIds.map((id) => ({ value: id, label: tiles[id].name, art: <Tile id={id} size={20} className="rounded-xs" /> }))} />
+}
+
+export function SomeOff() {
+  const [day, setDay] = useState('tue')
+  return (
+    <Select
+      className="w-60"
+      label="Delivery day"
+      value={day}
+      onChange={setDay}
+      options={[{ value: 'mon', label: 'Monday, full', disabled: true }, { value: 'tue', label: 'Tuesday' }, { value: 'wed', label: 'Wednesday' }]}
+    />
+  )
+}

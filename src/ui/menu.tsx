@@ -1,4 +1,5 @@
 import { Menu as Base } from '@base-ui/react/menu'
+import { ContextMenu } from '@base-ui/react/context-menu'
 import { CaretRightIcon, CheckIcon } from '@phosphor-icons/react'
 import type { ReactElement, ReactNode } from 'react'
 import { Link } from 'react-router'
@@ -6,6 +7,7 @@ import { cx } from '@/lib/cx'
 
 export type MenuEntry =
   | 'line'
+  | { heading: string }
   | {
       label: string
       icon?: ReactNode
@@ -23,6 +25,7 @@ const popup = 'pop-motion max-h-(--available-height) min-w-48 overflow-y-auto ro
 function Entries({ entries }: { entries: MenuEntry[] }) {
   return entries.map((entry, i) => {
     if (entry === 'line') return <Base.Separator key={i} className="mx-2.5 my-1 h-px bg-line" />
+    if ('heading' in entry) return <div key={entry.heading} className="px-2.5 pt-2 pb-1 text-[0.8125rem] text-ink-3">{entry.heading}</div>
     const text = <span className="flex-1 pe-3">{entry.label}</span>
     if (entry.children)
       return (
@@ -86,5 +89,21 @@ export function Menu({ trigger, entries, side = 'bottom', align = 'start' }: Pro
         </Base.Positioner>
       </Base.Portal>
     </Base.Root>
+  )
+}
+
+/** The same entries on right click, or a long press on touch screens. Offer them another way too. */
+export function RightClickMenu({ entries, children, className }: { entries: MenuEntry[]; children: ReactNode; className?: string }) {
+  return (
+    <ContextMenu.Root>
+      <ContextMenu.Trigger className={className}>{children}</ContextMenu.Trigger>
+      <ContextMenu.Portal>
+        <ContextMenu.Positioner className="z-50 outline-none">
+          <ContextMenu.Popup className={popup}>
+            <Entries entries={entries} />
+          </ContextMenu.Popup>
+        </ContextMenu.Positioner>
+      </ContextMenu.Portal>
+    </ContextMenu.Root>
   )
 }

@@ -1,6 +1,7 @@
-import { BrowsersIcon, ChartBarIcon, CursorClickIcon, GearSixIcon, type Icon, LockKeyIcon, MapTrifoldIcon, MagicWandIcon, PuzzlePieceIcon, ReceiptIcon, SmileyIcon, SquaresFourIcon, TableIcon, TextboxIcon, TreeStructureIcon, WarningCircleIcon } from '@phosphor-icons/react'
+import { BrowsersIcon, ChartBarIcon, CursorClickIcon, GearSixIcon, type Icon, LockKeyIcon, MegaphoneSimpleIcon, MapTrifoldIcon, MagicWandIcon, PuzzlePieceIcon, ReceiptIcon, SmileyIcon, SquaresFourIcon, TableIcon, TextboxIcon, TreeStructureIcon, WarningCircleIcon } from '@phosphor-icons/react'
 import { type Section, sections } from '@/pages/docs/list'
 import { authScreens } from '@/pages/auth/list'
+import { landingPages } from '@/pages/landing/list'
 import { settingsPages } from '@/pages/settings/list'
 import { widgetPages } from '@/pages/widgets/list'
 
@@ -50,6 +51,7 @@ export const nav: NavGroup[] = [
   {
     label: 'Pages',
     items: [
+      { label: 'Landing pages', icon: MegaphoneSimpleIcon, children: landingPages.map((p) => ({ label: p.name, to: `/landing/${p.slug}` })) },
       {
         label: 'Authentication',
         icon: LockKeyIcon,

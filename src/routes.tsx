@@ -1,5 +1,5 @@
 import type { ComponentType } from 'react'
-import type { RouteObject } from 'react-router'
+import { Navigate, type RouteObject } from 'react-router'
 import { authScreens } from './pages/auth/list'
 import { type Section, sections } from './pages/docs/list'
 import { Blank, Broken, ComingSoon, Maintenance, NoAccess, NotFound } from './pages/more/plain-pages'
@@ -28,6 +28,16 @@ export const routes: RouteObject[] = [
       { path: '/mail/:folder?/:id?', ...page(async () => (await import('./pages/mail/mail')).MailPage) },
       { path: '/calendar/:view?/:day?', ...page(async () => (await import('./pages/calendar/calendar')).CalendarPage) },
       { path: '/files/:view?/:id?', ...page(async () => (await import('./pages/files/files')).FilesPage) },
+      { path: '/exams', element: <Navigate to="/exams/mine" replace /> },
+      { path: '/exams/mine', ...page(async () => (await import('./pages/exams/mine')).MyExams) },
+      { path: '/exams/mine/:id', ...page(async () => (await import('./pages/exams/intro')).ExamIntro) },
+      { path: '/exams/mine/results/:tryId', ...page(async () => (await import('./pages/exams/result')).MyResult) },
+      { path: '/exams/manage', ...page(async () => (await import('./pages/exams/manage')).ManageExams) },
+      { path: '/exams/manage/new', ...page(async () => (await import('./pages/exams/edit')).ExamEdit) },
+      { path: '/exams/manage/:id', ...page(async () => (await import('./pages/exams/report')).ExamReport) },
+      { path: '/exams/manage/:id/edit', ...page(async () => (await import('./pages/exams/edit')).ExamEdit) },
+      { path: '/exams/manage/:id/:tryId', ...page(async () => (await import('./pages/exams/result')).TheirResult) },
+      { path: '/exams/questions', ...page(async () => (await import('./pages/exams/bank')).QuestionBank) },
       { path: '/products', ...page(async () => (await import('./pages/products/products')).Products) },
       { path: '/products/new', ...page(async () => (await import('./pages/products/edit')).ProductEdit) },
       { path: '/products/:id', ...page(async () => (await import('./pages/products/product')).ProductPage) },
@@ -65,6 +75,8 @@ export const routes: RouteObject[] = [
     ],
   },
   ...authScreens.flatMap(({ slug }) => [`/${slug}`, `/${slug}/centred`].map((path) => ({ path, HydrateFallback: () => null, ...page(async () => (await import('./pages/auth/screens')).screens[slug]) }))),
+  // Outside the shell, so nothing pulls people away while the clock runs.
+  { path: '/exams/mine/:id/take', HydrateFallback: () => null, ...page(async () => (await import('./pages/exams/take')).TakeExam) },
   { path: '/landing/company', HydrateFallback: () => null, ...page(async () => (await import('./pages/landing/company')).CompanyLanding) },
   { path: '/landing/shop', HydrateFallback: () => null, ...page(async () => (await import('./pages/landing/shop')).ShopLanding) },
   { path: '/landing/app', HydrateFallback: () => null, ...page(async () => (await import('./pages/landing/app')).AppLanding) },

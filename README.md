@@ -45,6 +45,7 @@ The browser tests run in Chrome. Every page was also opened in Firefox 162 and i
 ## Before you go live
 
 - **Card forms:** the two in `src/widgets` and the checkout under Forms are demos. They check what is typed and send nothing. Use your payment provider's own card fields instead, so card numbers never reach your server.
+- **Exams:** right answers, the clock and the marking all live in the browser, so anyone who looks can find them. For real exams, send the questions without `right` and `model`, and run `mark` from `src/lib/exam.ts` on your server.
 - **Uploads and codes:** the examples under Forms pretend to send files and check codes. Connect your own server, and check every answer there again.
 - **Half-finished forms:** `useDraft` keeps answers in the browser, where anyone who uses the device can read them. Never use it for passwords or card numbers.
 - **Address search:** the demo knows seven addresses. Pass your own service to `find`.

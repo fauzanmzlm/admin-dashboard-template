@@ -40,6 +40,8 @@ export type Column<T> = {
   width?: number
   /** Hidden at first. People can turn it on. */
   hidden?: boolean
+  /** Holds buttons, so it can't be sorted and its header is only read aloud. */
+  buttons?: boolean
 }
 
 type Props<T> = {
@@ -201,6 +203,7 @@ export function DataTable<T extends object>({ label, rows, columns, getId, nameR
                 const c = byId.get(h.column.id)
                 const sorted = h.column.getIsSorted()
                 const pinned = h.column.getIsPinned()
+                if (c?.buttons) return <th key={h.id} scope="col" style={pinStyle(h.column)} className="px-3 py-2"><span className="sr-only">{c.header}</span></th>
                 return (
                   <th key={h.id} scope="col" aria-sort={sorted ? (sorted === 'asc' ? 'ascending' : 'descending') : 'none'} style={pinStyle(h.column)} className={cx('px-3 py-2 font-[450]', pinned ? pinLook(h.column) : 'relative', pinned && 'bg-panel')}>
                     <span className={cx('flex items-center gap-1', c?.number && 'justify-end')}>

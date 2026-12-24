@@ -71,3 +71,6 @@ export function useDraft<T extends object>(name: string, start: T) {
     },
   }
 }
+
+/** Says whether a half-finished form is waiting on this device. */
+export const hasDraft = (name: string) => read(`draft-${name}`) !== undefined

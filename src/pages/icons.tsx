@@ -37,7 +37,7 @@ export function Icons() {
   const choice = all.find((i) => i.name === picked)
   return (
     <>
-      <h1 className="text-[1.75rem] leading-tight font-[520] tracking-[-0.022em]">Icons</h1>
+      <h1>Icons</h1>
       <p className="mt-1.5 max-w-2xl text-ink-2">{count(all.length)} icons from Phosphor, in six weights, free for commercial work. Only the ones you import end up in your project.</p>
       <div className="mt-6 grid items-end gap-4 sm:grid-cols-2 lg:grid-cols-[minmax(0,1fr)_12rem_10rem_12rem]">
         <TextField label="Search icons" placeholder="truck, money, arrow" value={typed} onValueChange={(v) => { setTyped(v); setShown(step) }} />

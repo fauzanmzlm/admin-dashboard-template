@@ -1,6 +1,7 @@
 import { Button as Base } from '@base-ui/react/button'
 import { CircleNotchIcon } from '@phosphor-icons/react'
 import type { ComponentProps, ReactNode } from 'react'
+import { Link } from 'react-router'
 import { cx } from '@/lib/cx'
 
 const looks = {
@@ -21,26 +22,28 @@ export type ButtonProps = Omit<ComponentProps<typeof Base>, 'className'> & {
   className?: string
 }
 
+const shape = (look: keyof typeof looks, size: keyof typeof sizes, icon?: boolean, className?: string, off?: boolean) =>
+  cx(
+    'inline-flex shrink-0 items-center justify-center gap-1.5 rounded-lg font-[560] whitespace-nowrap transition-[background-color,scale] duration-100 active:scale-[0.98] [&_svg]:size-[1.15em] [&_svg]:shrink-0',
+    looks[look],
+    sizes[size],
+    icon && 'aspect-square px-0! [&_svg]:size-[1.125rem]',
+    off && 'opacity-45',
+    className,
+  )
+
 export function Button({ look = 'primary', size = 'medium', busy, icon, disabled, className, children, ...rest }: ButtonProps) {
   return (
-    <Base
-      disabled={disabled || busy}
-      focusableWhenDisabled={busy}
-      aria-busy={busy || undefined}
-      className={cx(
-        'inline-flex shrink-0 items-center justify-center gap-1.5 rounded-lg font-[560] whitespace-nowrap transition-[background-color,scale] duration-100 active:scale-[0.98] [&_svg]:size-[1.15em] [&_svg]:shrink-0',
-        looks[look],
-        sizes[size],
-        icon && 'aspect-square px-0! [&_svg]:size-[1.125rem]',
-        disabled && 'opacity-45',
-        className,
-      )}
-      {...rest}
-    >
+    <Base disabled={disabled || busy} focusableWhenDisabled={busy} aria-busy={busy || undefined} className={shape(look, size, icon, className, disabled)} {...rest}>
       {busy && <CircleNotchIcon className="animate-spin" aria-hidden />}
       {children}
     </Base>
   )
+}
+
+/** Looks like a button and goes to a page, so it can open in a new tab. */
+export function LinkButton({ look = 'primary', size = 'medium', icon, className, ...rest }: ComponentProps<typeof Link> & Pick<ButtonProps, 'look' | 'size' | 'icon'> & { className?: string }) {
+  return <Link className={shape(look, size, icon, className)} {...rest} />
 }
 
 /** Joins related buttons into one block. */

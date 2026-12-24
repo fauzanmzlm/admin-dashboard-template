@@ -1,6 +1,5 @@
-import { Link } from 'react-router'
 import { Tile, tiles } from '@/demo/tiles'
-import { Button } from '@/ui/button'
+import { LinkButton } from '@/ui/button'
 
 export function NotFound() {
   return (
@@ -13,7 +12,7 @@ export function NotFound() {
       </div>
       <h1>This page isn't here</h1>
       <p className="max-w-xs text-ink-2">The link may be old, or the address may have a typo.</p>
-      <Button nativeButton={false} render={<Link to="/" />} className="mt-3">Go to the dashboard</Button>
+      <LinkButton to="/" className="mt-3">Go to the dashboard</LinkButton>
     </main>
   )
 }

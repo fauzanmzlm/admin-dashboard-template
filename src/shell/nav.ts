@@ -1,5 +1,6 @@
 import { BrowsersIcon, ChartBarIcon, CursorClickIcon, type Icon, LockKeyIcon, MapTrifoldIcon, MagicWandIcon, PuzzlePieceIcon, ReceiptIcon, SmileyIcon, SquaresFourIcon, TableIcon, TextboxIcon, TreeStructureIcon } from '@phosphor-icons/react'
 import { type Section, sections } from '@/pages/docs/list'
+import { authScreens } from '@/pages/auth/list'
 import { widgetPages } from '@/pages/widgets/list'
 
 export type NavItem = { label: string; to?: string; icon?: Icon; count?: number; children?: NavItem[] }
@@ -52,8 +53,8 @@ export const nav: NavGroup[] = [
         label: 'Authentication',
         icon: LockKeyIcon,
         children: [
-          { label: 'Sign in, split', to: '/sign-in' },
-          { label: 'Sign in, centred', to: '/sign-in/centred' },
+          { label: 'Beside tiles', children: authScreens.map((s) => ({ label: s.name, to: `/${s.slug}` })) },
+          { label: 'Centred', children: authScreens.map((s) => ({ label: `${s.name}, centred`, to: `/${s.slug}/centred` })) },
         ],
       },
       { label: 'Not found', icon: BrowsersIcon, to: '/404' },

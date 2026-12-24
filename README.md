@@ -23,7 +23,7 @@ npm run dev
 - **Menu:** `src/shell/nav.ts`. Nest `children` as deep as you need.
 - **Demo company:** `src/demo`. Replace the tiles, orders and firings with your own.
 - **Real data:** set `VITE_API_URL`. Every screen reads through `src/lib/api.ts`, which lists the paths your server should answer.
-- **Sign in:** connect your own service in `src/pages/sign-in.tsx`. The demo accepts any valid entry.
+- **Sign in:** connect your own service in `src/pages/auth/screens.tsx`, in place of each `wait()`. The demo accepts any valid entry, and the code 482913.
 
 Components live in `src/ui`, and their pages in `src/pages/docs`. To add a page, put its name in `list.ts` and add a file with the same slug. Each example's code is cut from that file, so what people copy is what runs.
 

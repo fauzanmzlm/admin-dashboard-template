@@ -2,7 +2,7 @@ import { CaretDownIcon } from '@phosphor-icons/react'
 import { useEffect, useId, useState } from 'react'
 import { Link, useLocation } from 'react-router'
 import { cx } from '@/lib/cx'
-import { Button } from '@/ui/button'
+import { Button, LinkButton } from '@/ui/button'
 import { Menu, type MenuEntry } from '@/ui/menu'
 import { Tooltip } from '@/ui/tooltip'
 import { type NavGroup, type NavItem, holds } from './nav'
@@ -65,9 +65,9 @@ export function NavTop({ item, icon }: { item: NavItem; icon?: boolean }) {
   const content = icon ? Icon && <Icon weight={inside ? 'fill' : 'regular'} /> : item.label
   if (item.to) {
     const link = (
-      <Button look="quiet" icon={icon} className={look} nativeButton={false} aria-label={icon ? item.label : undefined} aria-current={inside ? 'page' : undefined} render={<Link to={item.to} role={undefined} />}>
+      <LinkButton to={item.to} look="quiet" icon={icon} className={look} aria-label={icon ? item.label : undefined} aria-current={inside ? 'page' : undefined}>
         {content}
-      </Button>
+      </LinkButton>
     )
     return icon ? <Tooltip side="inline-end" text={item.label}>{link}</Tooltip> : link
   }

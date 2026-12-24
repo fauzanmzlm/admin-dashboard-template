@@ -25,6 +25,6 @@ export const page: Page = {
 
 export function Plain() {
   return <Timeline label="History of the workshop" moments={[
-    { title: 'Four kilns', when: '2024', tone: 'strong' }, { title: 'Showroom in London', when: '2022' }, { title: 'Showroom in Lisbon', when: '2020' }, { title: 'One kiln in a garage', when: '2014' },
+    { title: 'Four kilns', when: '2024', tone: 'strong' }, { title: 'Showroom in London', when: '2018' }, { title: 'Showroom in Lisbon', when: '2004' }, { title: 'One kiln in a garage', when: '1987' },
   ]} />
 }

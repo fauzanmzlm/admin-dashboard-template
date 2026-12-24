@@ -1,5 +1,6 @@
 import type { ComponentType } from 'react'
 import type { RouteObject } from 'react-router'
+import { authScreens } from './pages/auth/list'
 import { type Section, sections } from './pages/docs/list'
 import { NotFound } from './pages/not-found'
 import { Shell } from './shell/shell'
@@ -31,7 +32,6 @@ export const routes: RouteObject[] = [
       { path: '/levels/:level', ...page(async () => (await import('./pages/level')).LevelPage) },
     ],
   },
-  { path: '/sign-in', HydrateFallback: () => null, ...page(async () => (await import('./pages/sign-in')).SignInSplit) },
-  { path: '/sign-in/centred', HydrateFallback: () => null, ...page(async () => (await import('./pages/sign-in')).SignIn) },
+  ...authScreens.flatMap(({ slug }) => [`/${slug}`, `/${slug}/centred`].map((path) => ({ path, HydrateFallback: () => null, ...page(async () => (await import('./pages/auth/screens')).screens[slug]) }))),
   { path: '*', element: <NotFound /> },
 ]

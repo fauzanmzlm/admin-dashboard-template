@@ -16,10 +16,11 @@ type Shared = {
   min?: string
   max?: string
   disabled?: boolean
+  hideLabel?: boolean
   className?: string
 }
 
-type FrameProps = Pick<Shared, 'label' | 'hint' | 'error' | 'disabled' | 'className'> & {
+type FrameProps = Pick<Shared, 'hideLabel' | 'label' | 'hint' | 'error' | 'disabled' | 'className'> & {
   text: string
   open: boolean
   onOpen: (open: boolean) => void
@@ -28,12 +29,12 @@ type FrameProps = Pick<Shared, 'label' | 'hint' | 'error' | 'disabled' | 'classN
   children: ReactNode
 }
 
-function Frame({ label, hint, error, disabled, className, text, open, onOpen, before, after, children }: FrameProps) {
+function Frame({ label, hideLabel, hint, error, disabled, className, text, open, onOpen, before, after, children }: FrameProps) {
   const id = useId()
   const note = error ?? hint
   return (
     <div className={cx('grid content-start gap-1.5', className)}>
-      <span id={id} className="w-fit font-[560]">{label}</span>
+      <span id={id} className={hideLabel ? 'sr-only' : 'w-fit font-[560]'}>{label}</span>
       <div className="flex items-center gap-1">
         {before}
         <PopBox

@@ -1,0 +1,131 @@
+import AxeBuilder from '@axe-core/playwright'
+import { expect, type Page, test } from '@playwright/test'
+
+test.use({ viewport: { width: 1440, height: 1000 } })
+const pick = async (page: Page, field: string, option: string) => {
+  await page.getByRole('combobox', { name: field, exact: true }).click()
+  await page.getByRole('option', { name: option, exact: true }).click()
+}
+const faults = async (page: Page) => (await new AxeBuilder({ page }).analyze()).violations.map((v) => v.id)
+
+test('products are filtered, and the choice is kept after opening one', async ({ page }) => {
+  await page.goto('/products')
+  const cards = page.getByRole('list', { name: 'Products' }).getByRole('listitem')
+  await expect(cards).toHaveCount(18)
+  await pick(page, 'Stock', 'Sold out')
+  await expect(cards).toHaveCount(1)
+  await cards.getByRole('link', { name: 'Alfama arc, night' }).click()
+  await expect(page.getByRole('heading', { level: 1 })).toHaveText('Alfama arc, night')
+  await page.getByRole('navigation', { name: 'Breadcrumb' }).getByRole('link', { name: 'Products' }).click()
+  await expect(cards).toHaveCount(1)
+  await page.getByRole('button', { name: 'Clear', exact: true }).click()
+  await page.getByRole('textbox', { name: 'Search products' }).fill('tej-coB')
+  await expect(cards).toHaveCount(1)
+})
+
+test('products are hidden and deleted from the list, and it can be undone', async ({ page }) => {
+  await page.goto('/products')
+  await page.getByRole('button', { name: 'List', exact: true }).click()
+  await page.getByRole('checkbox', { name: 'Select Alfama arc, cobalt' }).click()
+  await page.getByRole('checkbox', { name: 'Select Alfama arc, iron' }).click()
+  await page.getByRole('button', { name: 'Hide', exact: true }).click()
+  await expect(page.getByRole('row', { name: /Alfama arc, cobalt/ })).toContainText('Hidden')
+  await page.getByRole('checkbox', { name: 'Select Belem star, iron' }).click()
+  await page.getByRole('button', { name: 'Delete', exact: true }).click()
+  await expect(page.getByRole('link', { name: 'Belem star, iron' })).toHaveCount(0)
+  await page.getByRole('button', { name: 'Undo' }).first().click()
+  await expect(page.getByRole('link', { name: 'Belem star, iron' })).toBeVisible()
+})
+
+test('adding stock clears the warning', async ({ page }) => {
+  await page.goto('/products/alfama-iron')
+  await expect(page.getByText('under 100')).toBeVisible()
+  await page.getByRole('button', { name: 'Add stock' }).click()
+  const dialog = page.getByRole('dialog', { name: 'Add stock' })
+  await dialog.getByRole('radio', { name: '20 cm' }).click()
+  await expect(dialog.getByText('90 now, 138 after.')).toBeVisible()
+  await dialog.getByRole('button', { name: 'Add 48 pieces' }).click()
+  await expect(page.getByRole('row', { name: /20 cm/ })).toContainText('138')
+  await expect(page.getByText('under 100')).toHaveCount(0)
+})
+
+test('a product is added with a photo, and leaving halfway asks first', async ({ page }) => {
+  await page.goto('/products/new')
+  await page.getByRole('button', { name: 'Put on sale' }).click()
+  await expect(page.getByRole('textbox', { name: 'Name' })).toBeFocused()
+  await expect(page.getByText('Type a price.')).toBeVisible()
+  expect(await faults(page)).toEqual([])
+  await page.getByRole('textbox', { name: 'Name' }).fill('Rossio ring, celadon')
+  await page.getByRole('radio', { name: 'Rossio ring' }).click()
+  await page.getByRole('radiogroup', { name: 'Glaze' }).getByRole('radio', { name: 'Celadon' }).click()
+  await page.getByRole('textbox', { name: 'Price each' }).fill('6.9')
+  await page.locator('input[type=file]').setInputFiles([
+    { name: 'floor.svg', mimeType: 'image/svg+xml', buffer: Buffer.from('<svg xmlns="http://www.w3.org/2000/svg" width="9" height="9"/>') },
+    { name: 'notes.txt', mimeType: 'text/plain', buffer: Buffer.from('x') },
+  ])
+  await expect(page.getByText('Only pictures can be added here.')).toBeVisible()
+  await expect(page.getByRole('button', { name: 'floor.svg, the cover' })).toBeVisible()
+  await page.getByRole('link', { name: 'Cancel' }).click()
+  await page.getByRole('dialog', { name: 'Leave without saving?' }).getByRole('button', { name: 'Keep editing' }).click()
+  await page.getByRole('button', { name: 'Put on sale' }).click()
+  await expect(page).toHaveURL(/products\/rossio-ring-celadon$/)
+  await expect(page.getByRole('row', { name: /14 cm/ })).toContainText('€6.90')
+})
+
+test('late invoices get a reminder, and paid ones leave the list', async ({ page }) => {
+  await page.goto('/invoices')
+  await page.getByRole('tab', { name: /^Late/ }).click()
+  const row = page.getByRole('row', { name: /2026-0910/ })
+  await expect(row).toContainText('3 days late')
+  await row.getByRole('checkbox').click()
+  await page.getByRole('button', { name: 'Send reminder' }).click()
+  await expect(page.getByRole('heading', { name: 'Reminder sent to Greta Lindqvist' })).toBeVisible()
+  await row.getByRole('checkbox').click()
+  await page.getByRole('button', { name: 'Mark as paid' }).click()
+  await expect(row).toHaveCount(0)
+  await page.getByRole('button', { name: 'Undo' }).click()
+  await expect(row).toBeVisible()
+})
+
+test('invoices are narrowed to a stretch of months', async ({ page }) => {
+  await page.goto('/invoices')
+  await page.getByRole('button', { name: /^Months/ }).click()
+  await page.getByRole('button', { name: 'November 2026' }).click()
+  await page.getByRole('button', { name: 'November 2026' }).click()
+  await expect(page.getByRole('row').nth(1)).toContainText('Nov')
+  await page.getByRole('button', { name: 'Show every month' }).click()
+  await expect(page.getByRole('row').nth(1)).toContainText('Dec')
+})
+
+test('an invoice adds up, and gets its number when it is sent', async ({ page }) => {
+  await page.goto('/invoices/new')
+  await page.getByRole('button', { name: 'Send invoice' }).click()
+  const customer = page.getByRole('combobox', { name: 'Customer' })
+  await expect(customer).toBeFocused()
+  await expect(page.getByText('How many?')).toBeVisible()
+  expect(await faults(page)).toEqual([])
+  await customer.fill('brisa')
+  await page.getByRole('option', { name: /Hotel Brisa/ }).click()
+  await pick(page, 'What', 'Tejo leaf')
+  await page.getByRole('textbox', { name: 'Pieces' }).fill('1000')
+  await expect(page.getByText('Tejo leaf: 1,000 asked, 860 in stock.')).toBeVisible()
+  await page.getByRole('textbox', { name: 'Pieces' }).fill('100')
+  await page.getByRole('textbox', { name: 'Discount' }).fill('10')
+  await page.getByRole('textbox', { name: 'Delivery' }).fill('50')
+  // 670 less 67, plus 50, plus 23% of 653.
+  await expect(page.getByRole('complementary', { name: 'Total' })).toContainText('€803.19')
+  await page.getByRole('button', { name: 'Send invoice' }).click()
+  await expect(page).toHaveURL(/invoices\/2026-0917$/)
+  await expect(page.getByRole('article', { name: 'Invoice 2026-0917' })).toContainText('€803.19')
+  await page.getByRole('button', { name: 'Mark as paid' }).click()
+  await expect(page.getByRole('list', { name: 'What happened' })).toContainText('Paid')
+})
+
+test('a company abroad gets no VAT, and a sent invoice stays as it is', async ({ page }) => {
+  await page.goto('/invoices/new')
+  await page.getByRole('combobox', { name: 'Customer' }).fill('moreau')
+  await page.getByRole('option', { name: /Atelier Moreau/ }).click()
+  await expect(page.getByRole('combobox', { name: 'VAT' })).toHaveText('0%, buyer pays it')
+  await page.goto('/invoices/2026-0912/edit')
+  await expect(page.getByRole('heading', { level: 1 })).toHaveText("This invoice can't be changed")
+})

@@ -1,4 +1,4 @@
-import { CaretDownIcon, CaretLeftIcon, CaretRightIcon, CaretUpIcon, CopyIcon, DotsThreeIcon, MagnifyingGlassIcon, PackageIcon, TruckIcon, XIcon } from '@phosphor-icons/react'
+import { CaretDownIcon, CaretLeftIcon, CaretRightIcon, CaretUpIcon, CopyIcon, DotsThreeIcon, InvoiceIcon, MagnifyingGlassIcon, PackageIcon, TruckIcon, XIcon } from '@phosphor-icons/react'
 import {
   createColumnHelper,
   createPaginatedRowModel,
@@ -16,6 +16,7 @@ import {
 } from '@tanstack/react-table'
 import { useEffect, useMemo, useState } from 'react'
 import { type Order, type Status, statuses } from '@/demo/data'
+import { invoiceFor } from '@/demo/invoices'
 import { StatusMark } from '@/demo/status'
 import { Tile, type TileId, tileIds, tiles } from '@/demo/tiles'
 import { useData } from '@/lib/api'
@@ -219,6 +220,7 @@ export function Orders() {
                       trigger={<Button look="quiet" size="small" icon aria-label={`Actions for order ${o.id}`} className="max-sm:size-11"><DotsThreeIcon weight="bold" /></Button>}
                       entries={[
                         { label: 'Copy order number', icon: <CopyIcon />, run: () => void copy(o.id) },
+                        { label: 'See invoice', icon: <InvoiceIcon />, to: `/invoices/${invoiceFor(o.id)}` },
                         'line',
                         { label: 'Start packing', icon: <PackageIcon />, disabled: o.status === 'Packing' || o.status === 'Shipped', run: () => move([o.id], 'Packing') },
                         { label: 'Mark as shipped', icon: <TruckIcon />, disabled: o.status === 'Shipped', run: () => move([o.id], 'Shipped') },

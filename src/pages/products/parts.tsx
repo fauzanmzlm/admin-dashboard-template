@@ -1,0 +1,57 @@
+import { CopySimpleIcon, EyeIcon, EyeSlashIcon, PencilSimpleIcon, TrashIcon } from '@phosphor-icons/react'
+import type { NavigateFunction } from 'react-router'
+import { today } from '@/demo/data'
+import { Pattern } from '@/demo/pattern'
+import { change, type Level, levelOf, type Product, products, sizeFacts, type State } from '@/demo/products'
+import { cx } from '@/lib/cx'
+import type { MenuEntry } from '@/ui/menu'
+import { toast } from '@/ui/toast'
+
+/** The cover photo, or the tile laid as a floor. */
+export function Picture({ product: p, across, className, label }: { product: Pick<Product, 'shape' | 'ground' | 'ink' | 'photos' | 'name'>; across?: number; className?: string; label?: string }) {
+  const cover = p.photos[0]
+  if (cover) return <img src={cover.src} alt={label ?? ''} className={cx('object-cover', className)} />
+  const n = across ?? sizeFacts['14 cm'].across
+  return <Pattern shape={p.shape} ground={p.ground} ink={p.ink} cols={n} rows={n} label={label} className={className} />
+}
+
+const dots: Record<Level, string> = { 'In stock': 'bg-good', 'Running low': 'bg-warn', 'Sold out': 'bg-bad' }
+export function StockMark({ product, count }: { product: Product; count?: string }) {
+  const level = levelOf(product)
+  return <span className={cx('inline-flex items-center gap-1.5 whitespace-nowrap', level === 'Sold out' && 'text-bad')}><i aria-hidden className={cx('size-2 rounded-full', dots[level])} />{level === 'In stock' && count ? count : level}</span>
+}
+
+const these = (list: Product[]) => (list.length === 1 ? (list[0]?.name ?? '') : `${list.length} products`)
+export function setState(list: Product[], state: State) {
+  const ids = new Set(list.map((p) => p.id))
+  const undo = change((all) => all.map((p) => (ids.has(p.id) ? { ...p, state } : p)))
+  toast(`${these(list)} ${list.length === 1 ? 'is' : 'are'} now ${state === 'Draft' ? 'a draft' : state.toLowerCase()}`, { undo })
+}
+export function remove(list: Product[]) {
+  const ids = new Set(list.map((p) => p.id))
+  toast(`${these(list)} deleted`, { undo: change((all) => all.filter((p) => !ids.has(p.id))) })
+}
+/** The first free address: "alfama-cobalt-2" when "alfama-cobalt" is taken. */
+export function freeId(wanted: string) {
+  const taken = new Set(products.get().map((p) => p.id))
+  let id = wanted
+  for (let n = 2; taken.has(id) || id === 'new'; n++) id = `${wanted}-${n}`
+  return id
+}
+
+export function entriesFor(p: Product, go: NavigateFunction, gone?: () => void): MenuEntry[] {
+  return [
+    { label: 'Change', icon: <PencilSimpleIcon />, run: () => void go(`/products/${p.id}/edit`) },
+    {
+      label: 'Make a copy', icon: <CopySimpleIcon />,
+      run: () => {
+        const id = freeId(`${p.id}-copy`)
+        change((all) => [{ ...p, id, name: `${p.name}, copy`, state: 'Draft', added: today, sizes: p.sizes.map((s) => ({ ...s, code: `${s.code}-2`, stock: 0 })) }, ...all])
+        void go(`/products/${id}/edit`)
+      },
+    },
+    p.state === 'On sale' ? { label: 'Hide from the shop', icon: <EyeSlashIcon />, run: () => setState([p], 'Hidden') } : { label: 'Put on sale', icon: <EyeIcon />, run: () => setState([p], 'On sale') },
+    'line',
+    { label: 'Delete', icon: <TrashIcon />, danger: true, run: () => { gone?.(); remove([p]) } },
+  ]
+}

@@ -67,7 +67,7 @@ function MoneyOwed() {
     { id: 'total', header: 'Amount', width: 100, number: true, value: (o) => o.total, cell: (o) => money(o.total) },
   ]
   return (
-    <Panel title="Money people owe you" aside={<span className="text-ink-2">{money(groups.reduce((s, g) => s + g.sum, 0))}</span>}>
+    <Panel title="Money people owe you" aside={<span className="text-ink-2">Before VAT, {money(groups.reduce((s, g) => s + g.sum, 0))}</span>}>
       <div role="group" aria-label="How late" className="mb-6">
         <div aria-hidden className="flex h-4 gap-0.5">{groups.filter((g) => g.sum).map((g) => <i key={g.age} className={cx('rounded-[3px] transition-opacity', age && age !== g.age && 'opacity-30')} style={{ flexGrow: g.sum, background: shades[g.age] }} />)}</div>
         <div className="mt-3 grid grid-cols-2 gap-2 sm:grid-cols-4">

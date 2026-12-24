@@ -1,4 +1,4 @@
-import { BrowsersIcon, CalendarBlankIcon, ChartBarIcon, ChatCircleIcon, CursorClickIcon, EnvelopeSimpleIcon, FolderIcon, GearSixIcon, type Icon, LockKeyIcon, MegaphoneSimpleIcon, MapTrifoldIcon, MagicWandIcon, PuzzlePieceIcon, ReceiptIcon, SmileyIcon, SquaresFourIcon, TableIcon, TextboxIcon, TreeStructureIcon, UsersThreeIcon, WarningCircleIcon } from '@phosphor-icons/react'
+import { BrowsersIcon, CalendarBlankIcon, ChartBarIcon, ChatCircleIcon, CursorClickIcon, EnvelopeSimpleIcon, FolderIcon, GearSixIcon, type Icon, InvoiceIcon, LockKeyIcon, MegaphoneSimpleIcon, MapTrifoldIcon, MagicWandIcon, PackageIcon, PuzzlePieceIcon, ReceiptIcon, SmileyIcon, SquaresFourIcon, TableIcon, TextboxIcon, TreeStructureIcon, UsersThreeIcon, WarningCircleIcon } from '@phosphor-icons/react'
 import { type Section, sections } from '@/pages/docs/list'
 import { authScreens } from '@/pages/auth/list'
 import { landingPages } from '@/pages/landing/list'
@@ -18,7 +18,14 @@ export const nav: NavGroup[] = [
   {
     items: [
       { label: 'Dashboards', icon: SquaresFourIcon, children: [{ label: 'Production', to: '/' }, { label: 'Sales', to: '/sales' }, { label: 'Finance', to: '/finance' }] },
+    ],
+  },
+  {
+    label: 'Shop',
+    items: [
       { label: 'Orders', icon: ReceiptIcon, to: '/orders' },
+      { label: 'Invoices', icon: InvoiceIcon, to: '/invoices' },
+      { label: 'Products', icon: PackageIcon, to: '/products' },
       { label: 'Customers', icon: UsersThreeIcon, to: '/customers' },
     ],
   },

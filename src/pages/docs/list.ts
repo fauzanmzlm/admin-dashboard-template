@@ -46,3 +46,20 @@ export const forms: Entry[] = [
   { slug: 'date-picker', name: 'Date picker', intro: 'Type a date or pick it from a calendar, one day or a range.' },
   { slug: 'file-upload', name: 'File upload', intro: 'Drop files or choose them, and see each one arrive.' },
 ]
+
+export const tables: Entry[] = [
+  { slug: 'basic', name: 'Basic tables', intro: 'Rows and columns with clear spacing, totals and states.' },
+  { slug: 'data-table', name: 'Data table', intro: 'Search, sort, filter, select and export, from one list of columns.' },
+  { slug: 'columns', name: 'Column tools', intro: 'Let people resize columns, pin them to a side, or hide them.' },
+  { slug: 'editable', name: 'Editable cells', intro: 'Change values in place, with the keyboard moving between them.' },
+  { slug: 'grouped', name: 'Grouped rows', intro: 'Gather rows under a total, or open one to see its details.' },
+  { slug: 'large', name: '100,000 rows', intro: 'Scroll and search a very long list without a wait.' },
+]
+
+/** Every part of the menu that uses the shared page layout. The key is its folder, and `path` its address. */
+export const sections = {
+  base: { name: 'Base UI', path: 'ui', entries: base },
+  forms: { name: 'Forms', path: 'forms', entries: forms },
+  tables: { name: 'Tables', path: 'tables', entries: tables },
+}
+export type Section = keyof typeof sections

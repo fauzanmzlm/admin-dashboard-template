@@ -1,6 +1,6 @@
 import { readdirSync, readFileSync } from 'node:fs'
 import { expect, test } from 'vitest'
-import { base, forms } from '../src/pages/docs/list'
+import { sections } from '../src/pages/docs/list'
 import { snippet } from '../src/pages/docs/snippet'
 import { pageList } from '../src/ui/bits'
 
@@ -34,12 +34,12 @@ test('an example takes only what it uses', () => {
 })
 
 test('every menu entry has a page, and every page is in the menu', () => {
-  for (const [section, entries] of [['base', base], ['forms', forms]] as const)
-    expect(readdirSync(`src/pages/docs/${section}`).sort()).toEqual(entries.map((e) => `${e.slug}.tsx`).sort())
+  for (const [section, entries] of Object.entries(sections))
+    expect(readdirSync(`src/pages/docs/${section}`).sort()).toEqual(entries.entries.map((e) => `${e.slug}.tsx`).sort())
 })
 
 test('every example shown exists and stands alone without the page types', () => {
-  for (const section of ['base', 'forms'])
+  for (const section of Object.keys(sections))
     for (const file of readdirSync(`src/pages/docs/${section}`)) {
       const text = readFileSync(`src/pages/docs/${section}/${file}`, 'utf8')
       for (const [, name] of text.matchAll(/show: '(\w+)'/g)) {

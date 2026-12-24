@@ -1,12 +1,13 @@
 import type { ComponentType } from 'react'
 import type { RouteObject } from 'react-router'
+import { type Section, sections } from './pages/docs/list'
 import { NotFound } from './pages/not-found'
 import { Shell } from './shell/shell'
 
 /** Each page downloads when someone first opens it. */
 const page = (load: () => Promise<ComponentType>) => ({ lazy: async () => ({ Component: await load() }) })
 
-async function docs(section: 'base' | 'forms') {
+async function docs(section: Section) {
   const [{ DocsPage }, { loader }] = await Promise.all([import('./pages/docs/page'), import('./pages/docs/load')])
   return { Component: DocsPage, loader: loader(section) }
 }
@@ -18,7 +19,7 @@ export const routes: RouteObject[] = [
     children: [
       { path: '/', ...page(async () => (await import('./pages/production/production')).Production) },
       { path: '/orders', ...page(async () => (await import('./pages/orders')).Orders) },
-      { path: '/ui/:slug', lazy: () => docs('base') },
+      ...(Object.keys(sections) as Section[]).map((s) => ({ path: `/${sections[s].path}/:slug`, lazy: () => docs(s) })),
       {
         path: '/widgets/:slug',
         lazy: async () => {
@@ -26,7 +27,6 @@ export const routes: RouteObject[] = [
           return { Component: WidgetsPage, loader }
         },
       },
-      { path: '/forms/:slug', lazy: () => docs('forms') },
       { path: '/levels/:level', ...page(async () => (await import('./pages/level')).LevelPage) },
     ],
   },

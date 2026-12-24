@@ -1,9 +1,9 @@
 import AxeBuilder from '@axe-core/playwright'
 import { expect, type Page, test } from '@playwright/test'
-import { base, forms } from '../src/pages/docs/list'
+import { sections } from '../src/pages/docs/list'
 import { widgetPages } from '../src/pages/widgets/list'
 
-const pages = ['/', '/orders', '/sign-in', '/sign-in/centred', '/levels/fourth', '/nowhere', ...base.map((c) => `/ui/${c.slug}`), ...forms.map((c) => `/forms/${c.slug}`), ...widgetPages.map((c) => `/widgets/${c.slug}`)]
+const pages = ['/', '/orders', '/sign-in', '/sign-in/centred', '/levels/fourth', '/nowhere', ...Object.values(sections).flatMap((s) => s.entries.map((c) => `/${s.path}/${c.slug}`)), ...widgetPages.map((c) => `/widgets/${c.slug}`)]
 const open = async (page: Page, path: string, settings = {}) => {
   await page.addInitScript((s) => {
     if (!localStorage.getItem('azulo-settings')) localStorage.setItem('azulo-settings', s)

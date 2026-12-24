@@ -28,9 +28,9 @@ export function pageList(page: number, pages: number): (number | null)[] {
   return list.flatMap((n, i) => (i && n - (list[i - 1] ?? 0) > 1 ? [null, n] : [n]))
 }
 
-export function Pagination({ page, pages, onChange }: { page: number; pages: number; onChange: (page: number) => void }) {
+export function Pagination({ page, pages, onChange, label = 'Pages' }: { page: number; pages: number; onChange: (page: number) => void; label?: string }) {
   return (
-    <nav aria-label="Pages" className="flex flex-wrap items-center gap-1">
+    <nav aria-label={label} className="flex flex-wrap items-center gap-1">
       <Button look="quiet" icon aria-label="Previous page" disabled={page === 1} onClick={() => onChange(page - 1)}><CaretLeftIcon className="rtl:-scale-x-100" /></Button>
       {pageList(page, pages).map((n, i) =>
         n === null ? (

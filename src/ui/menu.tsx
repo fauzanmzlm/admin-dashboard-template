@@ -93,9 +93,9 @@ export function Menu({ trigger, entries, side = 'bottom', align = 'start' }: Pro
 }
 
 /** The same entries on right click, or a long press on touch screens. Offer them another way too. */
-export function RightClickMenu({ entries, children, className }: { entries: MenuEntry[]; children: ReactNode; className?: string }) {
+export function RightClickMenu({ entries, children, className, onOpen }: { entries: MenuEntry[]; children: ReactNode; className?: string; onOpen?: () => void }) {
   return (
-    <ContextMenu.Root>
+    <ContextMenu.Root onOpenChange={(open) => open && onOpen?.()}>
       <ContextMenu.Trigger className={className}>{children}</ContextMenu.Trigger>
       <ContextMenu.Portal>
         <ContextMenu.Positioner className="z-50 outline-none">

@@ -26,6 +26,7 @@ export const routes: RouteObject[] = [
       { path: '/customers/:id', ...page(async () => (await import('./pages/customers/customer')).CustomerPage) },
       { path: '/chat/:id?', ...page(async () => (await import('./pages/chat/chat')).ChatPage) },
       { path: '/mail/:folder?/:id?', ...page(async () => (await import('./pages/mail/mail')).MailPage) },
+      { path: '/files/:view?/:id?', ...page(async () => (await import('./pages/files/files')).FilesPage) },
       { path: '/orders', ...page(async () => (await import('./pages/orders')).Orders) },
       ...(Object.keys(sections) as Section[]).map((s) => ({ path: `/${sections[s].path}/:slug`, lazy: () => docs(s) })),
       {

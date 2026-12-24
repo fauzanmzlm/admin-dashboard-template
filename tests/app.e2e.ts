@@ -6,7 +6,7 @@ import { sections } from '../src/pages/docs/list'
 import { settingsPages } from '../src/pages/settings/list'
 import { widgetPages } from '../src/pages/widgets/list'
 
-const pages = ['/', '/sales', '/finance', '/orders', '/customers', '/customers/hotel-brisa', '/chat', '/chat/joost', '/mail', '/mail/inbox/terrace', ...authScreens.flatMap((s) => [`/${s.slug}`, `/${s.slug}/centred`]), ...landingPages.map((p) => `/landing/${p.slug}`), '/levels/fourth', '/nowhere', '/icons', '/profile', '/profile/marta', ...settingsPages.map((s) => `/settings/${s.slug}`), '/activity', '/invoice', '/pricing', '/help', '/onboarding', '/blank', '/coming-soon', '/maintenance', '/403', '/500', ...Object.values(sections).flatMap((s) => s.entries.map((c) => `/${s.path}/${c.slug}`)), ...widgetPages.map((c) => `/widgets/${c.slug}`)]
+const pages = ['/', '/sales', '/finance', '/orders', '/customers', '/customers/hotel-brisa', '/chat', '/chat/joost', '/mail', '/mail/inbox/terrace', '/files', '/files/folder/tile-alfama', '/files/recent', '/files/bin', '/files/folder/kilns?open=file50', ...authScreens.flatMap((s) => [`/${s.slug}`, `/${s.slug}/centred`]), ...landingPages.map((p) => `/landing/${p.slug}`), '/levels/fourth', '/nowhere', '/icons', '/profile', '/profile/marta', ...settingsPages.map((s) => `/settings/${s.slug}`), '/activity', '/invoice', '/pricing', '/help', '/onboarding', '/blank', '/coming-soon', '/maintenance', '/403', '/500', ...Object.values(sections).flatMap((s) => s.entries.map((c) => `/${s.path}/${c.slug}`)), ...widgetPages.map((c) => `/widgets/${c.slug}`)]
 const open = async (page: Page, path: string, settings = {}) => {
   await page.addInitScript((s) => {
     if (!localStorage.getItem('azulo-settings')) localStorage.setItem('azulo-settings', s)
@@ -420,7 +420,9 @@ test('a form lists its problems and takes you to each', async ({ page }) => {
   await page.keyboard.press('Space')
   await expect(box.getByRole('radio', { name: 'Indoors' })).toBeChecked()
   await list.getByRole('button', { name: 'Enter your name' }).click()
+  await expect(box.getByRole('textbox', { name: 'Name', exact: true })).toBeFocused()
   await page.keyboard.type('Ana Reis')
+  await expect(box.getByRole('textbox', { name: 'Name', exact: true })).toHaveValue('Ana Reis')
   await box.getByRole('textbox', { name: 'Email' }).fill('ana@reis.example')
   await box.getByRole('textbox', { name: 'Size of the room' }).fill('24')
   await box.getByRole('checkbox').click()

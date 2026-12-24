@@ -3,6 +3,7 @@ import { useState } from 'react'
 import { Button, ButtonGroup } from '@/ui/button'
 import { Menu } from '@/ui/menu'
 import { toast } from '@/ui/toast'
+import { press } from '../keys'
 import { flag, type Page, pick, props, text } from '../types'
 
 export const page: Page = {
@@ -19,6 +20,18 @@ export const page: Page = {
     { show: 'Group', title: 'Group' },
     { show: 'Split', title: 'Split button', note: 'The usual action, with the others one press away.' },
   ],
+  states: [
+    { name: 'Normal', show: <Button>Save changes</Button> },
+    { name: 'Pointed at', like: 'pointed', show: <Button>Save changes</Button> },
+    { name: 'Focused', like: 'focused', show: <Button>Save changes</Button> },
+    { name: 'Busy', show: <Button busy>Save changes</Button> },
+    { name: 'Disabled', show: <Button disabled>Save changes</Button> },
+    { name: 'Secondary', show: <Button look="secondary">Print</Button> },
+    { name: 'Secondary, pointed at', like: 'pointed', show: <Button look="secondary">Print</Button> },
+    { name: 'Quiet, pointed at', like: 'pointed', show: <Button look="quiet">Cancel</Button> },
+    { name: 'Danger, pointed at', like: 'pointed', show: <Button look="danger">Remove</Button> },
+  ],
+  keys: press,
   options: [
     ['look', 'primary, secondary, quiet or danger.', 'primary'],
     ['size', 'small, medium or large.', 'medium'],

@@ -5,6 +5,7 @@ import { Button } from '@/ui/button'
 import { Checkbox } from '@/ui/checkbox'
 import { Offcanvas, OffcanvasClose } from '@/ui/offcanvas'
 import { toast } from '@/ui/toast'
+import { layer } from '../keys'
 import { flag, type Page, pick, props } from '../types'
 
 export const page: Page = {
@@ -19,6 +20,7 @@ export const page: Page = {
     { show: 'Filters', title: 'Filters', note: 'The page behind stays usable, so people can see the result as they choose.' },
     { show: 'Sheet', title: 'Bottom sheet', note: 'Easy to reach with a thumb on phones.' },
   ],
+  keys: layer,
   options: [
     ['title', 'What the panel shows.'],
     ['side', 'end, start, top or bottom. End and start swap in right-to-left.', 'end'],

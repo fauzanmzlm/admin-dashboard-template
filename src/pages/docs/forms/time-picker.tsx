@@ -1,6 +1,7 @@
 import { useState } from 'react'
 import { today } from '@/demo/data'
 import { longDate, weekday } from '@/lib/dates'
+import { RadioPick } from '@/ui/radio'
 import { DateTimeField, type Moment, TimeField } from '@/ui/time-field'
 import { flag, type Page, pick, text } from '../types'
 
@@ -19,7 +20,15 @@ export const page: Page = {
   examples: [
     { show: 'Hours', title: 'From and to', note: 'The second list starts after the first time.' },
     { show: 'Together', title: 'A day and a time', note: 'The workshop is closed at weekends, and open from 08:00 to 17:00.' },
+    { show: 'Free', title: 'Only a few are free', note: 'Then a radio group is better, because people see every choice.' },
   ],
+  states: [
+    { name: 'Normal', show: <TimeField label="Collection time" value="09:30" onChange={() => {}} /> },
+    { name: 'Focused', like: 'focused', show: <TimeField label="Collection time" value="09:30" onChange={() => {}} /> },
+    { name: 'Error', show: <TimeField error="We open at 08:00" label="Collection time" value="07:00" onChange={() => {}} /> },
+    { name: 'Disabled', show: <TimeField disabled label="Collection time" value="09:30" onChange={() => {}} /> },
+  ],
+  keys: [[['0 to 9'], 'Types a time'], [['↓', '↑'], 'Opens the list and moves through it'], [['Enter'], 'Chooses'], [['Esc'], 'Closes the list']],
   options: [
     ['value, onChange', 'A time such as 09:30. DateTimeField has a day and a time.'],
     ['min, max', 'The first and last time allowed.', 'the whole day'],
@@ -54,4 +63,9 @@ export function Together() {
       <p role="status" className="text-ink-2">{when.day && when.time ? `${longDate(when.day)} at ${when.time}` : 'Choose a day and a time.'}</p>
     </div>
   )
+}
+
+export function Free() {
+  const [time, setTime] = useState('10:00')
+  return <RadioPick label="Delivery on 30 December" look="chips" value={time} onChange={setTime} options={[{ value: '08:00', label: '08:00, full', disabled: true }, { value: '10:00', label: '10:00' }, { value: '12:00', label: '12:00' }, { value: '16:00', label: '16:00' }]} />
 }

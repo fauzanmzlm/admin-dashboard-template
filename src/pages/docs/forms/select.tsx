@@ -1,6 +1,7 @@
 import { useState } from 'react'
 import { Tile, type TileId, tileIds, tiles } from '@/demo/tiles'
 import { Select } from '@/ui/select'
+import { list } from '../keys'
 import { flag, type Page, text } from '../types'
 
 function Kiln({ label, disabled }: { label: string; disabled: boolean }) {
@@ -18,7 +19,17 @@ export const page: Page = {
   examples: [
     { show: 'WithArt', title: 'With pictures' },
     { show: 'SomeOff', title: 'Some not available' },
+    { show: 'Sizes', title: 'Three sizes' },
   ],
+  states: [
+    { name: 'Normal', show: <Select label="Kiln" value="2" onChange={() => {}} options={[{ value: '2', label: 'Kiln 2' }]} /> },
+    { name: 'Pointed at', like: 'pointed', show: <Select label="Kiln" value="2" onChange={() => {}} options={[{ value: '2', label: 'Kiln 2' }]} /> },
+    { name: 'Focused', like: 'focused', show: <Select label="Kiln" value="2" onChange={() => {}} options={[{ value: '2', label: 'Kiln 2' }]} /> },
+    { name: 'Not chosen yet', show: <Select label="Kiln" onChange={() => {}} options={[{ value: '2', label: 'Kiln 2' }]} /> },
+    { name: 'Error', show: <Select label="Kiln" error="Choose a kiln" onChange={() => {}} options={[{ value: '2', label: 'Kiln 2' }]} /> },
+    { name: 'Disabled', show: <Select disabled label="Kiln" value="2" onChange={() => {}} options={[{ value: '2', label: 'Kiln 2' }]} /> },
+  ],
+  keys: list,
   options: [
     ['label', 'Always needed, even when hidden.'],
     ['options', 'Each has a value and label, and can have a picture or be disabled.'],
@@ -42,5 +53,15 @@ export function SomeOff() {
       onChange={setDay}
       options={[{ value: 'mon', label: 'Monday, full', disabled: true }, { value: 'tue', label: 'Tuesday' }, { value: 'wed', label: 'Wednesday' }]}
     />
+  )
+}
+
+export function Sizes() {
+  const [kiln, setKiln] = useState('2')
+  const options = ['1', '2', '3', '4'].map((k) => ({ value: k, label: `Kiln ${k}` }))
+  return (
+    <div className="grid w-full max-w-56 gap-4">
+      {(['small', 'medium', 'large'] as const).map((size) => <Select key={size} size={size} label={{ small: 'Small', medium: 'Medium', large: 'Large' }[size]} value={kiln} onChange={setKiln} options={options} />)}
+    </div>
   )
 }

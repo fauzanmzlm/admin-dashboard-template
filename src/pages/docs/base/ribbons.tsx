@@ -1,6 +1,8 @@
 import { Tile, type TileId, tiles } from '@/demo/tiles'
+import { Button } from '@/ui/button'
 import { Card } from '@/ui/card'
 import { Ribbon } from '@/ui/ribbon'
+import { toast } from '@/ui/toast'
 import { type Page, pick, props, text } from '../types'
 
 export const page: Page = {
@@ -19,6 +21,12 @@ export const page: Page = {
   examples: [
     { show: 'InASet', title: 'One in a set', wide: true },
     { show: 'Places', title: 'Three places', wide: true },
+    { show: 'SoldOut', title: 'Sold out', note: 'The picture fades as well, and the button says what people can still do.' },
+  ],
+  states: [
+    { name: 'Ink', show: <div className="relative h-20 rounded-lg ring-1 ring-line"><Ribbon>New glaze</Ribbon></div> },
+    { name: 'Plain', show: <div className="relative h-20 rounded-lg ring-1 ring-line"><Ribbon look="plain">Last batch</Ribbon></div> },
+    { name: 'Bad', show: <div className="relative h-20 rounded-lg ring-1 ring-line"><Ribbon look="bad">Sold out</Ribbon></div> },
   ],
   options: [
     ['children', 'One or two words. Under 12 letters for the corner.'],
@@ -49,5 +57,16 @@ export function Places() {
       <Card media={<Tile id="alfama" className="block w-full" />}><Ribbon place="corner">New</Ribbon>Corner</Card>
       <Card media={<Tile id="rossio" className="block w-full" />}><Ribbon place="flag">Best seller</Ribbon>Flag</Card>
     </div>
+  )
+}
+
+export function SoldOut() {
+  return (
+    <Card className="w-56" media={<Tile id="plain" className="block w-full opacity-50" />}>
+      <Ribbon look="bad">Sold out</Ribbon>
+      <h3 className="font-[560]">Plain tin</h3>
+      <p className="text-ink-2">Back on 12 January</p>
+      <Button look="secondary" size="small" className="mt-3" onClick={() => toast('We will email you')}>Tell me when it is back</Button>
+    </Card>
   )
 }

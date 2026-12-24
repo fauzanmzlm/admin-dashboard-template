@@ -15,7 +15,12 @@ import type { Page } from '../types'
 
 export const page: Page = {
   when: 'Use it when a long form falls into clear parts, or when an answer changes what comes next. For fewer than about six fields, keep one page.',
-  examples: [{ show: 'NewOrder', title: 'A new order', note: 'Each step is checked before the next. Going back keeps every answer.', wide: true }],
+  examples: [
+    { show: 'NewOrder', title: 'A new order', note: 'Each step is checked before the next. Going back keeps every answer.', wide: true },
+    { show: 'DownThePage', title: 'Down the page', note: 'Finished steps fold up and can be opened again.' },
+    { show: 'OnlySteps', title: 'Only the steps', note: 'To show how far along something is.' },
+  ],
+  keys: [[['Enter'], 'Goes on to the next step'], [['Tab'], 'Moves through the fields, then Back and Continue']],
 }
 
 const start = { customer: '', email: '', tile: 'alfama' as TileId, boxes: 4, way: 'truck', day: undefined as string | undefined }
@@ -132,4 +137,32 @@ export function NewOrder() {
       </div>
     </form>
   )
+}
+
+export function DownThePage() {
+  const [at, setAt] = useState(1)
+  const parts = [
+    { name: 'Measure the room', words: '3.2 by 2.4 m' },
+    { name: 'Choose the tile', words: 'Alfama arc, 13 boxes' },
+    { name: 'Pick a day', words: 'Tuesday 29 December' },
+  ]
+  return (
+    <ol className="w-full max-w-sm divide-y divide-line">
+      {parts.map((p, i) => (
+        <li key={p.name} className="py-3.5">
+          <div className="flex items-center justify-between gap-4">
+            <p aria-current={i === at ? 'step' : undefined} className={i > at ? 'text-ink-3' : 'font-[560]'}>{i + 1}. {p.name}</p>
+            {i < at && <Button look="quiet" size="small" aria-label={`Change: ${p.name}`} onClick={() => setAt(i)}>Change</Button>}
+          </div>
+          {i < at && <p className="text-ink-2">{p.words}</p>}
+          {i === at && <div className="mt-2 grid justify-items-start gap-3"><p>{p.words}</p><Button size="small" onClick={() => setAt(i + 1)}>{i === 2 ? 'Finish' : 'Looks right'}</Button></div>}
+        </li>
+      ))}
+      {at === 3 && <li role="status" className="py-3.5 font-[560]">All set. We will call you the day before.</li>}
+    </ol>
+  )
+}
+
+export function OnlySteps() {
+  return <div className="w-full max-w-lg"><Steps label="Order 48213" steps={['Ordered', 'Fired', 'Packed', 'Delivered']} at={2} /></div>
 }

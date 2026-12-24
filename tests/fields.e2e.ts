@@ -1,0 +1,143 @@
+import { expect, test } from '@playwright/test'
+
+test('phone: a pasted number changes the country', async ({ page }) => {
+  await page.goto('/forms/phone-number')
+  const field = page.getByRole('textbox', { name: /^Phone/ })
+  await field.focus()
+  // Puts it all in at once, as a paste does.
+  await page.keyboard.insertText('+44 20 7946 0958')
+  await expect(page.getByText('Stored as +442079460958')).toBeVisible()
+})
+
+test('repeating rows: the keyboard follows, and a row can come back', async ({ page }) => {
+  await page.goto('/forms/repeating-rows')
+  await page.getByRole('button', { name: /add .*line/i }).click()
+  await expect(page.getByText('€1,065.00')).toBeVisible()
+  await expect.poll(() => page.evaluate(() => document.activeElement?.tagName)).not.toBe('BODY')
+  await page.getByRole('button', { name: /remove line 1/i }).click()
+  await expect(page.getByText('€515.00')).toBeVisible()
+  await page.getByRole('button', { name: 'Undo' }).click()
+  await expect(page.getByText('€1,065.00')).toBeVisible()
+})
+
+test('save as you go: a reload keeps the answers, sending forgets them', async ({ page }) => {
+  await page.goto('/forms/save-as-you-go')
+  await page.getByLabel('What went wrong?').fill('Two tiles were cracked')
+  await expect(page.getByText('Saved on this device', { exact: true })).toBeVisible()
+  await page.reload()
+  await expect(page.getByLabel('What went wrong?')).toHaveValue('Two tiles were cracked')
+  await expect(page.getByText('We kept what you wrote last time')).toBeVisible()
+  await page.getByRole('button', { name: 'Send', exact: true }).click()
+  await page.reload()
+  await expect(page.getByLabel('What went wrong?')).toHaveValue('')
+})
+
+test('mentions: choose a person with the keyboard', async ({ page }) => {
+  await page.goto('/forms/mentions')
+  const box = page.getByLabel('Comment', { exact: true })
+  await box.click()
+  await page.keyboard.press('Control+End')
+  await page.keyboard.type('@mar')
+  await expect(page.getByRole('option').first()).toBeVisible()
+  await page.keyboard.press('Enter')
+  await expect(box).toHaveValue(/@Marta Sá/)
+  await expect(page.getByRole('list', { name: 'Will be told' })).toBeVisible()
+})
+
+test('signature: draw, undo, or type a name', async ({ page }) => {
+  await page.goto('/forms/signature')
+  await page.getByRole('button', { name: 'Finish delivery' }).click()
+  await expect(page.getByText('Sign, or type your name instead')).toBeVisible()
+  const pad = page.locator('main svg.touch-none').first()
+  await pad.scrollIntoViewIfNeeded()
+  const at = (await pad.boundingBox())!
+  await page.mouse.move(at.x + 40, at.y + 60)
+  await page.mouse.down()
+  await page.mouse.move(at.x + 120, at.y + 30, { steps: 5 })
+  await page.mouse.up()
+  await expect(page.getByText('Sign, or type your name instead')).toBeHidden()
+  await page.getByRole('button', { name: /undo/i }).click()
+  await expect(page.getByText('Sign, or type your name instead')).toBeVisible()
+  await page.getByRole('button', { name: 'Type it instead' }).click()
+  await page.keyboard.type('Ade Oduya')
+  await page.getByRole('button', { name: 'Finish delivery' }).click()
+  await expect(page.getByText('Delivery signed for')).toBeVisible()
+})
+
+test('two lists: move what is ticked', async ({ page }) => {
+  await page.goto('/forms/two-lists')
+  const shop = page.getByRole('group', { name: 'In the shop' })
+  await expect(shop.getByText('Tejo leaf')).toBeHidden()
+  await page.getByRole('checkbox', { name: 'Tejo leaf' }).click()
+  await page.getByRole('button', { name: 'Move to In the shop' }).click()
+  await expect(shop.getByText('Tejo leaf')).toBeVisible()
+})
+
+test('bar for ticked items: send some, then undo', async ({ page }) => {
+  await page.goto('/ui/tick-bar')
+  const boxes = page.getByRole('main').getByRole('checkbox')
+  await boxes.nth(0).click()
+  await boxes.nth(1).click()
+  await page.getByRole('button', { name: 'Archive' }).click()
+  await expect(boxes).toHaveCount(4)
+  await page.getByRole('button', { name: 'Undo' }).click()
+  await expect(boxes).toHaveCount(6)
+})
+
+test('checkout: every problem shows at once, then it pays', async ({ page }) => {
+  await page.goto('/forms/checkout')
+  await page.getByRole('button', { name: /^Pay/ }).click()
+  await expect(page.getByLabel('Email', { exact: true })).toBeFocused()
+  await expect(page.getByText('Enter the card number')).toBeVisible()
+  await page.keyboard.type('ade@oduya.example')
+  await page.getByText('Collect from Porto, free').click()
+  await page.getByLabel('Card number').fill('4242424242424242')
+  await page.getByLabel('Name on card').fill('Ade Oduya')
+  await page.getByLabel('Runs out').fill('0830')
+  await page.getByLabel('Security code').fill('123')
+  await page.getByRole('button', { name: 'Pay €885.00' }).click()
+  await expect(page.getByText('Paid €885.00')).toBeVisible()
+})
+
+test('booking: more people than places clears the time', async ({ page }) => {
+  await page.goto('/forms/booking')
+  await page.getByRole('radio', { disabled: false }).first().click()
+  await expect(page.getByRole('button', { name: /^Book \d/ })).toBeVisible()
+  await page.getByRole('button', { name: /^Book/ }).click()
+  await expect(page.getByLabel('Name', { exact: true })).toBeFocused()
+})
+
+test('survey: a low mark asks one more question', async ({ page }) => {
+  await page.goto('/forms/survey')
+  await expect(page.getByText('Question 1 of 3')).toBeVisible()
+  await page.getByRole('radio', { name: '2, Poor' }).click()
+  await expect(page.getByText('Question 1 of 4')).toBeVisible()
+  await page.getByRole('button', { name: 'Next' }).click()
+  await expect(page.getByRole('heading', { name: 'Did any arrive broken?' })).toBeFocused()
+  for (let i = 0; i < 3; i++) await page.getByRole('button', { name: 'Skip' }).click()
+  await expect(page.getByRole('heading', { name: 'Thank you, that helps' })).toBeVisible()
+})
+
+test('contact: an order asks for its number', async ({ page }) => {
+  await page.goto('/forms/contact')
+  await page.getByRole('button', { name: 'Send message' }).click()
+  await expect(page.getByText('Choose what it is about')).toBeVisible()
+  await page.getByRole('combobox', { name: 'What is it about?' }).click()
+  await page.getByRole('option', { name: 'An order' }).click()
+  await expect(page.getByLabel(/Order number/)).toBeVisible()
+  await page.getByLabel('Your email').fill('ade@oduya.example')
+  await page.getByLabel('Message').fill('Where is it?')
+  await page.getByRole('button', { name: 'Send message' }).click()
+  await expect(page.getByText('We got your message')).toBeVisible()
+})
+
+test('states show the real pointed-at and focused looks, and cannot be used', async ({ page }) => {
+  await page.goto('/ui/buttons')
+  const light = page.getByRole('region', { name: 'States' }).locator('[data-theme=light]')
+  const look = (name: string) => light.locator('figure', { has: page.getByText(name, { exact: true }) }).locator('button').evaluate((b) => ({ bg: getComputedStyle(b).backgroundColor, line: getComputedStyle(b).outlineStyle }))
+  const normal = await look('Normal')
+  expect((await look('Pointed at')).bg).not.toBe(normal.bg)
+  expect((await look('Focused')).line).not.toBe('none')
+  expect(normal.line).toBe('none')
+  await expect(light.locator('[inert]')).toHaveCount(9)
+})

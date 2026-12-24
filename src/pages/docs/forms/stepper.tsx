@@ -19,7 +19,16 @@ export const page: Page = {
   examples: [
     { show: 'Heat', title: 'Bigger steps and a unit', note: 'It stops at the lowest and highest heat the kiln can take.' },
     { show: 'InOrder', title: 'In an order line' },
+    { show: 'Stock', title: 'With what is left', note: 'The hint says why it stops.' },
   ],
+  states: [
+    { name: 'Normal', show: <Stepper label="Boxes" value={2} onChange={() => {}} /> },
+    { name: 'Pointed at', like: 'pointed', show: <Stepper label="Boxes" value={2} onChange={() => {}} /> },
+    { name: 'At the lowest', show: <Stepper label="Boxes" value={1} onChange={() => {}} /> },
+    { name: 'Error', show: <Stepper label="Boxes" value={9} error="Only 6 are left" onChange={() => {}} /> },
+    { name: 'Disabled', show: <Stepper label="Boxes" disabled value={2} onChange={() => {}} /> },
+  ],
+  keys: [[['↑', '↓'], 'One step up or down'], [['Shift'], 'Hold it for bigger steps'], [['Home', 'End'], 'The lowest or the highest']],
   options: [
     ['label', 'Always needed, even when hidden.'],
     ['min, max', 'The lowest and highest number.', '1 and 99'],
@@ -47,4 +56,9 @@ export function InOrder() {
       <output className="w-20 text-end font-[560]">{price(boxes * 25 * 5.5)}</output>
     </div>
   )
+}
+
+export function Stock() {
+  const [boxes, setBoxes] = useState(5)
+  return <Stepper label="Boxes of Tejo leaf" max={6} hint={boxes === 6 ? 'That is all we have until 12 January' : '6 in stock'} value={boxes} onChange={setBoxes} />
 }

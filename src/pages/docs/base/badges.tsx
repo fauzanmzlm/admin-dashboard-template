@@ -19,6 +19,12 @@ export const page: Page = {
     { show: 'Removable', title: 'Removable', note: 'For filters and tags.' },
     { show: 'Counts', title: 'Counts' },
   ],
+  states: [
+    { name: 'Normal', show: <Badge>Draft</Badge> },
+    { name: 'Good', show: <Badge tone="good">Paid</Badge> },
+    { name: 'Warning', show: <Badge tone="warn">Late</Badge> },
+    { name: 'Bad', show: <Badge tone="bad">Failed</Badge> },
+  ],
   options: [
     ['tone', 'plain, good, warn or bad.', 'plain'],
     ['dot', 'A coloured dot before the text.'],

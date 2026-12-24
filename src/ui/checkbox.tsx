@@ -8,7 +8,7 @@ type Props = Omit<ComponentProps<typeof Base.Root>, 'className' | 'children'> & 
 export function Checkbox({ children, ...rest }: Props) {
   const box = (
     <Base.Root
-      className="grid size-[1.125rem] shrink-0 place-items-center rounded-[5px] bg-panel text-on-act ring-1 ring-inset ring-edge transition-colors data-checked:bg-act data-checked:ring-act data-indeterminate:bg-act data-indeterminate:ring-act data-disabled:opacity-45"
+      className="grid size-[1.125rem] shrink-0 place-items-center rounded-[5px] bg-panel text-on-act ring-1 ring-inset ring-edge transition-colors aria-invalid:ring-bad data-checked:bg-act data-checked:ring-act data-indeterminate:bg-act data-indeterminate:ring-act data-disabled:opacity-45"
       {...rest}
     >
       <Base.Indicator>

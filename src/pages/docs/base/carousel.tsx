@@ -10,6 +10,7 @@ export const page: Page = {
     { show: 'WithThumbs', title: 'With thumbnails', wide: true },
     { show: 'SeveralInView', title: 'Several in view', note: 'On phones the next slide peeks in, so people know there is more.', wide: true },
   ],
+  keys: [[['←', '→'], 'The slide before or after'], [['Tab'], 'Moves to the buttons and pictures']],
   options: [
     ['label', 'What the slides show, for screen readers.'],
     ['children', 'One element for each slide.'],

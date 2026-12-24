@@ -1,9 +1,9 @@
 import { NumberField } from '@base-ui/react/number-field'
 import { MinusIcon, PlusIcon } from '@phosphor-icons/react'
 import { cx } from '@/lib/cx'
-import { FieldFrame, fieldBox } from './field'
+import { FieldFrame, fieldBox, type FieldLook } from './field'
 
-type Props = {
+type Props = FieldLook & {
   label: string
   value: number
   onChange: (value: number) => void
@@ -21,13 +21,13 @@ type Props = {
 }
 
 /** A number with buttons to change it. People can also type, or use the arrow keys. */
-export function Stepper({ label, value, onChange, min = 1, max = 99, step = 1, unit, hint, error, disabled, hideLabel, className }: Props) {
+export function Stepper({ label, value, onChange, min = 1, max = 99, step = 1, unit, ...frame }: Props) {
   const button = 'grid w-9 shrink-0 place-items-center rounded-md hover:bg-fill data-disabled:opacity-45'
   const by = step === 1 ? 'One' : step
   return (
-    <FieldFrame {...{ label, hint, error, disabled, hideLabel, className }}>
-      <NumberField.Root value={value} onValueChange={(v) => onChange(v ?? min)} min={min} max={max} step={step} disabled={disabled} className="w-fit">
-        <NumberField.Group className={cx('inline-flex h-10 items-stretch p-0.5', fieldBox(error, disabled))}>
+    <FieldFrame label={label} {...frame}>
+      <NumberField.Root value={value} onValueChange={(v) => onChange(v ?? min)} min={min} max={max} step={step} disabled={frame.disabled} className="w-fit">
+        <NumberField.Group className={cx('inline-flex h-(--field) items-stretch p-0.5', fieldBox(frame.error, frame.disabled, frame.good ? 'good' : undefined))}>
           <NumberField.Decrement aria-label={`${by} less, ${label}`} className={button}><MinusIcon aria-hidden /></NumberField.Decrement>
           <span className="flex items-center justify-center gap-1">
             <NumberField.Input className={cx('h-full bg-transparent font-[560] outline-none', unit ? 'text-end' : 'text-center')} style={{ width: `calc(${Math.max(3, String(max).length + 1)}ch + 0.5rem)` }} />

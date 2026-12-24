@@ -9,12 +9,19 @@ export type Values = Record<string, string | boolean>
 /** The live example at the top of a page. */
 export type Bench = { controls: Control[]; show: (v: Values) => ReactNode; code: (v: Values) => string }
 
+/** One way a control can look. `like` holds it as if someone were pointing at it or had tabbed to it. */
+export type State = { name: string; show: ReactNode; like?: 'pointed' | 'focused' }
+
 export type Page = {
   /** When to use it, and when to pick something else. */
   when: string
   bench?: Bench
   /** Name, what it does, and what happens when it is left out. */
   options?: [name: string, does: string, otherwise?: string][]
+  /** Shown side by side, in light and dark. */
+  states?: State[]
+  /** The keys, and what they do. */
+  keys?: [keys: string[], does: string][]
   /** Which functions in the file to show, in order. `wide` drops the centring. */
   examples: { show: string; title: string; note?: string; wide?: boolean }[]
 }

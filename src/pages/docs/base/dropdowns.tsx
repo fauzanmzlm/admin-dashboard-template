@@ -28,6 +28,13 @@ export const page: Page = {
     { show: 'Account', title: 'Account' },
     { show: 'RightClick', title: 'Right click', note: 'Or press and hold on a touch screen. Always offer the same actions another way.' },
   ],
+  states: [
+    { name: 'Closed', show: <Button look="secondary">Actions<CaretDownIcon aria-hidden /></Button> },
+    { name: 'Pointed at', like: 'pointed', show: <Button look="secondary">Actions<CaretDownIcon aria-hidden /></Button> },
+    { name: 'Focused', like: 'focused', show: <Button look="secondary">Actions<CaretDownIcon aria-hidden /></Button> },
+    { name: 'Disabled', show: <Button disabled look="secondary">Actions<CaretDownIcon aria-hidden /></Button> },
+  ],
+  keys: [[['Enter', '↓'], 'Opens it'], [['↓', '↑'], 'Moves through the actions'], [['→', '←'], 'Opens or closes a menu inside it'], [['A to Z'], 'Jumps to a match'], [['Esc'], 'Closes it and goes back to the button']],
   options: [
     ['trigger', 'The button that opens it.'],
     ['entries', 'Actions, links, ticks, headings, lines or nested menus.'],

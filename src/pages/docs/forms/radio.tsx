@@ -1,6 +1,7 @@
 import { StorefrontIcon, TruckIcon } from '@phosphor-icons/react'
 import { useState } from 'react'
 import { RadioPick } from '@/ui/radio'
+import { oneOf } from '../keys'
 import { type Page, pick, text } from '../types'
 
 type Look = 'dots' | 'rows' | 'chips'
@@ -27,6 +28,14 @@ export const page: Page = {
     { show: 'Chips', title: 'Chips', note: 'For short answers. One that has run out stays in view.' },
     { show: 'Swatches', title: 'Colour swatches', note: 'The name of the colour shows beside the label, so nobody has to guess.' },
   ],
+  states: [
+    { name: 'Normal', show: <RadioPick look="dots" label="Finish" value="gloss" onChange={() => {}} options={finishes} /> },
+    { name: 'Pointed at', like: 'pointed', show: <RadioPick look="dots" label="Finish" value="gloss" onChange={() => {}} options={finishes} /> },
+    { name: 'Focused', like: 'focused', show: <RadioPick look="dots" label="Finish" value="gloss" onChange={() => {}} options={finishes} /> },
+    { name: 'Error', show: <RadioPick look="dots" label="Finish" error="Choose one" onChange={() => {}} options={finishes} /> },
+    { name: 'One not available', show: <RadioPick look="chips" label="Size" value="14" onChange={() => {}} options={[{ value: '14', label: '14 cm' }, { value: '30', label: '30 cm', disabled: true }]} /> },
+  ],
+  keys: oneOf,
   options: [
     ['label', 'Always needed, even when hidden.'],
     ['look', 'dots, rows, chips or swatches.', 'rows'],

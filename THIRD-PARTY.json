@@ -438,6 +438,12 @@
   "url": "https://www.npmjs.com/package/internmap"
  },
  {
+  "name": "libphonenumber-js",
+  "version": "1.13.19",
+  "licence": "MIT",
+  "url": "https://www.npmjs.com/package/libphonenumber-js"
+ },
+ {
   "name": "linkifyjs",
   "version": "4.4.0",
   "licence": "MIT",

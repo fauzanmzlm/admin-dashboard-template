@@ -39,3 +39,21 @@ export function contrast(a: string, b: string) {
   const [x, y] = [brightness(a), brightness(b)]
   return (Math.max(x, y) + 0.05) / (Math.min(x, y) + 0.05)
 }
+
+/** Hue (0 to 360), strength and brightness (0 to 1), as the square in a colour picker uses them. */
+export type Hsv = [hue: number, strength: number, brightness: number]
+export function toHsv(hex: string): Hsv {
+  const [r = 0, g = 0, b = 0] = [1, 3, 5].map((i) => Number.parseInt(hex.slice(i, i + 2), 16) / 255)
+  const [top, low] = [Math.max(r, g, b), Math.min(r, g, b)]
+  const gap = top - low
+  const hue = !gap ? 0 : top === r ? ((g - b) / gap + 6) % 6 : top === g ? (b - r) / gap + 2 : (r - g) / gap + 4
+  return [hue * 60, top ? gap / top : 0, top]
+}
+export function hsvToHex([hue, strength, brightness]: Hsv) {
+  const part = (n: number) => {
+    const k = (n + hue / 60) % 6
+    const v = brightness * (1 - strength * Math.max(0, Math.min(k, 4 - k, 1)))
+    return Math.round(v * 255).toString(16).padStart(2, '0')
+  }
+  return `#${part(5)}${part(3)}${part(1)}`
+}

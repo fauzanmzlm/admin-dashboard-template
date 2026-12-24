@@ -73,7 +73,7 @@ function Entries({ entries }: { entries: MenuEntry[] }) {
 type Props = {
   trigger: ReactElement
   entries: MenuEntry[]
-  side?: 'bottom' | 'inline-end'
+  side?: 'top' | 'bottom' | 'inline-end'
   align?: 'start' | 'end'
 }
 

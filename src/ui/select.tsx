@@ -2,31 +2,36 @@ import { Select as Base } from '@base-ui/react/select'
 import { CaretUpDownIcon, CheckIcon } from '@phosphor-icons/react'
 import type { ReactNode } from 'react'
 import { cx } from '@/lib/cx'
+import { FieldFrame, fieldBox, type FieldLook } from './field'
 
 export type Option<T extends string> = { value: T; label: string; art?: ReactNode; disabled?: boolean }
 
-type Props<T extends string> = {
+type Props<T extends string> = FieldLook & {
   label: string
   options: Option<T>[]
-  value: T
+  /** Leave it out until someone chooses. */
+  value?: T
   onChange: (value: T) => void
+  /** Shown until someone chooses. */
+  placeholder?: string
+  hint?: string
+  error?: string
   hideLabel?: boolean
   disabled?: boolean
   className?: string
 }
 
-export function Select<T extends string>({ label, options, value, onChange, hideLabel, disabled, className }: Props<T>) {
+export function Select<T extends string>({ label, options, value, onChange, placeholder = 'Choose one', ...frame }: Props<T>) {
   const chosen = options.find((o) => o.value === value)
   return (
-    <Base.Root items={options} value={value} onValueChange={(next) => next !== null && onChange(next as T)} disabled={disabled}>
-      <div className={cx('grid grid-cols-[minmax(0,1fr)] gap-1.5', className)}>
-        <Base.Label className={hideLabel ? 'sr-only' : 'font-[560]'}>{label}</Base.Label>
-        <Base.Trigger className="flex h-10 min-w-0 items-center gap-2 rounded-lg bg-panel px-3 text-start ring-1 ring-inset ring-edge/70 hover:bg-fill data-disabled:opacity-45">
+    <Base.Root items={options} value={value ?? null} onValueChange={(next) => next !== null && onChange(next as T)} disabled={frame.disabled}>
+      <FieldFrame label={label} {...frame} labelled={(look) => <Base.Label className={look}>{label}</Base.Label>}>
+        <Base.Trigger className={cx('flex h-(--field) min-w-0 items-center gap-2 px-3 text-start hover:bg-fill', fieldBox(frame.error, frame.disabled, frame.good ? 'good' : undefined))}>
           {chosen?.art}
-          <Base.Value className="flex-1 truncate" />
+          <Base.Value placeholder={placeholder} className="flex-1 truncate data-placeholder:text-ink-3" />
           <CaretUpDownIcon className="text-ink-3" aria-hidden />
         </Base.Trigger>
-      </div>
+      </FieldFrame>
       <Base.Portal>
         <Base.Positioner sideOffset={6} alignItemWithTrigger={false} className="z-50 outline-none">
           <Base.Popup className="pop-motion max-h-(--available-height) min-w-(--anchor-width) overflow-y-auto rounded-xl bg-pop p-1 shadow-pop outline-none">

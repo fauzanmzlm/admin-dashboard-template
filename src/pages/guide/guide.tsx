@@ -95,7 +95,7 @@ function MakeItYours() {
       <Part title="Colours, font, corners and spacing">
         <p>Try them in the <TextLink to="/theme">theme maker</TextLink>, then replace everything in <File>src/theme.ts</File> with what it gives you. This is the theme you have on now.</p>
         <CodeBlock name="src/theme.ts" code={asFile(look).trim()} />
-        <p>To change a single colour, such as the red for problems, edit its name at the top of <File>src/styles.css</File>. Each has a value for light and one for dark. <TextLink to="/components/colors">Colors</TextLink> shows them all.</p>
+        <p>To change a single colour, such as the red for problems, edit its name at the top of <File>src/styles.css</File>. Each has a value for light and one for dark. <TextLink to="/ui/colors">Colors</TextLink> shows them all.</p>
       </Part>
       <Part title="Menu">
         <p>The whole menu is one list in <File>src/shell/nav.ts</File>. Give a group a label to name it, and nest children as deep as you need. Search finds every page in the list by itself.</p>
@@ -221,7 +221,7 @@ const GoLive = () => (
     <Part title="Before you open the doors">
       <ul className="grid max-w-prose list-disc gap-2 ps-5 text-ink-2">
         <li>Change the title, icon and description in <File>index.html</File>.</li>
-        <li>Swap the two demo card forms in <File>src/widgets</File> for your payment provider's own fields. Card numbers should never reach your server.</li>
+        <li>Swap the demo card forms, two in <File>src/widgets</File> and one in the checkout under Forms, for your payment provider's own fields. Card numbers should never reach your server.</li>
         <li>Check every form again on your server. The checks here only help people type.</li>
         <li>Remove the preview choices for loading, empty and error from <File>src/shell/settings-dialog.tsx</File>.</li>
         <li>Take the pages you don't use out of the menu and out of <File>src/routes.tsx</File>.</li>

@@ -7,6 +7,8 @@
 :root {
   --font: 'Mona Sans Variable', ui-sans-serif, system-ui, sans-serif;
   --round: 1;
+  /* The height of every field. Set it on a form to make all of its fields smaller or larger. */
+  --field: 2.5rem;
 }
 
 :root,

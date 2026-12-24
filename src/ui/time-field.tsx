@@ -4,7 +4,7 @@ import { cx } from '@/lib/cx'
 import { readTime } from '@/lib/dates'
 import { Button } from './button'
 import { DateField } from './date-field'
-import { TextField } from './field'
+import { type FieldLook, TextField } from './field'
 import { PopBox } from './popover'
 
 const minutes = (time: string) => Number(time.slice(0, 2)) * 60 + Number(time.slice(3))
@@ -18,7 +18,7 @@ type Limits = {
   step?: number
 }
 
-type Props = Limits & {
+type Props = Limits & FieldLook & {
   label: string
   /** A time such as 09:30. */
   value?: string
@@ -30,7 +30,7 @@ type Props = Limits & {
 }
 
 /** Type a time or pick one. It reads 9, 930, 9.30 pm and 21:30. */
-export function TimeField({ label, value, onChange, hint, error, disabled, className, min = '00:00', max = '23:59', step = 30 }: Props) {
+export function TimeField({ label, value, onChange, hint, error, disabled, className, size, mark, good, min = '00:00', max = '23:59', step = 30 }: Props) {
   const [draft, setDraft] = useState<string>()
   const [problem, setProblem] = useState<string>()
   const [open, setOpen] = useState(false)
@@ -48,8 +48,7 @@ export function TimeField({ label, value, onChange, hint, error, disabled, class
       label={label}
       hint={hint}
       error={problem ?? error}
-      disabled={disabled}
-      className={className}
+      {...{ size, mark, good, disabled, className }}
       placeholder="HH:MM"
       autoComplete="off"
       value={draft ?? value ?? ''}

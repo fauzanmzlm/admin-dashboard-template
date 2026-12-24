@@ -3,6 +3,7 @@ import { Button } from '@/ui/button'
 import { Dialog, DialogClose } from '@/ui/dialog'
 import { TextField } from '@/ui/field'
 import { toast } from '@/ui/toast'
+import { layer } from '../keys'
 import { type Page, pick, text } from '../types'
 
 export const page: Page = {
@@ -26,6 +27,7 @@ export const page: Page = {
     { show: 'Long', title: 'Long text', note: 'Only the middle scrolls, so the title and buttons stay in view.' },
     { show: 'Full', title: 'Full screen', note: 'For work that needs the space.' },
   ],
+  keys: layer,
   options: [
     ['title', 'What is being asked.'],
     ['intro', 'One or two sentences under the title.'],

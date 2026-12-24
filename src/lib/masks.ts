@@ -7,10 +7,10 @@ export function phone(typed: string) {
 }
 
 /** "12345.678" becomes "12,345.67". */
-export function amount(typed: string) {
+export function amount(typed: string, places = 2) {
   const [whole = '', ...rest] = typed.replace(/[^\d.]/g, '').split('.')
   const grouped = whole.replace(/^0+(?=\d)/, '').replace(/\B(?=(\d{3})+$)/g, ',')
-  return rest.length ? `${grouped || '0'}.${rest.join('').slice(0, 2)}` : grouped
+  return rest.length && places ? `${grouped || '0'}.${rest.join('').slice(0, places)}` : grouped
 }
 
 /** Capitals in groups of four, as printed on a bank statement. */

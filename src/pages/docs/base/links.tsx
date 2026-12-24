@@ -18,6 +18,12 @@ export const page: Page = {
     { show: 'WholeCard', title: 'Whole card as a link', note: 'One link stretches over the card, so it is read out once.' },
     { show: 'Off', title: 'Not available', note: 'Say why, close by.' },
   ],
+  states: [
+    { name: 'Normal', show: <TextLink to="/orders">See all orders</TextLink> },
+    { name: 'Pointed at', like: 'pointed', show: <TextLink to="/orders">See all orders</TextLink> },
+    { name: 'Focused', like: 'focused', show: <TextLink to="/orders">See all orders</TextLink> },
+  ],
+  keys: [[['Tab'], 'Moves to the next link'], [['Enter'], 'Opens it']],
   options: [
     ['to', 'A page inside the app.', 'the link is shown as not available, unless there is an href'],
     ['href', 'Another website. Opens in a new tab and says so.'],

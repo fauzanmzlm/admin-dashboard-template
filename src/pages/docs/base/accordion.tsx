@@ -27,6 +27,14 @@ export const page: Page = {
     { show: 'Nested', title: 'Nested' },
     { show: 'More', title: 'Show more', note: 'For one piece of detail that has no list around it.' },
   ],
+  states: [
+    { name: 'Closed', show: <Accordion items={[{ title: 'Delivery', body: 'Two to nine days.' }]} /> },
+    { name: 'Pointed at', like: 'pointed', show: <Accordion items={[{ title: 'Delivery', body: 'Two to nine days.' }]} /> },
+    { name: 'Focused', like: 'focused', show: <Accordion items={[{ title: 'Delivery', body: 'Two to nine days.' }]} /> },
+    { name: 'Open', show: <Accordion open={['Delivery']} items={[{ title: 'Delivery', body: 'Two to nine days.' }]} /> },
+    { name: 'Disabled', show: <Accordion items={[{ title: 'Fitting', body: '', disabled: true }]} /> },
+  ],
+  keys: [[['Tab'], 'Moves to the next heading'], [['Enter', 'Space'], 'Opens or closes it']],
   options: [
     ['items', 'Each has a title and a body, and can have an icon or be disabled.'],
     ['many', 'Lets several stay open.', 'opening one closes the last'],

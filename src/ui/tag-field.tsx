@@ -2,9 +2,9 @@ import { Field } from '@base-ui/react/field'
 import { XIcon } from '@phosphor-icons/react'
 import { useRef, useState } from 'react'
 import { cx } from '@/lib/cx'
-import { FieldFrame, fieldBox } from './field'
+import { FieldFrame, fieldBox, type FieldLook } from './field'
 
-type Props = {
+type Props = FieldLook & {
   label: string
   value: string[]
   onChange: (value: string[]) => void
@@ -13,6 +13,7 @@ type Props = {
   max?: number
   placeholder?: string
   hint?: string
+  error?: string
   disabled?: boolean
   hideLabel?: boolean
   className?: string
@@ -52,12 +53,12 @@ export function TagField({ value, onChange, check, max = 20, placeholder, ...fra
   }
 
   return (
-    <FieldFrame {...frame} error={problem}>
-      <div className={cx('flex min-h-10 cursor-text flex-wrap items-center gap-1 p-1', fieldBox(problem, frame.disabled))} onClick={(e) => e.target === e.currentTarget && input.current?.focus()}>
+    <FieldFrame {...frame} error={problem ?? frame.error}>
+      <div className={cx('flex min-h-(--field) cursor-text flex-wrap items-center gap-1 p-1', fieldBox(problem ?? frame.error, frame.disabled, frame.good ? 'good' : undefined))} onClick={(e) => e.target === e.currentTarget && input.current?.focus()}>
         {value.length > 0 && (
           <ul aria-label={`${frame.label}, added`} className="contents">
             {value.map((tag) => (
-              <li key={tag} className="flex h-8 max-w-full items-center rounded-md bg-fill ps-2.5">
+              <li key={tag} className="flex h-[calc(var(--field)-0.5rem)] max-w-full items-center rounded-md bg-fill ps-2.5">
                 <span className="truncate">{tag}</span>
                 <button type="button" disabled={frame.disabled} aria-label={`Remove ${tag}`} onClick={() => remove(tag)} className="grid size-8 place-items-center rounded-md hover:bg-fill-strong"><XIcon size={12} aria-hidden /></button>
               </li>
@@ -68,7 +69,7 @@ export function TagField({ value, onChange, check, max = 20, placeholder, ...fra
           ref={input}
           value={typed}
           placeholder={value.length ? undefined : placeholder}
-          className="h-8 min-w-24 flex-1 bg-transparent px-2 outline-none placeholder:text-ink-3"
+          className="h-[calc(var(--field)-0.5rem)] min-w-24 flex-1 bg-transparent px-2 outline-none placeholder:text-ink-3"
           onValueChange={(text) => {
             setProblem(undefined)
             if (/[,;\n\t]/.test(text)) add(text)

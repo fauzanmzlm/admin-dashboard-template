@@ -3,6 +3,7 @@ import { orders } from '@/demo/data'
 import { Tile, tileIds, tiles } from '@/demo/tiles'
 import { count, money } from '@/lib/format'
 import { type Found, type Pick2, Select2, Select2Many } from '@/ui/select2'
+import { search } from '../keys'
 import { flag, type Page, text } from '../types'
 
 const cities: Pick2[] = Object.entries({
@@ -29,6 +30,14 @@ export const page: Page = {
     { show: 'Server', title: 'From a server', note: 'Type two letters, such as “ho”. Scroll down to load the next page, or type “offline” to see it fail.' },
     { show: 'AddYourOwn', title: 'Add your own', note: 'Type a room that isn’t there, then press Enter.' },
   ],
+  states: [
+    { name: 'Normal', show: <Select2 label="City" value={{ value: 'Porto', label: 'Porto' }} onChange={() => {}} options={[{ value: 'Porto', label: 'Porto' }]} /> },
+    { name: 'Pointed at', like: 'pointed', show: <Select2 label="City" value={{ value: 'Porto', label: 'Porto' }} onChange={() => {}} options={[{ value: 'Porto', label: 'Porto' }]} /> },
+    { name: 'Focused', like: 'focused', show: <Select2 label="City" value={{ value: 'Porto', label: 'Porto' }} onChange={() => {}} options={[{ value: 'Porto', label: 'Porto' }]} /> },
+    { name: 'Error', show: <Select2 label="City" error="Choose a city" onChange={() => {}} options={[{ value: 'Porto', label: 'Porto' }]} /> },
+    { name: 'Disabled', show: <Select2 disabled label="City" value={{ value: 'Porto', label: 'Porto' }} onChange={() => {}} options={[{ value: 'Porto', label: 'Porto' }]} /> },
+  ],
+  keys: search,
   options: [
     ['label', 'Always needed, even when hidden.'],
     ['options', 'Each has a value and label, and can have a note, a picture, a group, or be disabled.'],

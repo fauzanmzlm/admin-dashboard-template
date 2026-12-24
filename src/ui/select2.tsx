@@ -2,7 +2,7 @@ import { Combobox as Base } from '@base-ui/react/combobox'
 import { CaretDownIcon, CheckIcon, CircleNotchIcon, MagnifyingGlassIcon, PlusIcon, XIcon } from '@phosphor-icons/react'
 import { type ReactNode, useEffect, useRef, useState } from 'react'
 import { cx } from '@/lib/cx'
-import { FieldFrame, fieldBox } from './field'
+import { FieldFrame, fieldBox, type FieldLook } from './field'
 
 export type Pick2 = {
   value: string
@@ -17,7 +17,7 @@ export type Pick2 = {
 /** One page of answers from a server. `more` says there is another page. */
 export type Found = { options: Pick2[]; more?: boolean }
 
-type Common = {
+type Common = FieldLook & {
   label: string
   /** The choices, when you have them all. */
   options?: Pick2[]
@@ -152,7 +152,7 @@ export function Select2({ value, onChange, placeholder = 'Choose one', name, ...
   const [words, setWords] = useState('')
   const [open, setOpen] = useState(false)
   const choices = useChoices(rest, words, open)
-  const { label, hint, error, disabled, hideLabel, className } = rest
+  const { label, hint, error, good, mark, size, disabled, hideLabel, className } = rest
   return (
     <Base.Root
       name={name}
@@ -171,8 +171,8 @@ export function Select2({ value, onChange, placeholder = 'Choose one', name, ...
       disabled={disabled}
       autoHighlight
     >
-      <FieldFrame {...{ label, hint, error, disabled, hideLabel, className }}>
-        <div className={cx('relative flex h-10 items-center', fieldBox(error, disabled))}>
+      <FieldFrame {...{ label, hint, error, good, mark, size, disabled, hideLabel, className }}>
+        <div className={cx('relative flex h-(--field) items-center', fieldBox(error, disabled, good ? 'good' : undefined))}>
           <Base.Trigger className={cx('flex h-full min-w-0 flex-1 items-center gap-2.5 rounded-lg ps-3 text-start outline-none', value ? 'pe-18' : 'pe-10')}>
             {value?.art}
             <span className={cx('truncate', !value && 'text-ink-3')}>{value?.label ?? placeholder}</span>
@@ -201,7 +201,7 @@ export function Select2Many({ value, onChange, most, placeholder, name, ...rest 
   const [words, setWords] = useState('')
   const [open, setOpen] = useState(false)
   const choices = useChoices(rest, words, open)
-  const { label, hint, error, disabled, hideLabel, className } = rest
+  const { label, hint, error, good, mark, size, disabled, hideLabel, className } = rest
   const full = most !== undefined && value.length >= most
   return (
     <Base.Root
@@ -228,17 +228,17 @@ export function Select2Many({ value, onChange, most, placeholder, name, ...rest 
       disabled={disabled}
       autoHighlight
     >
-      <FieldFrame {...{ label, hint, error, disabled, hideLabel, className }}>
-        <Base.InputGroup className={cx('min-h-10 cursor-text p-1', fieldBox(error, disabled))}>
+      <FieldFrame {...{ label, hint, error, good, mark, size, disabled, hideLabel, className }}>
+        <Base.InputGroup className={cx('min-h-(--field) cursor-text p-1', fieldBox(error, disabled, good ? 'good' : undefined))}>
           <Base.Chips aria-label={value.length ? `Chosen for ${label}` : undefined} className="flex flex-wrap items-center gap-1">
             {value.map((o) => (
-              <Base.Chip key={o.value} aria-label={o.label} className="flex h-8 max-w-full items-center gap-1.5 rounded-md bg-fill ps-2 outline-none focus-within:bg-fill-strong data-highlighted:bg-fill-strong">
+              <Base.Chip key={o.value} aria-label={o.label} className="flex h-[calc(var(--field)-0.5rem)] max-w-full items-center gap-1.5 rounded-md bg-fill ps-2 outline-none focus-within:bg-fill-strong data-highlighted:bg-fill-strong">
                 {o.art}
                 <span className="truncate">{o.label}</span>
                 <Base.ChipRemove aria-label={`Remove ${o.label}`} className="grid size-8 place-items-center rounded-md hover:bg-fill-strong"><XIcon size={12} aria-hidden /></Base.ChipRemove>
               </Base.Chip>
             ))}
-            <Base.Input placeholder={value.length ? undefined : placeholder} className="h-8 min-w-24 flex-1 bg-transparent px-2 outline-none placeholder:text-ink-3" />
+            <Base.Input placeholder={value.length ? undefined : placeholder} className="h-[calc(var(--field)-0.5rem)] min-w-24 flex-1 bg-transparent px-2 outline-none placeholder:text-ink-3" />
             {value.length > 1 && !disabled && <button type="button" aria-label={`Clear ${label}`} onClick={() => onChange([])} className="grid size-8 place-items-center rounded-md hover:bg-fill"><XIcon aria-hidden /></button>}
           </Base.Chips>
         </Base.InputGroup>

@@ -5,13 +5,13 @@ import { cx } from '@/lib/cx'
 import { daysBetween, readDate, shortDate, todayIso } from '@/lib/dates'
 import { Button } from './button'
 import { Calendar, type Range } from './calendar'
-import { TextField, fieldBox } from './field'
+import { type FieldLook, fieldBox, fieldSizes, TextField } from './field'
 
 type Limits = { today?: string; min?: string; max?: string; closed?: (day: string) => boolean }
 
 const popup = 'pop-motion max-w-[calc(100vw-1rem)] rounded-xl bg-pop p-4 shadow-pop outline-none'
 
-type DateProps = Limits & {
+type DateProps = Limits & FieldLook & {
   label: string
   /** A date such as 2026-12-28. */
   value?: string
@@ -27,7 +27,7 @@ type DateProps = Limits & {
 }
 
 /** Type a date or pick one. It reads 28/12/2026, 28.12.26 and 28 Dec. */
-export function DateField({ label, value, onChange, hint, error, closedNote = 'That day is not available', startWith, disabled, className, ...limits }: DateProps) {
+export function DateField({ label, value, onChange, hint, error, closedNote = 'That day is not available', startWith, disabled, className, size, mark, good, ...limits }: DateProps) {
   const today = limits.today ?? todayIso()
   const [draft, setDraft] = useState<string>()
   const [problem, setProblem] = useState<string>()
@@ -58,8 +58,7 @@ export function DateField({ label, value, onChange, hint, error, closedNote = 'T
         label={label}
         hint={hint}
         error={problem ?? error}
-        disabled={disabled}
-        className={className}
+        {...{ size, mark, good, disabled, className }}
         placeholder="DD/MM/YYYY"
         autoComplete="off"
         value={draft ?? (value ? shortDate(value) : '')}
@@ -95,7 +94,7 @@ export function DateField({ label, value, onChange, hint, error, closedNote = 'T
   )
 }
 
-type RangeProps = Limits & {
+type RangeProps = Limits & Pick<FieldLook, 'size'> & {
   label: string
   value: Range
   onChange: (value: Range) => void
@@ -106,7 +105,7 @@ type RangeProps = Limits & {
 }
 
 /** Two presses choose a start and an end, in either order. */
-export function DateRange({ label, value, onChange, shortcuts, disabled, className, ...limits }: RangeProps) {
+export function DateRange({ label, value, onChange, shortcuts, disabled, className, size = 'medium', ...limits }: RangeProps) {
   const [open, setOpen] = useState(false)
   const [first, setFirst] = useState<string>()
   const id = useId()
@@ -118,7 +117,7 @@ export function DateRange({ label, value, onChange, shortcuts, disabled, classNa
     setOpen(false)
   }
   return (
-    <div className={cx('grid gap-1.5', className)}>
+    <div className={cx('grid gap-1.5', fieldSizes[size], className)}>
       <span id={id} className="w-fit font-[560]">{label}</span>
       <Popover.Root
         open={open}
@@ -127,7 +126,7 @@ export function DateRange({ label, value, onChange, shortcuts, disabled, classNa
           setFirst(undefined)
         }}
       >
-        <Popover.Trigger id={`${id}b`} aria-labelledby={`${id} ${id}b`} disabled={disabled} className={cx('flex h-10 items-center gap-2 px-3 text-start hover:bg-fill', fieldBox(undefined, disabled))}>
+        <Popover.Trigger id={`${id}b`} aria-labelledby={`${id} ${id}b`} disabled={disabled} className={cx('flex h-(--field) items-center gap-2 px-3 text-start hover:bg-fill', fieldBox(undefined, disabled))}>
           <CalendarBlankIcon aria-hidden className="text-ink-3" />
           <span className="flex-1 truncate"><bdi>{value.from && value.to ? `${shortDate(value.from)} to ${shortDate(value.to)}` : 'Choose dates'}</bdi></span>
         </Popover.Trigger>

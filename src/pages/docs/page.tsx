@@ -2,6 +2,7 @@ import { CodeIcon } from '@phosphor-icons/react'
 import { useId, useState } from 'react'
 import { useLoaderData } from 'react-router'
 import { cx } from '@/lib/cx'
+import { Kbd } from '@/ui/bits'
 import { Button } from '@/ui/button'
 import { Highlighted } from '@/ui/code-block'
 import { CopyCode } from '@/ui/copy-code'
@@ -11,6 +12,7 @@ import { Switch } from '@/ui/switch'
 import { NotFound } from '../more/plain-pages'
 import type { Loaded } from './load'
 import { snippet } from './snippet'
+import { States } from './states'
 import type { Bench as BenchType, Values } from './types'
 
 const sentence = (s: string) => s.charAt(0).toUpperCase() + s.slice(1).replace('-', ' ')
@@ -85,6 +87,20 @@ function Body({ loaded }: { loaded: Loaded }) {
       <p className="mt-1.5 max-w-prose text-ink-2">{entry.intro}</p>
       {page.bench && <TryIt bench={page.bench} name={entry.name} />}
       {page.examples.map((e) => <Example key={e.show} loaded={loaded} example={e} />)}
+      {page.states && <States states={page.states} />}
+      {page.keys && (
+        <section aria-label="Keyboard" className="mt-12">
+          <h2>Keyboard</h2>
+          <dl className="mt-3 divide-y divide-line border-y border-line">
+            {page.keys.map(([keys, does]) => (
+              <div key={does} className="grid gap-x-6 gap-y-1 py-2.5 sm:grid-cols-[14rem_minmax(0,1fr)]">
+                <dt className="flex flex-wrap items-center gap-1.5">{keys.map((k) => <Kbd key={k}>{k}</Kbd>)}</dt>
+                <dd>{does}</dd>
+              </div>
+            ))}
+          </dl>
+        </section>
+      )}
       {page.options && (
         <section aria-label="Options" className="mt-12">
           <h2>Options</h2>

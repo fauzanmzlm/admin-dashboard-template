@@ -2,6 +2,7 @@ import { useState } from 'react'
 import { Tile, tileIds, tiles } from '@/demo/tiles'
 import { Avatar } from '@/ui/avatar'
 import { SearchPick, SearchPickMany } from '@/ui/search-pick'
+import { search } from '../keys'
 import { flag, type Page, text } from '../types'
 
 const cities = ['Amsterdam', 'Barcelona', 'Bristol', 'Copenhagen', 'Dublin', 'Hamburg', 'Lisbon', 'London', 'Lyon', 'Madrid', 'Malmö', 'Oslo', 'Paris', 'Porto', 'Rotterdam', 'Seville', 'Stockholm', 'Vienna'].map((c) => ({ value: c, label: c }))
@@ -21,7 +22,15 @@ export const page: Page = {
   examples: [
     { show: 'Several', title: 'Pick several', note: 'The list stays open while people choose. Backspace takes the last one away.' },
     { show: 'People', title: 'With pictures and notes' },
+    { show: 'Nothing', title: 'When nothing matches', note: 'Say what to do next. Type “Berlin” to see it.' },
   ],
+  states: [
+    { name: 'Normal', show: <SearchPick label="City" value="Porto" onChange={() => {}} options={[{ value: 'Porto', label: 'Porto' }]} /> },
+    { name: 'Focused', like: 'focused', show: <SearchPick label="City" value="Porto" onChange={() => {}} options={[{ value: 'Porto', label: 'Porto' }]} /> },
+    { name: 'Error', show: <SearchPick label="City" error="Choose a city" onChange={() => {}} options={[{ value: 'Porto', label: 'Porto' }]} /> },
+    { name: 'Disabled', show: <SearchPick disabled label="City" value="Porto" onChange={() => {}} options={[{ value: 'Porto', label: 'Porto' }]} /> },
+  ],
+  keys: search,
   options: [
     ['label', 'Always needed, even when hidden.'],
     ['options', 'Each has a value and label, and can have a note and a picture.'],
@@ -40,4 +49,9 @@ export function People() {
   const [person, setPerson] = useState<string>()
   const team = [['Inês Matos', 'Workshop lead'], ['Teresa Quintela', 'Glaze designer'], ['Joost van Rijn', 'Kiln technician'], ['Marta Sá', 'Sales'], ['Rui Teles', 'Packing and delivery']] as const
   return <SearchPick className="w-full max-w-sm" label="Who looks after this order?" placeholder="Type a name" none="Nobody has that name." options={team.map(([name, role]) => ({ value: name, label: name, note: role, art: <Avatar name={name} decorative /> }))} value={person} onChange={setPerson} />
+}
+
+export function Nothing() {
+  const [city, setCity] = useState<string>()
+  return <SearchPick className="w-full max-w-xs" label="Nearest showroom" placeholder="Type a city" none="We have no showroom there. Try Hamburg, or order samples by post." options={cities} value={city} onChange={setCity} />
 }

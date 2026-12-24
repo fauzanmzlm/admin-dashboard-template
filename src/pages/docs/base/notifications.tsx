@@ -17,6 +17,7 @@ export const page: Page = {
     { show: 'Failed', title: 'Something failed', note: 'Say what happened and what to do next.' },
     { show: 'Several', title: 'Several at once', note: 'They stack. Point at the stack, or tab to it, to spread them out.' },
   ],
+  keys: [[['F6'], 'Moves to the messages'], [['Tab'], 'Moves through them and their buttons'], [['Esc'], 'Closes the message']],
   options: [
     ['title', 'What happened. The first thing you pass in.'],
     ['detail', 'A second line.'],

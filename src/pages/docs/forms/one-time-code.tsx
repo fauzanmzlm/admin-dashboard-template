@@ -1,4 +1,4 @@
-import { useState } from 'react'
+import { useEffect, useState } from 'react'
 import { Button } from '@/ui/button'
 import { CodeField } from '@/ui/code-field'
 import { flag, type Page, pick, text } from '../types'
@@ -15,7 +15,18 @@ export const page: Page = {
     show: (v) => <Code label={String(v.label)} length={Number(v.length)} error={String(v.error)} disabled={!!v.disabled} />,
     code: (v) => `<CodeField\n  label="${v.label}"${v.length === '6' ? '' : `\n  length={${v.length}}`}${v.error ? `\n  error="${v.error}"` : ''}${v.disabled ? '\n  disabled' : ''}\n  value={code}\n  onChange={setCode}\n/>`,
   },
-  examples: [{ show: 'Checked', title: 'Checked when it is full', note: 'There is no button to press. Try 123456, or a wrong code to see the error.' }],
+  examples: [
+    { show: 'Checked', title: 'Checked when it is full', note: 'There is no button to press. Try 123456, or a wrong code to see the error.' },
+    { show: 'Resend', title: 'Sending it again', note: 'Count down first, so nobody asks for five codes at once.' },
+    { show: 'Pin', title: 'A short PIN', note: 'Four digits, for a till or a door.' },
+  ],
+  states: [
+    { name: 'Empty', show: <CodeField label="Code" length={4} value="" onChange={() => {}} /> },
+    { name: 'Filled', show: <CodeField label="Code" length={4} value="4821" onChange={() => {}} /> },
+    { name: 'Error', show: <CodeField label="Code" length={4} value="4821" error="Check the latest message" onChange={() => {}} /> },
+    { name: 'Disabled', show: <CodeField disabled label="Code" length={4} value="4821" onChange={() => {}} /> },
+  ],
+  keys: [[['0 to 9'], 'Fills a box and moves on'], [['←', '→'], 'Moves between the boxes'], [['Backspace'], 'Empties a box and moves back'], [['Ctrl V'], 'Pastes the whole code']],
   options: [
     ['label', 'Always needed, even when hidden.'],
     ['length', 'How many digits.', '6'],
@@ -58,4 +69,25 @@ export function Checked() {
       </Button>
     </div>
   )
+}
+
+export function Resend() {
+  const [code, setCode] = useState('')
+  const [wait, setWait] = useState(20)
+  useEffect(() => {
+    if (!wait) return
+    const timer = setTimeout(() => setWait(wait - 1), 1000)
+    return () => clearTimeout(timer)
+  }, [wait])
+  return (
+    <div className="grid justify-items-start gap-3">
+      <CodeField label="Code from your email" value={code} onChange={setCode} />
+      <Button look="quiet" size="small" className="-ms-2" disabled={wait > 0} onClick={() => setWait(20)}>{wait ? `Send it again in ${wait} s` : 'Send it again'}</Button>
+    </div>
+  )
+}
+
+export function Pin() {
+  const [pin, setPin] = useState('')
+  return <CodeField label="PIN for the till" length={4} hint="The one you chose on your first day" value={pin} onChange={setPin} />
 }

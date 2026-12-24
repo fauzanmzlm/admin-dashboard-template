@@ -3,6 +3,7 @@ import { Avatar } from '@/ui/avatar'
 import { Button } from '@/ui/button'
 import { TextArea } from '@/ui/field'
 import { toast } from '@/ui/toast'
+import { typing } from '../keys'
 import { flag, type Page, text } from '../types'
 
 function Note({ label, hint, error, disabled }: { label: string; hint: string; error: string; disabled: boolean }) {
@@ -21,6 +22,13 @@ export const page: Page = {
     { show: 'Limit', title: 'With a limit', note: 'People can go over and then trim. Cutting them off mid-word loses what they wrote.' },
     { show: 'Comment', title: 'A comment box' },
   ],
+  states: [
+    { name: 'Normal', show: <TextArea label="Note" rows={2} value="Ring twice" onChange={() => {}} /> },
+    { name: 'Focused', like: 'focused', show: <TextArea label="Note" rows={2} value="Ring twice" onChange={() => {}} /> },
+    { name: 'Error', show: <TextArea label="Note" rows={2} value="" error="Write a few words" onChange={() => {}} /> },
+    { name: 'Disabled', show: <TextArea disabled label="Note" rows={2} value="Ring twice" onChange={() => {}} /> },
+  ],
+  keys: [...typing, [['Enter'], 'Starts a new line']],
   options: [
     ['label', 'Always needed, even when hidden.'],
     ['rows', 'How many lines tall it starts.', '3'],

@@ -9,7 +9,11 @@ import type { NavGroup, NavItem } from './nav-match'
 
 const docs = (section: Section, icon: Icon): NavItem => {
   const { name, path, entries } = sections[section]
-  return { label: name, icon, children: entries.map((e) => ({ label: e.name, to: `/${path}/${e.slug}` })) }
+  const children = [...Map.groupBy(entries, (e) => e.group)].flatMap(([group, all]): NavItem[] => {
+    const pages = all.map((e) => ({ label: e.name, to: `/${path}/${e.slug}` }))
+    return group ? [{ label: group, children: pages }] : pages
+  })
+  return { label: name, icon, children }
 }
 
 /** The whole menu. Nest `children` as deep as you need. */

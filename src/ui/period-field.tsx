@@ -4,11 +4,11 @@ import { cx } from '@/lib/cx'
 import { addPeriods, endOf, type Period, periodName, startOf, todayIso } from '@/lib/dates'
 import { Button } from './button'
 import { Calendar, type Range } from './calendar'
-import { fieldBox } from './field'
+import { type FieldLook, fieldBox, fieldSizes } from './field'
 import { PeriodGrid } from './period-grid'
 import { PopBox } from './popover'
 
-type Shared = {
+type Shared = Pick<FieldLook, 'size'> & {
   label: string
   hint?: string
   error?: string
@@ -20,7 +20,7 @@ type Shared = {
   className?: string
 }
 
-type FrameProps = Pick<Shared, 'hideLabel' | 'label' | 'hint' | 'error' | 'disabled' | 'className'> & {
+type FrameProps = Pick<Shared, 'size' | 'hideLabel' | 'label' | 'hint' | 'error' | 'disabled' | 'className'> & {
   text: string
   open: boolean
   onOpen: (open: boolean) => void
@@ -29,11 +29,11 @@ type FrameProps = Pick<Shared, 'hideLabel' | 'label' | 'hint' | 'error' | 'disab
   children: ReactNode
 }
 
-function Frame({ label, hideLabel, hint, error, disabled, className, text, open, onOpen, before, after, children }: FrameProps) {
+function Frame({ size = 'medium', label, hideLabel, hint, error, disabled, className, text, open, onOpen, before, after, children }: FrameProps) {
   const id = useId()
   const note = error ?? hint
   return (
-    <div className={cx('grid content-start gap-1.5', className)}>
+    <div className={cx('grid content-start gap-1.5', fieldSizes[size], className)}>
       <span id={id} className={hideLabel ? 'sr-only' : 'w-fit font-[560]'}>{label}</span>
       <div className="flex items-center gap-1">
         {before}
@@ -42,7 +42,7 @@ function Frame({ label, hideLabel, hint, error, disabled, className, text, open,
           open={open}
           onOpenChange={onOpen}
           trigger={
-            <button type="button" id={`${id}b`} disabled={disabled} aria-labelledby={`${id} ${id}b`} aria-describedby={note ? `${id}n` : undefined} className={cx('flex h-10 min-w-0 flex-1 items-center gap-2 px-3 text-start hover:bg-fill', fieldBox(error, disabled))}>
+            <button type="button" id={`${id}b`} disabled={disabled} aria-labelledby={`${id} ${id}b`} aria-describedby={note ? `${id}n` : undefined} className={cx('flex h-(--field) min-w-0 flex-1 items-center gap-2 px-3 text-start hover:bg-fill', fieldBox(error, disabled))}>
               <CalendarBlankIcon aria-hidden className="shrink-0 text-ink-3" />
               <span className="truncate">{text}</span>
             </button>

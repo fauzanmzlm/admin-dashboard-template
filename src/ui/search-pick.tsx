@@ -2,10 +2,10 @@ import { Combobox as Base } from '@base-ui/react/combobox'
 import { CaretUpDownIcon, CheckIcon, XIcon } from '@phosphor-icons/react'
 import type { ReactNode } from 'react'
 import { cx } from '@/lib/cx'
-import { FieldFrame, fieldBox } from './field'
+import { FieldFrame, fieldBox, type FieldLook } from './field'
 
 export type Choice = { value: string; label: string; note?: string; art?: ReactNode }
-type Common = {
+type Common = FieldLook & {
   label: string
   options: Choice[]
   placeholder?: string
@@ -50,7 +50,7 @@ export function SearchPick({ options, value, onChange, placeholder, none = 'Noth
   return (
     <Base.Root items={options} value={chosen} onValueChange={(o) => onChange(o?.value)} isItemEqualToValue={same} disabled={frame.disabled} autoHighlight>
       <FieldFrame {...frame}>
-        <Base.InputGroup className={cx('flex h-10 items-center gap-2 ps-3 pe-1', fieldBox(frame.error, frame.disabled))}>
+        <Base.InputGroup className={cx('flex h-(--field) items-center gap-2 ps-3 pe-1', fieldBox(frame.error, frame.disabled, frame.good ? 'good' : undefined))}>
           {chosen?.art}
           <Base.Input placeholder={placeholder} className="h-full min-w-0 flex-1 bg-transparent outline-none placeholder:text-ink-3" />
           {chosen && <Base.Clear aria-label={`Clear ${frame.label}`} className="grid size-8 place-items-center rounded-md hover:bg-fill"><XIcon aria-hidden /></Base.Clear>}
@@ -76,16 +76,16 @@ export function SearchPickMany({ options, value, onChange, placeholder, none = '
       disabled={frame.disabled}
     >
       <FieldFrame {...frame}>
-        <Base.InputGroup className={cx('min-h-10 cursor-text p-1', fieldBox(frame.error, frame.disabled))}>
+        <Base.InputGroup className={cx('min-h-(--field) cursor-text p-1', fieldBox(frame.error, frame.disabled, frame.good ? 'good' : undefined))}>
           <Base.Chips aria-label={chosen.length ? `Chosen for ${frame.label}` : undefined} className="flex flex-wrap items-center gap-1">
             {chosen.map((o) => (
-              <Base.Chip key={o.value} aria-label={o.label} className="flex h-8 max-w-full items-center gap-1.5 rounded-md bg-fill ps-2 outline-none focus-within:bg-fill-strong data-highlighted:bg-fill-strong">
+              <Base.Chip key={o.value} aria-label={o.label} className="flex h-[calc(var(--field)-0.5rem)] max-w-full items-center gap-1.5 rounded-md bg-fill ps-2 outline-none focus-within:bg-fill-strong data-highlighted:bg-fill-strong">
                 {o.art}
                 <span className="truncate">{o.label}</span>
                 <Base.ChipRemove aria-label={`Remove ${o.label}`} className="grid size-8 place-items-center rounded-md hover:bg-fill-strong"><XIcon size={12} aria-hidden /></Base.ChipRemove>
               </Base.Chip>
             ))}
-            <Base.Input placeholder={chosen.length ? undefined : placeholder} className="h-8 min-w-24 flex-1 bg-transparent px-2 outline-none placeholder:text-ink-3" />
+            <Base.Input placeholder={chosen.length ? undefined : placeholder} className="h-[calc(var(--field)-0.5rem)] min-w-24 flex-1 bg-transparent px-2 outline-none placeholder:text-ink-3" />
           </Base.Chips>
         </Base.InputGroup>
       </FieldFrame>

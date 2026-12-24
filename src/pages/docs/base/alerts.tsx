@@ -17,6 +17,13 @@ export const page: Page = {
     { show: 'Closable', title: 'Can be closed', wide: true },
     { show: 'Banner', title: 'Across a page', wide: true },
   ],
+  states: [
+    { name: 'Info', show: <Alert tone="info" title="Kiln 3 is resting" /> },
+    { name: 'Good', show: <Alert tone="good" title="Order sent" /> },
+    { name: 'Warning', show: <Alert tone="warn" title="Tin is running low" /> },
+    { name: 'Bad', show: <Alert tone="bad" title="Payment failed" /> },
+  ],
+  keys: [[['Tab'], 'Moves to its buttons'], [['Enter', 'Space'], 'Presses one, or closes the alert']],
   options: [
     ['title', 'What happened, in a few words.'],
     ['tone', 'info, good, warn or bad.', 'info'],

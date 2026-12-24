@@ -2,6 +2,7 @@ import { CurrencyEurIcon, PhoneIcon } from '@phosphor-icons/react'
 import { useState } from 'react'
 import { amount, iban, phone } from '@/lib/masks'
 import { MaskedField } from '@/ui/field'
+import { typing } from '../keys'
 import { type Page, pick } from '../types'
 
 const kinds = {
@@ -27,7 +28,15 @@ export const page: Page = {
   examples: [
     { show: 'Together', title: 'Three common kinds', note: 'Fix a digit in the middle and the cursor stays where you left it.' },
     { show: 'YourOwn', title: 'Write your own', note: 'A format is one small function that takes what was typed and returns it tidied.' },
+    { show: 'Checked', title: 'Checked too', note: 'The last check knows whether an IBAN can be real, not only how long it is.' },
   ],
+  states: [
+    { name: 'Normal', show: <MaskedField label="IBAN" tidy={iban} value="PT50 0002 0123" onChange={() => {}} /> },
+    { name: 'Focused', like: 'focused', show: <MaskedField label="IBAN" tidy={iban} value="PT50 0002 0123" onChange={() => {}} /> },
+    { name: 'Error', show: <MaskedField label="IBAN" tidy={iban} value="PT50 00" error="This is too short" onChange={() => {}} /> },
+    { name: 'Disabled', show: <MaskedField disabled label="IBAN" tidy={iban} value="PT50 0002 0123" onChange={() => {}} /> },
+  ],
+  keys: typing,
   options: [
     ['tidy', 'Takes what was typed and returns it tidied. phone, amount and iban come ready made in src/lib/masks.ts.'],
     ['value, onChange', 'The tidied text. Take the spaces out before you save it.'],
@@ -55,4 +64,18 @@ export function YourOwn() {
     return d && `AZ-${d}`
   }
   return <MaskedField className="w-full max-w-xs" label="Order reference" hint="AZ and five digits" tidy={reference} value={ref} onChange={setRef} />
+}
+
+/** The sum every IBAN carries. It catches most typing mistakes. */
+function realIban(text: string) {
+  const plain = text.replace(/\s/g, '')
+  if (!/^[A-Z]{2}\d{2}[A-Z\d]{11,30}$/.test(plain)) return false
+  const digits = [...(plain.slice(4) + plain.slice(0, 4))].map((c) => Number.parseInt(c, 36)).join('')
+  return [...digits].reduce((rest, d) => (rest * 10 + Number(d)) % 97, 0) === 1
+}
+
+export function Checked() {
+  const [bank, setBank] = useState('PT50 0002 0123 1234 5678 9015 4')
+  const real = realIban(bank)
+  return <MaskedField className="w-full max-w-xs" label="IBAN to pay out to" tidy={iban} value={bank} onChange={setBank} good={real ? 'This can be a real account' : undefined} error={!real && bank.length > 20 ? 'A letter or digit looks wrong' : undefined} />
 }

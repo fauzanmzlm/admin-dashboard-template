@@ -27,6 +27,12 @@ export const page: Page = {
     { show: 'Filter', title: 'Filtering a list', note: 'Counts tell people what they will find before they press.' },
     { show: 'Many', title: 'More than fit', note: 'The row scrolls sideways, and arrow keys bring hidden tabs into view.' },
   ],
+  states: [
+    { name: 'Normal', show: <Tabs label="Order" tabs={[{ value: 'a', label: 'Items' }, { value: 'b', label: 'Notes' }]}>{null}</Tabs> },
+    { name: 'Pointed at', like: 'pointed', show: <Tabs label="Order" tabs={[{ value: 'a', label: 'Items' }, { value: 'b', label: 'Notes' }]}>{null}</Tabs> },
+    { name: 'Focused', like: 'focused', show: <Tabs label="Order" tabs={[{ value: 'a', label: 'Items' }, { value: 'b', label: 'Notes' }]}>{null}</Tabs> },
+  ],
+  keys: [[['Tab'], 'Moves to the open tab, then to what it shows'], [['←', '→'], 'Moves between the tabs'], [['Home', 'End'], 'The first or the last tab']],
   options: [
     ['label', 'What the tabs switch, for screen readers.'],
     ['tabs', 'Each has a value and label, and can have an icon, a count and a panel.'],

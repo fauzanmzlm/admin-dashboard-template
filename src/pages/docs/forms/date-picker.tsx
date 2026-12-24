@@ -3,6 +3,7 @@ import { today } from '@/demo/data'
 import { addDays, addMonths, longDate, weekday } from '@/lib/dates'
 import { Calendar, type Range } from '@/ui/calendar'
 import { DateField, DateRange } from '@/ui/date-field'
+import { calendar } from '../keys'
 import { flag, type Page, text } from '../types'
 
 function Day({ label, error, disabled }: { label: string; error: string; disabled: boolean }) {
@@ -24,6 +25,13 @@ export const page: Page = {
     { show: 'InPage', title: 'A calendar on the page', note: 'Press the month’s name to jump to another month or year. Arrow keys move by day, Page Up and Page Down by month.' },
     { show: 'Numbered', title: 'With week numbers' },
   ],
+  states: [
+    { name: 'Normal', show: <DateField label="Delivery day" today={today} value="2026-12-29" onChange={() => {}} /> },
+    { name: 'Focused', like: 'focused', show: <DateField label="Delivery day" today={today} value="2026-12-29" onChange={() => {}} /> },
+    { name: 'Error', show: <DateField error="We are closed that day" label="Delivery day" today={today} value="2026-12-29" onChange={() => {}} /> },
+    { name: 'Disabled', show: <DateField disabled label="Delivery day" today={today} value="2026-12-29" onChange={() => {}} /> },
+  ],
+  keys: calendar,
   options: [
     ['value, onChange', 'A date such as 2026-12-28. A range has from and to.'],
     ['min, max', 'The first and last day that can be chosen.', 'no limit'],

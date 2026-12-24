@@ -28,6 +28,13 @@ export const page: Page = {
     { show: 'Months', title: 'Several months', note: 'Press the first and last month, in either order.' },
     { show: 'InPage', title: 'On the page' },
   ],
+  states: [
+    { name: 'Normal', show: <PeriodField unit="month" label="Report month" today={today} value="2026-12-01" onChange={() => {}} /> },
+    { name: 'Focused', like: 'focused', show: <PeriodField unit="month" label="Report month" today={today} value="2026-12-01" onChange={() => {}} /> },
+    { name: 'Error', show: <PeriodField error="Not ready yet" unit="month" label="Report month" today={today} value="2026-12-01" onChange={() => {}} /> },
+    { name: 'Disabled', show: <PeriodField disabled unit="month" label="Report month" today={today} value="2026-12-01" onChange={() => {}} /> },
+  ],
+  keys: [[['←', '→', '↑', '↓'], 'Moves through the months or years'], [['Page Up', 'Page Down'], 'The year before or after'], [['Enter'], 'Chooses'], [['Esc'], 'Closes it']],
   options: [
     ['unit', 'What people choose: week, month, quarter or year. PeriodRange has no week.'],
     ['value, onChange', 'The first day of the chosen one, such as 2026-12-01. A range has the first and last day.'],

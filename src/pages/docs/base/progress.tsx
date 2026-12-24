@@ -19,6 +19,11 @@ export const page: Page = {
     { show: 'Checkout', title: 'Steps' },
     { show: 'Upload', title: 'Moving by itself' },
   ],
+  states: [
+    { name: 'Going', show: <Progress label="Firing" value={60} /> },
+    { name: 'Not known', show: <Progress label="Firing" /> },
+    { name: 'Done', show: <Progress label="Firing" value={100} /> },
+  ],
   options: [
     ['label', 'What is being done.'],
     ['value', 'From 0 to 100.', 'a moving bar, for an unknown length'],

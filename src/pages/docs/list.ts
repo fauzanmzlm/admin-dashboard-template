@@ -56,10 +56,26 @@ export const tables: Entry[] = [
   { slug: 'large', name: '100,000 rows', intro: 'Scroll and search a very long list without a wait.' },
 ]
 
+export const charts: Entry[] = [
+  { slug: 'bar', name: 'Bar', intro: 'Compare amounts, side by side or lying down for long names.' },
+  { slug: 'stacked', name: 'Stacked bar', intro: 'Show a total and what it is made of.' },
+  { slug: 'line', name: 'Line', intro: 'Follow a value over time, or compare a few.' },
+  { slug: 'area', name: 'Area', intro: 'A line with weight, for amounts that add up.' },
+  { slug: 'combined', name: 'Combined', intro: 'Bars and a line together, when they share a unit.' },
+  { slug: 'donut', name: 'Donut', intro: 'Parts of one whole, with the total in the middle.' },
+  { slug: 'radar', name: 'Radar', intro: 'Compare the shape of two things over the same scores.' },
+  { slug: 'gauge', name: 'Gauge', intro: 'One value on a fixed scale, with its limit marked.' },
+  { slug: 'scatter', name: 'Scatter', intro: 'See whether two values move together.' },
+  { slug: 'heatmap', name: 'Heatmap', intro: 'A table where darker means more.' },
+  { slug: 'year', name: 'Year at a glance', intro: 'One square for every day of the year.' },
+  { slug: 'flow', name: 'Flow', intro: 'Follow an amount from where it starts to where it ends.' },
+]
+
 /** Every part of the menu that uses the shared page layout. The key is its folder, and `path` its address. */
 export const sections = {
   base: { name: 'Base UI', path: 'ui', entries: base },
   forms: { name: 'Forms', path: 'forms', entries: forms },
   tables: { name: 'Tables', path: 'tables', entries: tables },
+  charts: { name: 'Charts', path: 'charts', entries: charts },
 }
 export type Section = keyof typeof sections

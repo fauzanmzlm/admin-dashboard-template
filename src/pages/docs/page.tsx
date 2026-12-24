@@ -19,7 +19,7 @@ function Code({ code, name }: { code: string; name: string }) {
     <div className="relative border-t border-line bg-side">
       {/* Focusable, so the keyboard can scroll long lines. */}
       <pre tabIndex={0} aria-label={`Code for ${name}`} dir="ltr" className="max-h-[32rem] overflow-auto p-5 pt-14 font-mono text-[0.8125rem] leading-relaxed -outline-offset-2 sm:pt-5 sm:pe-24">{code}</pre>
-      <div className="absolute end-3 top-3">
+      <div className="absolute right-3 top-3">
         <CopyCode code={code} name={name} />
       </div>
     </div>

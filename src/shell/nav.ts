@@ -1,4 +1,4 @@
-import { BrowsersIcon, ChartBarIcon, CursorClickIcon, type Icon, LockKeyIcon, PuzzlePieceIcon, ReceiptIcon, SquaresFourIcon, TableIcon, TextboxIcon, TreeStructureIcon } from '@phosphor-icons/react'
+import { BrowsersIcon, ChartBarIcon, CursorClickIcon, type Icon, LockKeyIcon, MapTrifoldIcon, MagicWandIcon, PuzzlePieceIcon, ReceiptIcon, SmileyIcon, SquaresFourIcon, TableIcon, TextboxIcon, TreeStructureIcon } from '@phosphor-icons/react'
 import { type Section, sections } from '@/pages/docs/list'
 import { widgetPages } from '@/pages/widgets/list'
 
@@ -22,10 +22,13 @@ export const nav: NavGroup[] = [
     label: 'Building blocks',
     items: [
       docs('base', CursorClickIcon),
+      docs('advanced', MagicWandIcon),
       { label: 'Widgets', icon: PuzzlePieceIcon, children: widgetPages.map((p) => ({ label: p.name, to: `/widgets/${p.slug}` })) },
       docs('forms', TextboxIcon),
       docs('tables', TableIcon),
       docs('charts', ChartBarIcon),
+      docs('maps', MapTrifoldIcon),
+      { label: 'Icons', icon: SmileyIcon, to: '/icons' },
       {
         label: 'Multi level',
         icon: TreeStructureIcon,

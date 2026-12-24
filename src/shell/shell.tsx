@@ -2,13 +2,16 @@ import { Dialog } from '@base-ui/react/dialog'
 import { GearSixIcon, ListIcon, MoonIcon, SignOutIcon, SunIcon, XIcon } from '@phosphor-icons/react'
 import { useEffect, useState } from 'react'
 import { Link, Outlet, useLocation } from 'react-router'
+import { notices } from '@/demo/notices'
 import { Tile } from '@/demo/tiles'
 import { cx } from '@/lib/cx'
 import { useSettings } from '@/lib/settings'
 import { Button } from '@/ui/button'
 import { Menu } from '@/ui/menu'
+import { NoticeBell } from '@/ui/notices'
 import { holds, nav } from './nav'
 import { NavTop, NavTree } from './nav-parts'
+import { Search } from './search'
 import { SettingsDialog } from './settings-dialog'
 
 const all = nav.flatMap((g) => g.items)
@@ -95,6 +98,7 @@ function Tools() {
   const dark = settings.theme === 'dark' || (settings.theme === 'system' && matchMedia('(prefers-color-scheme: dark)').matches)
   return (
     <div className="ms-auto flex items-center gap-1">
+      <NoticeBell start={notices} />
       <Button look="quiet" icon aria-label={dark ? 'Use light theme' : 'Use dark theme'} onClick={() => set({ theme: dark ? 'light' : 'dark' })}>
         {dark ? <SunIcon /> : <MoonIcon />}
       </Button>
@@ -106,7 +110,7 @@ function Tools() {
         entries={[
           { label: 'Settings', icon: <GearSixIcon />, run: () => setOpen(true) },
           'line',
-          { label: 'Sign out', icon: <SignOutIcon />, to: '/sign-in' },
+          { label: 'Sign out', icon: <SignOutIcon />, to: '/signed-out' },
         ]}
         trigger={
           <button type="button" aria-label="IM, account menu for Inês Matos" className="ms-1 grid size-9 place-items-center rounded-full bg-fill-strong text-[0.8125rem] font-[620]">
@@ -155,6 +159,7 @@ export function Shell() {
               {all.map((item) => <NavTop key={item.label} item={item} />)}
             </nav>
           )}
+          <Search />
           <Tools />
         </header>
         <main id="main" tabIndex={-1} className="mx-auto max-w-[90rem] px-4 pt-2 pb-16 outline-none sm:px-6 lg:px-10">

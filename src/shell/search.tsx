@@ -1,0 +1,49 @@
+import { CircleHalfIcon, MagnifyingGlassIcon, SignOutIcon, TextAlignRightIcon } from '@phosphor-icons/react'
+import { useEffect, useMemo, useState } from 'react'
+import { useNavigate } from 'react-router'
+import { useSettings } from '@/lib/settings'
+import { type Command, CommandPalette } from '@/ui/command'
+import { type NavItem, nav } from './nav'
+
+type Place = { label: string; to: string; group: string; icon?: NavItem['icon'] }
+const places = (items: NavItem[], group: string, icon?: NavItem['icon']): Place[] =>
+  items.flatMap((i) => (i.to ? [{ label: i.label, to: i.to, group, icon: i.icon ?? icon }] : places(i.children ?? [], i.label, i.icon ?? icon)))
+const everywhere = nav.flatMap((g) => places(g.items, g.label ?? 'Go to'))
+
+/** Finds any page in the menu, and a few actions. Opens with Ctrl K, or Cmd K on a Mac. */
+export function Search() {
+  const [open, setOpen] = useState(false)
+  const [settings, set] = useSettings()
+  const go = useNavigate()
+  const mac = /Mac|iP/.test(navigator.userAgent)
+
+  useEffect(() => {
+    const press = (e: KeyboardEvent) => {
+      if (e.key.toLowerCase() !== 'k' || !(mac ? e.metaKey : e.ctrlKey) || e.shiftKey || e.altKey) return
+      e.preventDefault()
+      setOpen((o) => !o)
+    }
+    addEventListener('keydown', press)
+    return () => removeEventListener('keydown', press)
+  }, [mac])
+
+  const commands = useMemo<Command[]>(
+    () => [
+      ...everywhere.map(({ label, to, group, icon: Icon }) => ({ label, group, icon: Icon && <Icon aria-hidden />, run: () => void go(to) })),
+      { label: 'Switch between light and dark', group: 'Actions', words: 'theme night', icon: <CircleHalfIcon aria-hidden />, run: () => set({ theme: document.documentElement.dataset.theme === 'dark' ? 'light' : 'dark' }) },
+      { label: 'Switch reading direction', group: 'Actions', words: 'rtl arabic hebrew', icon: <TextAlignRightIcon aria-hidden />, run: () => set({ dir: settings.dir === 'rtl' ? 'ltr' : 'rtl' }) },
+      { label: 'Sign out', group: 'Actions', icon: <SignOutIcon aria-hidden />, run: () => void go('/signed-out') },
+    ],
+    [go, set, settings.dir],
+  )
+  return (
+    <>
+      <button type="button" aria-keyshortcuts={mac ? 'Meta+K' : 'Control+K'} onClick={() => setOpen(true)} className="flex h-9 items-center gap-2.5 rounded-lg px-2.5 text-ink-2 hover:bg-fill hover:text-ink sm:w-56 sm:ring-1 sm:ring-line sm:ring-inset">
+        <MagnifyingGlassIcon aria-hidden className="size-4.5 sm:size-4" />
+        <span className="flex-1 text-start max-sm:sr-only">Search</span>
+        <kbd className="text-xs max-sm:hidden">{mac ? '⌘ K' : 'Ctrl K'}</kbd>
+      </button>
+      <CommandPalette open={open} onOpenChange={setOpen} commands={commands} />
+    </>
+  )
+}

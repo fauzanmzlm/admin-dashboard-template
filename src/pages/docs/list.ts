@@ -71,11 +71,37 @@ export const charts: Entry[] = [
   { slug: 'flow', name: 'Flow', intro: 'Follow an amount from where it starts to where it ends.' },
 ]
 
+export const maps: Entry[] = [
+  { slug: 'markers', name: 'Markers', intro: 'Pins with details, beside a list of the same places.' },
+  { slug: 'clusters', name: 'Clusters', intro: 'Many places joined into counts that open as you zoom.' },
+  { slug: 'route', name: 'Route', intro: 'Follow a delivery along its way, stop by stop.' },
+  { slug: 'regions', name: 'Regions', intro: 'Colour whole countries by a number or a choice.' },
+]
+
+export const advanced: Entry[] = [
+  { slug: 'command', name: 'Quick search', intro: 'Find any page or action by typing.' },
+  { slug: 'lightbox', name: 'Lightbox', intro: 'Pictures on a full screen, with zoom.' },
+  { slug: 'tree', name: 'Tree', intro: 'Folders in folders, as deep as you need.' },
+  { slug: 'timeline', name: 'Timeline', intro: 'What happened, in order.' },
+  { slug: 'steps', name: 'Steps', intro: 'Where someone is in a short job.' },
+  { slug: 'tour', name: 'Tour', intro: 'Point at new things, one at a time.' },
+  { slug: 'panes', name: 'Resizable areas', intro: 'Two areas with a line between them to drag.' },
+  { slug: 'sortable', name: 'Sortable list', intro: 'Let people put things in their own order.' },
+  { slug: 'board', name: 'Task board', intro: 'Cards that move through a few stages.' },
+  { slug: 'schedule', name: 'Week schedule', intro: 'Plans by day and hour, side by side when they clash.' },
+  { slug: 'editor', name: 'Text editor', intro: 'Writing with headings, lists, links and quotes.' },
+  { slug: 'code', name: 'Code block', intro: 'Coloured code with line numbers and a copy button.' },
+  { slug: 'notices', name: 'Notification centre', intro: 'What happened while someone was away.' },
+  { slug: 'hold', name: 'Hold to confirm', intro: 'A button that needs a moment, so slips do nothing.' },
+]
+
 /** Every part of the menu that uses the shared page layout. The key is its folder, and `path` its address. */
 export const sections = {
   base: { name: 'Base UI', path: 'ui', entries: base },
   forms: { name: 'Forms', path: 'forms', entries: forms },
   tables: { name: 'Tables', path: 'tables', entries: tables },
   charts: { name: 'Charts', path: 'charts', entries: charts },
+  maps: { name: 'Maps', path: 'maps', entries: maps },
+  advanced: { name: 'Advanced UI', path: 'advanced', entries: advanced },
 }
 export type Section = keyof typeof sections

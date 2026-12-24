@@ -3,6 +3,7 @@ import { useId, useState } from 'react'
 import { useLoaderData } from 'react-router'
 import { cx } from '@/lib/cx'
 import { Button } from '@/ui/button'
+import { Highlighted } from '@/ui/code-block'
 import { CopyCode } from '@/ui/copy-code'
 import { TextField } from '@/ui/field'
 import { Select } from '@/ui/select'
@@ -18,7 +19,7 @@ function Code({ code, name }: { code: string; name: string }) {
   return (
     <div className="relative border-t border-line bg-side">
       {/* Focusable, so the keyboard can scroll long lines. */}
-      <pre tabIndex={0} aria-label={`Code for ${name}`} dir="ltr" className="max-h-[32rem] overflow-auto p-5 pt-14 font-mono text-[0.8125rem] leading-relaxed -outline-offset-2 sm:pt-5 sm:pe-24">{code}</pre>
+      <pre tabIndex={0} aria-label={`Code for ${name}`} dir="ltr" className="max-h-[32rem] overflow-auto p-5 pt-14 font-mono text-[0.8125rem] leading-relaxed -outline-offset-2 sm:pt-5 sm:pe-24"><Highlighted code={code} /></pre>
       <div className="absolute right-3 top-3">
         <CopyCode code={code} name={name} />
       </div>

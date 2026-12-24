@@ -4,8 +4,8 @@ import { type Entry, type Section, sections } from './list'
 import type { Page } from './types'
 
 type Module = { page: Page } & Record<string, unknown>
-const modules = import.meta.glob<Module>('./{base,forms,tables,charts}/*.tsx')
-const sources = import.meta.glob<string>('./{base,forms,tables,charts}/*.tsx', { query: '?raw', import: 'default' })
+const modules = import.meta.glob<Module>('./{base,forms,tables,charts,maps,advanced}/*.tsx')
+const sources = import.meta.glob<string>('./{base,forms,tables,charts,maps,advanced}/*.tsx', { query: '?raw', import: 'default' })
 
 export type Loaded = { entry: Entry; page: Page; source: string; find: (name: string) => ComponentType }
 

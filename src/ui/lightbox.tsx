@@ -1,0 +1,55 @@
+import { Dialog } from '@base-ui/react/dialog'
+import { CaretLeftIcon, CaretRightIcon, MagnifyingGlassMinusIcon, MagnifyingGlassPlusIcon, XIcon } from '@phosphor-icons/react'
+import { type KeyboardEvent, type ReactNode, useState } from 'react'
+import { cx } from '@/lib/cx'
+import { useSettings } from '@/lib/settings'
+import { Button } from './button'
+
+export type Picture = {
+  /** Says what is in the picture. */
+  alt: string
+  caption?: ReactNode
+  /** An image, or anything that fills its box. */
+  show: ReactNode
+}
+
+type Props = { pictures: Picture[]; at?: number; onChange: (at?: number) => void }
+
+/** Pictures on a full screen. Arrow keys move and Escape closes. Set `at` to open it. */
+export function Lightbox({ pictures, at, onChange }: Props) {
+  const [zoom, setZoom] = useState(false)
+  const [last, setLast] = useState(at ?? 0)
+  const [{ dir }] = useSettings()
+  // Keeps the picture while the box fades out.
+  if (at !== undefined && at !== last) {
+    setLast(at)
+    setZoom(false)
+  }
+  const picture = pictures[last]
+  const go = (by: number) => onChange((last + by + pictures.length) % pictures.length)
+  const press = (e: KeyboardEvent) => {
+    const by = e.key === 'ArrowRight' ? 1 : e.key === 'ArrowLeft' ? -1 : 0
+    if (by) go(dir === 'rtl' ? -by : by)
+  }
+  return (
+    <Dialog.Root open={at !== undefined} onOpenChange={(open) => { if (!open) { onChange(undefined); setZoom(false) } }}>
+      <Dialog.Portal>
+        <Dialog.Popup onKeyDown={press} className="fixed inset-0 z-50 flex flex-col bg-bg outline-none transition-opacity duration-150 data-ending-style:opacity-0 data-starting-style:opacity-0">
+          <div className="flex h-14 shrink-0 items-center gap-1 px-3">
+            <Dialog.Title className="flex-1 px-2 text-sm font-[450] text-ink-2">{last + 1} of {pictures.length}</Dialog.Title>
+            <Button look="quiet" icon aria-label={zoom ? 'Zoom out' : 'Zoom in'} onClick={() => setZoom(!zoom)}>{zoom ? <MagnifyingGlassMinusIcon aria-hidden /> : <MagnifyingGlassPlusIcon aria-hidden />}</Button>
+            <Dialog.Close render={<Button look="quiet" icon aria-label="Close" />}><XIcon aria-hidden /></Dialog.Close>
+          </div>
+          <div className="flex min-h-0 flex-1 items-center gap-2 px-3">
+            <Button look="quiet" icon size="large" aria-label="Previous picture" onClick={() => go(-1)}><CaretLeftIcon aria-hidden className="rtl:-scale-x-100" /></Button>
+            <div role="group" aria-label={zoom ? 'Picture, scroll to see the rest' : 'Picture'} tabIndex={zoom ? 0 : undefined} className={cx('grid h-full min-w-0 flex-1', zoom ? 'overflow-auto' : 'place-items-center overflow-hidden')}>
+              {picture && <div role="img" aria-label={picture.alt} onDoubleClick={() => setZoom(!zoom)} className={zoom ? 'aspect-4/3 w-[180vmin]' : 'aspect-4/3 max-h-full w-full max-w-[calc((100dvh-9rem)*4/3)]'}>{picture.show}</div>}
+            </div>
+            <Button look="quiet" icon size="large" aria-label="Next picture" onClick={() => go(1)}><CaretRightIcon aria-hidden className="rtl:-scale-x-100" /></Button>
+          </div>
+          <div aria-live="polite" className="min-h-18 shrink-0 px-6 py-4 text-center">{picture?.caption}</div>
+        </Dialog.Popup>
+      </Dialog.Portal>
+    </Dialog.Root>
+  )
+}

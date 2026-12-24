@@ -27,6 +27,7 @@ export const routes: RouteObject[] = [
           return { Component: WidgetsPage, loader }
         },
       },
+      { path: '/icons', ...page(async () => (await import('./pages/icons')).Icons) },
       { path: '/levels/:level', ...page(async () => (await import('./pages/level')).LevelPage) },
     ],
   },

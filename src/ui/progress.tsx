@@ -1,5 +1,6 @@
 import { Progress as Base } from '@base-ui/react/progress'
 import { CheckIcon } from '@phosphor-icons/react'
+import type { ReactNode } from 'react'
 import { cx } from '@/lib/cx'
 
 type Props = {
@@ -57,6 +58,25 @@ export function Steps({ label, steps, at }: { label: string; steps: string[]; at
           </li>
         )
       })}
+    </ol>
+  )
+}
+
+/** The same steps going down, with room for a sentence or a form under each. */
+export function StepsDown({ label, steps, at }: { label: string; steps: { name: string; words?: string; children?: ReactNode }[]; at: number }) {
+  return (
+    <ol aria-label={label} className="w-full">
+      {steps.map((step, i) => (
+        <li key={step.name} aria-current={i === at ? 'step' : undefined} className="relative flex gap-4 pb-7 last:pb-0">
+          {i < steps.length - 1 && <i aria-hidden className={cx('absolute start-3.5 top-8 bottom-1 w-px', i < at ? 'bg-act' : 'bg-edge/50')} />}
+          <span aria-hidden className={cx('grid size-7 shrink-0 place-items-center rounded-full text-[0.8125rem] font-[600]', i < at ? 'bg-act text-on-act' : i === at ? 'ring-2 ring-act ring-inset' : 'bg-fill text-ink-2')}>{i < at ? <CheckIcon size={14} weight="bold" /> : i + 1}</span>
+          <div className="min-w-0 flex-1 pt-0.5">
+            <p className={i === at ? 'font-[560]' : i > at ? 'text-ink-2' : undefined}>{step.name}{i < at && <span className="sr-only">, done</span>}</p>
+            {step.words && <p className="text-ink-2">{step.words}</p>}
+            {i === at && step.children && <div className="mt-3">{step.children}</div>}
+          </div>
+        </li>
+      ))}
     </ol>
   )
 }

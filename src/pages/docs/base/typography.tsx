@@ -15,7 +15,7 @@ export const page: Page = {
   examples: [
     { show: 'Scale', title: 'Scale', wide: true },
     { show: 'LongText', title: 'Long text', note: 'Headings, paragraphs, lists and a quote, for help pages and articles.', wide: true },
-    { show: 'Numbers', title: 'Numbers', note: 'Digits share one width, so columns line up.', wide: true },
+    { show: 'Numbers', title: 'Numbers', note: 'In tables, digits share one width, so columns line up.', wide: true },
     { show: 'CutOff', title: 'Cutting off long text', wide: true },
   ],
 }

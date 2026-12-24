@@ -5,7 +5,7 @@ import { cx } from '@/lib/cx'
 import { Button } from '@/ui/button'
 import { CopyCode } from '@/ui/copy-code'
 import { Offcanvas } from '@/ui/offcanvas'
-import { NotFound } from '../not-found'
+import { NotFound } from '../more/plain-pages'
 import { type Widget, widgetPages } from './list'
 
 const pages: Record<string, (() => Promise<{ widgets: Widget[] }>) | undefined> = {

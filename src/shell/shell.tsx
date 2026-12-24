@@ -136,7 +136,7 @@ export function Shell() {
       <a href="#main" onClick={(e) => { e.preventDefault(); document.getElementById('main')?.focus() }} className="fixed start-3 top-3 z-50 -translate-y-20 rounded-lg bg-act px-4 py-2 text-on-act focus:translate-y-0">
         Skip to content
       </a>
-      <div className="hidden lg:contents">
+      <div className="hidden lg:contents print:hidden">
         {layout === 'side' && (
           <nav aria-label="Main" className="sticky top-0 h-dvh w-58 shrink-0 overflow-y-auto bg-side p-3">
             <Brand />
@@ -149,7 +149,7 @@ export function Shell() {
         {layout === 'columns' && <Columns />}
       </div>
       <div className="min-w-0 flex-1">
-        <header className={cx('flex h-16 items-center gap-1 px-4 sm:px-6 lg:px-10', top && 'lg:border-b lg:border-line')}>
+        <header className={cx('print:hidden flex h-16 items-center gap-1 px-4 sm:px-6 lg:px-10', top && 'lg:border-b lg:border-line')}>
           <MobileNav />
           <div className={top ? undefined : 'lg:hidden'}>
             <Brand />

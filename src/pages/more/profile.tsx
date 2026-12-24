@@ -1,0 +1,64 @@
+import { EnvelopeSimpleIcon, MapPinIcon, PencilSimpleIcon } from '@phosphor-icons/react'
+import { useParams } from 'react-router'
+import { today } from '@/demo/data'
+import { Tile, tiles } from '@/demo/tiles'
+import { happenings, projects, team, upcoming } from '@/demo/widgets'
+import { shortDate } from '@/lib/dates'
+import { count } from '@/lib/format'
+import { Avatar } from '@/ui/avatar'
+import { Button, LinkButton } from '@/ui/button'
+import { Progress } from '@/ui/progress'
+import { Tabs } from '@/ui/tabs'
+import { Timeline } from '@/ui/timeline'
+import { toast } from '@/ui/toast'
+
+export function Profile() {
+  const { name } = useParams()
+  const person = team.find((p) => p.name.toLowerCase().split(' ')[0] === name) ?? team[0]
+  if (!person) return null
+  const you = person.name === 'Inês Matos'
+  const next = upcoming.filter((u) => u.people.includes(person.name))
+  const first = person.name.split(' ')[0]
+  return (
+    <>
+      <div aria-hidden className="h-32 overflow-hidden rounded-2xl" style={{ background: tiles.alfama.ground }}>
+        <svg width="100%" height="128">
+          <defs>
+            <pattern id="banner" width="256" height="128" patternUnits="userSpaceOnUse">
+              {[0, 3, 2, 1, 2, 1, 0, 3].map((turn, i) => <g key={i} transform={`translate(${(i % 4) * 64} ${i > 3 ? 64 : 0}) scale(1.6) rotate(${turn * 90} 20 20)`}>{tiles.alfama.art}</g>)}
+            </pattern>
+          </defs>
+          <rect width="100%" height="128" fill="url(#banner)" />
+        </svg>
+      </div>
+      <div className="flex flex-wrap items-end gap-x-5 gap-y-3 px-1 sm:px-5">
+        <span className="relative -mt-9 grid size-24 place-items-center rounded-full bg-fill-strong text-3xl font-[560] ring-4 ring-bg" aria-hidden>{person.name.split(' ').map((w) => w[0]).filter((_, i, all) => !i || i === all.length - 1).join('').toUpperCase()}</span>
+        <div className="me-auto pt-3"><h1>{person.name}</h1><p className="text-ink-2">{person.role}</p></div>
+        {you ? <LinkButton to="/settings/you" look="secondary"><PencilSimpleIcon aria-hidden />Edit profile</LinkButton> : <Button onClick={() => toast(`Message to ${first} opens here`)}><EnvelopeSimpleIcon aria-hidden />Write to {first}</Button>}
+      </div>
+      <div className="mt-8 grid gap-10 lg:grid-cols-[18rem_minmax(0,1fr)]">
+        <aside aria-label="About" className="sm:px-5 lg:pe-0">
+          <p>{person.does}</p>
+          <dl className="mt-5 grid grid-cols-[6rem_minmax(0,1fr)] gap-y-2 [&_dt]:text-ink-2">
+            <dt>Place</dt><dd className="flex items-center gap-1.5"><MapPinIcon aria-hidden />{person.place}</dd>
+            <dt>Since</dt><dd>{person.since}, {Number(today.slice(0, 4)) - person.since} years</dd>
+            <dt>Now</dt><dd>{person.online ? 'Online' : 'Away'}</dd>
+          </dl>
+          <h2 className="mt-8">Works with</h2>
+          <ul className="mt-3 grid gap-3">{team.filter((p) => p !== person).slice(0, 4).map((p) => <li key={p.name} className="flex items-center gap-3"><Avatar name={p.name} decorative /><div><p className="font-[560]">{p.name}</p><p className="text-[0.8125rem] text-ink-2">{p.role}</p></div></li>)}</ul>
+        </aside>
+        <div className="min-w-0">
+          <Tabs
+            key={person.name}
+            label="Profile"
+            tabs={[
+              { value: 'work', label: 'Work', panel: <ul className="mt-5 grid gap-4 sm:grid-cols-2">{projects.map((p) => { const all = p.done + p.firing + p.waiting; return <li key={p.name} className="rounded-xl p-4 ring-1 ring-line"><div className="mb-4 flex items-center gap-3"><Tile id={p.tile} size={40} className="rounded-md" /><div><p className="font-[560]">{p.name}</p><p className="text-[0.8125rem] text-ink-2">Due {shortDate(p.due)}</p></div></div><Progress label="Tiles ready" value={(p.done / all) * 100} detail={`${count(p.done)} of ${count(all)}`} /></li> })}</ul> },
+              { value: 'next', label: 'Coming up', count: next.length, panel: <div className="mt-6">{next.length ? <Timeline label="Coming up" moments={next.map((n) => ({ title: n.title, when: `${shortDate(n.date)}, ${n.time}` }))} /> : <p className="py-8 text-center text-ink-2">Nothing planned.</p>}</div> },
+              { value: 'past', label: 'Lately', panel: <div className="mt-6"><Timeline label="Lately" moments={happenings.map((h) => ({ title: h.title, when: h.when, children: h.words }))} /></div> },
+            ]}
+          />
+        </div>
+      </div>
+    </>
+  )
+}

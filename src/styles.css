@@ -96,8 +96,11 @@
     background: var(--bg);
     color: var(--ink);
     font: 450 0.875rem/1.45 var(--font-sans);
-    font-variant-numeric: tabular-nums;
     -webkit-font-smoothing: antialiased;
+  }
+  /* Digits of one width line up in columns. Elsewhere the normal ones read better. */
+  table {
+    font-variant-numeric: tabular-nums;
   }
   #root {
     isolation: isolate;

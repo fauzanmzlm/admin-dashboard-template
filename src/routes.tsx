@@ -2,7 +2,8 @@ import type { ComponentType } from 'react'
 import type { RouteObject } from 'react-router'
 import { authScreens } from './pages/auth/list'
 import { type Section, sections } from './pages/docs/list'
-import { NotFound } from './pages/not-found'
+import { Blank, Broken, ComingSoon, Maintenance, NoAccess, NotFound } from './pages/more/plain-pages'
+import { settingsPages } from './pages/settings/list'
 import { Shell } from './shell/shell'
 
 /** Each page downloads when someone first opens it. */
@@ -29,9 +30,26 @@ export const routes: RouteObject[] = [
         },
       },
       { path: '/icons', ...page(async () => (await import('./pages/icons')).Icons) },
+      { path: '/profile', ...page(async () => (await import('./pages/more/profile')).Profile) },
+      { path: '/profile/:name', ...page(async () => (await import('./pages/more/profile')).Profile) },
+      {
+        path: '/settings',
+        ...page(async () => (await import('./pages/settings/frame')).SettingsFrame),
+        children: settingsPages.map(({ slug }) => ({ path: slug, ...page(async () => (await import('./pages/settings/pages')).pages[slug]) })),
+      },
+      { path: '/activity', ...page(async () => (await import('./pages/more/activity')).Activity) },
+      { path: '/invoice', ...page(async () => (await import('./pages/more/invoice')).Invoice) },
+      { path: '/pricing', ...page(async () => (await import('./pages/more/pricing')).Pricing) },
+      { path: '/help', ...page(async () => (await import('./pages/more/help')).Help) },
+      { path: '/onboarding', ...page(async () => (await import('./pages/more/onboarding')).Onboarding) },
+      { path: '/blank', element: <Blank /> },
       { path: '/levels/:level', ...page(async () => (await import('./pages/level')).LevelPage) },
     ],
   },
   ...authScreens.flatMap(({ slug }) => [`/${slug}`, `/${slug}/centred`].map((path) => ({ path, HydrateFallback: () => null, ...page(async () => (await import('./pages/auth/screens')).screens[slug]) }))),
+  { path: '/coming-soon', element: <ComingSoon /> },
+  { path: '/maintenance', element: <Maintenance /> },
+  { path: '/403', element: <NoAccess /> },
+  { path: '/500', element: <Broken /> },
   { path: '*', element: <NotFound /> },
 ]

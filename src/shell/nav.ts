@@ -1,6 +1,7 @@
-import { BrowsersIcon, ChartBarIcon, CursorClickIcon, type Icon, LockKeyIcon, MapTrifoldIcon, MagicWandIcon, PuzzlePieceIcon, ReceiptIcon, SmileyIcon, SquaresFourIcon, TableIcon, TextboxIcon, TreeStructureIcon } from '@phosphor-icons/react'
+import { BrowsersIcon, ChartBarIcon, CursorClickIcon, GearSixIcon, type Icon, LockKeyIcon, MapTrifoldIcon, MagicWandIcon, PuzzlePieceIcon, ReceiptIcon, SmileyIcon, SquaresFourIcon, TableIcon, TextboxIcon, TreeStructureIcon, WarningCircleIcon } from '@phosphor-icons/react'
 import { type Section, sections } from '@/pages/docs/list'
 import { authScreens } from '@/pages/auth/list'
+import { settingsPages } from '@/pages/settings/list'
 import { widgetPages } from '@/pages/widgets/list'
 
 export type NavItem = { label: string; to?: string; icon?: Icon; count?: number; children?: NavItem[] }
@@ -57,7 +58,22 @@ export const nav: NavGroup[] = [
           { label: 'Centred', children: authScreens.map((s) => ({ label: `${s.name}, centred`, to: `/${s.slug}/centred` })) },
         ],
       },
-      { label: 'Not found', icon: BrowsersIcon, to: '/404' },
+      {
+        label: 'Ready pages',
+        icon: BrowsersIcon,
+        children: [
+          { label: 'Profile', to: '/profile' }, { label: 'Activity', to: '/activity' }, { label: 'Set up', to: '/onboarding' }, { label: 'Pricing', to: '/pricing' },
+          { label: 'Invoice', to: '/invoice' }, { label: 'Help', to: '/help' }, { label: 'Blank page', to: '/blank' },
+        ],
+      },
+      { label: 'Settings', icon: GearSixIcon, children: settingsPages.map((s) => ({ label: s.name, to: `/settings/${s.slug}` })) },
+      {
+        label: 'Messages',
+        icon: WarningCircleIcon,
+        children: [
+          { label: 'Not found', to: '/404' }, { label: 'No access', to: '/403' }, { label: 'Server error', to: '/500' }, { label: 'Maintenance', to: '/maintenance' }, { label: 'Coming soon', to: '/coming-soon' },
+        ],
+      },
     ],
   },
 ]

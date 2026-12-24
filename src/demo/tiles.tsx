@@ -7,42 +7,49 @@ const iron = '#8A3B22'
 const tin = '#F6F5EF'
 const sky = '#A9BFEA'
 
-/* Shapes run slightly past the 40 by 40 tile, so touching tiles join without a pale line. */
-const base = (fill: string) => <rect x="-2" y="-2" width="44" height="44" fill={fill} />
-
 /** Every product. `ink` is the theme colour used for this tile in charts and schedules. */
 export const tiles = {
   alfama: {
     name: 'Alfama arc', price: 5.5, heat: 980, hours: 5.5, ink: 'var(--chart-1)', turns: true,
-    art: <>{base(tin)}<path d="M0 0h28a28 28 0 0 1-28 28zM40 40H26a14 14 0 0 1 14-14z" fill={cobalt} stroke={cobalt} /></>,
+    ground: tin, art: <path d="M0 0h28a28 28 0 0 1-28 28zM40 40H26a14 14 0 0 1 14-14z" fill={cobalt} stroke={cobalt} />,
   },
   belem: {
     name: 'Belem star', price: 7.2, heat: 1040, hours: 8, ink: 'var(--chart-2)', turns: false,
-    art: <>{base(cobalt)}<path d="M20 0l6 14 14 6-14 6-6 14-6-14L0 20l14-6z" fill={ochre} /></>,
+    ground: cobalt, art: <path d="M20 0l6 14 14 6-14 6-6 14-6-14L0 20l14-6z" fill={ochre} />,
   },
   tejo: {
     name: 'Tejo leaf', price: 6.7, heat: 1180, hours: 8.25, ink: 'var(--chart-3)', turns: true,
-    art: <>{base(tin)}<path d="M0 0c22 0 40 18 40 40C18 40 0 22 0 0z" fill={celadon} /></>,
+    ground: tin, art: <path d="M0 0c22 0 40 18 40 40C18 40 0 22 0 0z" fill={celadon} />,
   },
   rossio: {
     name: 'Rossio ring', price: 6.4, heat: 1120, hours: 9.5, ink: 'var(--chart-1)', turns: false,
-    art: <>{base(sky)}<circle cx="20" cy="20" r="13" fill="none" stroke={cobalt} strokeWidth="7" /></>,
+    ground: sky, art: <circle cx="20" cy="20" r="13" fill="none" stroke={cobalt} strokeWidth="7" />,
   },
   forno: {
     name: 'Forno split', price: 6.8, heat: 1060, hours: 6.5, ink: 'var(--chart-4)', turns: true,
-    art: <>{base(ochre)}<path d="M-2-2h44L-2 42z" fill={iron} /></>,
+    ground: ochre, art: <path d="M-2-2h44L-2 42z" fill={iron} />,
   },
   plain: {
     name: 'Plain tin', price: 3.1, heat: 960, hours: 3.25, ink: 'var(--edge)', turns: false,
-    art: <rect width="40" height="40" fill={tin} stroke="#D9D5C6" strokeWidth="2.5" />,
+    ground: tin, art: <rect width="40" height="40" fill={tin} stroke="#D9D5C6" strokeWidth="2.5" />,
   },
-} satisfies Record<string, { name: string; price: number; heat: number; hours: number; ink: string; turns: boolean; art: ReactNode }>
+} satisfies Record<string, { name: string; price: number; heat: number; hours: number; ink: string; turns: boolean; ground: string; art: ReactNode }>
 
 export type TileId = keyof typeof tiles
 export const tileIds = Object.keys(tiles) as TileId[]
 
-/** Set `turn` when tiles sit side by side: it also overlaps them slightly, so no gaps show. */
-export function Tile({ id, size, turn, className }: { id: TileId; size?: number; turn?: number; className?: string }) {
+type TileProps = {
+  id: TileId
+  size?: number
+  /** Quarter turns. Set it when tiles sit side by side, so they overlap slightly. */
+  turn?: number
+  /** Leaves out the background, for a wall that paints it once. Shapes then join without hairlines. */
+  bare?: boolean
+  className?: string
+}
+
+export function Tile({ id, size, turn, bare, className }: TileProps) {
+  const { ground, art } = tiles[id]
   return (
     <svg
       viewBox="0 0 40 40"
@@ -50,9 +57,10 @@ export function Tile({ id, size, turn, className }: { id: TileId; size?: number;
       height={size}
       aria-hidden="true"
       className={className}
-      style={turn !== undefined ? { transform: `rotate(${turn * 90}deg) scale(1.05)` } : undefined}
+      style={turn === undefined ? undefined : { transform: `rotate(${turn * 90}deg) scale(1.02)` }}
     >
-      {tiles[id].art}
+      {!bare && <rect x="-2" y="-2" width="44" height="44" fill={ground} />}
+      {art}
     </svg>
   )
 }

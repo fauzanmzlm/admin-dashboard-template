@@ -4,7 +4,7 @@ import { useState } from 'react'
 import { useForm } from 'react-hook-form'
 import { useNavigate } from 'react-router'
 import { z } from 'zod'
-import { Tile, type TileId } from '@/demo/tiles'
+import { Tile, type TileId, tiles } from '@/demo/tiles'
 import { cx } from '@/lib/cx'
 import { Brand } from '@/shell/shell'
 import { Button } from '@/ui/button'
@@ -64,11 +64,11 @@ function TileWall() {
   const pattern = patterns[which % patterns.length] as (typeof patterns)[number]
   const cols = 8
   return (
-    <div className="relative min-h-0 overflow-hidden bg-fill max-lg:h-36 lg:h-dvh">
+    <div style={{ background: tiles[pattern.tile].ground }} className="relative min-h-0 overflow-hidden max-lg:h-36 lg:h-dvh">
       <div className="grid w-full grid-cols-8">
         {Array.from({ length: cols * 14 }, (_, i) => (
           <span key={i} aria-hidden onClick={() => setTurns((t) => ({ ...t, [i]: (t[i] ?? 0) + 1 }))} className="-m-[0.5px] block cursor-pointer select-none [&_svg]:transition-transform [&_svg]:duration-300">
-            <Tile id={pattern.tile} turn={pattern.turn(Math.floor(i / cols), i % cols) + (turns[i] ?? 0)} className="block w-full" />
+            <Tile bare id={pattern.tile} turn={pattern.turn(Math.floor(i / cols), i % cols) + (turns[i] ?? 0)} className="block w-full" />
           </span>
         ))}
       </div>

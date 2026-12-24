@@ -1,4 +1,4 @@
-import { BrowsersIcon, ChartBarIcon, ChatCircleIcon, CursorClickIcon, EnvelopeSimpleIcon, FolderIcon, GearSixIcon, type Icon, LockKeyIcon, MegaphoneSimpleIcon, MapTrifoldIcon, MagicWandIcon, PuzzlePieceIcon, ReceiptIcon, SmileyIcon, SquaresFourIcon, TableIcon, TextboxIcon, TreeStructureIcon, UsersThreeIcon, WarningCircleIcon } from '@phosphor-icons/react'
+import { BrowsersIcon, CalendarBlankIcon, ChartBarIcon, ChatCircleIcon, CursorClickIcon, EnvelopeSimpleIcon, FolderIcon, GearSixIcon, type Icon, LockKeyIcon, MegaphoneSimpleIcon, MapTrifoldIcon, MagicWandIcon, PuzzlePieceIcon, ReceiptIcon, SmileyIcon, SquaresFourIcon, TableIcon, TextboxIcon, TreeStructureIcon, UsersThreeIcon, WarningCircleIcon } from '@phosphor-icons/react'
 import { type Section, sections } from '@/pages/docs/list'
 import { authScreens } from '@/pages/auth/list'
 import { landingPages } from '@/pages/landing/list'
@@ -27,6 +27,7 @@ export const nav: NavGroup[] = [
     items: [
       { label: 'Chat', icon: ChatCircleIcon, to: '/chat' },
       { label: 'Mail', icon: EnvelopeSimpleIcon, to: '/mail' },
+      { label: 'Calendar', icon: CalendarBlankIcon, to: '/calendar' },
       { label: 'Files', icon: FolderIcon, to: '/files' },
     ],
   },

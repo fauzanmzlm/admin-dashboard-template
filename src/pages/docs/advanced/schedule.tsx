@@ -12,13 +12,16 @@ import type { Page } from '../types'
 
 export const page: Page = {
   when: 'Use it when the time of day matters and plans can clash. For one or two plans a day, a simple list says more in less room.',
-  examples: [{ show: 'Workshop', title: 'A week in the workshop', note: 'Press a plan to open it, or an empty spot to add one. Plans at the same time share the width.', wide: true }],
+  examples: [{ show: 'Workshop', title: 'A week in the workshop', note: 'Press a plan to open it, or drag it to another time. Press an empty spot to add one. Plans at the same time share the width.', wide: true }],
   options: [
     ['plans', 'Each has a title, a day, and from and to in hours, so 9.5 is 09:30.'],
     ['day, onDay', 'Any day of the week to show, and what happens when people move.'],
     ['today, now', 'Marks today, with a line at the time.'],
     ['hours', 'The first and last hour to show.', '7 to 20'],
-    ['onOpen, onAdd', 'Someone pressed a plan, or an empty spot.'],
+    ['start', 'The hour at the top when it opens.', 'the first hour'],
+    ['single', 'Shows only the chosen day.'],
+    ['onOpen, onAdd', 'Someone pressed a plan, or an empty spot. Drawing over a spot also gives the end.'],
+    ['onMove', 'Someone dragged a plan, or its lower edge. Alt and the arrow keys do the same.', 'plans stay put'],
   ],
 }
 
@@ -42,7 +45,7 @@ export function Workshop() {
   }
   return (
     <>
-      <Week label="Plans for the week" plans={plans} day={day} onDay={setDay} today={today} now={14.4} onOpen={setOpen} onAdd={(d, from) => setDraft({ day: d, from })} actions={<Button onClick={() => setDraft({ day, from: 9 })}><PlusIcon aria-hidden />Add</Button>} />
+      <Week label="Plans for the week" plans={plans} day={day} onDay={setDay} today={today} now={14.4} onOpen={setOpen} onMove={(plan, to) => setPlans(plans.map((p) => (p.id === plan.id ? { ...p, ...to } : p)))} onAdd={(d, from) => setDraft({ day: d, from })} actions={<Button onClick={() => setDraft({ day, from: 9 })}><PlusIcon aria-hidden />Add</Button>} />
       <Dialog open={!!open} onOpenChange={(o) => !o && setOpen(undefined)} title={open?.title ?? ''} intro={open && `${longDate(open.day)}, ${clock(open.from)} to ${clock(open.to)}`} actions={open && <><Button look="danger" onClick={() => remove(open)}>Remove</Button><DialogClose render={<Button />}>Done</DialogClose></>}>
         {open?.aside && <p>{open.aside}</p>}
       </Dialog>

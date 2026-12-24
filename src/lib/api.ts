@@ -1,4 +1,5 @@
 import { useCallback, useEffect, useState } from 'react'
+import { type CalendarEvent, events } from '@/demo/calendar'
 import * as demo from '@/demo/data'
 import { type Entry, files } from '@/demo/files'
 import * as widgets from '@/demo/widgets'
@@ -27,6 +28,7 @@ export type Api = {
   '/busy': typeof widgets.busy
   '/sellers': typeof widgets.sellers
   '/files': Entry[]
+  '/events': CalendarEvent[]
 }
 
 const local: Api = {
@@ -46,6 +48,7 @@ const local: Api = {
   '/busy': widgets.busy,
   '/sellers': widgets.sellers,
   '/files': files,
+  '/events': events,
 }
 
 /** Lets you look at the loading, empty and error design of any screen. */

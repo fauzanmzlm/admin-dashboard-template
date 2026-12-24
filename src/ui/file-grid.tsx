@@ -3,6 +3,7 @@ import { type KeyboardEvent, type MouseEvent, type PointerEvent as Press, type R
 import { createPortal } from 'react-dom'
 import { cx } from '@/lib/cx'
 import { useSettings } from '@/lib/settings'
+import { swallowClick } from '@/lib/swallow-click'
 import { type MenuEntry, RightClickMenu } from './menu'
 
 type Item = { id: string; name: string }
@@ -165,10 +166,7 @@ export function FileGrid<T extends Item>({ label, groups, view, show, picked, on
       setBox(undefined)
       setDrag(undefined)
       onOver?.()
-      if (!going) return
-      // The click that follows a drag is not a real click.
-      skipClick.current = true
-      setTimeout(() => { skipClick.current = false })
+      if (going) swallowClick()
     }
     const on = { signal: end.signal }
     window.addEventListener('pointermove', (m) => {

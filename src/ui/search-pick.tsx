@@ -4,7 +4,7 @@ import type { ReactNode } from 'react'
 import { cx } from '@/lib/cx'
 import { FieldFrame, fieldBox, type FieldLook } from './field'
 
-export type Choice = { value: string; label: string; note?: string; art?: ReactNode }
+export type Choice = { value: string; label: string; note?: string; art?: ReactNode; /** Choices with the same group sit under one heading. */ group?: string }
 type Common = FieldLook & {
   label: string
   options: Choice[]
@@ -18,6 +18,8 @@ type Common = FieldLook & {
   className?: string
 }
 
+type Group = { value: string; items: Choice[] }
+const grouped = (options: Choice[]): Group[] => [...Map.groupBy(options, (o) => o.group ?? '')].map(([value, items]) => ({ value, items }))
 const same = (a: Choice, b: Choice) => a.value === b.value
 
 function List({ none }: { none: string }) {
@@ -27,15 +29,22 @@ function List({ none }: { none: string }) {
         <Base.Popup className="pop-motion max-h-[min(var(--available-height),20rem)] w-(--anchor-width) min-w-48 overflow-y-auto overscroll-contain rounded-xl bg-pop p-1 shadow-pop outline-none">
           <Base.Empty><p className="px-2.5 py-2 text-ink-2">{none}</p></Base.Empty>
           <Base.List>
-            {(o: Choice) => (
-              <Base.Item key={o.value} value={o} className="flex min-h-9 cursor-default items-center gap-2.5 rounded-lg px-2.5 py-1.5 outline-none data-highlighted:bg-fill">
-                {o.art}
-                <span className="min-w-0 flex-1">
-                  <span className="block truncate">{o.label}</span>
-                  {o.note && <span className="block truncate text-[0.8125rem] text-ink-2">{o.note}</span>}
-                </span>
-                <Base.ItemIndicator><CheckIcon weight="bold" aria-hidden /></Base.ItemIndicator>
-              </Base.Item>
+            {(group: Group) => (
+              <Base.Group key={group.value} items={group.items} className="not-first:mt-1">
+                {group.value && <Base.GroupLabel className="px-2.5 pt-2 pb-1 text-[0.8125rem] text-ink-2">{group.value}</Base.GroupLabel>}
+                <Base.Collection>
+                  {(o: Choice) => (
+                    <Base.Item key={o.value} value={o} className="flex min-h-9 cursor-default items-center gap-2.5 rounded-lg px-2.5 py-1.5 outline-none data-highlighted:bg-fill">
+                      {o.art}
+                      <span className="min-w-0 flex-1">
+                        <span className="block truncate">{o.label}</span>
+                        {o.note && <span className="block truncate text-[0.8125rem] text-ink-2">{o.note}</span>}
+                      </span>
+                      <Base.ItemIndicator><CheckIcon weight="bold" aria-hidden /></Base.ItemIndicator>
+                    </Base.Item>
+                  )}
+                </Base.Collection>
+              </Base.Group>
             )}
           </Base.List>
         </Base.Popup>
@@ -48,7 +57,7 @@ function List({ none }: { none: string }) {
 export function SearchPick({ options, value, onChange, placeholder, none = 'Nothing matches. Try fewer letters.', ...frame }: Common & { value?: string; onChange: (value?: string) => void }) {
   const chosen = options.find((o) => o.value === value) ?? null
   return (
-    <Base.Root items={options} value={chosen} onValueChange={(o) => onChange(o?.value)} isItemEqualToValue={same} disabled={frame.disabled} autoHighlight>
+    <Base.Root items={grouped(options)} value={chosen} onValueChange={(o) => onChange(o?.value)} isItemEqualToValue={same} disabled={frame.disabled} autoHighlight>
       <FieldFrame {...frame}>
         <Base.InputGroup className={cx('flex h-(--field) items-center gap-2 ps-3 pe-1', fieldBox(frame.error, frame.disabled, frame.good ? 'good' : undefined))}>
           {chosen?.art}
@@ -68,7 +77,7 @@ export function SearchPickMany({ options, value, onChange, placeholder, none = '
   return (
     <Base.Root
       multiple
-      items={options}
+      items={grouped(options)}
       value={chosen}
       onValueChange={(all) => onChange(all.map((o) => o.value))}
       onOpenChange={(open, details) => !open && details.reason === 'item-press' && details.cancel()}

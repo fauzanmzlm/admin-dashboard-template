@@ -20,6 +20,8 @@ export const page: Page = {
     code: (v) => `<SearchPick\n  label="${v.label}"${v.error ? `\n  error="${v.error}"` : ''}${v.disabled ? '\n  disabled' : ''}\n  placeholder="Type a city"\n  options={[\n    { value: 'Lisbon', label: 'Lisbon' },\n    { value: 'Porto', label: 'Porto' },\n  ]}\n  value={city}\n  onChange={setCity}\n/>`,
   },
   examples: [
+    { show: 'Groups', title: 'In groups', note: 'Headings with nothing left under them go away as people type.' },
+    { show: 'GroupsMany', title: 'Several, in groups' },
     { show: 'Several', title: 'Pick several', note: 'The list stays open while people choose. Backspace takes the last one away.' },
     { show: 'People', title: 'With pictures and notes' },
     { show: 'Nothing', title: 'When nothing matches', note: 'Say what to do next. Type “Berlin” to see it.' },
@@ -33,11 +35,27 @@ export const page: Page = {
   keys: search,
   options: [
     ['label', 'Always needed, even when hidden.'],
-    ['options', 'Each has a value and label, and can have a note and a picture.'],
+    ['options', 'Each has a value and label, and can have a note, a picture and a group.'],
     ['value, onChange', 'SearchPick holds one value. SearchPickMany holds a list.'],
     ['none', 'What to say when nothing matches.', 'Nothing matches. Try fewer letters.'],
     ['hint, error', 'The same as on a text field.'],
   ],
+}
+
+const showrooms = Object.entries({
+  Portugal: ['Lisbon', 'Porto'],
+  Spain: ['Barcelona', 'Madrid', 'Seville'],
+  'United Kingdom': ['Bristol', 'London'],
+}).flatMap(([group, names]) => names.map((n) => ({ value: n, label: n, group })))
+
+export function Groups() {
+  const [city, setCity] = useState<string>()
+  return <SearchPick className="w-full max-w-xs" label="Showroom" placeholder="Type a city" options={showrooms} value={city} onChange={setCity} />
+}
+
+export function GroupsMany() {
+  const [chosen, setChosen] = useState(['Porto', 'Madrid'])
+  return <SearchPickMany className="w-full max-w-sm" label="Send samples to" placeholder="Type a city" options={showrooms} value={chosen} onChange={setChosen} />
 }
 
 export function Several() {

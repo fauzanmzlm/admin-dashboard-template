@@ -17,6 +17,7 @@ export const page: Page = {
     code: (v) => `<Select\n  label="${v.label}"${v.disabled ? '\n  disabled' : ''}\n  value={kiln}\n  onChange={setKiln}\n  options={[\n    { value: '1', label: 'Kiln 1' },\n    { value: '2', label: 'Kiln 2' },\n  ]}\n/>`,
   },
   examples: [
+    { show: 'Groups', title: 'In groups', note: 'Give choices the same group and they share a heading. Put the most used group first.' },
     { show: 'WithArt', title: 'With pictures' },
     { show: 'SomeOff', title: 'Some not available' },
     { show: 'Sizes', title: 'Three sizes' },
@@ -32,10 +33,17 @@ export const page: Page = {
   keys: list,
   options: [
     ['label', 'Always needed, even when hidden.'],
-    ['options', 'Each has a value and label, and can have a picture or be disabled.'],
+    ['options', 'Each has a value and label, and can have a picture, a group, or be disabled.'],
     ['value, onChange', 'The chosen value, and what to do when it changes.'],
     ['hideLabel', 'Keeps the label for screen readers only.', 'shown above'],
   ],
+}
+
+const glazes = { alfama: 'Cobalt', rossio: 'Cobalt', belem: 'Cobalt', tejo: 'Celadon', forno: 'Iron and ochre', plain: 'Plain' } as const
+
+export function Groups() {
+  const [tile, setTile] = useState<TileId>('alfama')
+  return <Select className="w-60" label="Tile, by glaze" value={tile} onChange={setTile} options={tileIds.map((id) => ({ value: id, label: tiles[id].name, group: glazes[id] }))} />
 }
 
 export function WithArt() {

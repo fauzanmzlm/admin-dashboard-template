@@ -141,3 +141,21 @@ test('states show the real pointed-at and focused looks, and cannot be used', as
   expect(normal.line).toBe('none')
   await expect(light.locator('[inert]')).toHaveCount(9)
 })
+
+test('select and search select put choices under headings', async ({ page }) => {
+  await page.goto('/forms/select')
+  await page.getByRole('combobox', { name: 'Tile, by glaze' }).click()
+  await expect(page.getByRole('group', { name: 'Cobalt' }).getByRole('option')).toHaveCount(3)
+  await page.keyboard.type('Tejo')
+  await page.keyboard.press('Enter')
+  await expect(page.getByRole('combobox', { name: 'Tile, by glaze' })).toHaveText(/Tejo leaf/)
+
+  await page.goto('/forms/search-select')
+  const field = page.getByRole('combobox', { name: 'Showroom', exact: true })
+  await field.fill('ma')
+  await expect(page.getByRole('group')).not.toHaveCount(0)
+  await expect(page.getByRole('group', { name: 'Spain' }).getByRole('option')).toHaveText(['Madrid'])
+  await expect(page.getByRole('group', { name: 'Portugal' })).toHaveCount(0)
+  await field.press('Enter')
+  await expect(field).toHaveValue('Madrid')
+})

@@ -4,7 +4,7 @@ import type { ReactNode } from 'react'
 import { cx } from '@/lib/cx'
 import { FieldFrame, fieldBox, type FieldLook } from './field'
 
-export type Option<T extends string> = { value: T; label: string; art?: ReactNode; disabled?: boolean }
+export type Option<T extends string> = { value: T; label: string; art?: ReactNode; disabled?: boolean; /** Choices with the same group sit under one heading. */ group?: string }
 
 type Props<T extends string> = FieldLook & {
   label: string
@@ -23,6 +23,20 @@ type Props<T extends string> = FieldLook & {
 
 export function Select<T extends string>({ label, options, value, onChange, placeholder = 'Choose one', ...frame }: Props<T>) {
   const chosen = options.find((o) => o.value === value)
+  const item = (o: Option<T>) => (
+    <Base.Item
+      key={o.value}
+      value={o.value}
+      disabled={o.disabled}
+      className="flex h-9 cursor-default items-center gap-2 rounded-lg px-2.5 outline-none data-disabled:text-ink-3 data-disabled:opacity-60 data-highlighted:bg-fill"
+    >
+      {o.art}
+      <Base.ItemText className="flex-1 pe-4">{o.label}</Base.ItemText>
+      <Base.ItemIndicator>
+        <CheckIcon weight="bold" aria-hidden />
+      </Base.ItemIndicator>
+    </Base.Item>
+  )
   return (
     <Base.Root items={options} value={value ?? null} onValueChange={(next) => next !== null && onChange(next as T)} disabled={frame.disabled}>
       <FieldFrame label={label} {...frame} labelled={(look) => <Base.Label className={look}>{label}</Base.Label>}>
@@ -36,20 +50,16 @@ export function Select<T extends string>({ label, options, value, onChange, plac
         <Base.Positioner sideOffset={6} alignItemWithTrigger={false} className="z-50 outline-none">
           <Base.Popup className="pop-motion max-h-(--available-height) min-w-(--anchor-width) overflow-y-auto rounded-xl bg-pop p-1 shadow-pop outline-none">
             <Base.List>
-              {options.map((o) => (
-                <Base.Item
-                  key={o.value}
-                  value={o.value}
-                  disabled={o.disabled}
-                  className="flex h-9 cursor-default items-center gap-2 rounded-lg px-2.5 outline-none data-disabled:text-ink-3 data-disabled:opacity-60 data-highlighted:bg-fill"
-                >
-                  {o.art}
-                  <Base.ItemText className="flex-1 pe-4">{o.label}</Base.ItemText>
-                  <Base.ItemIndicator>
-                    <CheckIcon weight="bold" aria-hidden />
-                  </Base.ItemIndicator>
-                </Base.Item>
-              ))}
+              {[...Map.groupBy(options, (o) => o.group)].map(([group, all]) =>
+                group ? (
+                  <Base.Group key={group} className="not-first:mt-1">
+                    <Base.GroupLabel className="px-2.5 pt-2 pb-1 text-[0.8125rem] text-ink-2">{group}</Base.GroupLabel>
+                    {all.map(item)}
+                  </Base.Group>
+                ) : (
+                  all.map(item)
+                ),
+              )}
             </Base.List>
           </Base.Popup>
         </Base.Positioner>

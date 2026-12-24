@@ -20,6 +20,12 @@ export const routes: RouteObject[] = [
     HydrateFallback: () => null,
     children: [
       { path: '/', ...page(async () => (await import('./pages/production/production')).Production) },
+      { path: '/sales', ...page(async () => (await import('./pages/dashboards/sales')).Sales) },
+      { path: '/finance', ...page(async () => (await import('./pages/dashboards/finance')).Finance) },
+      { path: '/customers', ...page(async () => (await import('./pages/customers/customers')).Customers) },
+      { path: '/customers/:id', ...page(async () => (await import('./pages/customers/customer')).CustomerPage) },
+      { path: '/chat/:id?', ...page(async () => (await import('./pages/chat/chat')).ChatPage) },
+      { path: '/mail/:folder?/:id?', ...page(async () => (await import('./pages/mail/mail')).MailPage) },
       { path: '/orders', ...page(async () => (await import('./pages/orders')).Orders) },
       ...(Object.keys(sections) as Section[]).map((s) => ({ path: `/${sections[s].path}/:slug`, lazy: () => docs(s) })),
       {

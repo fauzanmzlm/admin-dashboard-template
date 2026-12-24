@@ -1,6 +1,7 @@
 import { CircleHalfIcon, MagnifyingGlassIcon, SignOutIcon, TextAlignRightIcon } from '@phosphor-icons/react'
 import { useEffect, useMemo, useState } from 'react'
 import { useNavigate } from 'react-router'
+import { cx } from '@/lib/cx'
 import { useSettings } from '@/lib/settings'
 import { type Command, CommandPalette } from '@/ui/command'
 import { type NavItem, nav } from './nav'
@@ -11,7 +12,7 @@ const places = (items: NavItem[], group: string, icon?: NavItem['icon']): Place[
 const everywhere = nav.flatMap((g) => places(g.items, g.label ?? 'Go to'))
 
 /** Finds any page in the menu, and a few actions. Opens with Ctrl K, or Cmd K on a Mac. */
-export function Search() {
+export function Search({ small }: { small?: boolean }) {
   const [open, setOpen] = useState(false)
   const [settings, set] = useSettings()
   const go = useNavigate()
@@ -38,10 +39,10 @@ export function Search() {
   )
   return (
     <>
-      <button type="button" aria-keyshortcuts={mac ? 'Meta+K' : 'Control+K'} onClick={() => setOpen(true)} className="flex h-9 items-center gap-2.5 rounded-lg px-2.5 text-ink-2 hover:bg-fill hover:text-ink sm:w-56 sm:ring-1 sm:ring-line sm:ring-inset">
-        <MagnifyingGlassIcon aria-hidden className="size-4.5 sm:size-4" />
-        <span className="flex-1 text-start max-sm:sr-only">Search</span>
-        <kbd className="text-xs max-sm:hidden">{mac ? '⌘ K' : 'Ctrl K'}</kbd>
+      <button type="button" aria-keyshortcuts={mac ? 'Meta+K' : 'Control+K'} onClick={() => setOpen(true)} className={cx('flex h-9 items-center gap-2.5 rounded-lg px-2.5 text-ink-2 hover:bg-fill hover:text-ink', !small && 'sm:w-56 sm:ring-1 sm:ring-line sm:ring-inset')}>
+        <MagnifyingGlassIcon aria-hidden className={small ? 'size-4.5' : 'size-4.5 sm:size-4'} />
+        <span className={small ? 'sr-only' : 'flex-1 text-start max-sm:sr-only'}>Search</span>
+        {!small && <kbd className="text-xs max-sm:hidden">{mac ? '⌘ K' : 'Ctrl K'}</kbd>}
       </button>
       <CommandPalette open={open} onOpenChange={setOpen} commands={commands} />
     </>

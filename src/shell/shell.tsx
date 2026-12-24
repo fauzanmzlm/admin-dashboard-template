@@ -9,12 +9,14 @@ import { useSettings } from '@/lib/settings'
 import { Button } from '@/ui/button'
 import { Menu } from '@/ui/menu'
 import { NoticeBell } from '@/ui/notices'
-import { holds, nav } from './nav'
+import { holds, nav, type NavItem } from './nav'
 import { NavTop, NavTree } from './nav-parts'
 import { Search } from './search'
 import { SettingsDialog } from './settings-dialog'
 
 const all = nav.flatMap((g) => g.items)
+/** Across the top there is less room, so each named group becomes one menu. */
+const across = nav.flatMap((g): NavItem[] => (g.label ? [{ label: g.label, children: g.items }] : g.items))
 
 export function Brand({ short }: { short?: boolean }) {
   return (
@@ -27,7 +29,7 @@ export function Brand({ short }: { short?: boolean }) {
 
 function Rail() {
   return (
-    <nav aria-label="Main" className="sticky top-0 flex h-dvh w-16 shrink-0 flex-col items-center gap-1 bg-side py-3.5">
+    <nav aria-label="Main" className="sticky top-0 flex h-dvh w-16 shrink-0 flex-col items-center gap-1 overflow-y-auto bg-side py-3.5 [scrollbar-width:none]">
       <Brand short />
       <div className="mt-3 grid gap-1">{all.map((item) => <NavTop key={item.label} item={item} icon />)}</div>
     </nav>
@@ -42,7 +44,7 @@ function Columns() {
   useEffect(() => setChosen(here), [here])
   return (
     <div className="sticky top-0 flex h-dvh shrink-0 bg-side">
-      <nav aria-label="Sections" className="flex w-16 flex-col items-center gap-1 border-e border-line py-3.5">
+      <nav aria-label="Sections" className="flex w-16 flex-col items-center gap-1 overflow-y-auto border-e border-line py-3.5 [scrollbar-width:none]">
         <Brand short />
         <div className="mt-3 grid gap-1">
           {all.map((item) => {
@@ -149,17 +151,17 @@ export function Shell() {
         {layout === 'columns' && <Columns />}
       </div>
       <div className="min-w-0 flex-1">
-        <header className={cx('print:hidden flex h-16 items-center gap-1 px-4 sm:px-6 lg:px-10', top && 'lg:border-b lg:border-line')}>
+        <header className={cx('print:hidden flex h-16 items-center gap-1 px-4 sm:px-6 lg:px-10', top && 'lg:border-b lg:border-line lg:max-xl:px-6')}>
           <MobileNav />
           <div className={top ? undefined : 'lg:hidden'}>
             <Brand />
           </div>
           {top && (
-            <nav aria-label="Main" className="ms-4 hidden gap-0.5 lg:flex">
-              {all.map((item) => <NavTop key={item.label} item={item} />)}
+            <nav aria-label="Main" className="ms-2 hidden gap-0.5 lg:flex">
+              {across.map((item) => <NavTop key={item.label} item={item} />)}
             </nav>
           )}
-          <Search />
+          <Search small={top} />
           <Tools />
         </header>
         <main id="main" tabIndex={-1} className="mx-auto max-w-[90rem] px-4 pt-2 pb-16 outline-none sm:px-6 lg:px-10">

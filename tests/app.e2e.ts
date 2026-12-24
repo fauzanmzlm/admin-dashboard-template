@@ -6,13 +6,13 @@ import { sections } from '../src/pages/docs/list'
 import { settingsPages } from '../src/pages/settings/list'
 import { widgetPages } from '../src/pages/widgets/list'
 
-const pages = ['/', '/orders', ...authScreens.flatMap((s) => [`/${s.slug}`, `/${s.slug}/centred`]), ...landingPages.map((p) => `/landing/${p.slug}`), '/levels/fourth', '/nowhere', '/icons', '/profile', '/profile/marta', ...settingsPages.map((s) => `/settings/${s.slug}`), '/activity', '/invoice', '/pricing', '/help', '/onboarding', '/blank', '/coming-soon', '/maintenance', '/403', '/500', ...Object.values(sections).flatMap((s) => s.entries.map((c) => `/${s.path}/${c.slug}`)), ...widgetPages.map((c) => `/widgets/${c.slug}`)]
+const pages = ['/', '/sales', '/finance', '/orders', '/customers', '/customers/hotel-brisa', '/chat', '/chat/joost', '/mail', '/mail/inbox/terrace', ...authScreens.flatMap((s) => [`/${s.slug}`, `/${s.slug}/centred`]), ...landingPages.map((p) => `/landing/${p.slug}`), '/levels/fourth', '/nowhere', '/icons', '/profile', '/profile/marta', ...settingsPages.map((s) => `/settings/${s.slug}`), '/activity', '/invoice', '/pricing', '/help', '/onboarding', '/blank', '/coming-soon', '/maintenance', '/403', '/500', ...Object.values(sections).flatMap((s) => s.entries.map((c) => `/${s.path}/${c.slug}`)), ...widgetPages.map((c) => `/widgets/${c.slug}`)]
 const open = async (page: Page, path: string, settings = {}) => {
   await page.addInitScript((s) => {
     if (!localStorage.getItem('azulo-settings')) localStorage.setItem('azulo-settings', s)
   }, JSON.stringify({ theme: 'light', ...settings }))
   await page.goto(path)
-  await expect(page.locator('h1')).toBeVisible()
+  await expect(page.locator('h1:visible')).toBeVisible()
   if (path === '/') await expect(page.getByText('Alfama arc, order 48213')).toBeVisible()
   if (path.startsWith('/widgets')) await expect(page.locator('.animate-pulse')).toHaveCount(0)
   if (path === '/orders') await expect(page.getByText('1 to 12 of 148')).toBeVisible()
@@ -30,6 +30,21 @@ for (const theme of ['light', 'dark'])
       expect(errors).toEqual([])
     })
 
+for (const layout of ['side', 'rail', 'top', 'columns'])
+  test(`the ${layout} menu fits a small laptop, and its last page can be reached`, async ({ page }) => {
+    await page.setViewportSize({ width: 1024, height: 640 })
+    await open(page, '/chat', { layout })
+    expect(await page.evaluate(() => document.documentElement.scrollWidth - innerWidth)).toBeLessThanOrEqual(0)
+    const menu = page.getByRole('navigation', { name: layout === 'columns' ? 'Sections' : 'Main' })
+    if (layout === 'top') {
+      await menu.getByRole('button', { name: 'Pages' }).click()
+      await page.getByRole('menuitem', { name: 'Messages' }).click()
+    } else await menu.getByRole('button', { name: 'Messages' }).click()
+    const last = page.getByRole(layout === 'side' || layout === 'columns' ? 'link' : 'menuitem', { name: 'Coming soon' })
+    await last.click()
+    await expect(page).toHaveURL(/coming-soon$/)
+  })
+
 for (const width of [360, 820, 1280, 1920])
   for (const dir of ['ltr', 'rtl'])
     test(`nothing spills sideways at ${width}px, ${dir}`, async ({ page }) => {
@@ -39,7 +54,7 @@ for (const width of [360, 820, 1280, 1920])
       await page.addInitScript((d) => localStorage.setItem('azulo-settings', JSON.stringify({ dir: d })), dir)
       for (const path of pages) {
         await page.goto(path)
-        await expect(page.locator('h1')).toBeVisible()
+        await expect(page.locator('h1:visible')).toBeVisible()
         if (path.startsWith('/widgets')) await expect(page.locator('.animate-pulse')).toHaveCount(0)
         expect(await page.evaluate(() => document.documentElement.scrollWidth - innerWidth), path).toBeLessThanOrEqual(0)
       }
@@ -114,8 +129,14 @@ test('sign in explains mistakes, then lets you in', async ({ page }) => {
 for (const layout of ['rail', 'top'])
   test(`the ${layout} menu reaches the fourth level by keyboard`, async ({ page }) => {
     await open(page, '/', { layout })
-    await page.getByRole('button', { name: 'Multi level' }).focus()
+    // Across the top, the building blocks share one menu, and this is the last item in it.
+    await page.getByRole('button', { name: layout === 'top' ? 'Building blocks' : 'Multi level' }).focus()
     await page.keyboard.press('Enter')
+    if (layout === 'top') {
+      await expect(page.getByRole('menuitem', { name: 'Base UI' })).toBeFocused()
+      await page.keyboard.press('End')
+      await page.keyboard.press('ArrowRight')
+    }
     await expect(page.getByRole('menuitem', { name: 'Second level' })).toBeFocused()
     await page.keyboard.press('ArrowDown')
     await page.keyboard.press('ArrowRight')

@@ -1,4 +1,4 @@
-import { BrowsersIcon, ChartBarIcon, CursorClickIcon, GearSixIcon, type Icon, LockKeyIcon, MegaphoneSimpleIcon, MapTrifoldIcon, MagicWandIcon, PuzzlePieceIcon, ReceiptIcon, SmileyIcon, SquaresFourIcon, TableIcon, TextboxIcon, TreeStructureIcon, WarningCircleIcon } from '@phosphor-icons/react'
+import { BrowsersIcon, ChartBarIcon, ChatCircleIcon, CursorClickIcon, EnvelopeSimpleIcon, GearSixIcon, type Icon, LockKeyIcon, MegaphoneSimpleIcon, MapTrifoldIcon, MagicWandIcon, PuzzlePieceIcon, ReceiptIcon, SmileyIcon, SquaresFourIcon, TableIcon, TextboxIcon, TreeStructureIcon, UsersThreeIcon, WarningCircleIcon } from '@phosphor-icons/react'
 import { type Section, sections } from '@/pages/docs/list'
 import { authScreens } from '@/pages/auth/list'
 import { landingPages } from '@/pages/landing/list'
@@ -17,8 +17,11 @@ const docs = (section: Section, icon: Icon): NavItem => {
 export const nav: NavGroup[] = [
   {
     items: [
-      { label: 'Dashboards', icon: SquaresFourIcon, children: [{ label: 'Production', to: '/' }] },
+      { label: 'Dashboards', icon: SquaresFourIcon, children: [{ label: 'Production', to: '/' }, { label: 'Sales', to: '/sales' }, { label: 'Finance', to: '/finance' }] },
       { label: 'Orders', icon: ReceiptIcon, to: '/orders' },
+      { label: 'Customers', icon: UsersThreeIcon, to: '/customers' },
+      { label: 'Chat', icon: ChatCircleIcon, to: '/chat' },
+      { label: 'Mail', icon: EnvelopeSimpleIcon, to: '/mail' },
     ],
   },
   {
@@ -80,4 +83,6 @@ export const nav: NavGroup[] = [
   },
 ]
 
-export const holds = (item: NavItem, path: string): boolean => item.to === path || !!item.children?.some((c) => holds(c, path))
+/** True on the page itself and on the pages below it, such as one customer. */
+export const at = (to: string | undefined, path: string) => !!to && (to === path || (to !== '/' && path.startsWith(`${to}/`)))
+export const holds = (item: NavItem, path: string): boolean => at(item.to, path) || !!item.children?.some((c) => holds(c, path))

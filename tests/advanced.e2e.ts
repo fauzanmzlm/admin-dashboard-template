@@ -70,6 +70,8 @@ test('a card moves to another column by mouse, and back with Escape by keyboard'
   const other = lane('Waiting').getByRole('button', { name: 'Samples for the new green' })
   await other.focus()
   await page.keyboard.press('Space')
+  // The board listens for arrows a moment after the card is lifted. No person is faster than this.
+  await page.waitForTimeout(50)
   await page.keyboard.press('ArrowRight')
   await expect(lane('Glazing').getByRole('button', { name: 'Samples for the new green' })).toBeVisible()
   await page.keyboard.press('Escape')

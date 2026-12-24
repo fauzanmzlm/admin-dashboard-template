@@ -96,8 +96,8 @@ function Samples() {
 
 const places = [
   { room: 'lobby', name: 'Hotel Brisa, Porto', words: '2,900 Rossio rings across the lobby and up the stairs.' },
-  { room: 'bakery', name: 'Nordhavn Bakery, Copenhagen', words: 'Belem stars behind the counter, easy to wipe down.' },
-  { room: 'pool', name: 'Lagoa pool house, Faro', words: 'Tejo leaf under water, fired hot enough to stay there.' },
+  { room: 'bakery', name: 'Nordhavn Bakery, Aarhus', words: 'Belem stars behind the counter, easy to wipe down.' },
+  { room: 'pool', name: 'Lagoa pool house, Braga', words: 'Tejo leaf under water, fired hot enough to stay there.' },
 ] as const
 
 export function CompanyLanding() {

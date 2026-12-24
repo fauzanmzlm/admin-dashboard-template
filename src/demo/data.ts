@@ -23,17 +23,17 @@ export type Firing = { id: string; kiln: number; tile: TileId; start: number; en
 const customers: [string, string][] = [
   ['Marlow & Finch Interiors', 'Bristol'], ['Studio Oduya', 'Lisbon'], ['Hotel Brisa', 'Porto'],
   ['Greta Lindqvist', 'Malmö'], ['Cantina do Largo', 'Évora'], ['Baan Nok Architects', 'Rotterdam'],
-  ['Teresa Quintela', 'Coimbra'], ['Kessler Bäder', 'Leipzig'], ['Ferreira & Filhos', 'Faro'],
+  ['Clara Nogueira', 'Coimbra'], ['Kessler Bäder', 'Leipzig'], ['Ferreira & Filhos', 'Faro'],
   ['The Copper Kettle', 'Galway'], ['Atelier Moreau', 'Lyon'], ['Ines Vidal', 'Valencia'],
   ['Nordhavn Bakery', 'Aarhus'], ['Pousada da Ria', 'Aveiro'], ['Okafor Build', 'Leeds'],
-  ['Casa Tramonto', 'Bari'], ['Joost van Rijn', 'Utrecht'], ['Lagoa Swim Club', 'Braga'],
+  ['Casa Tramonto', 'Bari'], ['Pim Dekker', 'Utrecht'], ['Lagoa Swim Club', 'Braga'],
 ]
 
 const known: Order[] = [
   { id: '48213', customer: 'Marlow & Finch Interiors', city: 'Bristol', tile: 'alfama', pieces: 1240, total: 6820, placed: '2026-12-24', status: 'In kiln' },
   { id: '48212', customer: 'Studio Oduya', city: 'Lisbon', tile: 'tejo', pieces: 360, total: 2412, placed: '2026-12-24', status: 'In kiln' },
   { id: '48211', customer: 'Atelier Moreau', city: 'Lyon', tile: 'belem', pieces: 520, total: 3744, placed: '2026-12-23', status: 'New' },
-  { id: '48210', customer: 'Teresa Quintela', city: 'Coimbra', tile: 'plain', pieces: 220, total: 682, placed: '2026-12-23', status: 'New' },
+  { id: '48210', customer: 'Clara Nogueira', city: 'Coimbra', tile: 'plain', pieces: 220, total: 682, placed: '2026-12-23', status: 'New' },
   { id: '48209', customer: 'Hotel Brisa', city: 'Porto', tile: 'rossio', pieces: 2900, total: 18560, placed: '2026-12-22', status: 'Packing' },
   { id: '48208', customer: 'Nordhavn Bakery', city: 'Aarhus', tile: 'alfama', pieces: 410, total: 2255, placed: '2026-12-22', status: 'Packing' },
   { id: '48207', customer: 'Greta Lindqvist', city: 'Malmö', tile: 'forno', pieces: 84, total: 571, placed: '2026-12-21', status: 'Payment late' },

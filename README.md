@@ -22,12 +22,14 @@ npm run dev
 - **Colours and theme:** the names at the top of `src/styles.css`, for light and dark.
 - **Menu:** `src/shell/nav.ts`. Nest `children` as deep as you need.
 - **Demo company:** `src/demo`. Replace the tiles, orders and firings with your own.
-- **Real data:** set `VITE_API_URL`. Every screen reads through `src/lib/api.ts`, which lists the paths your server should answer.
+- **Real data:** set `VITE_API_URL`. The dashboard, orders and widgets read through `src/lib/api.ts`, which lists the paths your server should answer. The ready pages, settings, landing pages and component examples import their text and figures straight from `src/demo`.
 - **Sign in:** connect your own service in `src/pages/auth/screens.tsx`, in place of each `wait()`. The demo accepts any valid entry, and the code 482913.
 
 Components live in `src/ui`, and their pages in `src/pages/docs`. To add a page, put its name in `list.ts` and add a file with the same slug. Each example's code is cut from that file, so what people copy is what runs.
 
 Widgets live in `src/widgets`, one per file, ready to place on any dashboard. Their pages are in `src/pages/widgets`.
+
+Landing pages live in `src/pages/landing` and share one header and footer in `frame.tsx`. The rooms and tiles are drawn in code, so there are no photos to license.
 
 ## Before you go live
 

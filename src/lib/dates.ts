@@ -41,6 +41,43 @@ export const shortDate = write({ day: 'numeric', month: 'short', year: 'numeric'
 export const monthName = write({ month: 'long', year: 'numeric' })
 export const dayName = write({ weekday: 'long' })
 
+export type Period = 'week' | 'month' | 'quarter' | 'year'
+const long = { month: 1, quarter: 3, year: 12 }
+
+/** The first day of the week, month, quarter or year that a day is in. */
+export function startOf(day: string, unit: Period) {
+  if (unit === 'week') return addDays(day, -weekday(day))
+  const month = Number(day.slice(5, 7)) - 1
+  return addMonths(monthOf(day), -(month % long[unit]))
+}
+export const addPeriods = (day: string, unit: Period, n: number) => (unit === 'week' ? addDays(day, n * 7) : addMonths(day, n * long[unit]))
+export const endOf = (day: string, unit: Period) => addDays(addPeriods(startOf(day, unit), unit, 1), -1)
+export const quarterOf = (day: string) => Math.ceil(Number(day.slice(5, 7)) / 3)
+
+/** Weeks start on Monday, and week 1 is the one with the first Thursday of the year. */
+export function weekNumber(day: string) {
+  const thursday = addDays(day, 3 - weekday(day))
+  return Math.floor(daysBetween(`${thursday.slice(0, 4)}-01-01`, thursday) / 7) + 1
+}
+
+export function periodName(day: string, unit: Period) {
+  if (unit === 'week') return `Week ${weekNumber(day)}, ${shortDate(startOf(day, unit))} to ${shortDate(endOf(day, unit))}`
+  if (unit === 'quarter') return `Q${quarterOf(day)} ${day.slice(0, 4)}`
+  return unit === 'year' ? day.slice(0, 4) : monthName(day)
+}
+
+/** Reads "9", "930", "9:30", "9.30 pm" and "21h30". Returns "09:30", or undefined for anything else. */
+export function readTime(typed: string) {
+  const found = /^(\d{1,2})(?:[:.h ]?(\d{2}))?h? ?([ap])?\.?m?\.?$/.exec(typed.trim().toLowerCase())
+  if (!found) return
+  const [, h = '', m = '00', half] = found
+  let hours = Number(h)
+  if (half && (hours < 1 || hours > 12)) return
+  if (half) hours = (hours % 12) + (half === 'p' ? 12 : 0)
+  if (hours > 23 || Number(m) > 59) return
+  return `${String(hours).padStart(2, '0')}:${m}`
+}
+
 /** Put together by hand, because browsers disagree about the comma. */
 export const longDate = (day: string) => `${dayName(day)} ${Number(day.slice(8))} ${monthName(day)}`
 

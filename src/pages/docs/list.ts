@@ -45,6 +45,8 @@ export const forms: Entry[] = [
   { slug: 'switch', name: 'Switch', intro: 'Turn a setting on or off straight away, with no save button.' },
   { slug: 'slider', name: 'Slider', intro: 'Choose a value or a range by dragging, or with the arrow keys.' },
   { slug: 'date-picker', name: 'Date picker', intro: 'Type a date or pick it from a calendar, one day or a range.' },
+  { slug: 'month-and-year', name: 'Month and year', intro: 'Choose a week, a month, a quarter or a year, or several in a row.' },
+  { slug: 'time-picker', name: 'Time picker', intro: 'Type a time or pick it from a list, on its own or with a date.' },
   { slug: 'file-upload', name: 'File upload', intro: 'Drop files or choose them, and see each one arrive.' },
 ]
 

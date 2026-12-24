@@ -20,12 +20,14 @@ type DateProps = Limits & {
   error?: string
   /** Said when someone types a closed day. */
   closedNote?: string
+  /** Asks for the year and month first, for dates long ago such as a birthday. */
+  startWith?: 'years'
   disabled?: boolean
   className?: string
 }
 
 /** Type a date or pick one. It reads 28/12/2026, 28.12.26 and 28 Dec. */
-export function DateField({ label, value, onChange, hint, error, closedNote = 'That day is not available', disabled, className, ...limits }: DateProps) {
+export function DateField({ label, value, onChange, hint, error, closedNote = 'That day is not available', startWith, disabled, className, ...limits }: DateProps) {
   const today = limits.today ?? todayIso()
   const [draft, setDraft] = useState<string>()
   const [problem, setProblem] = useState<string>()
@@ -75,6 +77,7 @@ export function DateField({ label, value, onChange, hint, error, closedNote = 'T
             <Calendar
               autoFocus
               label={label}
+              startWith={startWith}
               {...limits}
               today={today}
               value={{ from: value, to: value }}
@@ -126,7 +129,7 @@ export function DateRange({ label, value, onChange, shortcuts, disabled, classNa
       >
         <Popover.Trigger id={`${id}b`} aria-labelledby={`${id} ${id}b`} disabled={disabled} className={cx('flex h-10 items-center gap-2 px-3 text-start hover:bg-fill', fieldBox(undefined, disabled))}>
           <CalendarBlankIcon aria-hidden className="text-ink-3" />
-          <span className="flex-1 truncate">{value.from && value.to ? `${shortDate(value.from)} to ${shortDate(value.to)}` : 'Choose dates'}</span>
+          <span className="flex-1 truncate"><bdi>{value.from && value.to ? `${shortDate(value.from)} to ${shortDate(value.to)}` : 'Choose dates'}</bdi></span>
         </Popover.Trigger>
         <Popover.Portal>
           <Popover.Positioner sideOffset={8} align="start" className="z-50">

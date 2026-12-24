@@ -1,11 +1,11 @@
-import { CalendarBlankIcon, CaretLeftIcon, CaretRightIcon, ClockIcon, MagnifyingGlassIcon, MapPinIcon, NoteIcon, PencilSimpleIcon, PlusIcon, RepeatIcon, SlidersHorizontalIcon, UsersIcon } from '@phosphor-icons/react'
+import { CalendarBlankIcon, CaretDownIcon, CaretLeftIcon, CaretRightIcon, ClockIcon, MagnifyingGlassIcon, MapPinIcon, NoteIcon, PencilSimpleIcon, PlusIcon, RepeatIcon, SlidersHorizontalIcon, UsersIcon } from '@phosphor-icons/react'
 import { type ReactNode, useState } from 'react'
 import { useNavigate, useParams } from 'react-router'
 import { type CalendarEvent, type CalendarId, calendars } from '@/demo/calendar'
 import { now, today } from '@/demo/data'
 import { useData } from '@/lib/api'
 import { cx } from '@/lib/cx'
-import { addDays, addMonths, daysBetween, longDate, monthName, readDate, shortDate, weekday } from '@/lib/dates'
+import { addDays, addMonths, daysBetween, longDate, monthName, monthOf, readDate, shortDate, weekday } from '@/lib/dates'
 import { clock, day as dayAndMonth } from '@/lib/format'
 import { createStore } from '@/lib/store'
 import { AvatarGroup } from '@/ui/avatar'
@@ -17,6 +17,8 @@ import { Dialog } from '@/ui/dialog'
 import { TextField } from '@/ui/field'
 import { Month, monthDays } from '@/ui/month'
 import { Offcanvas } from '@/ui/offcanvas'
+import { PeriodGrid } from '@/ui/period-grid'
+import { PopBox } from '@/ui/popover'
 import { Failed, Waiting } from '@/ui/panel'
 import { toast } from '@/ui/toast'
 import { Week } from '@/ui/week'
@@ -128,6 +130,7 @@ export function CalendarPage() {
     toast(`${next.title} added on ${longDate(next.day)}`, { undo })
   }
 
+  const [jump, setJump] = useState(false)
   const add = <Button onClick={() => create(day, 9)}><PlusIcon aria-hidden />New event</Button>
   const pickers = (key: string) => (
     <>
@@ -155,7 +158,13 @@ export function CalendarPage() {
       </div>
       <section aria-label="Events" className="flex min-w-0 flex-1 flex-col lg:pb-4 xl:ps-5">
         <div className="flex flex-wrap items-center gap-2 pb-4">
-          <h1 aria-live="polite" className="me-auto max-sm:w-full">{title}</h1>
+          <h1 aria-live="polite" className="me-auto max-sm:w-full">
+            <PopBox label="Go to a month" open={jump} onOpenChange={setJump} trigger={<button type="button" className="-mx-2 flex items-center gap-2 rounded-lg px-2 text-start hover:bg-fill"><bdi>{title}</bdi><CaretDownIcon aria-hidden className="size-4 text-ink-3" /></button>}>
+              <div className="w-63 text-sm font-[450] tracking-normal">
+                <PeriodGrid autoFocus unit="month" label="Go to a month" today={today} value={{ from: day }} onPick={(month) => { show(month === monthOf(today) ? today : month); setJump(false) }} />
+              </div>
+            </PopBox>
+          </h1>
           <Button look="secondary" onClick={() => show(today)}>Today</Button>
           <span className="flex max-sm:me-auto">
             <Button look="quiet" icon aria-label="Earlier" onClick={() => step(-1)}><CaretLeftIcon aria-hidden className="rtl:-scale-x-100" /></Button>

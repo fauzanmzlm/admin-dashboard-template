@@ -11,7 +11,7 @@ function Day({ label, error, disabled }: { label: string; error: string; disable
 }
 
 export const page: Page = {
-  when: 'Use it for dates close to today, where the weekday matters. For a birthday, three short fields for day, month and year are quicker.',
+  when: 'Use it for dates close to today, where the weekday matters. For a birthday, start with the years.',
   bench: {
     controls: [text('label', 'Label', 'Delivery day'), text('error', 'Error', ''), flag('disabled', 'Disabled')],
     show: (v) => <Day label={String(v.label)} error={String(v.error)} disabled={!!v.disabled} />,
@@ -20,13 +20,17 @@ export const page: Page = {
   examples: [
     { show: 'Limits', title: 'With closed days', note: 'Typing a closed day explains why it can’t be used.' },
     { show: 'Report', title: 'A range', note: 'Press the first and last day in either order, or use a quick choice.' },
-    { show: 'InPage', title: 'A calendar on the page', note: 'Arrow keys move by day, Page Up and Page Down by month.' },
+    { show: 'Birthday', title: 'A birthday', note: 'It asks for the year, then the month, then the day. Typing the date works too.' },
+    { show: 'InPage', title: 'A calendar on the page', note: 'Press the month’s name to jump to another month or year. Arrow keys move by day, Page Up and Page Down by month.' },
+    { show: 'Numbered', title: 'With week numbers' },
   ],
   options: [
     ['value, onChange', 'A date such as 2026-12-28. A range has from and to.'],
     ['min, max', 'The first and last day that can be chosen.', 'no limit'],
     ['closed', 'Gets a day, and returns true when it can’t be chosen.', 'every day is open'],
     ['closedNote', 'Why a closed day can’t be used.', 'That day is not available'],
+    ['startWith', 'Use years to ask for the year and month first.', 'the days'],
+    ['weekNumbers', 'Adds the number of each week, for Calendar.', 'off'],
     ['shortcuts', 'Ready-made ranges, for DateRange.', 'none'],
     ['today', 'Only for demos and tests.', 'the real date'],
   ],
@@ -61,6 +65,11 @@ export function Report() {
   )
 }
 
+export function Birthday() {
+  const [day, setDay] = useState<string>()
+  return <DateField className="w-full max-w-60" label="Date of birth" startWith="years" today={today} max={today} value={day} onChange={setDay} />
+}
+
 export function InPage() {
   const [day, setDay] = useState('2026-12-29')
   return (
@@ -69,4 +78,9 @@ export function InPage() {
       <p role="status" className="text-ink-2">{longDate(day)}</p>
     </div>
   )
+}
+
+export function Numbered() {
+  const [day, setDay] = useState('2026-12-29')
+  return <Calendar label="Delivery day" weekNumbers today={today} value={{ from: day, to: day }} onPick={setDay} />
 }

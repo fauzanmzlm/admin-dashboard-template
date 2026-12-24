@@ -1,0 +1,90 @@
+import { Menu as Base } from '@base-ui/react/menu'
+import { CaretRightIcon, CheckIcon } from '@phosphor-icons/react'
+import type { ReactElement, ReactNode } from 'react'
+import { Link } from 'react-router'
+import { cx } from '@/lib/cx'
+
+export type MenuEntry =
+  | 'line'
+  | {
+      label: string
+      icon?: ReactNode
+      run?: () => void
+      to?: string
+      children?: MenuEntry[]
+      danger?: boolean
+      disabled?: boolean
+      checked?: boolean
+    }
+
+const row = 'flex h-9 cursor-default items-center gap-2.5 rounded-lg px-2.5 outline-none select-none data-highlighted:bg-fill data-popup-open:bg-fill data-disabled:opacity-45 [&>svg]:size-4 [&>svg]:shrink-0'
+const popup = 'pop-motion max-h-(--available-height) min-w-48 overflow-y-auto rounded-xl bg-pop p-1 shadow-pop outline-none'
+
+function Entries({ entries }: { entries: MenuEntry[] }) {
+  return entries.map((entry, i) => {
+    if (entry === 'line') return <Base.Separator key={i} className="mx-2.5 my-1 h-px bg-line" />
+    const text = <span className="flex-1 pe-3">{entry.label}</span>
+    if (entry.children)
+      return (
+        <Base.SubmenuRoot key={entry.label}>
+          <Base.SubmenuTrigger className={row}>
+            {entry.icon}
+            {text}
+            <CaretRightIcon className="text-ink-3 rtl:-scale-x-100" aria-hidden />
+          </Base.SubmenuTrigger>
+          <Base.Portal>
+            <Base.Positioner sideOffset={4} alignOffset={-4} className="z-50 outline-none">
+              <Base.Popup className={popup}>
+                <Entries entries={entry.children} />
+              </Base.Popup>
+            </Base.Positioner>
+          </Base.Portal>
+        </Base.SubmenuRoot>
+      )
+    if (entry.to)
+      return (
+        <Base.LinkItem key={entry.label} closeOnClick className={row} render={<Link to={entry.to} />}>
+          {entry.icon}
+          {text}
+        </Base.LinkItem>
+      )
+    if (entry.checked !== undefined)
+      return (
+        <Base.CheckboxItem key={entry.label} checked={entry.checked} onCheckedChange={entry.run} closeOnClick className={row}>
+          {entry.icon}
+          {text}
+          <Base.CheckboxItemIndicator>
+            <CheckIcon weight="bold" aria-hidden />
+          </Base.CheckboxItemIndicator>
+        </Base.CheckboxItem>
+      )
+    return (
+      <Base.Item key={entry.label} disabled={entry.disabled} onClick={entry.run} className={cx(row, entry.danger && 'text-bad')}>
+        {entry.icon}
+        {text}
+      </Base.Item>
+    )
+  })
+}
+
+type Props = {
+  trigger: ReactElement
+  entries: MenuEntry[]
+  side?: 'bottom' | 'inline-end'
+  align?: 'start' | 'end'
+}
+
+export function Menu({ trigger, entries, side = 'bottom', align = 'start' }: Props) {
+  return (
+    <Base.Root>
+      <Base.Trigger render={trigger} />
+      <Base.Portal>
+        <Base.Positioner side={side} align={align} sideOffset={6} className="z-50 outline-none">
+          <Base.Popup className={popup}>
+            <Entries entries={entries} />
+          </Base.Popup>
+        </Base.Positioner>
+      </Base.Portal>
+    </Base.Root>
+  )
+}

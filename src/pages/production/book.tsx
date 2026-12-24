@@ -1,0 +1,59 @@
+import { FireIcon } from '@phosphor-icons/react'
+import { useState } from 'react'
+import { type Firing, now } from '@/demo/data'
+import { Tile, type TileId, tileIds, tiles } from '@/demo/tiles'
+import { clock } from '@/lib/format'
+import { Button } from '@/ui/button'
+import { Dialog, DialogClose } from '@/ui/dialog'
+import { Select } from '@/ui/select'
+import { freeStarts, kilns } from './schedule'
+
+export function BookFiring({ firings, add, disabled }: { firings: Firing[]; add: (f: Firing) => void; disabled?: boolean }) {
+  const [open, setOpen] = useState(false)
+  const [tile, setTile] = useState<TileId>('plain')
+  const [kiln, setKiln] = useState('2')
+  const [wanted, setWanted] = useState<string>()
+
+  const hours = tiles[tile].hours
+  const starts = freeStarts(firings, Number(kiln), hours, now)
+  const start = starts.find((s) => String(s) === wanted) ?? starts[0]
+
+  const save = () => {
+    if (start === undefined) return
+    add({ id: `f${Date.now()}`, kiln: Number(kiln), tile, start, end: start + hours })
+    setOpen(false)
+  }
+
+  return (
+    <Dialog
+      open={open}
+      onOpenChange={setOpen}
+      trigger={<Button disabled={disabled}><FireIcon aria-hidden /> Schedule firing</Button>}
+      title="Schedule firing"
+      intro="Pick a tile and a kiln. Only times that fit before midnight are offered."
+      actions={
+        <>
+          <DialogClose render={<Button look="secondary" />}>Keep as is</DialogClose>
+          <Button disabled={start === undefined} onClick={save}>Schedule firing</Button>
+        </>
+      }
+    >
+      <div className="grid grid-cols-2 gap-4">
+        <Select className="col-span-2" label="Tile" value={tile} onChange={setTile} options={tileIds.map((id) => ({ value: id, label: tiles[id].name, art: <Tile id={id} size={18} className="rounded-xs" /> }))} />
+        <Select label="Kiln" value={kiln} onChange={setKiln} options={kilns.map((k) => ({ value: String(k), label: `Kiln ${k}` }))} />
+        <Select
+          label="Start"
+          value={start === undefined ? 'none' : String(start)}
+          onChange={setWanted}
+          disabled={!starts.length}
+          options={starts.length ? starts.map((s) => ({ value: String(s), label: clock(s) })) : [{ value: 'none', label: 'No time left' }]}
+        />
+      </div>
+      <p className="mt-4 text-ink-2" aria-live="polite">
+        {start === undefined
+          ? `${tiles[tile].name} needs ${clock(hours)} hours, and kiln ${kiln} has no gap that long today.`
+          : `Ready at ${clock(start + hours)}, after peaking at ${tiles[tile].heat} °C.`}
+      </p>
+    </Dialog>
+  )
+}

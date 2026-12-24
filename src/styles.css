@@ -1,0 +1,156 @@
+@import 'tailwindcss';
+@import '@fontsource-variable/mona-sans/wdth.css';
+
+@custom-variant dark (&:where([data-theme='dark'], [data-theme='dark'] *));
+
+/* Change the brand here. Every screen reads these names, never a raw colour. */
+:root {
+  color-scheme: light;
+  --bg: #ffffff;
+  --side: #fafafa;
+  --panel: #ffffff;
+  --pop: #ffffff;
+  --fill: #f3f4f5;
+  --fill-strong: #e9eaed;
+  --line: #e8eaed;
+  --edge: #8a92a1;
+  --ink: #18202f;
+  --ink-2: #475063;
+  --ink-3: #5f687a;
+  --act: #18202f;
+  --act-hover: #2c3647;
+  --on-act: #ffffff;
+  --bad: #a32a1c;
+  --bad-fill: #fbeeec;
+  --good: #1e6b4f;
+  --focus: #1f3fb5;
+  --chart-1: #1f3fb5;
+  --chart-2: #e3a72f;
+  --chart-3: #86b59c;
+  --chart-4: #8a3b22;
+  --shade: 0 12px 32px -8px rgb(24 32 47 / 0.18), 0 2px 6px rgb(24 32 47 / 0.06);
+}
+
+[data-theme='dark'] {
+  color-scheme: dark;
+  --bg: #161b26;
+  --side: #12161f;
+  --panel: #1b212d;
+  --pop: #232a38;
+  --fill: #232a37;
+  --fill-strong: #303949;
+  --line: #2c3442;
+  --edge: #78829a;
+  --ink: #eceef2;
+  --ink-2: #b9c0cd;
+  --ink-3: #98a1b3;
+  --act: #eceef2;
+  --act-hover: #ffffff;
+  --on-act: #161b26;
+  --bad: #f0958a;
+  --bad-fill: #3a2424;
+  --good: #8fcdb0;
+  --focus: #94abf7;
+  --chart-1: #7e98f2;
+  --chart-2: #e3a72f;
+  --chart-3: #86b59c;
+  --chart-4: #cf7c5d;
+  --shade: 0 12px 32px -8px rgb(0 0 0 / 0.55), 0 0 0 1px #343d4d;
+}
+
+@theme inline {
+  --font-sans: 'Mona Sans Variable', ui-sans-serif, system-ui, sans-serif;
+  --color-bg: var(--bg);
+  --color-side: var(--side);
+  --color-panel: var(--panel);
+  --color-pop: var(--pop);
+  --color-fill: var(--fill);
+  --color-fill-strong: var(--fill-strong);
+  --color-line: var(--line);
+  --color-edge: var(--edge);
+  --color-ink: var(--ink);
+  --color-ink-2: var(--ink-2);
+  --color-ink-3: var(--ink-3);
+  --color-act: var(--act);
+  --color-act-hover: var(--act-hover);
+  --color-on-act: var(--on-act);
+  --color-bad: var(--bad);
+  --color-bad-fill: var(--bad-fill);
+  --color-good: var(--good);
+  --color-chart-1: var(--chart-1);
+  --color-chart-2: var(--chart-2);
+  --color-chart-3: var(--chart-3);
+  --color-chart-4: var(--chart-4);
+  --shadow-pop: var(--shade);
+}
+
+@layer base {
+  html {
+    font-size: 16px;
+  }
+  body {
+    background: var(--bg);
+    color: var(--ink);
+    font: 450 0.875rem/1.45 var(--font-sans);
+    font-variant-numeric: tabular-nums;
+    -webkit-font-smoothing: antialiased;
+  }
+  #root {
+    isolation: isolate;
+  }
+  h1 {
+    font-size: 1.75rem;
+    line-height: 1.2;
+    font-weight: 520;
+    letter-spacing: -0.022em;
+    text-wrap: balance;
+  }
+  h2 {
+    font-size: 1rem;
+    line-height: 1.4;
+    font-weight: 560;
+  }
+  button,
+  [role='button'],
+  [role='menuitem'] {
+    cursor: pointer;
+  }
+  :disabled,
+  [data-disabled] {
+    cursor: not-allowed;
+  }
+  :focus-visible {
+    outline: 2px solid var(--focus);
+    outline-offset: 2px;
+  }
+  /* Phones zoom the page when a field's text is under 16px. */
+  @media (max-width: 639px) {
+    input,
+    select,
+    textarea {
+      font-size: 1rem !important;
+    }
+  }
+  @media (prefers-reduced-motion: reduce) {
+    *,
+    ::before,
+    ::after {
+      transition-duration: 0.01ms !important;
+      animation-duration: 0.01ms !important;
+      animation-iteration-count: 1 !important;
+    }
+  }
+}
+
+/* Popups grow out of the control that opened them. */
+@utility pop-motion {
+  transform-origin: var(--transform-origin);
+  transition:
+    opacity 120ms ease-out,
+    scale 160ms cubic-bezier(0.2, 0.9, 0.3, 1);
+  &[data-starting-style],
+  &[data-ending-style] {
+    opacity: 0;
+    scale: 0.97;
+  }
+}

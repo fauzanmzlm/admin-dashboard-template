@@ -1,10 +1,10 @@
 import { CreditCardIcon } from '@phosphor-icons/react'
 import { useRef } from 'react'
 import { Tile, tiles } from '@/demo/tiles'
-import { useCard } from '@/lib/card'
+import { asTyped, code, slashed, spaced, useCard } from '@/lib/card'
 import { money } from '@/lib/format'
 import { Button } from '@/ui/button'
-import { TextField } from '@/ui/field'
+import { MaskedField } from '@/ui/field'
 import { Panel } from '@/ui/panel'
 import { toast } from '@/ui/toast'
 
@@ -48,11 +48,11 @@ export function CardForm() {
           } else requestAnimationFrame(() => form.current?.querySelector<HTMLInputElement>('[aria-invalid=true]')?.focus())
         }}
       >
-        <TextField label="Card number" hint="This is a demo. Try 4242 4242 4242 4242." inputMode="numeric" autoComplete="off" before={<CreditCardIcon aria-hidden size={18} />} {...field('number')} />
-        <TextField label="Name on card" autoComplete="off" {...field('name')} />
+        <MaskedField label="Card number" hint="This is a demo. Try 4242 4242 4242 4242." inputMode="numeric" autoComplete="off" before={<CreditCardIcon aria-hidden size={18} />} tidy={spaced} {...field('number')} />
+        <MaskedField label="Name on card" autoComplete="off" tidy={asTyped} {...field('name')} />
         <div className="grid grid-cols-2 items-start gap-4">
-          <TextField label="Runs out" placeholder="MM/YY" inputMode="numeric" autoComplete="off" {...field('expiry')} />
-          <TextField label="Security code" inputMode="numeric" autoComplete="off" {...field('code')} />
+          <MaskedField label="Runs out" placeholder="MM/YY" inputMode="numeric" autoComplete="off" tidy={slashed} {...field('expiry')} />
+          <MaskedField label="Security code" inputMode="numeric" autoComplete="off" tidy={code} {...field('code')} />
         </div>
         <Button type="submit" size="large">Pay {money(total)}</Button>
       </form>

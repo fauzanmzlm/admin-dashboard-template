@@ -28,8 +28,21 @@ export const base: Entry[] = [
 ]
 
 export const forms: Entry[] = [
+  { slug: 'layouts', name: 'Layouts', intro: 'Four ways to set out a form, from one field to a settings page.' },
+  { slug: 'validation', name: 'Validation', intro: 'Check answers kindly: at the right time, and with a way to fix them.' },
+  { slug: 'step-by-step', name: 'Step by step', intro: 'Split a long form into short parts, with a check at the end.' },
   { slug: 'text-field', name: 'Text field', intro: 'Take a line of text, with its label, hint and error kept together.' },
+  { slug: 'text-area', name: 'Text area', intro: 'Take a longer answer. It grows with the text.' },
+  { slug: 'formatted', name: 'Formatted', intro: 'Add the spaces and commas to phone numbers, prices and bank accounts while people type.' },
+  { slug: 'stepper', name: 'Stepper', intro: 'Nudge a number up or down, or type it.' },
+  { slug: 'one-time-code', name: 'One-time code', intro: 'Take the short code sent to a phone or an email address.' },
   { slug: 'select', name: 'Select', intro: 'Pick one from a short list. Type a letter to jump to a match.' },
+  { slug: 'search-select', name: 'Search select', intro: 'Type to find one, or several, in a long list.' },
+  { slug: 'tags', name: 'Tags', intro: 'Collect words that people make up themselves.' },
+  { slug: 'radio', name: 'Radio', intro: 'Pick one with every choice in view, as dots, rows, chips or colours.' },
   { slug: 'checkbox', name: 'Checkbox', intro: 'Turn options on, one by one or all together.' },
   { slug: 'switch', name: 'Switch', intro: 'Turn a setting on or off straight away, with no save button.' },
+  { slug: 'slider', name: 'Slider', intro: 'Choose a value or a range by dragging, or with the arrow keys.' },
+  { slug: 'date-picker', name: 'Date picker', intro: 'Type a date or pick it from a calendar, one day or a range.' },
+  { slug: 'file-upload', name: 'File upload', intro: 'Drop files or choose them, and see each one arrive.' },
 ]

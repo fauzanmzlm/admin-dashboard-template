@@ -1,8 +1,8 @@
 import { useRef, useState } from 'react'
-import { useCard } from '@/lib/card'
+import { asTyped, code, slashed, spaced, useCard } from '@/lib/card'
 import { cx } from '@/lib/cx'
 import { Button } from '@/ui/button'
-import { TextField } from '@/ui/field'
+import { MaskedField } from '@/ui/field'
 import { Panel } from '@/ui/panel'
 import { toast } from '@/ui/toast'
 
@@ -60,11 +60,11 @@ export function CardPreview() {
           } else requestAnimationFrame(() => form.current?.querySelector<HTMLInputElement>('[aria-invalid=true]')?.focus())
         }}
       >
-        <TextField label="Card number" hint="This is a demo. Try 4242 4242 4242 4242." inputMode="numeric" autoComplete="off" {...field('number')} />
-        <TextField label="Name on card" autoComplete="off" {...field('name')} />
+        <MaskedField label="Card number" hint="This is a demo. Try 4242 4242 4242 4242." inputMode="numeric" autoComplete="off" tidy={spaced} {...field('number')} />
+        <MaskedField label="Name on card" autoComplete="off" tidy={asTyped} {...field('name')} />
         <div className="grid grid-cols-2 items-start gap-4">
-          <TextField label="Runs out" placeholder="MM/YY" inputMode="numeric" autoComplete="off" {...field('expiry')} />
-          <TextField label="Security code" inputMode="numeric" autoComplete="off" onFocus={() => setTurned(true)} onBlur={() => setTurned(false)} {...field('code')} />
+          <MaskedField label="Runs out" placeholder="MM/YY" inputMode="numeric" autoComplete="off" tidy={slashed} {...field('expiry')} />
+          <MaskedField label="Security code" inputMode="numeric" autoComplete="off" onFocus={() => setTurned(true)} onBlur={() => setTurned(false)} tidy={code} {...field('code')} />
         </div>
         <Button type="submit" size="large">Add card</Button>
       </form>

@@ -1,5 +1,5 @@
 import { useState } from 'react'
-import { count } from '@/lib/format'
+import { count, price as euros } from '@/lib/format'
 import { Button } from '@/ui/button'
 import { RadioPick } from '@/ui/radio'
 import { Stepper } from '@/ui/stepper'
@@ -25,7 +25,7 @@ export function ProductPicker() {
   const [boxes, setBoxes] = useState(2)
   const chosen = glazes.find((g) => g.value === glaze) ?? glazes[0]
   const { across, box, price } = sizes[size]
-  const total = (boxes * box * price).toLocaleString('en-GB', { style: 'currency', currency: 'EUR' })
+  const total = euros(boxes * box * price)
 
   return (
     <section aria-label="Alfama arc" className="flex h-full flex-col overflow-hidden rounded-xl bg-panel ring-1 ring-line">
@@ -44,7 +44,7 @@ export function ProductPicker() {
         <RadioPick label="Glaze" look="swatches" options={glazes} value={glaze} onChange={setGlaze} />
         <RadioPick label="Size" look="chips" options={(Object.keys(sizes) as (keyof typeof sizes)[]).map((s) => ({ value: s, label: sizes[s].label }))} value={size} onChange={setSize} />
         <div className="flex flex-wrap items-center gap-x-4 gap-y-2">
-          <Stepper label="Boxes" value={boxes} onChange={setBoxes} />
+          <Stepper hideLabel label="Boxes" value={boxes} onChange={setBoxes} />
           <span className="text-ink-2">{boxes === 1 ? 'box' : 'boxes'}, {count(boxes * box)} tiles</span>
         </div>
         <div className="mt-auto flex flex-wrap items-center justify-between gap-3">

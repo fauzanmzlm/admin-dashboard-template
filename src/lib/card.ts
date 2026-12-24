@@ -4,6 +4,8 @@ export type Card = { number: string; name: string; expiry: string; code: string 
 export type Problems = Partial<Record<keyof Card, string>>
 
 const digits = (s: string) => s.replace(/\D/g, '')
+export const code = (s: string) => digits(s).slice(0, 4)
+export const asTyped = (s: string) => s
 /** Puts a space after every four digits. */
 export const spaced = (s: string) => digits(s).slice(0, 19).replace(/(.{4})(?=.)/g, '$1 ')
 /** Turns "828" into "08/28". */
@@ -44,13 +46,10 @@ const blank: Card = { number: '', name: '', expiry: '', code: '' }
 export function useCard() {
   const [card, setCard] = useState(blank)
   const [problems, setProblems] = useState<Problems>({})
-  const tidy = { number: spaced, name: (s: string) => s, expiry: slashed, code: (s: string) => digits(s).slice(0, 4) }
   const field = (key: keyof Card) => ({
     value: card[key],
     error: problems[key],
-    onValueChange: (typed: string) => {
-      // Let people delete the slash or space that was added for them.
-      const value = typed.length < card[key].length ? typed : tidy[key](typed)
+    onChange: (value: string) => {
       setCard((c) => ({ ...c, [key]: value }))
       setProblems((p) => ({ ...p, [key]: undefined }))
     },

@@ -1,39 +1,107 @@
 import { Field } from '@base-ui/react/field'
 import { WarningCircleIcon } from '@phosphor-icons/react'
-import type { ComponentProps, ReactNode } from 'react'
+import { type ComponentProps, type ReactNode, useLayoutEffect, useReducer, useRef } from 'react'
 import { cx } from '@/lib/cx'
+import { retype } from '@/lib/masks'
 
-type Props = Omit<ComponentProps<typeof Field.Control>, 'className'> & {
+type FrameProps = {
   label: string
   hint?: string
   error?: string
-  /** Drawn inside the field, before and after the text. */
-  before?: ReactNode
-  after?: ReactNode
+  disabled?: boolean
   hideLabel?: boolean
   className?: string
 }
 
+/** The outline shared by every field. */
+export const fieldBox = (error?: string, disabled?: boolean) =>
+  cx('rounded-lg bg-panel ring-inset focus-within:ring-2', error ? 'ring-1 ring-bad' : 'ring-1 ring-edge/70 focus-within:ring-ink', disabled && 'bg-fill opacity-60')
+
+/** Keeps a label, a control, its hint and its error together, for the eye and for screen readers. */
+export function FieldFrame({ label, hint, error, disabled, hideLabel, className, children }: FrameProps & { children: ReactNode }) {
+  return (
+    <Field.Root invalid={!!error} disabled={disabled} className={cx('grid grid-cols-[minmax(0,1fr)] content-start gap-1.5', className)}>
+      <Field.Label className={hideLabel ? 'sr-only' : 'w-fit font-[560]'}>{label}</Field.Label>
+      {children}
+      {hint && !error && <Field.Description className="text-[0.8125rem] text-ink-3">{hint}</Field.Description>}
+      <Field.Error match={!!error} className="flex items-start gap-1.5 text-[0.8125rem] text-bad">
+        <WarningCircleIcon weight="fill" aria-hidden className="mt-0.75 shrink-0" />
+        {error}
+      </Field.Error>
+    </Field.Root>
+  )
+}
+
+type Props = Omit<ComponentProps<typeof Field.Control>, 'className'> & FrameProps & {
+  /** Drawn inside the field, before and after the text. */
+  before?: ReactNode
+  after?: ReactNode
+}
+
 export function TextField({ label, hint, error, before, after, hideLabel, className, disabled, ...rest }: Props) {
   return (
-    <Field.Root invalid={!!error} disabled={disabled} className={cx('grid grid-cols-[minmax(0,1fr)] gap-1.5', className)}>
-      <Field.Label className={hideLabel ? 'sr-only' : 'font-[560]'}>{label}</Field.Label>
-      <div
-        className={cx(
-          'flex h-10 items-center gap-2 rounded-lg bg-panel px-3 text-ink-3 ring-1 ring-inset ring-edge/70 focus-within:ring-2 focus-within:ring-ink',
-          error && 'ring-bad focus-within:ring-bad',
-          disabled && 'bg-fill opacity-60',
-        )}
-      >
+    <FieldFrame {...{ label, hint, error, hideLabel, className, disabled }}>
+      <div className={cx('flex h-10 items-center gap-2 px-3 text-ink-3', fieldBox(error, disabled))}>
         {before}
         <Field.Control className="h-full min-w-0 flex-1 bg-transparent text-ink outline-none placeholder:text-ink-3" {...rest} />
         {after}
       </div>
-      {hint && !error && <Field.Description className="text-[0.8125rem] text-ink-3">{hint}</Field.Description>}
-      <Field.Error match={!!error} className="flex items-center gap-1.5 text-[0.8125rem] text-bad">
-        <WarningCircleIcon weight="fill" aria-hidden />
-        {error}
-      </Field.Error>
-    </Field.Root>
+    </FieldFrame>
+  )
+}
+
+/** Tidies the text while someone types, and keeps the cursor where they left it. */
+export function MaskedField({ tidy, value, onChange, ...rest }: Omit<Props, 'value' | 'onChange' | 'onValueChange' | 'ref'> & { tidy: (typed: string) => string; value: string; onChange: (value: string) => void }) {
+  const input = useRef<HTMLInputElement>(null)
+  const cursor = useRef<number>(undefined)
+  const [, redraw] = useReducer((n: number) => n + 1, 0)
+  useLayoutEffect(() => {
+    if (cursor.current === undefined) return
+    input.current?.setSelectionRange(cursor.current, cursor.current)
+    cursor.current = undefined
+  })
+  return (
+    <TextField
+      {...rest}
+      ref={input}
+      value={value}
+      onValueChange={(typed, { event }) => {
+        const forward = 'inputType' in event && event.inputType === 'deleteContentForward'
+        const next = retype(tidy, value, typed, input.current?.selectionStart ?? typed.length, forward)
+        cursor.current = next.cursor
+        onChange(next.value)
+        redraw()
+      }}
+    />
+  )
+}
+
+type AreaProps = Omit<ComponentProps<'textarea'>, 'className' | 'value' | 'onChange'> & FrameProps & {
+  value: string
+  onChange: (value: string) => void
+  /** The most characters allowed. People can go over, and see by how much. */
+  limit?: number
+}
+
+/** Grows with the text, so nobody has to scroll inside a small box. */
+export function TextArea({ label, hint, error, hideLabel, className, disabled, value, onChange, limit, rows = 3, ...rest }: AreaProps) {
+  const left = limit === undefined ? undefined : limit - value.length
+  const over = left !== undefined && left < 0
+  const words = left === undefined ? undefined : over ? `${-left} too many` : `${left} left`
+  return (
+    <FieldFrame {...{ label, hint, hideLabel, className, disabled }} error={error ?? (over ? `Take out ${-left} ${left === -1 ? 'character' : 'characters'}` : undefined)}>
+      <div className={cx('grid', fieldBox(error ?? (over ? 'over' : undefined), disabled))}>
+        <Field.Control
+          value={value}
+          onValueChange={onChange}
+          render={<textarea rows={rows} {...rest} />}
+          className="field-sizing-content max-h-80 w-full resize-none bg-transparent px-3 py-2 outline-none placeholder:text-ink-3"
+          style={{ minHeight: `calc(${rows} * 1lh + 1rem)` }}
+        />
+        {words && <span aria-hidden className={cx('justify-self-end px-3 pb-2 text-[0.8125rem]', over ? 'text-bad' : 'text-ink-3')}>{words}</span>}
+      </div>
+      {/* Spoken only near the end, so it doesn't interrupt every key. */}
+      <span role="status" className="sr-only">{left !== undefined && left <= 20 ? words : ''}</span>
+    </FieldFrame>
   )
 }

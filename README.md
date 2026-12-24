@@ -32,4 +32,5 @@ Widgets live in `src/widgets`, one per file, ready to place on any dashboard. Th
 ## Before you go live
 
 - **Card forms:** the two in `src/widgets` are demos. They check what is typed and send nothing. Use your payment provider's own card fields instead, so card numbers never reach your server.
+- **Uploads and codes:** the examples under Forms pretend to send files and check codes. Connect your own server, and check every answer there again.
 - **Maps:** the outlines come from Natural Earth, which is public domain. `scripts/make-maps.mjs` draws them again if you need another area. Borders follow Natural Earth's own choices, so check them for the countries you sell in.

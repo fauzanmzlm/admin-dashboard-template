@@ -2,14 +2,16 @@ import { Dialog } from '@base-ui/react/dialog'
 import { GearSixIcon, ListIcon, MoonIcon, SignOutIcon, SunIcon, XIcon } from '@phosphor-icons/react'
 import { useEffect, useState } from 'react'
 import { Link, Outlet, useLocation } from 'react-router'
+import { brand, Mark, me } from '@/brand'
 import { notices } from '@/demo/notices'
-import { Tile } from '@/demo/tiles'
 import { cx } from '@/lib/cx'
 import { useSettings } from '@/lib/settings'
+import { initials } from '@/ui/avatar'
 import { Button } from '@/ui/button'
 import { Menu } from '@/ui/menu'
 import { NoticeBell } from '@/ui/notices'
-import { holds, nav, type NavItem } from './nav'
+import { nav } from './nav'
+import { holds, type NavItem } from './nav-match'
 import { NavTop, NavTree } from './nav-parts'
 import { Search } from './search'
 import { SettingsDialog } from './settings-dialog'
@@ -20,9 +22,9 @@ const across = nav.flatMap((g): NavItem[] => (g.label ? [{ label: g.label, child
 
 export function Brand({ short }: { short?: boolean }) {
   return (
-    <Link to="/" aria-label="Azulo, go to the dashboard" className="flex h-9 items-center gap-2.5 rounded-lg px-1.5 text-[1.0625rem] font-[620]">
-      <Tile id="alfama" size={26} className="shrink-0 rounded-md" />
-      {!short && 'Azulo'}
+    <Link to="/" aria-label={`${brand.name}, go to the dashboard`} className="flex h-9 items-center gap-2.5 rounded-lg px-1.5 text-[1.0625rem] font-[620]">
+      <Mark />
+      {!short && brand.name}
     </Link>
   )
 }
@@ -101,7 +103,7 @@ function Tools() {
   return (
     <div className="ms-auto flex items-center gap-1">
       <NoticeBell start={notices} />
-      <Button look="quiet" icon aria-label={dark ? 'Use light theme' : 'Use dark theme'} onClick={() => set({ theme: dark ? 'light' : 'dark' })}>
+      <Button look="quiet" icon className="max-[24rem]:hidden" aria-label={dark ? 'Use light theme' : 'Use dark theme'} onClick={() => set({ theme: dark ? 'light' : 'dark' })}>
         {dark ? <SunIcon /> : <MoonIcon />}
       </Button>
       <Button look="quiet" icon aria-label="Layout and preview settings" onClick={() => setOpen(true)}>
@@ -115,8 +117,8 @@ function Tools() {
           { label: 'Sign out', icon: <SignOutIcon />, to: '/signed-out' },
         ]}
         trigger={
-          <button type="button" aria-label="IM, account menu for Inês Matos" className="ms-1 grid size-9 place-items-center rounded-full bg-fill-strong text-[0.8125rem] font-[620]">
-            IM
+          <button type="button" aria-label={`${initials(me.name)}, account menu for ${me.name}`} className="ms-1 grid size-9 place-items-center rounded-full bg-fill-strong text-[0.8125rem] font-[620]">
+            {initials(me.name)}
           </button>
         }
       />

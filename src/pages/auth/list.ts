@@ -1,4 +1,4 @@
-/** Every screen for getting in. Each comes beside a tile wall, or centred on its own. */
+/** Every screen for getting in. Each comes beside a picture, or centred on its own. */
 export const authScreens = [
   { slug: 'sign-in', name: 'Sign in' },
   { slug: 'sign-up', name: 'Sign up' },

@@ -4,6 +4,8 @@ A React and TypeScript admin template built around one made-up company, a tile m
 
 ## Start
 
+You need Node 22.22 or newer.
+
 ```sh
 npm install
 npm run dev
@@ -16,14 +18,19 @@ npm run dev
 | `npm test` | Runs the logic tests |
 | `npm run test:e2e` | Runs the browser tests against the last build. Set `CHROME_PATH` to use your own Chrome. |
 | `npm run lint` | Checks code style |
+| `npm run starter` | Makes the starter version, without the demo pages |
+| `npm run licences` | Lists every package and its licence, and warns about any that limit resale |
 
 ## Make it yours
 
-- **Colours and theme:** the names at the top of `src/styles.css`, for light and dark.
+The **Guide** in the menu explains each step, with code to copy. In short:
+
+- **Name and logo:** `src/brand.tsx`, and the title and icon in `index.html`.
+- **Colours, font, corners and spacing:** choose them on the theme maker page, then paste the result into `src/theme.ts`.
 - **Menu:** `src/shell/nav.ts`. Nest `children` as deep as you need.
-- **Demo company:** `src/demo`. Replace the tiles, orders and firings with your own.
-- **Real data:** set `VITE_API_URL`. The dashboard, orders and widgets read through `src/lib/api.ts`, which lists the paths your server should answer. The calendar changes only through `src/pages/calendar/events.ts`. Files change only through `src/pages/files/changes.ts`, where uploads are pretend until you connect your storage. Customers, chat and mail keep their data in small stores in `src/demo`, so changes last until the page reloads. Swap each `set` for a call to your server. The sales and finance dashboards, ready pages, settings, landing pages and component examples import their text and figures straight from `src/demo`.
+- **Real data:** set `VITE_API_URL`. `src/demo/api.ts` lists the paths your server should answer.
 - **Sign in:** connect your own service in `src/pages/auth/screens.tsx`, in place of each `wait()`. The demo accepts any valid entry, and the code 482913.
+- **Start clean:** `npm run starter` makes a version without the demo pages, in `dist-starter`.
 
 Components live in `src/ui`, and their pages in `src/pages/docs`. To add a page, put its name in `list.ts` and add a file with the same slug. Each example's code is cut from that file, so what people copy is what runs.
 

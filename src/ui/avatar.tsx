@@ -14,7 +14,7 @@ type Props = {
   decorative?: boolean
 }
 
-const initials = (name: string) => name.split(/\s+/).filter((w) => /^\p{L}/u.test(w)).map((w) => w[0]).filter((_, i, all) => i === 0 || i === all.length - 1).join('').toUpperCase()
+export const initials = (name: string) => name.split(/\s+/).filter((w) => /^\p{L}/u.test(w)).map((w) => w[0]).filter((_, i, all) => i === 0 || i === all.length - 1).join('').toUpperCase()
 
 export function Avatar({ name, src, size = 'medium', square, online, decorative }: Props) {
   const label = online ? `${name}, online` : name

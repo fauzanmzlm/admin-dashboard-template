@@ -1,0 +1,13 @@
+/** Your name and logo. The menu, sign-in screens and settings all read them from here. */
+export const brand = { name: 'Your app' }
+
+/** The person signed in. Swap this for whoever your server says it is. */
+export const me = { name: 'Sam Rivera', email: 'sam@example.com' }
+
+/** The logo, at any size. Put your own picture or SVG here. */
+export const Mark = ({ size = 26 }: { size?: number }) => (
+  <svg aria-hidden viewBox="0 0 26 26" width={size} height={size} className="shrink-0">
+    <rect width="26" height="26" rx="6" className="fill-act" />
+    <path d="M8 8h10v4h-6v6H8z" className="fill-on-act" />
+  </svg>
+)

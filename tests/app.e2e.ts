@@ -1,12 +1,13 @@
 import AxeBuilder from '@axe-core/playwright'
 import { expect, type Page, test } from '@playwright/test'
 import { authScreens } from '../src/pages/auth/list'
+import { guidePages } from '../src/pages/guide/list'
 import { landingPages } from '../src/pages/landing/list'
 import { sections } from '../src/pages/docs/list'
 import { settingsPages } from '../src/pages/settings/list'
 import { widgetPages } from '../src/pages/widgets/list'
 
-const pages = ['/', '/sales', '/finance', '/orders', '/products', '/products/alfama-cobalt', '/products/new', '/products/alfama-iron/edit', '/invoices', '/invoices/2026-0914', '/invoices/new', '/invoices/draft-2/edit', '/customers', '/customers/hotel-brisa', '/chat', '/chat/joost', '/mail', '/mail/inbox/terrace', '/calendar', '/calendar/week/2026-12-29', '/calendar/day', '/calendar/list', '/files', '/files/folder/tile-alfama', '/files/recent', '/files/bin', '/files/folder/kilns?open=file50', ...authScreens.flatMap((s) => [`/${s.slug}`, `/${s.slug}/centred`]), ...landingPages.map((p) => `/landing/${p.slug}`), '/levels/fourth', '/nowhere', '/icons', '/profile', '/profile/marta', ...settingsPages.map((s) => `/settings/${s.slug}`), '/activity', '/invoice', '/pricing', '/help', '/onboarding', '/blank', '/coming-soon', '/maintenance', '/403', '/500', ...Object.values(sections).flatMap((s) => s.entries.map((c) => `/${s.path}/${c.slug}`)), ...widgetPages.map((c) => `/widgets/${c.slug}`)]
+const pages = ['/', '/sales', '/finance', '/orders', '/products', '/products/alfama-cobalt', '/products/new', '/products/alfama-iron/edit', '/invoices', '/invoices/2026-0914', '/invoices/new', '/invoices/draft-2/edit', '/customers', '/customers/hotel-brisa', '/chat', '/chat/joost', '/mail', '/mail/inbox/terrace', '/calendar', '/calendar/week/2026-12-29', '/calendar/day', '/calendar/list', '/files', '/files/folder/tile-alfama', '/files/recent', '/files/bin', '/files/folder/kilns?open=file50', ...authScreens.flatMap((s) => [`/${s.slug}`, `/${s.slug}/centred`]), ...landingPages.map((p) => `/landing/${p.slug}`), '/levels/fourth', '/nowhere', '/icons', '/theme', ...guidePages.map((p) => `/guide/${p.slug}`), '/profile', '/profile/marta', ...settingsPages.map((s) => `/settings/${s.slug}`), '/activity', '/invoice', '/pricing', '/help', '/onboarding', '/blank', '/coming-soon', '/maintenance', '/403', '/500', ...Object.values(sections).flatMap((s) => s.entries.map((c) => `/${s.path}/${c.slug}`)), ...widgetPages.map((c) => `/widgets/${c.slug}`)]
 const open = async (page: Page, path: string, settings = {}) => {
   await page.addInitScript((s) => {
     if (!localStorage.getItem('azulo-settings')) localStorage.setItem('azulo-settings', s)
@@ -133,7 +134,7 @@ for (const layout of ['rail', 'top'])
     await page.getByRole('button', { name: layout === 'top' ? 'Building blocks' : 'Multi level' }).focus()
     await page.keyboard.press('Enter')
     if (layout === 'top') {
-      await expect(page.getByRole('menuitem', { name: 'Base UI' })).toBeFocused()
+      await expect(page.getByRole('menuitem', { name: 'Guide' })).toBeFocused()
       await page.keyboard.press('End')
       await page.keyboard.press('ArrowRight')
     }

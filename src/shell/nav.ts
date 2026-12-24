@@ -1,12 +1,11 @@
-import { BrowsersIcon, CalendarBlankIcon, ChartBarIcon, ChatCircleIcon, CursorClickIcon, EnvelopeSimpleIcon, FolderIcon, GearSixIcon, type Icon, InvoiceIcon, LockKeyIcon, MegaphoneSimpleIcon, MapTrifoldIcon, MagicWandIcon, PackageIcon, PuzzlePieceIcon, ReceiptIcon, SmileyIcon, SquaresFourIcon, TableIcon, TextboxIcon, TreeStructureIcon, UsersThreeIcon, WarningCircleIcon } from '@phosphor-icons/react'
+import { BookOpenIcon, BrowsersIcon, CalendarBlankIcon, ChartBarIcon, ChatCircleIcon, CursorClickIcon, EnvelopeSimpleIcon, FolderIcon, GearSixIcon, type Icon, InvoiceIcon, LockKeyIcon, MegaphoneSimpleIcon, MapTrifoldIcon, MagicWandIcon, PackageIcon, PaintBrushIcon, PuzzlePieceIcon, ReceiptIcon, SmileyIcon, SquaresFourIcon, TableIcon, TextboxIcon, TreeStructureIcon, UsersThreeIcon, WarningCircleIcon } from '@phosphor-icons/react'
 import { type Section, sections } from '@/pages/docs/list'
 import { authScreens } from '@/pages/auth/list'
+import { guidePages } from '@/pages/guide/list'
 import { landingPages } from '@/pages/landing/list'
 import { settingsPages } from '@/pages/settings/list'
 import { widgetPages } from '@/pages/widgets/list'
-
-export type NavItem = { label: string; to?: string; icon?: Icon; count?: number; children?: NavItem[] }
-export type NavGroup = { label?: string; items: NavItem[] }
+import type { NavGroup, NavItem } from './nav-match'
 
 const docs = (section: Section, icon: Icon): NavItem => {
   const { name, path, entries } = sections[section]
@@ -41,6 +40,8 @@ export const nav: NavGroup[] = [
   {
     label: 'Building blocks',
     items: [
+      { label: 'Guide', icon: BookOpenIcon, children: guidePages.map((p) => ({ label: p.name, to: `/guide/${p.slug}` })) },
+      { label: 'Theme maker', icon: PaintBrushIcon, to: '/theme' },
       docs('base', CursorClickIcon),
       docs('advanced', MagicWandIcon),
       { label: 'Widgets', icon: PuzzlePieceIcon, children: widgetPages.map((p) => ({ label: p.name, to: `/widgets/${p.slug}` })) },
@@ -96,7 +97,3 @@ export const nav: NavGroup[] = [
     ],
   },
 ]
-
-/** True on the page itself and on the pages below it, such as one customer. */
-export const at = (to: string | undefined, path: string) => !!to && (to === path || (to !== '/' && path.startsWith(`${to}/`)))
-export const holds = (item: NavItem, path: string): boolean => at(item.to, path) || !!item.children?.some((c) => holds(c, path))

@@ -1,6 +1,7 @@
 import { DesktopIcon, DeviceMobileIcon, DotsThreeIcon, DownloadSimpleIcon, UserPlusIcon } from '@phosphor-icons/react'
 import { type FormEvent, useState } from 'react'
-import { bills, type Member, members, type Role, roles } from '@/demo/pages'
+import { brand, me } from '@/brand'
+import { about, alerts, bills, type Member, members, plan, quiet as always, type Role, roles } from '@/demo/pages'
 import { saveFile } from '@/lib/csv'
 import { shortDate } from '@/lib/dates'
 import { price } from '@/lib/format'
@@ -20,7 +21,7 @@ import { toast } from '@/ui/toast'
 import { Group } from './frame'
 
 export function You() {
-  const saved = { name: 'Inês Matos', email: 'ines@azulo.example', phone: '+351 220 000 118', about: 'I plan every firing and keep orders on time.' }
+  const saved = { ...me, phone: about.phone, about: about.job }
   const [now, setNow] = useState(saved)
   const [last, setLast] = useState(saved)
   const [language, setLanguage] = useState('en')
@@ -36,7 +37,7 @@ export function You() {
     <form onSubmit={save}>
       <Group title="Profile" words="Your team sees this next to your work.">
         <div className="grid gap-4">
-          <div className="flex items-center gap-4"><Avatar name={now.name || 'Inês Matos'} size="large" decorative /><Button look="secondary" size="small" onClick={() => toast('Connect your own file upload here')}>Add a photo</Button></div>
+          <div className="flex items-center gap-4"><Avatar name={now.name || me.name} size="large" decorative /><Button look="secondary" size="small" onClick={() => toast('Connect your own file upload here')}>Add a photo</Button></div>
           <TextField label="Name" autoComplete="name" required value={now.name} onValueChange={set('name')} />
           <TextArea label="What you do" value={now.about} onChange={set('about')} limit={120} />
         </div>
@@ -82,7 +83,7 @@ export function Security() {
     <>
       <Group title="Password" words="Last changed in March.">
         <form noValidate onSubmit={change} className="grid max-w-sm gap-4">
-          <input type="email" autoComplete="username" value="ines@azulo.example" readOnly hidden />
+          <input type="email" autoComplete="username" value={me.email} readOnly hidden />
           <PasswordField label="Password now" autoComplete="current-password" error={error.old} value={old} onValueChange={(v) => { setOld(v); setError({}) }} />
           <div className="grid gap-2.5"><PasswordField label="New password" autoComplete="new-password" error={error.fresh} value={fresh} onValueChange={(v) => { setFresh(v); setError({}) }} /><PasswordRules typed={fresh} /></div>
           <Button type="submit" className="justify-self-start">Change password</Button>
@@ -106,11 +107,8 @@ export function Security() {
   )
 }
 
-const events = [
-  { name: 'New orders', email: true, app: true }, { name: 'Payments that fail', email: true, app: true }, { name: 'A kiln finishes', email: false, app: true }, { name: 'Someone mentions you', email: true, app: true }, { name: 'Weekly summary', email: true, app: false },
-]
 export function Notifications() {
-  const [rows, setRows] = useState(events)
+  const [rows, setRows] = useState(alerts)
   const [quiet, setQuiet] = useState(true)
   return (
     <>
@@ -128,7 +126,7 @@ export function Notifications() {
           </tbody>
         </table>
       </Group>
-      <Group title="Quiet hours" words="Kiln alarms always come through."><Switch checked={quiet} onCheckedChange={setQuiet} hint="From 19:00 to 07:30, and on Sundays">Hold everything else until morning</Switch></Group>
+      <Group title="Quiet hours" words={always}><Switch checked={quiet} onCheckedChange={setQuiet} hint="From 19:00 to 07:30, and on Sundays">Hold everything else until morning</Switch></Group>
     </>
   )
 }
@@ -137,7 +135,7 @@ export function Team() {
   const [people, setPeople] = useState<Member[]>(members)
   const [open, setOpen] = useState(false)
   const [emails, setEmails] = useState<string[]>([])
-  const [role, setRole] = useState<Role>('Maker')
+  const [role, setRole] = useState<Role>(roles[2]?.value ?? 'Viewer')
   const remove = (m: Member) => {
     setPeople(people.filter((p) => p !== m))
     toast(`${m.name} was removed`, { undo: () => setPeople(people) })
@@ -151,7 +149,7 @@ export function Team() {
   return (
     <>
       <div className="mb-4 flex flex-wrap items-center gap-3">
-        <div className="me-auto"><h2>Team</h2><p className="text-ink-2">{people.length} of 10 people on the Workshop plan</p></div>
+        <div className="me-auto"><h2>Team</h2><p className="text-ink-2">{people.length} of {plan.people} people on the {plan.name} plan</p></div>
         <Dialog
           open={open}
           onOpenChange={setOpen}
@@ -183,20 +181,22 @@ export function Team() {
   )
 }
 
+const word = brand.name.toLowerCase()
+
 export function Billing() {
   const [sure, setSure] = useState('')
   return (
     <>
-      <Group title="Your plan" words="Next bill on 1 January.">
+      <Group title="Your plan" words={plan.next}>
         <div className="rounded-xl p-5 ring-1 ring-line">
-          <div className="flex flex-wrap items-start gap-3"><div className="me-auto"><p className="text-lg font-[560]">Workshop</p><p className="text-ink-2">€39 a month, without VAT</p></div><LinkButton to="/pricing" look="secondary">Change plan</LinkButton></div>
-          <div className="mt-5 grid gap-4"><Progress label="Kilns" value={100} detail="4 of 4" /><Progress label="People" value={70} detail="7 of 10" /></div>
+          <div className="flex flex-wrap items-start gap-3"><div className="me-auto"><p className="text-lg font-[560]">{plan.name}</p><p className="text-ink-2">{plan.price}</p></div>{plan.to && <LinkButton to={plan.to} look="secondary">Change plan</LinkButton>}</div>
+          <div className="mt-5 grid gap-4">{plan.uses.map((u) => <Progress key={u.label} {...u} />)}</div>
         </div>
       </Group>
       <Group title="How you pay">
         <div className="flex flex-wrap items-center gap-3 rounded-xl p-4 ring-1 ring-line"><div className="me-auto"><p className="font-[560]">Card ending in 4242</p><p className="text-[0.8125rem] text-ink-2">Works until 08/28</p></div><Button look="secondary" onClick={() => toast('Your payment provider opens here')}>Change card</Button></div>
       </Group>
-      <Group title="Bills" words="We also send them to nuno@azulo.example.">
+      <Group title="Bills" words={plan.bills}>
         <ul>
           {bills.map((b) => (
             <li key={b.id} className="flex items-center gap-3 border-b border-line py-3 first:pt-0 last:border-0">
@@ -210,12 +210,12 @@ export function Billing() {
       <Group title="Close the account" words="We keep your data for 30 days, then delete it.">
         <Dialog
           trigger={<Button look="danger">Close account</Button>}
-          title="Close the Azulo account?"
-          intro="Seven people lose access today. After 30 days, orders, customers and firings are deleted for good."
+          title={`Close the ${brand.name} account?`}
+          intro={plan.closing}
           onOpenChange={() => setSure('')}
-          actions={<><DialogClose render={<Button look="secondary" />}>Keep it</DialogClose><DialogClose render={<Button look="danger" disabled={sure !== 'azulo'} />} onClick={() => toast('In a real app, the account would close now')}>Close account</DialogClose></>}
+          actions={<><DialogClose render={<Button look="secondary" />}>Keep it</DialogClose><DialogClose render={<Button look="danger" disabled={sure !== word} />} onClick={() => toast('In a real app, the account would close now')}>Close account</DialogClose></>}
         >
-          <TextField label="Type azulo to confirm" autoComplete="off" autoCapitalize="none" value={sure} onValueChange={setSure} />
+          <TextField label={`Type ${word} to confirm`} autoComplete="off" autoCapitalize="none" value={sure} onValueChange={setSure} />
         </Dialog>
       </Group>
     </>

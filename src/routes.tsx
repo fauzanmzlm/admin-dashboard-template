@@ -45,6 +45,8 @@ export const routes: RouteObject[] = [
           return { Component: WidgetsPage, loader }
         },
       },
+      { path: '/guide/:slug', ...page(async () => (await import('./pages/guide/guide')).Guide) },
+      { path: '/theme', ...page(async () => (await import('./pages/theme')).ThemeMaker) },
       { path: '/icons', ...page(async () => (await import('./pages/icons')).Icons) },
       { path: '/profile', ...page(async () => (await import('./pages/more/profile')).Profile) },
       { path: '/profile/:name', ...page(async () => (await import('./pages/more/profile')).Profile) },

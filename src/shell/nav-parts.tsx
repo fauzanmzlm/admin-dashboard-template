@@ -5,7 +5,7 @@ import { cx } from '@/lib/cx'
 import { Button, LinkButton } from '@/ui/button'
 import { Menu, type MenuEntry } from '@/ui/menu'
 import { Tooltip } from '@/ui/tooltip'
-import { type NavGroup, type NavItem, holds } from './nav'
+import { type NavGroup, type NavItem, holds } from './nav-match'
 
 const row = 'flex min-h-9 w-full items-center gap-2.5 rounded-lg px-2.5 text-start text-ink-2 hover:bg-fill hover:text-ink pointer-coarse:min-h-11'
 

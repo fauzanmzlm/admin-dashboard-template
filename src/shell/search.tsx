@@ -4,7 +4,8 @@ import { useNavigate } from 'react-router'
 import { cx } from '@/lib/cx'
 import { useSettings } from '@/lib/settings'
 import { type Command, CommandPalette } from '@/ui/command'
-import { type NavItem, nav } from './nav'
+import { nav } from './nav'
+import type { NavItem } from './nav-match'
 
 type Place = { label: string; to: string; group: string; icon?: NavItem['icon'] }
 const places = (items: NavItem[], group: string, icon?: NavItem['icon']): Place[] =>

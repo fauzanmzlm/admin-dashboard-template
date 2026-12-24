@@ -4,3 +4,4 @@ dist-preview
 test-results
 playwright-report
 .env.local
+dist-starter

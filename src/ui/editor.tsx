@@ -76,7 +76,7 @@ export function Editor({ label, start = '', placeholder = 'Write something', onC
       </div>
       <Dialog open={linking !== undefined} onOpenChange={(open) => !open && setLinking(undefined)} title="Link">
         <form onSubmit={saveLink} className="grid gap-4 pb-1">
-          <TextField label="Address" placeholder="azulo.example/tiles" autoComplete="off" value={linking ?? ''} onValueChange={setLinking} />
+          <TextField label="Address" placeholder="example.com/page" autoComplete="off" value={linking ?? ''} onValueChange={setLinking} />
           <div className="flex justify-end gap-2">
             {on.link && <Button look="quiet" onClick={() => { run().extendMarkRange('link').unsetLink().run(); setLinking(undefined) }}><LinkBreakIcon aria-hidden />Remove</Button>}
             <DialogClose render={<Button look="secondary" />}>Cancel</DialogClose>

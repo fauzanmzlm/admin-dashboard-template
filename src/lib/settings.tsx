@@ -1,13 +1,18 @@
 import { DirectionProvider } from '@base-ui/react/direction-provider'
-import { createContext, type ReactNode, use, useEffect, useMemo, useState } from 'react'
+import { createContext, type ReactNode, use, useEffect, useLayoutEffect, useMemo, useState } from 'react'
+import { brand } from '@/brand'
+import { theme } from '@/theme'
+import { type Theme, wear } from './theme'
 
 export type Settings = {
   theme: 'system' | 'light' | 'dark'
   layout: 'side' | 'rail' | 'top' | 'columns'
   dir: 'ltr' | 'rtl'
+  /** Tried in the theme maker. Without it, src/theme.ts decides. */
+  look?: Theme
 }
 
-const KEY = 'azulo-settings'
+const KEY = `${brand.name.toLowerCase().replace(/\W+/g, '-')}-settings`
 const defaults: Settings = { theme: 'system', layout: 'side', dir: 'ltr' }
 
 function load(): Settings {
@@ -41,6 +46,10 @@ export function SettingsProvider({ children }: { children: ReactNode }) {
     system.addEventListener('change', apply)
     return () => system.removeEventListener('change', apply)
   }, [settings])
+
+  const { look = theme } = settings
+  // Before the first paint, so the page never flashes in other colours.
+  useLayoutEffect(() => wear(look), [look])
 
   const value = useMemo(
     () => [settings, (patch: Partial<Settings>) => setSettings((old) => ({ ...old, ...patch }))] as [Settings, (p: Partial<Settings>) => void],

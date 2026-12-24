@@ -17,6 +17,18 @@ export const pricingQuestions = [
   { title: 'Can I take my data with me?', body: 'Yes. Export orders, customers and firings as files whenever you like, also on the free plan.' },
 ]
 
+/** What the settings pages say about this company. */
+export const about = { phone: '+351 220 000 118', job: 'I plan every firing and keep orders on time.' }
+export const quiet = 'Kiln alarms always come through.'
+export const alerts = [
+  { name: 'New orders', email: true, app: true }, { name: 'Payments that fail', email: true, app: true }, { name: 'A kiln finishes', email: false, app: true }, { name: 'Someone mentions you', email: true, app: true }, { name: 'Weekly summary', email: true, app: false },
+]
+export const plan = {
+  name: 'Workshop', price: '€39 a month, without VAT', to: '/pricing', people: 10, next: 'Next bill on 1 January.', bills: 'We also send them to nuno@azulo.example.',
+  uses: [{ label: 'Kilns', value: 100, detail: '4 of 4' }, { label: 'People', value: 70, detail: '7 of 10' }],
+  closing: 'Seven people lose access today. After 30 days, orders, customers and firings are deleted for good.',
+}
+
 export type Bill = { id: string; date: string; what: string; amount: number; paid: boolean }
 export const bills: Bill[] = [
   { id: 'AZ-1184', date: '2026-12-01', what: 'Workshop plan, December', amount: 39, paid: true },

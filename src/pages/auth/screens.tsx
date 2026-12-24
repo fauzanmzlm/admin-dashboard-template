@@ -5,6 +5,8 @@ import { useForm } from 'react-hook-form'
 import { Link, useLocation, useNavigate } from 'react-router'
 import { renderSVG } from 'uqr'
 import { z } from 'zod'
+import { brand, me } from '@/brand'
+import { session } from '@/lib/session'
 import { Avatar } from '@/ui/avatar'
 import { Button, LinkButton } from '@/ui/button'
 import { Checkbox } from '@/ui/checkbox'
@@ -20,8 +22,9 @@ import type { AuthSlug } from './list'
 const wait = () => new Promise((done) => setTimeout(done, 700))
 const demoCode = '482913'
 
-const email = z.email('Enter an email address, like ines@azulo.example')
+const email = z.email('Enter an email address, like ana@example.com')
 const newPassword = z.string().refine(goodPassword, 'This password does not meet the rules yet')
+const first = me.name.split(' ')[0]
 const mark = (icon: React.ReactNode) => <span aria-hidden className="grid size-12 place-items-center rounded-full bg-fill [&_svg]:size-6">{icon}</span>
 
 const signIn = z.object({ email, password: z.string().min(8, 'Passwords have at least 8 characters') })
@@ -30,10 +33,11 @@ function SignIn() {
   const { register, handleSubmit, formState: { errors, isSubmitting } } = useForm<z.infer<typeof signIn>>({ resolver: zodResolver(signIn) })
   const submit = handleSubmit(async () => {
     await wait()
+    session.start()
     await go('/')
   })
   return (
-    <AuthFrame title="Sign in to Azulo" intro="This is a demo. Any email and an 8-character password will do." footer={<>New here? <AuthLink to="sign-up">Create an account</AuthLink></>}>
+    <AuthFrame title={`Sign in to ${brand.name}`} intro="This is a demo. Any email and an 8-character password will do." footer={<>New here? <AuthLink to="sign-up">Create an account</AuthLink></>}>
       <form onSubmit={submit} noValidate className="grid gap-5">
         <TextField label="Email" type="email" autoComplete="email" error={errors.email?.message} {...register('email')} />
         <PasswordField label="Password" autoComplete="current-password" error={errors.password?.message} {...register('password')} />
@@ -104,7 +108,7 @@ function CheckEmail() {
   }, [left])
   const account = state?.next === 'account'
   return (
-    <AuthFrame art={mark(<EnvelopeSimpleIcon />)} title="Check your email" intro={<>We sent a link to <span className="font-[560] break-words text-ink">{state?.email ?? 'ines@azulo.example'}</span>. It works for one hour.</>} footer={<>Wrong address? <AuthLink to={account ? 'sign-up' : 'forgot-password'}>Change it</AuthLink></>}>
+    <AuthFrame art={mark(<EnvelopeSimpleIcon />)} title="Check your email" intro={<>We sent a link to <span className="font-[560] break-words text-ink">{state?.email ?? me.email}</span>. It works for one hour.</>} footer={<>Wrong address? <AuthLink to={account ? 'sign-up' : 'forgot-password'}>Change it</AuthLink></>}>
       <div className="grid gap-4">
         <Button look="secondary" size="large" disabled={left > 0} onClick={() => { setLeft(30); toast('Link sent again') }}>{left ? `Send again in ${left} seconds` : 'Send again'}</Button>
         <p className="text-ink-2">Nothing there? Look in your spam folder. In this demo, <AuthLink to={account ? 'two-step' : 'reset-password'}>open the link here</AuthLink>.</p>
@@ -159,9 +163,12 @@ function useCode(done: () => void) {
 
 function Code() {
   const go = useNavigate()
-  const { field } = useCode(() => void go('/'))
+  const { field } = useCode(() => {
+    session.start()
+    void go('/')
+  })
   return (
-    <AuthFrame title="Enter your code" intro="Open your authenticator app and type the six digits for Azulo." footer={<>Lost your phone? <button type="button" onClick={() => toast('Use one of the codes you saved')} className="font-[560] underline underline-offset-3">Use a backup code</button></>}>
+    <AuthFrame title="Enter your code" intro="Open your authenticator app and type the six digits." footer={<>Lost your phone? <button type="button" onClick={() => toast('Use one of the codes you saved')} className="font-[560] underline underline-offset-3">Use a backup code</button></>}>
       <div className="grid gap-5">
         <CodeField label="Six-digit code" {...field} />
         <Checkbox>Don't ask again on this device for 30 days</Checkbox>
@@ -175,6 +182,8 @@ const backups = ['4F7K-92QD', 'M3XA-71PL', '8HTC-55RW', 'Q0ZN-38VE', 'B6YJ-14SU'
 function TwoStep() {
   const [at, setAt] = useState(0)
   const { field } = useCode(() => setAt(1))
+  // They already opened the link in their email, so this step can wait.
+  useEffect(() => session.start(), [])
   const [copied, setCopied] = useState(false)
   const copy = async (text: string, words: string) => {
     try {
@@ -187,7 +196,7 @@ function TwoStep() {
     }
   }
   // The drawing comes from the text on this page only, so it is safe to insert.
-  const qr = renderSVG(`otpauth://totp/Azulo:ines@azulo.example?secret=${secret}&issuer=Azulo`, { border: 2 })
+  const qr = renderSVG(`otpauth://totp/${encodeURIComponent(brand.name)}:${me.email}?secret=${secret}&issuer=${encodeURIComponent(brand.name)}`, { border: 2 })
   return (
     <AuthFrame title="Add a second step" intro="After your password, you'll type a code from your phone. It keeps people out even if they have your password." footer={at === 0 && <Link to="/" className="font-[560] underline underline-offset-3">Do this later</Link>}>
       <StepsDown
@@ -232,7 +241,7 @@ function Locked() {
   const [busy, setBusy] = useState(false)
   const [password, setPassword] = useState('')
   return (
-    <AuthFrame art={<Avatar name="Inês Matos" size="large" decorative />} title="Welcome back, Inês" intro="You were away for a while, so we locked the screen." footer={<>Not Inês? <AuthLink to="sign-in">Use another account</AuthLink></>}>
+    <AuthFrame art={<Avatar name={me.name} size="large" decorative />} title={`Welcome back, ${first}`} intro="You were away for a while, so we locked the screen." footer={<>Not {first}? <AuthLink to="sign-in">Use another account</AuthLink></>}>
       <form
         noValidate
         className="grid gap-5"
@@ -241,10 +250,11 @@ function Locked() {
           if (password.length < 8) return setError('Passwords have at least 8 characters')
           setBusy(true)
           await wait()
+          session.start()
           await go('/')
         }}
       >
-        <input type="email" autoComplete="username" value="ines@azulo.example" readOnly hidden />
+        <input type="email" autoComplete="username" value={me.email} readOnly hidden />
         <PasswordField label="Password" autoComplete="current-password" error={error} value={password} onValueChange={(v) => { setPassword(v); setError(undefined) }} />
         <Button type="submit" size="large" busy={busy}><LockSimpleIcon aria-hidden />Unlock</Button>
       </form>
@@ -258,13 +268,14 @@ function Invite() {
   const { register, handleSubmit, watch, formState: { errors, isSubmitting } } = useForm<z.infer<typeof invite>>({ resolver: zodResolver(invite), defaultValues: { name: '', password: '' } })
   const submit = handleSubmit(async () => {
     await wait()
-    toast('Welcome to the workshop')
+    session.start()
+    toast('Welcome to the team')
     await go('/')
   })
   return (
-    <AuthFrame art={<div className="flex -space-x-2 rtl:space-x-reverse *:rounded-full *:ring-2 *:ring-bg">{['Inês Matos', 'Joost van Rijn', 'Rui Teles'].map((n) => <Avatar key={n} name={n} decorative />)}</div>} title="Join Azulo in Porto" intro="Inês Matos invited you to work with seven others. You'll be able to see orders and plan firings." footer={<>Not expecting this? You can close the page, and nothing happens.</>}>
+    <AuthFrame art={<div className="flex -space-x-2 rtl:space-x-reverse *:rounded-full *:ring-2 *:ring-bg">{[me.name, 'Joost van Rijn', 'Rui Teles'].map((n) => <Avatar key={n} name={n} decorative />)}</div>} title={`Join ${brand.name}`} intro={`${me.name} invited you to the team. Choose a password, and you're in.`} footer={<>Not expecting this? You can close the page, and nothing happens.</>}>
       <form onSubmit={submit} noValidate className="grid gap-5">
-        <TextField label="Email" value="ana@azulo.example" readOnly hint="The invite was sent to this address." />
+        <TextField label="Email" value="ana@example.com" readOnly hint="The invite was sent to this address." />
         <TextField label="Your name" autoComplete="name" error={errors.name?.message} {...register('name')} />
         <div className="grid gap-2.5">
           <PasswordField label="Choose a password" autoComplete="new-password" error={errors.password?.message} {...register('password')} />
@@ -277,6 +288,7 @@ function Invite() {
 }
 
 function SignedOut() {
+  useEffect(() => session.end(), [])
   const path = useAuthPath()
   return (
     <AuthFrame art={mark(<CheckIcon />)} title="You're signed out" intro="On a shared computer, close the browser window too.">

@@ -3,7 +3,12 @@
 
 @custom-variant dark (&:where([data-theme='dark'], [data-theme='dark'] *));
 
-/* Change the brand here. Every screen reads these names, never a raw colour. */
+/* The brand comes from src/theme.ts, which writes over these. Every screen reads these names, never a raw colour. */
+:root {
+  --font: 'Mona Sans Variable', ui-sans-serif, system-ui, sans-serif;
+  --round: 1;
+}
+
 :root,
 [data-theme='light'] {
   color-scheme: light;
@@ -61,8 +66,18 @@
   --shade: 0 12px 32px -8px rgb(0 0 0 / 0.55), 0 0 0 1px #343d4d;
 }
 
+/* Every corner grows and shrinks together. */
+@theme {
+  --radius-xs: calc(0.125rem * var(--round));
+  --radius-sm: calc(0.25rem * var(--round));
+  --radius-md: calc(0.375rem * var(--round));
+  --radius-lg: calc(0.5rem * var(--round));
+  --radius-xl: calc(0.75rem * var(--round));
+  --radius-2xl: calc(1rem * var(--round));
+}
+
 @theme inline {
-  --font-sans: 'Mona Sans Variable', ui-sans-serif, system-ui, sans-serif;
+  --font-sans: var(--font);
   --color-bg: var(--bg);
   --color-side: var(--side);
   --color-panel: var(--panel);

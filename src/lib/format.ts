@@ -8,3 +8,11 @@ export const clock = (hours: number) => {
   const minutes = Math.round(hours * 60)
   return `${String(Math.floor(minutes / 60)).padStart(2, '0')}:${String(minutes % 60).padStart(2, '0')}`
 }
+/** "9 more than November", or "the same as November" */
+export const difference = (now: number, before: number, unit: 'money' | 'percent' | undefined, than: string) => {
+  const gap = Math.abs(now - before)
+  if (!gap) return `the same as ${than}`
+  if (unit === 'percent') return `${Number(gap.toFixed(1))} points ${now > before ? 'higher' : 'lower'} than ${than}`
+  return `${unit === 'money' ? money(gap) : count(gap)} ${now > before ? 'more' : 'fewer'} than ${than}`.replace(/^(€.*) fewer/, '$1 less')
+}
+export const amount = (n: number, unit?: 'money' | 'percent') => (unit === 'money' ? money(n) : unit === 'percent' ? `${n}%` : count(n))

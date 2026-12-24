@@ -1,8 +1,9 @@
 import AxeBuilder from '@axe-core/playwright'
 import { expect, type Page, test } from '@playwright/test'
 import { base, forms } from '../src/pages/docs/list'
+import { widgetPages } from '../src/pages/widgets/list'
 
-const pages = ['/', '/orders', '/sign-in', '/sign-in/centred', '/levels/fourth', '/nowhere', ...base.map((c) => `/ui/${c.slug}`), ...forms.map((c) => `/forms/${c.slug}`)]
+const pages = ['/', '/orders', '/sign-in', '/sign-in/centred', '/levels/fourth', '/nowhere', ...base.map((c) => `/ui/${c.slug}`), ...forms.map((c) => `/forms/${c.slug}`), ...widgetPages.map((c) => `/widgets/${c.slug}`)]
 const open = async (page: Page, path: string, settings = {}) => {
   await page.addInitScript((s) => {
     if (!localStorage.getItem('azulo-settings')) localStorage.setItem('azulo-settings', s)
@@ -10,6 +11,7 @@ const open = async (page: Page, path: string, settings = {}) => {
   await page.goto(path)
   await expect(page.locator('h1')).toBeVisible()
   if (path === '/') await expect(page.getByText('Alfama arc, order 48213')).toBeVisible()
+  if (path.startsWith('/widgets')) await expect(page.locator('.animate-pulse')).toHaveCount(0)
   if (path === '/orders') await expect(page.getByText('1 to 12 of 148')).toBeVisible()
 }
 
@@ -26,17 +28,19 @@ for (const theme of ['light', 'dark'])
     })
 
 for (const width of [360, 820, 1280, 1920])
-  test(`nothing spills sideways at ${width}px`, async ({ page }) => {
-    await page.setViewportSize({ width, height: 900 })
-    for (const dir of ['ltr', 'rtl'])
+  for (const dir of ['ltr', 'rtl'])
+    test(`nothing spills sideways at ${width}px, ${dir}`, async ({ page }) => {
+      // One test opens every page, so it needs longer than the usual 30 seconds.
+      test.setTimeout(90_000)
+      await page.setViewportSize({ width, height: 900 })
+      await page.addInitScript((d) => localStorage.setItem('azulo-settings', JSON.stringify({ dir: d })), dir)
       for (const path of pages) {
         await page.goto(path)
-        await page.evaluate((d) => localStorage.setItem('azulo-settings', JSON.stringify({ dir: d })), dir)
-        await page.reload()
         await expect(page.locator('h1')).toBeVisible()
-        expect(await page.evaluate(() => document.documentElement.scrollWidth - innerWidth), `${path} ${dir}`).toBeLessThanOrEqual(0)
+        if (path.startsWith('/widgets')) await expect(page.locator('.animate-pulse')).toHaveCount(0)
+        expect(await page.evaluate(() => document.documentElement.scrollWidth - innerWidth), path).toBeLessThanOrEqual(0)
       }
-  })
+    })
 
 test('schedules a firing with the keyboard alone, then undoes it', async ({ page }) => {
   await open(page, '/')
@@ -198,3 +202,76 @@ test('a long modal keeps its title and button on screen', async ({ page }) => {
   await expect(dialog.getByRole('heading', { name: 'Terms of sale' })).toBeInViewport({ ratio: 1 })
   await expect(dialog.getByRole('button', { name: 'Done' })).toBeInViewport({ ratio: 1 })
 })
+
+test('adds a task by keyboard, undoes it, and ticks one off', async ({ page }) => {
+  await open(page, '/widgets/activity')
+  await page.getByRole('textbox', { name: 'New task' }).fill('Water the plants')
+  await page.keyboard.press('Enter')
+  const added = page.getByRole('checkbox', { name: 'Water the plants' })
+  await expect(added).toBeVisible()
+  await expect(page.getByText('5 of 6 left')).toBeVisible()
+  await page.getByRole('button', { name: 'Undo' }).click()
+  await expect(added).toBeHidden()
+  await page.getByRole('checkbox', { name: 'Order cobalt for January' }).click()
+  await expect(page.getByText('3 of 5 left')).toBeVisible()
+})
+
+test('finds people without accents, and says when nobody matches', async ({ page }) => {
+  await open(page, '/widgets/activity')
+  const search = page.getByRole('textbox', { name: 'Search the team' })
+  await search.fill('marta sa')
+  await expect(page.getByRole('heading', { name: 'Marta Sá' })).toBeVisible()
+  await search.fill('zzz')
+  await expect(page.getByText('Nobody matches. Try a first name or a job.')).toBeVisible()
+})
+
+test('the product picker keeps the price in step with each choice', async ({ page }) => {
+  await open(page, '/widgets/shop')
+  const picker = page.getByRole('region', { name: 'Alfama arc' })
+  await expect(picker.getByText('€275.00')).toBeVisible()
+  await picker.getByRole('radio', { name: '20 cm' }).click()
+  await picker.getByRole('button', { name: 'One more, Boxes' }).click()
+  await expect(picker.getByText('€367.20')).toBeVisible()
+  await picker.getByRole('radio', { name: 'Ochre' }).focus()
+  await page.keyboard.press('Space')
+  await expect(picker.getByRole('img', { name: 'Alfama arc in ochre, 20 cm' })).toBeVisible()
+})
+
+test('a card form points at the first mistake, then accepts a good card', async ({ page }) => {
+  await open(page, '/widgets/payment')
+  const form = page.getByRole('region', { name: 'Pay by card' })
+  const number = form.getByRole('textbox', { name: 'Card number' })
+  await number.pressSequentially('4242424242424241')
+  await expect(number).toHaveValue('4242 4242 4242 4241')
+  await form.getByRole('button', { name: 'Pay €571' }).click()
+  await expect(form.getByText('Check the number, a digit looks wrong')).toBeVisible()
+  await expect(number).toBeFocused()
+  await number.fill('4242424242424242')
+  await form.getByRole('textbox', { name: 'Name on card' }).fill('Ana Reis')
+  await form.getByRole('textbox', { name: 'Runs out' }).pressSequentially('839')
+  await expect(form.getByRole('textbox', { name: 'Runs out' })).toHaveValue('08/39')
+  await form.getByRole('textbox', { name: 'Security code' }).fill('123')
+  await form.getByRole('button', { name: 'Pay €571' }).click()
+  await expect(page.getByText('Paid €571')).toBeVisible()
+  await expect(number).toHaveValue('')
+})
+
+test('opens the code behind a widget', async ({ page }) => {
+  await open(page, '/widgets/charts')
+  await page.getByRole('button', { name: 'Code for Busy times' }).click()
+  await expect(page.getByRole('dialog', { name: 'Busy times' }).getByText('export function BusyTimes')).toBeVisible()
+})
+
+for (const preview of ['Empty', 'Error'])
+  for (const { slug } of widgetPages.slice(0, 4))
+    test(`${slug} widgets have a design for ${preview}`, async ({ page }) => {
+      const errors: string[] = []
+      page.on('pageerror', (e) => errors.push(e.message))
+      await open(page, `/widgets/${slug}`)
+      await page.getByRole('button', { name: 'Layout and preview settings' }).click()
+      await page.getByRole('radio', { name: preview }).click()
+      await page.keyboard.press('Escape')
+      await expect(page.getByText(preview === 'Empty' ? 'Nothing yet' : /didn't load/).first()).toBeVisible()
+      expect((await new AxeBuilder({ page }).analyze()).violations.map((v) => v.id)).toEqual([])
+      expect(errors).toEqual([])
+    })

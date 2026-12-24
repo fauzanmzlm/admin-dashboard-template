@@ -1,5 +1,6 @@
 import { useCallback, useEffect, useState } from 'react'
 import * as demo from '@/demo/data'
+import * as widgets from '@/demo/widgets'
 
 /**
  * Screens ask for data here and nowhere else. Set VITE_API_URL to use a real server
@@ -10,9 +11,39 @@ export type Api = {
   '/firings': demo.Firing[]
   '/shipped': typeof demo.shipped
   '/mix': typeof demo.mix
+  '/figures': typeof widgets.figures
+  '/workshop': typeof widgets.workshop
+  '/trends': typeof widgets.trends
+  '/upcoming': typeof widgets.upcoming
+  '/tasks': typeof widgets.tasks
+  '/happenings': typeof widgets.happenings
+  '/projects': typeof widgets.projects
+  '/jobs': typeof widgets.jobs
+  '/team': typeof widgets.team
+  '/countries': typeof widgets.countries
+  '/regions': typeof widgets.regions
+  '/stock': typeof widgets.stock
+  '/busy': typeof widgets.busy
+  '/sellers': typeof widgets.sellers
 }
 
-const local: Api = { '/orders': demo.orders, '/firings': demo.firings, '/shipped': demo.shipped, '/mix': demo.mix }
+const local: Api = {
+  '/orders': demo.orders, '/firings': demo.firings, '/shipped': demo.shipped, '/mix': demo.mix,
+  '/figures': widgets.figures,
+  '/workshop': widgets.workshop,
+  '/trends': widgets.trends,
+  '/upcoming': widgets.upcoming,
+  '/tasks': widgets.tasks,
+  '/happenings': widgets.happenings,
+  '/projects': widgets.projects,
+  '/jobs': widgets.jobs,
+  '/team': widgets.team,
+  '/countries': widgets.countries,
+  '/regions': widgets.regions,
+  '/stock': widgets.stock,
+  '/busy': widgets.busy,
+  '/sellers': widgets.sellers,
+}
 
 /** Lets you look at the loading, empty and error design of any screen. */
 export type PreviewState = 'normal' | 'loading' | 'empty' | 'error'

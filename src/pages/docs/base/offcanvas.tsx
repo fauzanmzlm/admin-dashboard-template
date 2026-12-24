@@ -22,6 +22,7 @@ export const page: Page = {
   options: [
     ['title', 'What the panel shows.'],
     ['side', 'end, start, top or bottom. End and start swap in right-to-left.', 'end'],
+    ['wide', 'Twice as wide, for code or a form.'],
     ['actions', 'Buttons that stay in view at the bottom.'],
     ['beside', 'Leaves the page usable behind it.', 'the page dims, and a press outside closes it'],
     ['open, onOpenChange', 'Opens and closes it from your own code.', 'the trigger does it'],

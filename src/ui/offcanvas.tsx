@@ -21,19 +21,21 @@ type Props = {
   actions?: ReactNode
   /** Leaves the page usable behind the panel. */
   beside?: boolean
+  /** Twice as wide, for code or a form. Only for the start and end sides. */
+  wide?: boolean
   open?: boolean
   onOpenChange?: (open: boolean) => void
 }
 
 export const OffcanvasClose = Base.Close
 
-export function Offcanvas({ title, intro, trigger, side = 'end', children, actions, beside, open, onOpenChange }: Props) {
+export function Offcanvas({ title, intro, trigger, side = 'end', children, actions, beside, wide, open, onOpenChange }: Props) {
   return (
     <Base.Root open={open} onOpenChange={onOpenChange} modal={!beside} disablePointerDismissal={beside}>
       {trigger && <Base.Trigger render={trigger} />}
       <Base.Portal>
         {!beside && <Base.Backdrop className="fixed inset-0 z-40 bg-black/35 transition-opacity duration-200 data-ending-style:opacity-0 data-starting-style:opacity-0 dark:bg-black/60" />}
-        <Base.Popup className={cx('fixed z-40 flex flex-col bg-pop shadow-pop outline-none transition-transform duration-250 ease-[cubic-bezier(0.2,0.9,0.3,1)]', sides[side])}>
+        <Base.Popup className={cx('fixed z-40 flex flex-col bg-pop shadow-pop outline-none transition-transform duration-250 ease-[cubic-bezier(0.2,0.9,0.3,1)]', wide ? sides[side].replace('w-96', 'w-3xl') : sides[side])}>
           <div className="flex items-start gap-4 p-5 pb-3">
             <div className="flex-1">
               <Base.Title className="text-lg font-[560]">{title}</Base.Title>

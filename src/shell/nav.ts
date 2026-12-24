@@ -1,5 +1,6 @@
-import { BrowsersIcon, CursorClickIcon, type Icon, LockKeyIcon, ReceiptIcon, SquaresFourIcon, TextboxIcon, TreeStructureIcon } from '@phosphor-icons/react'
+import { BrowsersIcon, CursorClickIcon, type Icon, LockKeyIcon, PuzzlePieceIcon, ReceiptIcon, SquaresFourIcon, TextboxIcon, TreeStructureIcon } from '@phosphor-icons/react'
 import { base, forms } from '@/pages/docs/list'
+import { widgetPages } from '@/pages/widgets/list'
 
 export type NavItem = { label: string; to?: string; icon?: Icon; count?: number; children?: NavItem[] }
 export type NavGroup = { label?: string; items: NavItem[] }
@@ -16,6 +17,7 @@ export const nav: NavGroup[] = [
     label: 'Building blocks',
     items: [
       { label: 'Base UI', icon: CursorClickIcon, children: base.map((c) => ({ label: c.name, to: `/ui/${c.slug}` })) },
+      { label: 'Widgets', icon: PuzzlePieceIcon, children: widgetPages.map((p) => ({ label: p.name, to: `/widgets/${p.slug}` })) },
       { label: 'Forms', icon: TextboxIcon, children: forms.map((c) => ({ label: c.name, to: `/forms/${c.slug}` })) },
       {
         label: 'Multi level',

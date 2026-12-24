@@ -34,7 +34,7 @@ export function AvatarGroup({ people, max = 4 }: { people: { name: string; src?:
   return (
     <ul className="flex">
       {people.slice(0, max).map((p) => (
-        <li key={p.name} className="relative -me-2 rounded-full ring-2 ring-bg">
+        <li key={p.name} className="relative -me-1 rounded-full last:me-0 ring-2 ring-bg">
           <Avatar {...p} />
         </li>
       ))}

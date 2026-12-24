@@ -26,3 +26,10 @@ npm run dev
 - **Sign in:** connect your own service in `src/pages/sign-in.tsx`. The demo accepts any valid entry.
 
 Components live in `src/ui`, and their pages in `src/pages/docs`. To add a page, put its name in `list.ts` and add a file with the same slug. Each example's code is cut from that file, so what people copy is what runs.
+
+Widgets live in `src/widgets`, one per file, ready to place on any dashboard. Their pages are in `src/pages/widgets`.
+
+## Before you go live
+
+- **Card forms:** the two in `src/widgets` are demos. They check what is typed and send nothing. Use your payment provider's own card fields instead, so card numbers never reach your server.
+- **Maps:** the outlines come from Natural Earth, which is public domain. `scripts/make-maps.mjs` draws them again if you need another area. Borders follow Natural Earth's own choices, so check them for the countries you sell in.

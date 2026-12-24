@@ -19,6 +19,13 @@ export const routes: RouteObject[] = [
       { path: '/', ...page(async () => (await import('./pages/production/production')).Production) },
       { path: '/orders', ...page(async () => (await import('./pages/orders')).Orders) },
       { path: '/ui/:slug', lazy: () => docs('base') },
+      {
+        path: '/widgets/:slug',
+        lazy: async () => {
+          const { WidgetsPage, loader } = await import('./pages/widgets/page')
+          return { Component: WidgetsPage, loader }
+        },
+      },
       { path: '/forms/:slug', lazy: () => docs('forms') },
       { path: '/levels/:level', ...page(async () => (await import('./pages/level')).LevelPage) },
     ],

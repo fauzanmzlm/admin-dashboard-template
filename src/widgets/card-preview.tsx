@@ -33,7 +33,7 @@ export function CardPreview() {
           <div className={side}>
             <Pattern />
             <div className="relative flex h-full flex-col p-5">
-              <span className="text-base font-[600]">Azulo Card</span>
+              <span className="text-base font-[600]">Metadata Card</span>
               <span dir="ltr" className="mt-auto text-start text-lg tracking-wide">{number}</span>
               <span className="mt-2 flex max-w-[70%] justify-between gap-4 text-[0.8125rem]">
                 <span className="truncate">{card.name || 'Name on card'}</span>

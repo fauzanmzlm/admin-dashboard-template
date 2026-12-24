@@ -3,7 +3,7 @@ import { createStore } from '@/lib/store'
 export type Folder = 'inbox' | 'sent' | 'drafts' | 'archive' | 'bin'
 export type Letter = { who: string; email: string; to: string; when: string; body: string }
 export type Mail = { id: string; folder: Folder; subject: string; unread?: boolean; star?: boolean; customer?: string; files?: { name: string; size: string }[]; /** Oldest first. */ letters: Letter[] }
-export const me = { who: 'Inês Matos', email: 'ines@azulo.example' }
+export const me = { who: 'Inês Matos', email: 'ines@metadata.example' }
 const from = (who: string, email: string, when: string, body: string): Letter => ({ who, email, when, body, to: me.email })
 const mine = (to: string, when: string, body: string): Letter => ({ ...me, to, when, body })
 

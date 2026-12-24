@@ -120,9 +120,9 @@ test('the editor formats, links and counts', async ({ page }) => {
   await tools.getByRole('button', { name: 'Bold' }).click()
   await expect(text.locator('strong')).toHaveText('Thank you')
   await tools.getByRole('button', { name: 'Link' }).click()
-  await page.getByLabel('Address').fill('azulo.example')
+  await page.getByLabel('Address').fill('metadata.example')
   await page.keyboard.press('Enter')
-  await expect(text.locator('a')).toHaveAttribute('href', 'https://azulo.example')
+  await expect(text.locator('a')).toHaveAttribute('href', 'https://metadata.example')
   await expect(page.getByText('2 words', { exact: true })).toBeVisible()
 })
 

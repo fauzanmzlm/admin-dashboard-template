@@ -24,7 +24,7 @@ export const alerts = [
   { name: 'New orders', email: true, app: true }, { name: 'Payments that fail', email: true, app: true }, { name: 'A kiln finishes', email: false, app: true }, { name: 'Someone mentions you', email: true, app: true }, { name: 'Weekly summary', email: true, app: false },
 ]
 export const plan = {
-  name: 'Workshop', price: '€39 a month, without VAT', to: '/pricing', people: 10, next: 'Next bill on 1 January.', bills: 'We also send them to nuno@azulo.example.',
+  name: 'Workshop', price: '€39 a month, without VAT', to: '/pricing', people: 10, next: 'Next bill on 1 January.', bills: 'We also send them to nuno@metadata.example.',
   uses: [{ label: 'Kilns', value: 100, detail: '4 of 4' }, { label: 'People', value: 70, detail: '7 of 10' }],
   closing: 'Seven people lose access today. After 30 days, orders, customers and firings are deleted for good.',
 }
@@ -46,13 +46,13 @@ export const roles: { value: Role; label: Role; can: string }[] = [
 ]
 export type Member = { name: string; email: string; role: Role; seen: string; waiting?: boolean }
 export const members: Member[] = [
-  { name: 'Inês Matos', email: 'ines@azulo.example', role: 'Owner', seen: 'Now' },
-  { name: 'Teresa Quintela', email: 'teresa@azulo.example', role: 'Manager', seen: 'Today, 13:40' },
-  { name: 'Joost van Rijn', email: 'joost@azulo.example', role: 'Maker', seen: 'Today, 12:05' },
-  { name: 'Marta Sá', email: 'marta@azulo.example', role: 'Manager', seen: 'Yesterday' },
-  { name: 'Rui Teles', email: 'rui@azulo.example', role: 'Maker', seen: 'Yesterday' },
-  { name: 'Nuno Faria', email: 'nuno@azulo.example', role: 'Viewer', seen: '21 December' },
-  { name: 'Ana Reis', email: 'ana@azulo.example', role: 'Maker', seen: 'Invited today', waiting: true },
+  { name: 'Inês Matos', email: 'ines@metadata.example', role: 'Owner', seen: 'Now' },
+  { name: 'Teresa Quintela', email: 'teresa@metadata.example', role: 'Manager', seen: 'Today, 13:40' },
+  { name: 'Joost van Rijn', email: 'joost@metadata.example', role: 'Maker', seen: 'Today, 12:05' },
+  { name: 'Marta Sá', email: 'marta@metadata.example', role: 'Manager', seen: 'Yesterday' },
+  { name: 'Rui Teles', email: 'rui@metadata.example', role: 'Maker', seen: 'Yesterday' },
+  { name: 'Nuno Faria', email: 'nuno@metadata.example', role: 'Viewer', seen: '21 December' },
+  { name: 'Ana Reis', email: 'ana@metadata.example', role: 'Maker', seen: 'Invited today', waiting: true },
 ]
 
 export const helpTopics: { name: string; words: string; articles: { title: string; body: string }[] }[] = [

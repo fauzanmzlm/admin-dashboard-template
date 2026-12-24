@@ -4,7 +4,7 @@ import { flag, type Page, pick, text } from '../types'
 export const page: Page = {
   when: 'Use it for links, keys and bank details that people take somewhere else. Show a new secret key only once, and say so.',
   bench: {
-    controls: [text('label', 'Label', 'Link to this quote'), text('value', 'Value', 'https://azulo.example/q/2041'), pick('size', 'Size', ['small', 'medium', 'large'], 'medium'), flag('secret', 'Secret')],
+    controls: [text('label', 'Label', 'Link to this quote'), text('value', 'Value', 'https://metadata.example/q/2041'), pick('size', 'Size', ['small', 'medium', 'large'], 'medium'), flag('secret', 'Secret')],
     show: (v) => <CopyField key={String(v.secret)} className="w-full max-w-sm" label={String(v.label)} value={String(v.value)} size={v.size as 'medium'} secret={!!v.secret} />,
     code: (v) => `<CopyField label="${v.label}" value="${v.value}"${v.size === 'medium' ? '' : ` size="${v.size}"`}${v.secret ? ' secret' : ''} />`,
   },
@@ -13,10 +13,10 @@ export const page: Page = {
     { show: 'Bank', title: 'Details to pay with' },
   ],
   states: [
-    { name: 'Normal', show: <CopyField label="Link" value="azulo.example/q/2041" /> },
-    { name: 'Focused', like: 'focused', show: <CopyField label="Link" value="azulo.example/q/2041" /> },
+    { name: 'Normal', show: <CopyField label="Link" value="metadata.example/q/2041" /> },
+    { name: 'Focused', like: 'focused', show: <CopyField label="Link" value="metadata.example/q/2041" /> },
     { name: 'Secret', show: <CopyField secret label="Key" value="demo" /> },
-    { name: 'Large', show: <CopyField size="large" label="Link" value="azulo.example/q/2041" /> },
+    { name: 'Large', show: <CopyField size="large" label="Link" value="metadata.example/q/2041" /> },
   ],
   keys: [[['Tab'], 'Moves to the field and selects it all'], [['Enter', 'Space'], 'Copies it, on the copy button']],
   options: [

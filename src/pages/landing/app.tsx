@@ -51,7 +51,7 @@ export function AppLanding() {
         <div className="grid gap-6 lg:grid-cols-[minmax(0,1.5fr)_minmax(0,1fr)] lg:items-end lg:gap-16">
           <h1 className="text-[2.5rem] leading-[1.04] font-[520] tracking-[-0.035em] text-balance sm:text-6xl">Know what every kiln is doing</h1>
           <div>
-            <p className="text-lg leading-snug text-ink-2">Azulo plans firings, follows orders and counts stock for tile and pottery workshops.</p>
+            <p className="text-lg leading-snug text-ink-2">Metadata plans firings, follows orders and counts stock for tile and pottery workshops.</p>
             <div className="mt-5 flex flex-wrap gap-3"><LinkButton to="/sign-up" size="large">Try it for 14 days</LinkButton><LinkButton to="/" look="secondary" size="large">See the dashboard</LinkButton></div>
           </div>
         </div>

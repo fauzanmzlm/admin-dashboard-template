@@ -1,6 +1,6 @@
-# Azulo admin template
+# Metadata admin template
 
-A React and TypeScript admin template built around one made-up company, a tile maker called Azulo.
+A React and TypeScript admin template built around one made-up company, a tile maker called Metadata.
 
 ## Start
 

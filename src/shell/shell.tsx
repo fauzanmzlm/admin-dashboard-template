@@ -22,9 +22,9 @@ const across = nav.flatMap((g): NavItem[] => (g.label ? [{ label: g.label, child
 
 export function Brand({ short }: { short?: boolean }) {
   return (
-    <Link to="/" aria-label={`${brand.name}, go to the dashboard`} className="flex h-9 items-center gap-2.5 rounded-lg px-1.5 text-[1.0625rem] font-[620]">
+    <Link to="/" aria-label={`${brand.name}, go to the dashboard`} className="flex h-9 min-w-0 items-center gap-2.5 rounded-lg px-1.5 text-[1.0625rem] font-[620]">
       <Mark />
-      {!short && brand.name}
+      {!short && <span className="truncate">{brand.name}</span>}
     </Link>
   )
 }
@@ -106,7 +106,7 @@ function Tools() {
       <Button look="quiet" icon className="max-[24rem]:hidden" aria-label={dark ? 'Use light theme' : 'Use dark theme'} onClick={() => set({ theme: dark ? 'light' : 'dark' })}>
         {dark ? <SunIcon /> : <MoonIcon />}
       </Button>
-      <Button look="quiet" icon aria-label="Layout and preview settings" onClick={() => setOpen(true)}>
+      <Button look="quiet" icon className="max-[26rem]:hidden" aria-label="Layout and preview settings" onClick={() => setOpen(true)}>
         <GearSixIcon />
       </Button>
       <Menu
@@ -155,7 +155,7 @@ export function Shell() {
       <div className="min-w-0 flex-1">
         <header className={cx('print:hidden flex h-16 items-center gap-1 px-4 sm:px-6 lg:px-10', top && 'lg:border-b lg:border-line lg:max-xl:px-6')}>
           <MobileNav />
-          <div className={top ? undefined : 'lg:hidden'}>
+          <div className={cx('min-w-0', !top && 'lg:hidden')}>
             <Brand />
           </div>
           {top && (

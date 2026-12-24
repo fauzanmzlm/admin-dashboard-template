@@ -81,10 +81,10 @@ export function Kilns({ firings, cancel }: { firings: Firing[]; cancel: (f: Firi
           el.scrollLeft = (document.documentElement.dir === 'rtl' ? -1 : 1) * 200
         }
       }}
-      className="-mx-4 overflow-x-auto sm:-mx-6 lg:mx-0 lg:overflow-visible"
+      className="-mx-4 overflow-x-auto sm:-mx-6 lg:-mx-10 xl:mx-0 xl:overflow-visible"
       tabIndex={-1}
     >
-      <div className="relative grid min-w-[56rem] grid-cols-[5.5rem_1fr] gap-y-2 pe-4 lg:grid-cols-[6rem_1fr] lg:pe-0">
+      <div className="relative grid min-w-[56rem] grid-cols-[5.5rem_1fr] gap-y-2 pe-4 xl:grid-cols-[6rem_1fr] xl:pe-0">
         <div className="relative col-start-2 h-6 text-xs text-ink-3" aria-hidden>
           {[6, 9, 12, 18, 21, 24].map((h) => (
             <span key={h} style={h === 24 ? { insetInlineEnd: 0 } : { insetInlineStart: at(h) }} className={cx('absolute', h !== 6 && h !== 24 && '-translate-x-1/2 rtl:translate-x-1/2')}>
@@ -94,13 +94,13 @@ export function Kilns({ firings, cancel }: { firings: Firing[]; cancel: (f: Firi
         </div>
         {kilns.map((kiln) => (
           <div key={kiln} className="contents">
-            <div className="sticky start-0 z-10 flex items-center bg-bg font-[560] max-lg:ps-4 sm:max-lg:ps-6">Kiln {kiln}</div>
+            <div className="sticky start-0 z-10 flex items-center bg-bg font-[560] max-xl:ps-4 sm:max-xl:ps-6 lg:max-xl:ps-10">Kiln {kiln}</div>
             <div role="group" aria-label={`Kiln ${kiln}`} className="relative h-11 rounded-md bg-fill">
               {firings.filter((f) => f.kiln === kiln).sort((a, b) => a.start - b.start).map((f) => <Load key={f.id} firing={f} cancel={cancel} />)}
             </div>
           </div>
         ))}
-        <div className="pointer-events-none absolute inset-y-0 start-22 end-4 lg:start-24 lg:end-0" aria-hidden>
+        <div className="pointer-events-none absolute inset-y-0 start-22 end-4 xl:start-24 xl:end-0" aria-hidden>
           <div style={{ insetInlineStart: at(now) }} className="absolute inset-y-0 w-px bg-ink">
             <span className="absolute top-0 start-1/2 -translate-x-1/2 rounded-[5px] bg-ink px-1.5 py-px text-xs font-[560] text-bg rtl:translate-x-1/2">{clock(now)}</span>
           </div>

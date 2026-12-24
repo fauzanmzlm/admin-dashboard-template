@@ -34,7 +34,7 @@ export function Shops() {
           </li>
         ))}
       </ul>
-      <ZoomMap map={europe} label="Where to find Azulo tiles" fit={shops.map((s) => s.spot)} target={shop?.spot} className="h-120">
+      <ZoomMap map={europe} label="Where to find Metadata tiles" fit={shops.map((s) => s.spot)} target={shop?.spot} className="h-120">
         {(at) => (
           <>
             {shops.map((s) => (

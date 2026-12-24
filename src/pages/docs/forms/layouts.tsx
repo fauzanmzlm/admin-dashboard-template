@@ -61,7 +61,7 @@ export function Settings() {
           <p className="text-ink-2">Shown on invoices and in the footer.</p>
         </div>
         <div className="grid max-w-md gap-4">
-          <TextField label="Shop name" defaultValue="Azulo" />
+          <TextField label="Shop name" defaultValue="Metadata" />
           <TextArea label="About" limit={160} value={about} onChange={setAbout} />
         </div>
       </div>

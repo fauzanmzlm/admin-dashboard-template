@@ -10,7 +10,7 @@ import { widgetPages } from '../src/pages/widgets/list'
 const pages = ['/', '/sales', '/finance', '/orders', '/products', '/products/alfama-cobalt', '/products/new', '/products/alfama-iron/edit', '/invoices', '/invoices/2026-0914', '/invoices/new', '/invoices/draft-2/edit', '/customers', '/customers/hotel-brisa', '/chat', '/chat/joost', '/mail', '/mail/inbox/terrace', '/calendar', '/calendar/week/2026-12-29', '/calendar/day', '/calendar/list', '/files', '/files/folder/tile-alfama', '/files/recent', '/files/bin', '/files/folder/kilns?open=file50', '/exams/mine', '/exams/mine/kiln-safety', '/exams/mine/kiln-safety/take', '/exams/mine/results/showroom-me', '/exams/manage', '/exams/manage/kiln-safety', '/exams/manage/kiln-safety/edit', '/exams/manage/new', '/exams/questions', ...authScreens.flatMap((s) => [`/${s.slug}`, `/${s.slug}/centred`]), ...landingPages.map((p) => `/landing/${p.slug}`), '/levels/fourth', '/nowhere', '/icons', '/theme', ...guidePages.map((p) => `/guide/${p.slug}`), '/profile', '/profile/marta', ...settingsPages.map((s) => `/settings/${s.slug}`), '/activity', '/invoice', '/pricing', '/help', '/onboarding', '/blank', '/coming-soon', '/maintenance', '/403', '/500', ...Object.values(sections).flatMap((s) => s.entries.map((c) => `/${s.path}/${c.slug}`)), ...widgetPages.map((c) => `/widgets/${c.slug}`)]
 const open = async (page: Page, path: string, settings = {}) => {
   await page.addInitScript((s) => {
-    if (!localStorage.getItem('azulo-settings')) localStorage.setItem('azulo-settings', s)
+    if (!localStorage.getItem('metadata-settings')) localStorage.setItem('metadata-settings', s)
   }, JSON.stringify({ theme: 'light', ...settings }))
   await page.goto(path)
   await expect(page.locator('h1:visible')).toBeVisible()
@@ -46,13 +46,13 @@ for (const layout of ['side', 'rail', 'top', 'columns'])
     await expect(page).toHaveURL(/coming-soon$/)
   })
 
-for (const width of [360, 820, 1280, 1920])
+for (const width of [360, 820, 1024, 1280, 1920])
   for (const dir of ['ltr', 'rtl'])
     test(`nothing spills sideways at ${width}px, ${dir}`, async ({ page }) => {
       // One test opens every page, so it needs longer than the usual 30 seconds.
       test.setTimeout(90_000)
       await page.setViewportSize({ width, height: 900 })
-      await page.addInitScript((d) => localStorage.setItem('azulo-settings', JSON.stringify({ dir: d })), dir)
+      await page.addInitScript((d) => localStorage.setItem('metadata-settings', JSON.stringify({ dir: d })), dir)
       for (const path of pages) {
         await page.goto(path)
         await expect(page.locator('h1:visible')).toBeVisible()
@@ -121,7 +121,7 @@ test('sign in explains mistakes, then lets you in', async ({ page }) => {
   await page.getByRole('button', { name: 'Sign in' }).click()
   await expect(page.getByText('Enter an email address')).toBeVisible()
   await expect(page.getByLabel('Email')).toBeFocused()
-  await page.getByLabel('Email').fill('ines@azulo.example')
+  await page.getByLabel('Email').fill('ines@metadata.example')
   await page.getByRole('textbox', { name: 'Password' }).fill('demo-tiles')
   await page.keyboard.press('Enter')
   await expect(page.locator('h1')).toHaveText('All four kilns are firing')
@@ -327,13 +327,13 @@ test('tags take a pasted list and keep what is wrong', async ({ page }) => {
   await open(page, '/forms/tags')
   const box = page.getByRole('region', { name: 'Checked as they are added' })
   const input = box.getByRole('textbox', { name: 'Invite people' })
-  await input.fill('rui@azulo.example, nope, MARTA@azulo.example')
-  await expect(box.getByRole('button', { name: 'Remove rui@azulo.example' })).toBeVisible()
+  await input.fill('rui@metadata.example, nope, MARTA@metadata.example')
+  await expect(box.getByRole('button', { name: 'Remove rui@metadata.example' })).toBeVisible()
   await expect(box.getByText('nope is not an email address')).toBeVisible()
-  await expect(input).toHaveValue('nope, MARTA@azulo.example')
+  await expect(input).toHaveValue('nope, MARTA@metadata.example')
   await input.fill('')
   await input.press('Backspace')
-  await expect(box.getByRole('button', { name: 'Remove rui@azulo.example' })).toBeHidden()
+  await expect(box.getByRole('button', { name: 'Remove rui@metadata.example' })).toBeHidden()
 })
 
 test('a formatted field keeps the cursor in place', async ({ page }) => {

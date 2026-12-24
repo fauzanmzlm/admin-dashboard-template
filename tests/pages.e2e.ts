@@ -10,14 +10,14 @@ test('settings save, undo and guard the account', async ({ page }) => {
   await page.getByRole('button', { name: 'Close account' }).click()
   const last = page.getByRole('dialog').getByRole('button', { name: 'Close account' })
   await expect(last).toBeDisabled()
-  await page.getByLabel('Type azulo to confirm').fill('azulo')
+  await page.getByLabel('Type metadata to confirm').fill('metadata')
   await expect(last).toBeEnabled()
 })
 
 test('people are invited and removed', async ({ page }) => {
   await page.goto('/settings/team')
   await page.getByRole('button', { name: 'Invite people' }).click()
-  await page.getByRole('textbox', { name: 'Email addresses' }).fill('leo@azulo.example')
+  await page.getByRole('textbox', { name: 'Email addresses' }).fill('leo@metadata.example')
   await page.keyboard.press('Enter')
   await page.getByRole('button', { name: 'Send invite' }).click()
   await expect(page.getByText('8 of 10 people')).toBeVisible()

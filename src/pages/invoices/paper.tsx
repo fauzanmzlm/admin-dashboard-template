@@ -16,7 +16,7 @@ export function Paper({ invoice: i }: { invoice: Invoice }) {
   return (
     <article aria-label={draft ? 'Draft invoice' : `Invoice ${i.id}`} className="rounded-2xl bg-panel p-6 ring-1 ring-line sm:p-10 print:p-0 print:ring-0">
       <div className="flex flex-wrap items-start justify-between gap-6">
-        <div className="flex items-center gap-3"><Tile id="alfama" size={44} className="rounded-lg" /><div><p className="text-lg font-[620]">Azulo</p><p className="text-ink-2">Rua do Forno 18, 4000 Porto</p></div></div>
+        <div className="flex items-center gap-3"><Tile id="alfama" size={44} className="rounded-lg" /><div><p className="text-lg font-[620]">Metadata</p><p className="text-ink-2">Rua do Forno 18, 4000 Porto</p></div></div>
         <div className="sm:text-end"><p className="text-[0.8125rem] text-ink-2">{head}</p><p className="text-3xl font-[520] tracking-tight">{price(total)}</p></div>
       </div>
       <dl className="mt-10 grid gap-6 sm:grid-cols-3 [&_dt]:mb-1 [&_dt]:text-[0.8125rem] [&_dt]:text-ink-2">

@@ -62,7 +62,7 @@ export function Broken() {
 export function Maintenance() {
   return (
     <Plain art={<Wall id="tejo" turn={(i) => (Math.floor(i / 3) + i) % 2} cell={(i) => i < 4 && <span className="block size-16 bg-bg p-px"><span className="block size-full bg-fill" /></span>} />} title="We're laying new tiles" actions={<Button look="secondary" onClick={() => location.reload()}>Check again</Button>}>
-      Azulo is closed for work until 06:00, Porto time. Your kilns keep firing, and their data will show up here afterwards.
+      Metadata is closed for work until 06:00, Porto time. Your kilns keep firing, and their data will show up here afterwards.
     </Plain>
   )
 }
@@ -81,7 +81,7 @@ export function ComingSoon() {
   const parts: [number, string][] = [[Math.floor(left / 86400), 'days'], [Math.floor(left / 3600) % 24, 'hours'], [Math.floor(left / 60) % 60, 'minutes'], [left % 60, 'seconds']]
   const submit = (e: FormEvent) => {
     e.preventDefault()
-    if (!/^\S+@\S+\.\S+$/.test(email)) return setError('Enter an email address, like ines@azulo.example')
+    if (!/^\S+@\S+\.\S+$/.test(email)) return setError('Enter an email address, like ines@metadata.example')
     setDone(true)
   }
   return (

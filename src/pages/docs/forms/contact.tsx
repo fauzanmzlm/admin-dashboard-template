@@ -62,7 +62,7 @@ export function Contact() {
       <TextArea label="Message" rows={5} value={message} onChange={setMessage} error={tried ? missing.message : undefined} />
       <div className="flex flex-wrap items-center gap-4">
         <Button type="submit" busy={state === 'sending'}>Send message</Button>
-        <p className="text-ink-2">or email hello@azulo.example</p>
+        <p className="text-ink-2">or email hello@metadata.example</p>
       </div>
     </form>
   )

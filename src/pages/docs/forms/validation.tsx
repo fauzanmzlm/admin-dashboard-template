@@ -16,13 +16,13 @@ export const page: Page = {
   examples: [
     { show: 'WholeForm', title: 'A whole form', note: 'Press the button with empty fields. The list at the top takes people to each problem.' },
     { show: 'Password', title: 'Rules that tick off', note: 'Show the rules from the start, so nobody has to fail first.' },
-    { show: 'Taken', title: 'Checked with the server', note: 'Try “azulo”, which is taken.' },
+    { show: 'Taken', title: 'Checked with the server', note: 'Try “metadata”, which is taken.' },
   ],
 }
 
 const schema = z.object({
   name: z.string().trim().min(1, 'Enter your name'),
-  email: z.email('Enter an email address, such as ines@azulo.example'),
+  email: z.email('Enter an email address, such as ines@metadata.example'),
   area: z.string().regex(/^[1-9]\d*$/, 'Enter the size in whole square metres'),
   room: z.enum(['indoor', 'outdoor'], 'Choose where the tiles will go'),
   terms: z.literal(true, 'Tick the box so we can reply'),
@@ -121,7 +121,7 @@ export function Password() {
 }
 
 /** Stands in for a question to your server. */
-const isFree = (name: string) => new Promise<boolean>((done) => setTimeout(() => done(name !== 'azulo'), 600))
+const isFree = (name: string) => new Promise<boolean>((done) => setTimeout(() => done(name !== 'metadata'), 600))
 
 export function Taken() {
   const [name, setName] = useState('')
@@ -149,7 +149,7 @@ export function Taken() {
       onValueChange={(typed) => setName(typed.toLowerCase().replace(/[^a-z\d-]/g, ''))}
       hint={known ? `${name} is free` : name ? 'Checking…' : 'Letters, numbers and hyphens'}
       error={known && !answer?.free ? `${name} is taken. Try adding your city.` : undefined}
-      after={<>{name && !known && <CircleNotchIcon aria-hidden className="animate-spin" />}{known && answer?.free && <CheckCircleIcon aria-hidden weight="fill" className="text-good" />}<span>.azulo.example</span></>}
+      after={<>{name && !known && <CircleNotchIcon aria-hidden className="animate-spin" />}{known && answer?.free && <CheckCircleIcon aria-hidden weight="fill" className="text-good" />}<span>.metadata.example</span></>}
     />
   )
 }

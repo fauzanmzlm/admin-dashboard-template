@@ -80,7 +80,7 @@ export function Account() {
     <Menu
       align="end"
       trigger={<Button look="quiet" className="h-12"><Avatar name="Teresa Quintela" size="small" decorative /> Teresa Quintela <CaretDownIcon aria-hidden /></Button>}
-      entries={[{ heading: 'Azulo, Porto' }, { label: 'Profile', icon: <UserIcon />, run: () => toast('Profile opened') }, { label: 'Settings', icon: <GearSixIcon />, run: () => toast('Settings opened') }, 'line', { label: 'Sign out', icon: <SignOutIcon />, to: '/sign-in' }]}
+      entries={[{ heading: 'Metadata, Porto' }, { label: 'Profile', icon: <UserIcon />, run: () => toast('Profile opened') }, { label: 'Settings', icon: <GearSixIcon />, run: () => toast('Settings opened') }, 'line', { label: 'Sign out', icon: <SignOutIcon />, to: '/sign-in' }]}
     />
   )
 }

@@ -70,7 +70,7 @@ function Paper({ id }: { id: string }) {
   const vat = o.total * 0.23
   return (
     <div className={paper}>
-      <div className="flex justify-between gap-4"><div className="flex items-center gap-3"><Tile id="alfama" size={36} className="rounded-md" /><div><p className="font-[620]">Azulo</p><p className="text-[0.8125rem]">Rua do Forno 18, 4000 Porto</p></div></div><p className="text-end">Invoice {o.id}<br />{shortDate(o.placed)}</p></div>
+      <div className="flex justify-between gap-4"><div className="flex items-center gap-3"><Tile id="alfama" size={36} className="rounded-md" /><div><p className="font-[620]">Metadata</p><p className="text-[0.8125rem]">Rua do Forno 18, 4000 Porto</p></div></div><p className="text-end">Invoice {o.id}<br />{shortDate(o.placed)}</p></div>
       <p className="mt-10 font-[560]">{o.customer}</p><p>{o.city}</p>
       <dl className="mt-10 grid grid-cols-[1fr_auto] gap-y-3 border-t border-[#18202f] pt-4 [&_dd]:text-end">
         <dt>{count(o.pieces)} {tiles[o.tile].name}</dt><dd>{price(o.total)}</dd><dt>VAT, 23%</dt><dd>{price(vat)}</dd><dt className="font-[620]">To pay</dt><dd className="font-[620]">{price(o.total + vat)}</dd>

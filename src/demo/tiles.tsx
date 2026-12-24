@@ -7,13 +7,14 @@ const iron = '#8A3B22'
 const tin = '#F6F5EF'
 const sky = '#A9BFEA'
 
-const base = (fill: string) => <rect width="40" height="40" fill={fill} />
+/* Shapes run slightly past the 40 by 40 tile, so touching tiles join without a pale line. */
+const base = (fill: string) => <rect x="-2" y="-2" width="44" height="44" fill={fill} />
 
 /** Every product. `ink` is the theme colour used for this tile in charts and schedules. */
 export const tiles = {
   alfama: {
     name: 'Alfama arc', price: 5.5, heat: 980, hours: 5.5, ink: 'var(--chart-1)', turns: true,
-    art: <>{base(tin)}<path d="M0 0h28a28 28 0 0 1-28 28zM40 40H26a14 14 0 0 1 14-14z" fill={cobalt} /></>,
+    art: <>{base(tin)}<path d="M0 0h28a28 28 0 0 1-28 28zM40 40H26a14 14 0 0 1 14-14z" fill={cobalt} stroke={cobalt} /></>,
   },
   belem: {
     name: 'Belem star', price: 7.2, heat: 1040, hours: 8, ink: 'var(--chart-2)', turns: false,
@@ -29,7 +30,7 @@ export const tiles = {
   },
   forno: {
     name: 'Forno split', price: 6.8, heat: 1060, hours: 6.5, ink: 'var(--chart-4)', turns: true,
-    art: <>{base(ochre)}<path d="M0 0h40L0 40z" fill={iron} /></>,
+    art: <>{base(ochre)}<path d="M-2-2h44L-2 42z" fill={iron} /></>,
   },
   plain: {
     name: 'Plain tin', price: 3.1, heat: 960, hours: 3.25, ink: 'var(--edge)', turns: false,
@@ -49,7 +50,7 @@ export function Tile({ id, size, turn, className }: { id: TileId; size?: number;
       height={size}
       aria-hidden="true"
       className={className}
-      style={turn !== undefined ? { transform: `rotate(${turn * 90}deg) scale(1.02)` } : undefined}
+      style={turn !== undefined ? { transform: `rotate(${turn * 90}deg) scale(1.05)` } : undefined}
     >
       {tiles[id].art}
     </svg>

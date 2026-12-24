@@ -245,3 +245,35 @@
   & hr { border-color: var(--line); margin-block: 1.75em; }
   & p.is-editor-empty:first-child::before { content: attr(data-placeholder); float: inline-start; height: 0; color: var(--ink-3); pointer-events: none; }
 }
+
+/* A document under review. Each person has a colour, and every change is also underlined or crossed out. */
+@utility review-text {
+  position: relative;
+  & [data-person='1'] { --by: var(--chart-1); }
+  & [data-person='2'] { --by: var(--chart-2); }
+  & [data-person='3'] { --by: var(--chart-3); }
+  & [data-person='4'] { --by: var(--chart-4); }
+  & h1 { font-size: 1.5rem; font-weight: 560; line-height: 1.25; letter-spacing: -0.018em; }
+  & ins { background: color-mix(in oklab, var(--by) 11%, transparent); text-decoration: underline; text-decoration-color: var(--by); text-decoration-thickness: 2px; text-underline-offset: 3px; }
+  & del { color: var(--ink-2); text-decoration: line-through; text-decoration-color: var(--by); text-decoration-thickness: 2px; }
+  & u-restyled { border-bottom: 2px dotted var(--by); }
+  & mark { border-radius: 0.2em; background: color-mix(in oklab, var(--warn) 24%, transparent); color: inherit; }
+  & [data-kind~='added'], & [data-kind~='removed'], & [data-kind~='restyled'], & [data-kind~='layout'] { border-radius: 0.25rem; outline: 1.5px dashed color-mix(in oklab, var(--by) 70%, transparent); outline-offset: 4px; }
+  & [data-kind~='added'] { background: color-mix(in oklab, var(--by) 8%, transparent); outline-style: solid; }
+  /* The words in these are marked already. */
+  & :is(p, li, h1, h2, h3, ul, ol, blockquote):is([data-kind~='added'], [data-kind~='removed']) { background: none; outline: none; }
+  & [data-kind~='removed'] { color: var(--ink-2); text-decoration: line-through; text-decoration-color: var(--by); }
+  & img[data-kind~='removed'], & hr[data-kind~='removed'] { opacity: 0.45; }
+  & [data-kind~='split']::before, & [data-kind~='join']::before { content: '¶'; margin-inline-end: 0.35em; color: var(--by); font-size: 0.85em; }
+  & [data-kind~='join']::before { text-decoration: line-through; }
+  & hr { margin-block: 1.5em; border: 0; border-top: 1px solid var(--edge); }
+  & img { display: block; max-width: 100%; max-height: 24rem; border-radius: 0.5rem; }
+  & .tableWrapper { overflow-x: auto; padding: 5px; margin-inline: -5px; }
+  & table { width: 100%; border-collapse: collapse; font-size: 0.875rem; }
+  & th, & td { position: relative; min-width: 5rem; border: 1px solid var(--line); padding: 0.45rem 0.7rem; text-align: start; vertical-align: top; }
+  & th { background: var(--fill); font-weight: 560; }
+  & .selectedCell::after { content: ''; position: absolute; inset: 0; background: color-mix(in oklab, var(--focus) 14%, transparent); pointer-events: none; }
+  & .ProseMirror-selectednode { outline: 2px solid var(--focus); outline-offset: 3px; }
+  & .found { background: color-mix(in oklab, var(--warn) 28%, transparent); }
+  & .found-here { background: var(--act); color: var(--on-act); }
+}

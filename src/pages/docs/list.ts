@@ -116,6 +116,7 @@ export const advanced: Entry[] = [
   { slug: 'board', name: 'Task board', intro: 'Cards that move through a few stages.' },
   { slug: 'schedule', name: 'Week schedule', intro: 'Plans by day and hour, side by side when they clash.' },
   { slug: 'editor', name: 'Text editor', intro: 'Writing with headings, lists, links and quotes.' },
+  { slug: 'review-editor', name: 'Review editor', intro: 'Tracked changes, comments and versions, for a text several people work on.' },
   { slug: 'code', name: 'Code block', intro: 'Coloured code with line numbers and a copy button.' },
   { slug: 'notices', name: 'Notification centre', intro: 'What happened while someone was away.' },
   { slug: 'hold', name: 'Hold to confirm', intro: 'A button that needs a moment, so slips do nothing.' },

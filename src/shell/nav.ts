@@ -1,4 +1,4 @@
-import { BookOpenIcon, BrowsersIcon, CalendarBlankIcon, ChartBarIcon, ChatCircleIcon, CursorClickIcon, EnvelopeSimpleIcon, ExamIcon, FolderIcon, GearSixIcon, type Icon, InvoiceIcon, LockKeyIcon, MegaphoneSimpleIcon, MapTrifoldIcon, MagicWandIcon, PackageIcon, PaintBrushIcon, PuzzlePieceIcon, ReceiptIcon, SmileyIcon, SquaresFourIcon, TableIcon, TextboxIcon, TreeStructureIcon, UsersThreeIcon, WarningCircleIcon } from '@phosphor-icons/react'
+import { BookOpenIcon, BrowsersIcon, CalendarBlankIcon, ChartBarIcon, ChatCircleIcon, CursorClickIcon, EnvelopeSimpleIcon, ExamIcon, FileTextIcon, FolderIcon, GearSixIcon, type Icon, InvoiceIcon, LockKeyIcon, MegaphoneSimpleIcon, MapTrifoldIcon, MagicWandIcon, PackageIcon, PaintBrushIcon, PuzzlePieceIcon, ReceiptIcon, SmileyIcon, SquaresFourIcon, TableIcon, TextboxIcon, TreeStructureIcon, UsersThreeIcon, WarningCircleIcon } from '@phosphor-icons/react'
 import { type Section, sections } from '@/pages/docs/list'
 import { authScreens } from '@/pages/auth/list'
 import { guidePages } from '@/pages/guide/list'
@@ -39,6 +39,7 @@ export const nav: NavGroup[] = [
       { label: 'Mail', icon: EnvelopeSimpleIcon, to: '/mail' },
       { label: 'Calendar', icon: CalendarBlankIcon, to: '/calendar' },
       { label: 'Files', icon: FolderIcon, to: '/files' },
+      { label: 'Documents', icon: FileTextIcon, to: '/documents' },
       { label: 'Exams', icon: ExamIcon, children: [{ label: 'My exams', to: '/exams/mine' }, { label: 'Manage exams', to: '/exams/manage' }, { label: 'Question bank', to: '/exams/questions' }] },
     ],
   },

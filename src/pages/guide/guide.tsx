@@ -100,7 +100,7 @@ function MakeItYours() {
       <Part title="Menu">
         <p>The whole menu is one list in <File>src/shell/nav.ts</File>. Give a group a label to name it, and nest children as deep as you need. Search finds every page in the list by itself.</p>
         <CodeBlock name="src/shell/nav.ts" code={nav} />
-        <p>People can choose between four menu layouts in the settings at the top right. To start with another one, change <File>defaults</File> in <File>src/lib/settings.tsx</File>.</p>
+        <p>People can choose between four menu layouts in the settings at the top right. They can also choose where notifications appear. To start with other choices, change <File>defaults</File> in <File>src/lib/settings.tsx</File>.</p>
       </Part>
     </>
   )

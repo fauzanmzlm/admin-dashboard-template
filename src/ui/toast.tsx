@@ -1,13 +1,31 @@
 import { Toast as Base } from '@base-ui/react/toast'
 import { CheckCircleIcon, CircleNotchIcon, WarningCircleIcon, XIcon } from '@phosphor-icons/react'
 import type { ReactNode } from 'react'
+import { cx } from '@/lib/cx'
 import { Button } from './button'
 
+/** Where messages appear. Start is on the left, or on the right in languages that read that way. Phones only use the top or bottom. */
+export const spots = ['top-start', 'top', 'top-end', 'bottom-start', 'bottom', 'bottom-end'] as const
+export type Spot = (typeof spots)[number]
+
 const manager = Base.createToastManager()
+const nearby = Base.createToastManager()
+
+type Options = {
+  detail?: string
+  undo?: () => void
+  bad?: boolean
+  /** Stays until someone closes it. */
+  stay?: boolean
+  /** A message with the same id takes the place of the one before. */
+  id?: string
+}
 
 /** Call from anywhere: toast('Order packed', { undo: () => … }) */
-export function toast(title: string, { detail, undo, bad }: { detail?: string; undo?: () => void; bad?: boolean } = {}) {
+export function toast(title: string, { detail, undo, bad, stay, id: same }: Options = {}) {
   const id = manager.add({
+    id: same,
+    timeout: stay ? 0 : undefined,
     title,
     description: detail,
     type: bad ? 'bad' : 'good',
@@ -22,6 +40,11 @@ export function toast(title: string, { detail, undo, bad }: { detail?: string; u
   })
 }
 
+/** A word or two right beside what was pressed, such as "Copied". */
+export function toastBeside(anchor: Element, title: string, side: 'top' | 'bottom' | 'inline-start' | 'inline-end' = 'top') {
+  nearby.add({ id: 'beside', title, timeout: 1600, positionerProps: { anchor, side, sideOffset: 8 } })
+}
+
 /** One message that changes as the work goes on. */
 export function toastWork<T>(work: Promise<T>, words: { busy: string; done: string | ((result: T) => string); failed: string }) {
   // The library names these three states loading, success and error.
@@ -32,14 +55,18 @@ export function toastWork<T>(work: Promise<T>, words: { busy: string; done: stri
   })
 }
 
-function List() {
+function List({ top }: { top: boolean }) {
   const { toasts } = Base.useToastManager()
   return toasts.map((t) => (
     <Base.Root
       key={t.id}
       toast={t}
-      swipeDirection={['down', 'right', 'left']}
-      className="absolute inset-x-0 bottom-0 z-[calc(100-var(--toast-index))] h-(--toast-height) translate-x-(--toast-swipe-movement-x) translate-y-[calc(var(--toast-swipe-movement-y)-var(--toast-index)*0.625rem)] scale-[calc(1-var(--toast-index)*0.05)] rounded-xl bg-pop shadow-pop transition-[translate,scale,opacity] duration-300 ease-out data-ending-style:opacity-0 data-expanded:translate-y-[calc(var(--toast-offset-y)*-1-var(--toast-index)*0.5rem+var(--toast-swipe-movement-y))] data-expanded:scale-100 data-limited:opacity-0 data-starting-style:translate-y-full data-starting-style:opacity-0"
+      swipeDirection={[top ? 'up' : 'down', 'right', 'left']}
+      className={cx(
+        // --out points from the edge into the page, so the same rules stack messages up or down.
+        'absolute inset-x-0 z-[calc(100-var(--toast-index))] h-(--toast-height) translate-x-(--toast-swipe-movement-x) translate-y-[calc(var(--toast-swipe-movement-y)+var(--out)*var(--toast-index)*0.625rem)] scale-[calc(1-var(--toast-index)*0.05)] rounded-xl bg-pop shadow-pop transition-[translate,scale,opacity] duration-300 ease-out data-ending-style:opacity-0 data-expanded:translate-y-[calc(var(--out)*(var(--toast-offset-y)+var(--toast-index)*0.5rem)+var(--toast-swipe-movement-y))] data-expanded:scale-100 data-limited:opacity-0 data-starting-style:opacity-0',
+        top ? 'top-0 [--out:1] data-starting-style:-translate-y-full' : 'bottom-0 [--out:-1] data-starting-style:translate-y-full',
+      )}
     >
       <Base.Content className="flex items-center gap-3 p-3 ps-4 transition-opacity data-behind:opacity-0 data-expanded:opacity-100">
         {t.type === 'bad' || t.type === 'error' ? (
@@ -62,15 +89,33 @@ function List() {
   ))
 }
 
-export function ToastProvider({ children }: { children: ReactNode }) {
+function Beside() {
+  const { toasts } = Base.useToastManager()
+  return toasts.map((t) => (
+    <Base.Positioner key={t.id} toast={t} className="z-50">
+      <Base.Root toast={t} swipeDirection={[]} className="rounded-md bg-act px-2 py-1 text-[0.8125rem] text-on-act transition-[opacity,scale] duration-150 data-ending-style:opacity-0 data-starting-style:scale-95 data-starting-style:opacity-0">
+        <Base.Content><Base.Title render={<p />} /></Base.Content>
+      </Base.Root>
+    </Base.Positioner>
+  ))
+}
+
+const sides = { start: 'sm:start-6 sm:end-auto', end: 'sm:start-auto sm:end-6', middle: 'sm:mx-auto' }
+
+export function ToastProvider({ spot = 'bottom-end', children }: { spot?: Spot; children: ReactNode }) {
+  const [edge, side = 'middle'] = spot.split('-') as ['top' | 'bottom', ('start' | 'end')?]
+  const top = edge === 'top'
   return (
     <Base.Provider toastManager={manager}>
       {children}
       <Base.Portal>
-        <Base.Viewport className="fixed inset-x-4 bottom-4 z-50 sm:start-auto sm:end-6 sm:bottom-6 sm:w-90">
-          <List />
+        <Base.Viewport className={cx('fixed inset-x-4 z-50 sm:w-90', top ? 'top-18' : 'bottom-4 sm:bottom-6', sides[side])}>
+          <List top={top} />
         </Base.Viewport>
       </Base.Portal>
+      <Base.Provider toastManager={nearby}>
+        <Base.Portal><Base.Viewport aria-label="Notes beside buttons"><Beside /></Base.Viewport></Base.Portal>
+      </Base.Provider>
     </Base.Provider>
   )
 }

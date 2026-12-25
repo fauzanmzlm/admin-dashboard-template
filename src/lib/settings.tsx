@@ -2,18 +2,21 @@ import { DirectionProvider } from '@base-ui/react/direction-provider'
 import { createContext, type ReactNode, use, useEffect, useLayoutEffect, useMemo, useState } from 'react'
 import { brand } from '@/brand'
 import { theme } from '@/theme'
+import type { Spot } from '@/ui/toast'
 import { type Theme, wear } from './theme'
 
 export type Settings = {
   theme: 'system' | 'light' | 'dark'
   layout: 'side' | 'rail' | 'top' | 'columns'
   dir: 'ltr' | 'rtl'
+  /** Where messages such as "Order packed" appear. */
+  messages: Spot
   /** Tried in the theme maker. Without it, src/theme.ts decides. */
   look?: Theme
 }
 
 const KEY = `${brand.name.toLowerCase().replace(/\W+/g, '-')}-settings`
-const defaults: Settings = { theme: 'system', layout: 'side', dir: 'ltr' }
+const defaults: Settings = { theme: 'system', layout: 'side', dir: 'ltr', messages: 'bottom-end' }
 
 function load(): Settings {
   try {

@@ -76,7 +76,12 @@ export const forms: Entry[] = [
 export const tables: Entry[] = [
   { slug: 'basic', name: 'Basic tables', intro: 'Rows and columns with clear spacing, totals and states.' },
   { slug: 'data-table', name: 'Data table', intro: 'Search, sort, filter, select and export, from one list of columns.' },
-  { slug: 'columns', name: 'Column tools', intro: 'Let people resize columns, pin them to a side, or hide them.' },
+  { slug: 'styles', name: 'Table styles', intro: 'Lines, stripes, grids and cards, with the row height and heading you want.' },
+  { slug: 'filters', name: 'Filters and views', intro: 'Ask each column for what you need, and save the way you like to see it.' },
+  { slug: 'rich-cells', name: 'Rich cells', intro: 'Trends, progress, stars, people and actions inside a table.' },
+  { slug: 'cards', name: 'Table, cards or list', intro: 'The same rows three ways, with cards first on a phone.' },
+  { slug: 'compare', name: 'Compare table', intro: 'A few things side by side, with the best value marked.' },
+  { slug: 'columns', name: 'Column tools', intro: 'Let people resize columns, move them, pin them to a side, or hide them.' },
   { slug: 'editable', name: 'Editable cells', intro: 'Change values in place, with the keyboard moving between them.' },
   { slug: 'grouped', name: 'Grouped rows', intro: 'Gather rows under a total, or open one to see its details.' },
   { slug: 'large', name: '100,000 rows', intro: 'Scroll and search a very long list without a wait.' },

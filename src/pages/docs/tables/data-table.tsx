@@ -1,5 +1,5 @@
 import { PackageIcon, TruckIcon } from '@phosphor-icons/react'
-import { useState } from 'react'
+import { useEffect, useState } from 'react'
 import { type Order, orders, type Status, statuses } from '@/demo/data'
 import { StatusMark } from '@/demo/status'
 import { tiles } from '@/demo/tiles'
@@ -27,6 +27,7 @@ export const page: Page = {
     { show: 'Everything', title: 'Search, filter, sort and select', note: 'Tick a few rows to see what can be done with them. Export saves what is showing.', wide: true },
     { show: 'Small', title: 'Only what you need', note: 'Leave an option out and its part goes away.', wide: true },
     { show: 'NothingYet', title: 'Nothing yet', wide: true },
+    { show: 'OnTheWay', title: 'Loading, and when it fails', note: 'Load it again and it fails the first time, so you can see both.', wide: true },
   ],
   options: [
     ['columns', 'Each has an id, a header and a value to sort by. cell draws it another way.'],
@@ -38,6 +39,10 @@ export const page: Page = {
     ['file', 'Adds an export button that saves a CSV file with this name.'],
     ['filters', 'Your own filters, beside the search.'],
     ['pageSize', 'Rows on each page.', '10'],
+    ['sizes', 'Lets people choose how many rows a page holds.'],
+    ['tint', 'Colours rows that need someone: bad, warn or good.'],
+    ['waiting', 'Shows grey lines while the rows are on their way.'],
+    ['retry', 'Shows an error, and runs when someone asks to try again.'],
   ],
 }
 
@@ -59,6 +64,7 @@ export function Everything() {
       nameRow={(o) => `order ${o.id}`}
       sort={{ id: 'order', desc: true }}
       search="Customer, city or number"
+      sizes={[10, 25, 50]}
       choose
       file="orders"
       filters={<Select hideLabel label="Status" className="w-40" value={status} onChange={setStatus} options={[{ value: 'any', label: 'Any status' }, ...statuses.map((s) => ({ value: s, label: s }))]} />}
@@ -78,4 +84,24 @@ export function Small() {
 
 export function NothingYet() {
   return <DataTable label="Returns" rows={[] as Order[]} columns={columns} getId={(o) => o.id} empty="No returns. They show up here as soon as a customer asks for one." />
+}
+
+export function OnTheWay() {
+  const [step, setStep] = useState<'waiting' | 'failed' | 'here'>('here')
+  const [tries, setTries] = useState(0)
+  useEffect(() => {
+    if (step !== 'waiting') return
+    const timer = setTimeout(() => setStep(tries % 2 ? 'failed' : 'here'), 1200)
+    return () => clearTimeout(timer)
+  }, [step, tries])
+  const load = () => {
+    setTries((n) => n + 1)
+    setStep('waiting')
+  }
+  return (
+    <>
+      <div className="pb-4"><Button look="secondary" busy={step === 'waiting'} onClick={load}>Load again</Button></div>
+      <DataTable label="Newest orders" rows={step === 'here' ? orders.slice(0, 5) : []} columns={columns} getId={(o) => o.id} pageSize={5} waiting={step === 'waiting'} retry={step === 'failed' ? load : undefined} />
+    </>
+  )
 }

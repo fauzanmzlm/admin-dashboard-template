@@ -101,10 +101,21 @@ export function Customers() {
         nameRow={(c) => c.name}
         sort={{ id: 'spent', desc: true }}
         pageSize={12}
+        sizes={[12, 24, 48]}
         search="Name, city or contact"
         choose
         file="customers"
         filters={<Select hideLabel label="Kind" className="w-36" value={kind} onChange={setKind} options={[{ value: 'all', label: 'Every kind' }, ...kinds.map((k) => ({ value: k, label: `${k}s` }))]} />}
+        card={(c) => (
+          <>
+            <div className="flex items-start gap-3">
+              {c.favourite ? <Tile id={c.favourite} size={48} className="shrink-0 rounded-lg" /> : <i className="size-12 shrink-0 rounded-lg bg-fill" />}
+              <div className="min-w-0"><TextLink alone to={`/customers/${c.id}`} className="block truncate">{c.name}</TextLink><p className="truncate text-ink-2">{c.kind}, {c.city}</p></div>
+            </div>
+            <p className="mt-4">{money(c.spent)} in {c.orders} {c.orders === 1 ? 'order' : 'orders'}</p>
+            <p className="text-ink-2">{c.late > 0 ? <span className="text-bad">{money(c.late)} late</span> : c.last ? `Last order ${day(c.last)}` : 'No orders yet'}</p>
+          </>
+        )}
         actions={(picked) => <Button look="secondary" onClick={() => void go(`/mail/drafts?to=${encodeURIComponent(picked.map((c) => c.email).join(', '))}`)}><EnvelopeSimpleIcon aria-hidden />Write to {picked.length === 1 ? 'them' : `all ${picked.length}`}</Button>}
       />
     </>

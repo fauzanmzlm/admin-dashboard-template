@@ -7,9 +7,9 @@ import type { Page } from '../types'
 
 export const page: Page = {
   when: 'Use it for wide tables, where people keep one column in sight while they look across. If a table needs this for everyone, try showing fewer columns first.',
-  examples: [{ show: 'Wide', title: 'Resize, pin and hide', note: 'Drag the line between two headings, or focus it and use the arrow keys. Double-click it to go back. The three dots hold the rest.', wide: true }],
+  examples: [{ show: 'Wide', title: 'Resize, move, pin and hide', note: 'Drag a heading to move its column, or use the three dots. Drag the line between two headings to change the width, or focus it and use the arrow keys.', wide: true }],
   options: [
-    ['adjust', 'Turns on resizing and the menu in each heading.'],
+    ['adjust', 'Turns on resizing, moving and the menu in each heading.'],
     ['choose', 'Adds the Columns button, to bring hidden ones back.'],
     ['width', 'On a column: how wide it starts, in pixels.', '150'],
   ],

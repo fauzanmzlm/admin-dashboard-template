@@ -103,7 +103,7 @@ export function Products() {
         </ul>
       ) : (
         <DataTable
-          label="Products" rows={rows} columns={columns} getId={(p) => p.id} nameRow={(p) => p.name} pageSize={12} sort={{ id: 'name' }} choose file="products"
+          label="Products" rows={rows} columns={columns} getId={(p) => p.id} nameRow={(p) => p.name} pageSize={12} sizes={[12, 25, 50]} sort={{ id: 'name' }} choose file="products" tint={(p) => (levelOf(p) === 'Sold out' ? 'bad' : undefined)}
           actions={(picked, done) => (
             <>
               <Button look="secondary" onClick={() => { setState(picked, 'On sale'); done() }}>Put on sale</Button>

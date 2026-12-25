@@ -74,7 +74,7 @@ test('a product is added with a photo, and leaving halfway asks first', async ({
 
 test('late invoices get a reminder, and paid ones leave the list', async ({ page }) => {
   await page.goto('/invoices')
-  await page.getByRole('tab', { name: /^Late/ }).click()
+  await page.getByRole('button', { name: /^Late/ }).click()
   const row = page.getByRole('row', { name: /2026-0910/ })
   await expect(row).toContainText('3 days late')
   await row.getByRole('checkbox').click()

@@ -76,6 +76,7 @@ export const routes: RouteObject[] = [
         ...page(async () => (await import('./pages/settings/frame')).SettingsFrame),
         children: settingsPages.map(({ slug }) => ({ path: slug, ...page(async () => (await import('./pages/settings/pages')).pages[slug]) })),
       },
+      { path: '/notifications/:view?', ...page(async () => (await import('./pages/notifications')).NotificationsPage) },
       { path: '/activity', ...page(async () => (await import('./pages/more/activity')).Activity) },
       { path: '/invoice', ...page(async () => (await import('./pages/invoices/invoice')).InvoicePage) },
       { path: '/pricing', ...page(async () => (await import('./pages/more/pricing')).Pricing) },

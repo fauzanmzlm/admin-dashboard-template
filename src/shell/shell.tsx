@@ -3,7 +3,7 @@ import { GearSixIcon, ListIcon, MoonIcon, SidebarSimpleIcon, SignOutIcon, SunIco
 import { Fragment, useCallback, useEffect, useState } from 'react'
 import { Link, Outlet, useLocation } from 'react-router'
 import { brand, Mark, me } from '@/brand'
-import { notices } from '@/demo/notices'
+import { change as changeNotices, rightNow, useNotices } from '@/lib/notices'
 import { cx } from '@/lib/cx'
 import { useSettings } from '@/lib/settings'
 import { initials } from '@/ui/avatar'
@@ -157,7 +157,7 @@ function Tools() {
   const dark = settings.theme === 'dark' || (settings.theme === 'system' && matchMedia('(prefers-color-scheme: dark)').matches)
   return (
     <div className="ms-auto flex items-center gap-1">
-      <NoticeBell start={notices} />
+      <NoticeBell notices={useNotices()} today={rightNow().day} onChange={changeNotices} all="/notifications" />
       <Button look="quiet" icon className="max-[24rem]:hidden" aria-label={dark ? 'Use light theme' : 'Use dark theme'} onClick={() => set({ theme: dark ? 'light' : 'dark' })}>
         {dark ? <SunIcon /> : <MoonIcon />}
       </Button>

@@ -24,6 +24,7 @@ export const routes: RouteObject[] = [
         ...page(async () => (await import('./pages/settings/frame')).SettingsFrame),
         children: settingsPages.map(({ slug }) => ({ path: slug, ...page(async () => (await import('./pages/settings/pages')).pages[slug]) })),
       },
+      { path: '/notifications/:view?', ...page(async () => (await import('./pages/notifications')).NotificationsPage) },
       { path: '/theme', ...page(async () => (await import('./pages/theme')).ThemeMaker) },
     ],
   },

@@ -46,7 +46,7 @@ for (const theme of ['light', 'dark'])
     await page.goto('/')
     await signIn(page)
     await expect(page.getByRole('heading', { name: 'Home' })).toBeVisible()
-    for (const path of ['/', '/people', '/settings/you', '/team', '/team/roles/member', '/settings/billing', '/theme', '/sign-in', '/nowhere']) {
+    for (const path of ['/', '/people', '/settings/you', '/team', '/team/roles/member', '/settings/billing', '/settings/notifications', '/notifications', '/theme', '/sign-in', '/nowhere']) {
       await page.setViewportSize({ width: 1280, height: 800 })
       await page.goto(path)
       await expect(page.locator('h1:visible')).toBeVisible()

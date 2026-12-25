@@ -16,10 +16,10 @@ test('quick search opens with the keyboard and goes to a page', async ({ page })
 
 test('the bell lists what is new and goes there', async ({ page }) => {
   await page.goto('/icons')
-  await page.getByRole('button', { name: 'Notifications, 3 unread' }).click()
+  await page.getByRole('button', { name: 'Notifications, 4 unread' }).click()
   await page.getByRole('button', { name: /Studio Oduya placed an order/ }).first().click()
   await expect(page).toHaveURL(/orders/)
-  await expect(page.getByRole('button', { name: 'Notifications, 2 unread' })).toBeVisible()
+  await expect(page.getByRole('button', { name: 'Notifications, 3 unread' })).toBeVisible()
 })
 
 test('a tree opens, closes and jumps by letter', async ({ page }) => {

@@ -1,22 +1,21 @@
 import { DesktopIcon, DeviceMobileIcon, DownloadSimpleIcon } from '@phosphor-icons/react'
 import { type FormEvent, useState } from 'react'
 import { brand, me } from '@/brand'
-import { about, alerts, bills, plan, quiet as always } from '@/demo/pages'
+import { about, bills, plan } from '@/demo/pages'
 import { saveFile } from '@/lib/csv'
 import { shortDate } from '@/lib/dates'
 import { price } from '@/lib/format'
 import { initials } from '@/ui/avatar'
 import { Button, LinkButton } from '@/ui/button'
-import { Checkbox } from '@/ui/checkbox'
 import { askText } from '@/ui/center-alert'
 import { TextArea, TextField } from '@/ui/field'
 import { goodPassword, PasswordField, PasswordRules } from '@/ui/password-field'
 import { PictureField } from '@/ui/picture-field'
 import { Progress } from '@/ui/progress'
 import { Select } from '@/ui/select'
-import { Switch } from '@/ui/switch'
 import { toast } from '@/ui/toast'
 import { Group } from './frame'
+import { Notifications } from './notifications'
 
 export function You() {
   const saved = { ...me, phone: about.phone, about: about.job, photo: '' }
@@ -101,30 +100,6 @@ export function Security() {
           ))}
         </ul>
       </Group>
-    </>
-  )
-}
-
-export function Notifications() {
-  const [rows, setRows] = useState(alerts)
-  const [quiet, setQuiet] = useState(true)
-  return (
-    <>
-      <Group title="What we tell you" words="Changes are saved as you make them.">
-        <table className="w-full">
-          <caption className="sr-only">Notifications by event</caption>
-          <thead className="text-[0.8125rem] text-ink-2"><tr><th scope="col" className="pb-2 text-start font-[450]">When this happens</th><th scope="col" className="w-16 pb-2 font-[450]">Email</th><th scope="col" className="w-16 pb-2 font-[450]">App</th></tr></thead>
-          <tbody>
-            {rows.map((r) => (
-              <tr key={r.name} className="border-t border-line">
-                <th scope="row" className="py-3 text-start font-[450]">{r.name}</th>
-                {(['email', 'app'] as const).map((k) => <td key={k}><span className="flex justify-center"><Checkbox aria-label={`${r.name}, ${k}`} checked={r[k]} onCheckedChange={(on) => setRows(rows.map((x) => (x.name === r.name ? { ...x, [k]: on } : x)))} /></span></td>)}
-              </tr>
-            ))}
-          </tbody>
-        </table>
-      </Group>
-      <Group title="Quiet hours" words={always}><Switch checked={quiet} onCheckedChange={setQuiet} hint="From 19:00 to 07:30, and on Sundays">Hold everything else until morning</Switch></Group>
     </>
   )
 }

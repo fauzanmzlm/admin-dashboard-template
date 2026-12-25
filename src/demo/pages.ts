@@ -20,9 +20,6 @@ export const pricingQuestions = [
 /** What the settings pages say about this company. */
 export const about = { phone: '+351 220 000 118', job: 'I plan every firing and keep orders on time.' }
 export const quiet = 'Kiln alarms always come through.'
-export const alerts = [
-  { name: 'New orders', email: true, app: true }, { name: 'Payments that fail', email: true, app: true }, { name: 'A kiln finishes', email: false, app: true }, { name: 'Someone mentions you', email: true, app: true }, { name: 'Weekly summary', email: true, app: false },
-]
 export const plan = {
   name: 'Workshop', price: '€39 a month, without VAT', to: '/pricing', people: 10, next: 'Next bill on 1 January.', bills: 'We also send them to nuno@metadata.example.',
   uses: [{ label: 'Kilns', value: 100, detail: '4 of 4' }, { label: 'People', value: 70, detail: '7 of 10' }],

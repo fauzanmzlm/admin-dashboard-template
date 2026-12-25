@@ -1,4 +1,4 @@
-import { DotsThreeIcon, ListIcon, MagnifyingGlassIcon, PlusIcon, SquaresFourIcon } from '@phosphor-icons/react'
+import { DotsThreeIcon, ListIcon, MagnifyingGlassIcon, PlusIcon, SquaresFourIcon, TrashIcon } from '@phosphor-icons/react'
 import { useMemo } from 'react'
 import { useNavigate } from 'react-router'
 import { cheapest, type Level, levelOf, levels, type Product, products, type State, states, stockOf } from '@/demo/products'
@@ -9,11 +9,12 @@ import { Badge } from '@/ui/badge'
 import { Empty } from '@/ui/bits'
 import { Button, ButtonGroup, LinkButton } from '@/ui/button'
 import { type Column, DataTable } from '@/ui/data-table'
+import { SelectCell } from '@/ui/edit-cell'
 import { TextField } from '@/ui/field'
 import { Menu } from '@/ui/menu'
 import { Select } from '@/ui/select'
 import { TextLink } from '@/ui/text-link'
-import { entriesFor, Picture, remove, setState, StockMark } from './parts'
+import { bin, entriesFor, Picture, remove, setState, StockMark } from './parts'
 
 type Order = 'new' | 'name' | 'price' | 'stock'
 const start = { view: 'grid' as 'grid' | 'list', words: '', shape: 'any' as TileId | 'any', level: 'any' as Level | 'any', state: 'any' as State | 'any', order: 'name' as Order }
@@ -34,13 +35,14 @@ const columns: Column<Product>[] = [
   { id: 'price', header: 'Price', width: 110, number: true, value: cheapest, cell: from },
   { id: 'stock', header: 'Pieces', width: 90, number: true, value: stockOf },
   { id: 'level', header: 'Stock', width: 130, value: levelOf, cell: (p) => <StockMark product={p} /> },
-  { id: 'state', header: 'Shop', width: 100, value: (p) => p.state, cell: (p) => (p.state === 'On sale' ? 'On sale' : <Badge>{p.state}</Badge>) },
+  { id: 'state', header: 'Shop', width: 140, value: (p) => p.state, cell: (p) => <SelectCell name={`Shop, ${p.name}`} value={p.state} options={states} onChange={(state) => setState([p], state)} /> },
 ]
 
 export function Products() {
   const go = useNavigate()
   const all = products.use()
   const at = look.use()
+  const binned = bin.use().length
   const set = (part: Partial<typeof start>) => look.set((now) => ({ ...now, ...part }))
   const rows = useMemo(() => {
     const parts = at.words.trim().toLowerCase().split(/\s+/)
@@ -65,7 +67,10 @@ export function Products() {
           <h1>Products</h1>
           <p className="mt-1 text-ink-2">{all.length} tiles. {[low && `${low} ${low === 1 ? 'is' : 'are'} running low`, out && `${out} ${out === 1 ? 'is' : 'are'} sold out`].filter(Boolean).join(', and ') || 'All are in stock'}.</p>
         </div>
-        <LinkButton to="/products/new"><PlusIcon aria-hidden />Add product</LinkButton>
+        <div className="flex gap-2">
+          <LinkButton look="secondary" to="/products/bin"><TrashIcon aria-hidden />Bin{binned > 0 && <span className="text-ink-2">{binned}</span>}</LinkButton>
+          <LinkButton to="/products/new"><PlusIcon aria-hidden />Add product</LinkButton>
+        </div>
       </div>
       <div className="mb-6 flex flex-wrap items-center gap-2">
         <TextField hideLabel label="Search products" placeholder="Name or code" className="min-w-44 flex-1 max-sm:basis-full sm:max-w-64" before={<MagnifyingGlassIcon aria-hidden />} value={at.words} onValueChange={(words) => set({ words })} />
@@ -108,7 +113,7 @@ export function Products() {
             <>
               <Button look="secondary" onClick={() => { setState(picked, 'On sale'); done() }}>Put on sale</Button>
               <Button look="secondary" onClick={() => { setState(picked, 'Hidden'); done() }}>Hide</Button>
-              <Button look="danger" onClick={() => { remove(picked); done() }}>Delete</Button>
+              <Button look="danger" onClick={() => { remove(picked); done() }}>Move to the bin</Button>
             </>
           )}
         />

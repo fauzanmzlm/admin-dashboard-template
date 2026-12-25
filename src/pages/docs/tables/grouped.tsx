@@ -4,8 +4,10 @@ import { type Order, orders } from '@/demo/data'
 import { StatusMark } from '@/demo/status'
 import { Tile, tiles } from '@/demo/tiles'
 import { cx } from '@/lib/cx'
+import { monthName } from '@/lib/dates'
 import { count, day, money } from '@/lib/format'
 import { Button } from '@/ui/button'
+import { type Column, DataTable } from '@/ui/data-table'
 import { Select } from '@/ui/select'
 import { NumberCell, NumberHead, Table } from '@/ui/table'
 import type { Page } from '../types'
@@ -14,7 +16,14 @@ export const page: Page = {
   when: 'Use groups when people ask about totals first and rows second. Use rows that open when each has detail that only some people need.',
   examples: [
     { show: 'Groups', title: 'Groups with totals', note: 'Change what the rows are grouped by, and the totals follow.', wide: true },
+    { show: 'InADataTable', title: 'In the data table', note: 'Search, sort and group at once. The bottom row adds up whatever is showing.', wide: true },
     { show: 'RowsThatOpen', title: 'Rows that open', wide: true },
+  ],
+  options: [
+    ['groups', 'On a data table: the columns people can group by.', 'no grouping'],
+    ['groupBy', 'On a column: what to gather rows by, such as the month of a date.', 'the value'],
+    ['sum', 'On a column: total or average, for every group and at the bottom.', 'nothing'],
+    ['write', 'On a column: how a total is written, such as an amount of money.'],
   ],
 }
 
@@ -74,6 +83,18 @@ export function Groups() {
       </Table>
     </>
   )
+}
+
+const columns: Column<Order>[] = [
+  { id: 'customer', header: 'Customer', width: 210, value: (o) => o.customer },
+  { id: 'status', header: 'Status', width: 150, value: (o) => o.status, cell: (o) => <StatusMark status={o.status} /> },
+  { id: 'placed', header: 'Placed', width: 110, value: (o) => o.placed, cell: (o) => day(o.placed), groupBy: (o) => monthName(o.placed) },
+  { id: 'pieces', header: 'Pieces', width: 110, value: (o) => o.pieces, cell: (o) => count(o.pieces), number: true, sum: 'average' },
+  { id: 'total', header: 'Total', width: 120, value: (o) => o.total, cell: (o) => money(o.total), number: true, sum: 'total', write: (v) => money(Number(v)) },
+]
+
+export function InADataTable() {
+  return <DataTable label="Orders to group" rows={orders} columns={columns} getId={(o) => o.id} pageSize={6} search="Customer or status" groups={['status', 'customer', 'placed']} views={[{ name: 'By month', fixed: true, group: 'placed' }, { name: 'All', fixed: true }]} />
 }
 
 export function RowsThatOpen() {

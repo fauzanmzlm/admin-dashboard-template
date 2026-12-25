@@ -15,6 +15,7 @@ import { holds, type NavItem } from './nav-match'
 import { NavTop, NavTree } from './nav-parts'
 import { Search } from './search'
 import { SettingsDialog } from './settings-dialog'
+import { CompanyMenu, companyEntries, useCompany } from './company'
 
 const all = nav.flatMap((g) => g.items)
 /** Across the top there is less room, so each named group becomes one menu. */
@@ -87,6 +88,7 @@ function MobileNav() {
               <XIcon />
             </Dialog.Close>
           </div>
+          <CompanyMenu />
           <nav aria-label="Main">
             <NavTree groups={nav} />
           </nav>
@@ -99,6 +101,7 @@ function MobileNav() {
 function Tools() {
   const [settings, set] = useSettings()
   const [open, setOpen] = useState(false)
+  const company = useCompany()
   const dark = settings.theme === 'dark' || (settings.theme === 'system' && matchMedia('(prefers-color-scheme: dark)').matches)
   return (
     <div className="ms-auto flex items-center gap-1">
@@ -112,6 +115,8 @@ function Tools() {
       <Menu
         align="end"
         entries={[
+          // The side menu has its own switch. The other layouts have no room for one.
+          ...(settings.layout !== 'side' ? companyEntries(company) : []),
           { label: 'Settings', icon: <GearSixIcon />, run: () => setOpen(true) },
           'line',
           { label: 'Sign out', icon: <SignOutIcon />, to: '/signed-out' },
@@ -145,6 +150,7 @@ export function Shell() {
           <nav aria-label="Main" className="sticky top-0 h-dvh w-58 shrink-0 overflow-y-auto bg-side p-3">
             <Brand />
             <div className="mt-3">
+              <CompanyMenu />
               <NavTree groups={nav} />
             </div>
           </nav>

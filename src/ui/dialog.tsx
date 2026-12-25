@@ -4,7 +4,7 @@ import type { ReactElement, ReactNode } from 'react'
 import { cx } from '@/lib/cx'
 import { Button } from './button'
 
-const sizes = { small: 'sm:max-w-md', medium: 'sm:max-w-xl', large: 'sm:max-w-3xl', full: 'h-full sm:max-w-none' }
+const sizes = { small: 'sm:max-w-md', medium: 'sm:max-w-xl', large: 'sm:max-w-3xl', wide: 'sm:max-w-5xl', full: 'h-full sm:max-w-none' }
 
 type Props = {
   title: string
@@ -28,7 +28,7 @@ export function Dialog({ title, intro, children, actions, trigger, size = 'small
       {trigger && <Base.Trigger render={trigger} />}
       <Base.Portal>
         <Base.Backdrop className="fixed inset-0 z-40 bg-black/35 transition-opacity duration-150 data-ending-style:opacity-0 data-starting-style:opacity-0 dark:bg-black/60" />
-        <Base.Viewport className="fixed inset-0 z-40 grid grid-rows-[minmax(0,1fr)] place-items-end sm:place-items-center sm:p-6">
+        <Base.Viewport className="fixed inset-0 z-40 grid grid-cols-[minmax(0,1fr)] grid-rows-[minmax(0,1fr)] place-items-end sm:place-items-center sm:p-6">
           <Base.Popup className={cx('relative flex max-h-full w-full flex-col rounded-t-2xl bg-pop shadow-pop outline-none transition-[opacity,translate] duration-200 data-ending-style:translate-y-3 data-ending-style:opacity-0 data-starting-style:translate-y-3 data-starting-style:opacity-0 sm:rounded-2xl', sizes[size])}>
             <div className="p-5 pe-14 pb-4 sm:p-6 sm:pe-16 sm:pb-4">
               <Base.Title className="text-lg font-[560]">{title}</Base.Title>

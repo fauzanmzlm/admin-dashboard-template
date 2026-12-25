@@ -47,7 +47,9 @@ The browser tests run in Chrome. Every page was also opened in Firefox 162 and i
 - **Card forms:** the two in `src/widgets` and the checkout under Forms are demos. They check what is typed and send nothing. Use your payment provider's own card fields instead, so card numbers never reach your server.
 - **Exams:** right answers, the clock and the marking all live in the browser, so anyone who looks can find them. For real exams, send the questions without `right` and `model`, and run `mark` from `src/lib/exam.ts` on your server.
 - **Documents:** save the text, comments and versions that `ReviewEditor` hands to `onChange`, and check on your server who may accept a change. Who can do what is only a matter of buttons in the browser. Clean HTML before you show it outside the editor. Two people can't type in the same document at once. For that, add a collaboration server such as Yjs.
-- **Tables:** `DataTable` filters, sorts and pages in the browser, which is fine for a few thousand rows. For more, send the filters to your server; they are plain data. Save what `onViews` gives you with the person's account.
+- **Tables:** `DataTable` filters, sorts and pages in the browser, which is fine for a few thousand rows. For more, send the filters to your server; they are plain data. Save what `onViews` gives you with the person's account. The rules people write are plain data too, in `src/lib/rules.ts`.
+- **Imports:** `ImportWindow` checks each row in the browser. Check them again on your server.
+- **Companies:** list them in `src/brand.tsx`. `useCompany()` in `src/shell/company.tsx` gives the one in use, so send its id with your calls. With one company, the switch is hidden.
 - **Uploads and codes:** the examples under Forms pretend to send files and check codes. Connect your own server, and check every answer there again.
 - **Half-finished forms:** `useDraft` keeps answers in the browser, where anyone who uses the device can read them. Never use it for passwords or card numbers.
 - **Address search:** the demo knows seven addresses. Pass your own service to `find`.

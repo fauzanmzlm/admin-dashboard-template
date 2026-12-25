@@ -31,7 +31,7 @@ test('products are hidden and deleted from the list, and it can be undone', asyn
   await page.getByRole('button', { name: 'Hide', exact: true }).click()
   await expect(page.getByRole('row', { name: /Alfama arc, cobalt/ })).toContainText('Hidden')
   await page.getByRole('checkbox', { name: 'Select Belem star, iron' }).click()
-  await page.getByRole('button', { name: 'Delete', exact: true }).click()
+  await page.getByRole('button', { name: 'Move to the bin', exact: true }).click()
   await expect(page.getByRole('link', { name: 'Belem star, iron' })).toHaveCount(0)
   await page.getByRole('button', { name: 'Undo' }).first().click()
   await expect(page.getByRole('link', { name: 'Belem star, iron' })).toBeVisible()

@@ -50,7 +50,7 @@ export function FieldFrame({ label, hint, error, good, mark, size = 'medium', di
   const look = hideLabel ? 'sr-only' : 'w-fit font-[560]'
   return (
     <Field.Root invalid={!!error} disabled={disabled} className={cx('grid grid-cols-[minmax(0,1fr)] content-start gap-1.5', fieldSizes[size], className)}>
-      <div className={cx('flex items-baseline justify-between gap-3', hideLabel && 'contents')}>
+      <div className={hideLabel ? 'contents' : 'flex items-baseline justify-between gap-3'}>
         {labelled ? labelled(look) : <Field.Label className={look}>{label}</Field.Label>}
         {mark && <Field.Description render={<span />} className={hideLabel ? 'sr-only' : 'text-[0.8125rem] text-ink-3 first-letter:uppercase'}>{mark}</Field.Description>}
       </div>

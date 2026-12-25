@@ -88,6 +88,7 @@ export const tables: Entry[] = [
   { slug: 'data-table', name: 'Data table', intro: 'Search, sort, filter, select and export, from one list of columns.' },
   { slug: 'styles', name: 'Table styles', intro: 'Lines, stripes, grids and cards, with the row height and heading you want.' },
   { slug: 'filters', name: 'Filters and views', intro: 'Ask each column for what you need, and save the way you like to see it.' },
+  { slug: 'rules', name: 'Filter builder', intro: 'Let people put rules together, with "and", "or" and groups.' },
   { slug: 'rich-cells', name: 'Rich cells', intro: 'Trends, progress, stars, people and actions inside a table.' },
   { slug: 'cards', name: 'Table, cards or list', intro: 'The same rows three ways, with cards first on a phone.' },
   { slug: 'compare', name: 'Compare table', intro: 'A few things side by side, with the best value marked.' },
@@ -95,6 +96,9 @@ export const tables: Entry[] = [
   { slug: 'editable', name: 'Editable cells', intro: 'Change values in place, with the keyboard moving between them.' },
   { slug: 'related', name: 'Related lists', intro: 'What belongs to a record, with a way to add things and take them off.' },
   { slug: 'grouped', name: 'Grouped rows', intro: 'Gather rows under a total, or open one to see its details.' },
+  { slug: 'arrange', name: 'Rows in order', intro: 'Drag rows into the order that matters, such as what goes in the kiln first.' },
+  { slug: 'import', name: 'Import and export', intro: 'Bring in a CSV file with a check on every row, and choose what goes out.' },
+  { slug: 'bin', name: 'Bin', intro: 'Deleted things wait here, with a way to put them back.' },
   { slug: 'large', name: '100,000 rows', intro: 'Scroll and search a very long list without a wait.' },
 ]
 

@@ -19,7 +19,7 @@ const columns: Column<Invoice>[] = [
   { id: 'due', header: 'To pay by', width: 130, value: dueOn, cell: (i) => day(dueOn(i)), filter: 'date' },
   { id: 'state', header: 'Status', width: 150, value: (i) => (i.state === 'Sent' ? dueOn(i) : i.state), cell: (i) => <InvoiceMark invoice={i} />, filter: 'choice', filterBy: standingOf },
   { id: 'reminded', header: 'Reminders', width: 130, number: true, value: (i) => i.reminded.length, hidden: true, filter: 'number' },
-  { id: 'total', header: 'Amount', width: 125, number: true, value: (i) => sums(i).total, cell: (i) => money(sums(i).total), filter: 'number', write: (v) => money(Number(v)) },
+  { id: 'total', header: 'Amount', width: 125, number: true, value: (i) => sums(i).total, cell: (i) => money(sums(i).total), sum: 'total', filter: 'number', write: (v) => money(Number(v)) },
 ]
 const only = (...any: string[]) => ({ state: { kind: 'choice' as const, any } })
 /** Kept while someone opens an invoice and comes back. Save it with their account on your server. */
@@ -50,7 +50,7 @@ export function Invoices() {
       </div>
       <DataTable
         label="Invoices" rows={rows} columns={columns} getId={(i) => i.id} nameRow={(i) => (i.state === 'Draft' ? `the draft for ${i.customer}` : `invoice ${i.id}`)}
-        sort={{ id: 'day', desc: true }} pageSize={12} sizes={[12, 25, 50]} search="Number, customer or order" choose file="invoices"
+        sort={{ id: 'day', desc: true }} pageSize={12} sizes={[12, 25, 50]} rules={{ today }} askExport search="Number, customer or order" choose file="invoices"
         views={views} onViews={(next) => saved.set(() => next)} tint={(i) => (standingOf(i) === 'Late' ? 'bad' : undefined)}
         empty={when.from ? 'No invoices in these months.' : 'No invoices here yet.'}
         filters={

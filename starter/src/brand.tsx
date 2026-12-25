@@ -4,6 +4,12 @@ export const brand = { name: 'Your app' }
 /** The person signed in. Swap this for whoever your server says it is. */
 export const me = { name: 'Sam Rivera', email: 'sam@example.com' }
 
+/** The companies or teams this person can work in. With only one, the switch in the menu is hidden. */
+export const companies: { id: string; name: string; about?: string }[] = [
+  { id: 'one', name: 'First company', about: 'Change these in brand.tsx' },
+  { id: 'two', name: 'Second company', about: 'Or keep one to hide the switch' },
+]
+
 /** The logo, at any size. Put your own picture or SVG here. */
 export const Mark = ({ size = 26 }: { size?: number }) => (
   <svg aria-hidden viewBox="0 0 26 26" width={size} height={size} className="shrink-0">

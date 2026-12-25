@@ -1,6 +1,7 @@
 import { DotsThreeIcon } from '@phosphor-icons/react'
 import { type FormEvent, useState } from 'react'
 import type { Filters } from '@/lib/filters'
+import type { RuleGroup } from '@/lib/rules'
 import { Button } from './button'
 import { Dialog, DialogClose } from './dialog'
 import { TextField } from './field'
@@ -11,6 +12,9 @@ export type TableView = {
   name: string
   words?: string
   filters?: Filters
+  rules?: RuleGroup
+  /** The column it is grouped by. */
+  group?: string
   sort?: { id: string; desc?: boolean }
   /** Columns to leave out. Without it, the table's own choice. */
   hidden?: string[]

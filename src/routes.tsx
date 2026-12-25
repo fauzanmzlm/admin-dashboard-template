@@ -42,6 +42,7 @@ export const routes: RouteObject[] = [
       { path: '/exams/questions', ...page(async () => (await import('./pages/exams/bank')).QuestionBank) },
       { path: '/products', ...page(async () => (await import('./pages/products/products')).Products) },
       { path: '/products/new', ...page(async () => (await import('./pages/products/edit')).ProductEdit) },
+      { path: '/products/bin', ...page(async () => (await import('./pages/products/bin')).ProductsBin) },
       { path: '/products/:id', ...page(async () => (await import('./pages/products/product')).ProductPage) },
       { path: '/products/:id/edit', ...page(async () => (await import('./pages/products/edit')).ProductEdit) },
       { path: '/invoices', ...page(async () => (await import('./pages/invoices/invoices')).Invoices) },

@@ -61,7 +61,7 @@ test('cells change in place by keyboard', async ({ page }) => {
 
 test('groups add up and open', async ({ page }) => {
   await page.goto('/tables/grouped')
-  await page.getByRole('combobox', { name: 'Group by' }).click()
+  await page.getByRole('region', { name: 'Groups with totals' }).getByRole('combobox', { name: 'Group by' }).click()
   await page.getByRole('option', { name: 'Tile' }).click()
   await page.getByRole('button', { name: 'Open all' }).click()
   await expect(page.getByRole('button', { name: 'Close all' })).toBeVisible()

@@ -12,6 +12,7 @@ type Limits = { today?: string; min?: string; max?: string; closed?: (day: strin
 const popup = 'pop-motion max-w-[calc(100vw-1rem)] rounded-xl bg-pop p-4 shadow-pop outline-none'
 
 type DateProps = Limits & FieldLook & {
+  hideLabel?: boolean
   label: string
   /** A date such as 2026-12-28. */
   value?: string
@@ -27,7 +28,7 @@ type DateProps = Limits & FieldLook & {
 }
 
 /** Type a date or pick one. It reads 28/12/2026, 28.12.26 and 28 Dec. */
-export function DateField({ label, value, onChange, hint, error, closedNote = 'That day is not available', startWith, disabled, className, size, mark, good, ...limits }: DateProps) {
+export function DateField({ label, value, onChange, hint, error, closedNote = 'That day is not available', startWith, disabled, className, size, mark, good, hideLabel, ...limits }: DateProps) {
   const today = limits.today ?? todayIso()
   const [draft, setDraft] = useState<string>()
   const [problem, setProblem] = useState<string>()
@@ -58,7 +59,7 @@ export function DateField({ label, value, onChange, hint, error, closedNote = 'T
         label={label}
         hint={hint}
         error={problem ?? error}
-        {...{ size, mark, good, disabled, className }}
+        {...{ size, mark, good, disabled, className, hideLabel }}
         placeholder="DD/MM/YYYY"
         autoComplete="off"
         value={draft ?? (value ? shortDate(value) : '')}

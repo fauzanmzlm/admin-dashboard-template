@@ -1,4 +1,4 @@
-import { ArrowDownIcon, ArrowLeftIcon, ArrowLineLeftIcon, ArrowLineRightIcon, ArrowRightIcon, ArrowsDownUpIcon, ArrowUpIcon, CaretDownIcon, CaretUpIcon, ColumnsIcon, DotsThreeVerticalIcon, DownloadSimpleIcon, EyeSlashIcon, ListIcon, MagnifyingGlassIcon, PushPinSlashIcon, SquaresFourIcon, TableIcon } from '@phosphor-icons/react'
+import { ArrowDownIcon, ArrowLeftIcon, ArrowLineLeftIcon, ArrowLineRightIcon, ArrowRightIcon, ArrowsDownUpIcon, ArrowUpIcon, CaretDownIcon, CaretRightIcon, CaretUpIcon, ColumnsIcon, DotsThreeVerticalIcon, DownloadSimpleIcon, EyeSlashIcon, FunnelSimpleIcon, ListIcon, MagnifyingGlassIcon, PushPinSlashIcon, SquaresFourIcon, TableIcon } from '@phosphor-icons/react'
 import {
   type Column as TableColumn,
   type ColumnPinningState,
@@ -18,21 +18,26 @@ import {
   tableFeatures,
   useTable,
 } from '@tanstack/react-table'
-import { type CSSProperties, type PointerEvent as ReactPointerEvent, type ReactNode, useMemo, useRef, useState, useSyncExternalStore } from 'react'
+import { type CSSProperties, Fragment, type PointerEvent as ReactPointerEvent, type ReactNode, useMemo, useRef, useState, useSyncExternalStore } from 'react'
 import { saveFile, toCsv } from '@/lib/csv'
 import { cx } from '@/lib/cx'
+import { todayIso } from '@/lib/dates'
 import { type Filter, type Filters, passes } from '@/lib/filters'
 import { count } from '@/lib/format'
 import { useMoves } from '@/lib/motion'
+import { countRules, meets, newGroup, newRule, type RuleGroup } from '@/lib/rules'
 import { useSettings } from '@/lib/settings'
 import { swallowClick } from '@/lib/swallow-click'
+import { ArrangedRow, ArrangeRows, type RowGrip } from './arrange-rows'
 import { Empty, Pagination } from './bits'
 import { Button } from './button'
 import { Checkbox } from './checkbox'
 import { ColumnFilter, FilterTags } from './column-filter'
+import { ExportWindow } from './export-window'
 import { TextField } from './field'
 import { Menu, type MenuEntry } from './menu'
 import { Failed } from './panel'
+import { RuleBuilder } from './rule-builder'
 import { Segments } from './segments'
 import { Select } from './select'
 import { Bone, Loading } from './skeleton'
@@ -58,8 +63,12 @@ export type Column<T> = {
   filter?: Filter['kind']
   /** What the filter looks at, when that isn't `value`. */
   filterBy?: (row: T) => string | number
-  /** How a filter writes a value, such as an amount of money. */
+  /** How a filter or a total writes a value, such as an amount of money. */
   write?: (value: string | number) => string
+  /** Adds the column up at the bottom, and under every group. */
+  sum?: 'total' | 'average'
+  /** What to gather rows by, when that isn't `value`. A date could give its month. */
+  groupBy?: (row: T) => string
 }
 
 export type TableLook = {
@@ -100,6 +109,14 @@ type Props<T> = TableLook & {
   card?: (row: T) => ReactNode
   /** Draws a row as one line of a list. */
   line?: (row: T) => ReactNode
+  /** Lets people write rules with "and" and "or", for the columns that have a `filter`. `today` is what "the last 7 days" counts from. */
+  rules?: boolean | { today: string }
+  /** The columns that people can group by. */
+  groups?: string[]
+  /** Lets people drag rows into their own order. Gets every row, in the new order. */
+  onArrange?: (rows: T[]) => void
+  /** Asks which rows and columns to export. */
+  askExport?: boolean
   /** The rows are on their way. */
   waiting?: boolean
   /** Give it when loading failed. It runs when someone asks to try again. */
@@ -147,12 +164,12 @@ const watch = (tell: () => void) => {
   return () => query.removeEventListener('change', tell)
 }
 
-export function DataTable<T extends object>({ label, rows, columns, getId, nameRow = getId, search, pageSize = 10, sizes, sort, actions, choose, adjust, file, filters: extra, empty = 'Nothing here yet.', look = 'lines', height = 'normal', heading = 'plain', frame = 'open', tint, views, onViews, card, line, waiting, retry }: Props<T>) {
+export function DataTable<T extends object>({ label, rows, columns, getId, nameRow = getId, search, pageSize = 10, sizes, sort, actions, choose, adjust, file, filters: extra, empty = 'Nothing here yet.', look = 'lines', height = 'normal', heading = 'plain', frame = 'open', tint, views, onViews, card, line, rules, groups, onArrange, askExport, waiting, retry }: Props<T>) {
   const [{ dir }] = useSettings()
   // A view leaves out what it doesn't mind, and the table's own settings fill it in.
   const settle = (v: Omit<TableView, 'name'>) => ({
     words: v.words ?? '', filters: v.filters ?? {}, sort: v.sort ? { id: v.sort.id, desc: !!v.sort.desc } : sort && { id: sort.id, desc: !!sort.desc },
-    hidden: v.hidden ?? columns.filter((c) => c.hidden).map((c) => c.id), order: v.order ?? columns.map((c) => c.id),
+    hidden: v.hidden ?? columns.filter((c) => c.hidden).map((c) => c.id), order: v.order ?? columns.map((c) => c.id), rules: v.rules, group: v.group,
   })
   const start = settle(views?.[0] ?? {})
   const [view, setView] = useState(views?.[0]?.name ?? '')
@@ -165,6 +182,21 @@ export function DataTable<T extends object>({ label, rows, columns, getId, nameR
   const [picked, setPicked] = useState<RowSelectionState>({})
   const [shown, setShown] = useState<Record<string, boolean>>(() => Object.fromEntries(columns.map((c) => [c.id, !start.hidden.includes(c.id)])))
   const [pins, setPins] = useState<ColumnPinningState>({ start: [], end: [] })
+
+  const small = useSyncExternalStore(watch, () => matchMedia(narrow).matches)
+  const smallest = Math.min(size, ...(sizes ?? []))
+  const [chosenAs, setAs] = useState<'table' | 'cards' | 'list'>()
+  const as = !card && !line ? 'table' : (chosenAs ?? (small ? (card ? 'cards' : 'list') : 'table'))
+  const [asRules, setAsRules] = useState<RuleGroup | undefined>(start.rules)
+  const [writing, setWriting] = useState(false)
+  const [group, setGroup] = useState(start.group)
+  // Long lists start with the groups closed. This holds the ones someone has turned the other way.
+  const [turned, setTurned] = useState<string[]>([])
+  const shut = rows.length > 50
+  const [exporting, setExporting] = useState(false)
+  const today = typeof rules === 'object' ? rules.today : todayIso()
+  const kindOf = (id: string) => columns.find((c) => c.id === id)?.filter
+  const ruled = countRules(asRules, kindOf)
 
   const defs = useMemo(() => {
     const helper = createColumnHelper<typeof features, T>()
@@ -182,12 +214,14 @@ export function DataTable<T extends object>({ label, rows, columns, getId, nameR
     )
   }, [columns])
 
-  const find = (words: string, asked: Filters) => {
+  const find = (words: string, asked: Filters, asRules?: RuleGroup) => {
     const parts = words.trim().toLowerCase().split(/\s+/).filter(Boolean)
     const on = columns.flatMap((c) => (asked[c.id] ? [{ by: c.filterBy ?? c.value, f: asked[c.id] as Filter }] : []))
-    return parts.length || on.length ? rows.filter((r) => on.every(({ by, f }) => passes(by(r), f)) && parts.every((p) => columns.some((c) => String(c.value(r)).toLowerCase().includes(p)))) : rows
+    const looked = new Map(columns.map((c) => [c.id, c.filterBy ?? c.value]))
+    const left = asRules && countRules(asRules, kindOf) ? rows.filter((r) => meets(asRules, { kind: kindOf, value: (id) => looked.get(id)?.(r) ?? '', today })) : rows
+    return parts.length || on.length ? left.filter((r) => on.every(({ by, f }) => passes(by(r), f)) && parts.every((p) => columns.some((c) => String(c.value(r)).toLowerCase().includes(p)))) : left
   }
-  const found = useMemo(() => find(words, asked), [rows, words, asked, columns])
+  const found = useMemo(() => find(words, asked, asRules), [rows, words, asked, asRules, columns])
   const pages = Math.max(1, Math.ceil(found.length / size))
   const at = Math.min(page, pages - 1)
   const ask = (next: Filters) => {
@@ -202,10 +236,13 @@ export function DataTable<T extends object>({ label, rows, columns, getId, nameR
     setOrder(next.order)
     setShown(Object.fromEntries(columns.map((c) => [c.id, !next.hidden.includes(c.id)])))
     setPicked({})
+    setAsRules(next.rules)
+    setGroup(next.group)
+    setTurned([])
     ask(next.filters)
   }
-  const now = { words, filters: asked, sort: sorting[0], hidden: columns.filter((c) => !shown[c.id]).map((c) => c.id), order }
-  const text = (v: ReturnType<typeof settle>) => JSON.stringify([v.words.trim(), columns.map((c) => v.filters[c.id] ?? 0), v.sort, columns.map((c) => v.hidden.includes(c.id)), v.order])
+  const now = { words, filters: asked, sort: sorting[0], hidden: columns.filter((c) => !shown[c.id]).map((c) => c.id), order, rules: ruled ? asRules : undefined, group }
+  const text = (v: ReturnType<typeof settle>) => JSON.stringify([v.words.trim(), columns.map((c) => v.filters[c.id] ?? 0), v.sort, columns.map((c) => v.hidden.includes(c.id)), v.order, v.rules, v.group])
   const opened = views?.find((v) => v.name === view)
 
   const table = useTable({
@@ -217,7 +254,7 @@ export function DataTable<T extends object>({ label, rows, columns, getId, nameR
     columnResizeDirection: dir,
     enableSortingRemoval: false,
     autoResetPageIndex: false,
-    state: { sorting, rowSelection: picked, columnVisibility: shown, columnPinning: pins, columnOrder: order, pagination: { pageIndex: at, pageSize: size } },
+    state: { sorting, rowSelection: picked, columnVisibility: shown, columnPinning: pins, columnOrder: order, pagination: group && as === 'table' ? { pageIndex: 0, pageSize: Math.max(rows.length, 1) } : { pageIndex: at, pageSize: size } },
     onSortingChange: (next) => {
       setSorting(next)
       setPage(0)
@@ -236,8 +273,9 @@ export function DataTable<T extends object>({ label, rows, columns, getId, nameR
   // Only what can still be seen counts as ticked, so a filter never hides rows from a bulk action.
   const chosen = found.filter((r) => picked[getId(r)])
   const clear = () => setPicked({})
-  const many = heads.length + (actions ? 1 : 0) + (adjust ? 1 : 0)
-  const tick = actions ? 44 : 0
+  const many = heads.length + (actions ? 1 : 0) + (adjust ? 1 : 0) + (onArrange ? 1 : 0)
+  const grip = onArrange ? 44 : 0
+  const tick = (actions ? 44 : 0) + grip
 
   const pinStyle = (column: TableColumn<typeof features, T, unknown>) => {
     const side = column.getIsPinned()
@@ -247,10 +285,28 @@ export function DataTable<T extends object>({ label, rows, columns, getId, nameR
     const side = column.getIsPinned()
     return side && cx('sticky z-1', side === 'start' ? 'border-e border-line' : 'border-s border-line')
   }
-  const save = () => {
-    const seen = table.getVisibleLeafColumns().flatMap((c) => byId.get(c.id) ?? [])
-    saveFile(`${file}.csv`, toCsv([seen.map((c) => c.header), ...table.getSortedRowModel().rows.map((r) => seen.map((c) => c.value(r.original)))]))
+  const sorted = table.getSortedRowModel().rows
+  const save = (ids = table.getVisibleLeafColumns().map((c) => c.id), which: 'ticked' | 'found' | 'all' = 'found', between: ',' | ';' = ',') => {
+    const seen = ids.flatMap((id) => byId.get(id) ?? []).filter((c) => !c.buttons)
+    const list = which === 'all' ? rows : sorted.map((r) => r.original).filter((r) => which === 'found' || picked[getId(r)])
+    saveFile(`${file}.csv`, toCsv([seen.map((c) => c.header), ...list.map((r) => seen.map((c) => c.value(r)))], between))
   }
+
+  // Groups show every row they hold, so there are no pages while they are on.
+  const by = group && as === 'table' ? byId.get(group) : undefined
+  const groupOf = (r: T) => (by ? (by.groupBy?.(r) ?? by.write?.(by.value(r)) ?? String(by.value(r))) : '')
+  const gathered = by && [...Map.groupBy(sorted, (r) => groupOf(r.original))].sort(([, a], [, b]) => {
+    if (sorting[0]?.id === by.id || !a[0] || !b[0]) return 0
+    const [x, y] = [by.value(a[0].original), by.value(b[0].original)]
+    return typeof x === 'number' && typeof y === 'number' ? x - y : compare(String(x), String(y))
+  })
+  const adds = columns.some((c) => c.sum && shown[c.id])
+  const sumOf = (c: Column<T>, list: T[]) => {
+    const all = list.reduce((n, r) => n + Number(c.value(r)), 0)
+    const n = c.sum === 'average' ? all / (list.length || 1) : all
+    return `${c.sum === 'average' ? 'avg. ' : ''}${c.write?.(n) ?? count(Math.round(n * 100) / 100)}`
+  }
+  const arranging = !!onArrange && !sorting.length && !by && found.length === rows.length
   const visible = columns.filter((c) => shown[c.id]).length
 
   // Columns move by dragging their heading, or from the menu in it. Pinned ones stay where they are.
@@ -300,9 +356,6 @@ export function DataTable<T extends object>({ label, rows, columns, getId, nameR
   /** Fades the column in hand, and draws a line where it will land. */
   const dropLook = (id: string) => drag && (drag.id === id ? 'opacity-40' : drag.to === id && (drag.after ? 'shadow-[inset_-2px_0_var(--ink)] rtl:shadow-[inset_2px_0_var(--ink)]' : 'shadow-[inset_2px_0_var(--ink)] rtl:shadow-[inset_-2px_0_var(--ink)]'))
 
-  const small = useSyncExternalStore(watch, () => matchMedia(narrow).matches)
-  const [chosenAs, setAs] = useState<'table' | 'cards' | 'list'>()
-  const as = !card && !line ? 'table' : (chosenAs ?? (small ? (card ? 'cards' : 'list') : 'table'))
   const filterFor = (c: Column<T>, named?: boolean) => (
     <ColumnFilter
       key={c.id} column={c} named={named} value={asked[c.id]}
@@ -312,35 +365,62 @@ export function DataTable<T extends object>({ label, rows, columns, getId, nameR
   )
   const clearAll = () => {
     setWords('')
+    setAsRules(undefined)
     ask({})
   }
-  const asking = !!words || Object.keys(asked).length > 0
+  const asking = !!words || ruled > 0 || Object.keys(asked).length > 0
   // Takes the place of the rows while there are none to show.
   const blank = retry ? <Failed what={label} retry={retry} />
     : waiting ? <Loading what={label.toLowerCase()} className="grid gap-5 py-4">{Array.from({ length: Math.min(size, 8) }, (_, i) => <Bone key={i} className={cx('h-4', ['w-11/12', 'w-4/5', 'w-full'][i % 3])} />)}</Loading>
     : body.length ? undefined
-    : rows.length ? <Empty title="Nothing matches" action={asking && <Button look="secondary" size="small" onClick={clearAll}>{Object.keys(asked).length ? 'Clear search and filters' : 'Clear search'}</Button>} />
+    : rows.length ? <Empty title="Nothing matches" action={asking && <Button look="secondary" size="small" onClick={clearAll}>{ruled || Object.keys(asked).length ? 'Clear search and filters' : 'Clear search'}</Button>} />
     : <Empty title={empty} />
   const pad = heights[height]
   const boxed = frame === 'card' && as === 'table'
-  const smallest = Math.min(size, ...(sizes ?? []))
 
-  return (
+  const drawRow = (row: (typeof body)[number], i: number, held?: RowGrip) => {
+    const on = !!picked[row.id]
+    const stripe = look === 'striped' && i % 2 === 0
+    const colour = tint?.(row.original)
+    const ground = on ? 'bg-fill' : colour ? tints[colour] : stripe ? 'bg-side group-hover:bg-fill' : 'group-hover:bg-side'
+    // A pinned cell covers the ones that slide under it, so it always needs a colour.
+    const solid = on || colour || stripe ? ground : 'bg-panel group-hover:bg-side'
+    const cell = cx(look === 'cards' ? solid : ground, look === 'striped' && !boxed && 'first:rounded-s-md last:rounded-e-md')
+    return (
+      <tr key={row.id} ref={held?.ref} style={held?.style} data-move={held ? undefined : row.id} className={cx('group', held?.className)}>
+        {held && <td className={cx('ps-2', cell)}>{held.handle}</td>}
+        {actions && (
+          <td className={cx(pad, cell, pins.start.length > 0 && cx('sticky start-0 z-1', solid))}>
+            <Checkbox aria-label={`Select ${nameRow(row.original)}`} checked={on} onCheckedChange={(next) => row.toggleSelected(next)} />
+          </td>
+        )}
+        {row.getVisibleCells().map((c) => (
+          <td key={c.id} style={pinStyle(c.column)} className={cx('truncate', pad, cell, dropLook(c.column.id), byId.get(c.column.id)?.number && 'text-end tabular-nums', c.column.getIsPinned() && cx(pinLook(c.column), solid))}>
+            <table.FlexRender cell={c} />
+          </td>
+        ))}
+        {adjust && <td className={cell} />}
+      </tr>
+    )
+  }
+
+  const drawn = (
     <div className="min-w-0">
       <p role="status" className="sr-only">{said}</p>
       {views && (
         <TableViews
           label={label} views={views} at={view} changed={!!opened && text(settle(now)) !== text(settle(opened))} now={now} onOpen={open}
-          countOf={(v) => find(v.words ?? '', v.filters ?? {}).length}
+          countOf={(v) => find(v.words ?? '', v.filters ?? {}, v.rules).length}
           onSave={onViews && ((next, to) => { onViews(next); if (to) open(to) })}
         />
       )}
-      {(search || extra || choose || file || actions || card || line) && (
+      {(search || extra || choose || file || actions || card || line || rules || groups) && (
         <div className="flex min-h-10 flex-wrap items-center gap-2 pb-4">
           {actions && chosen.length ? (
             <div role="group" aria-label="Actions for ticked rows" className="flex flex-1 flex-wrap items-center gap-2">
               <span role="status" className="me-2 font-[560]">{chosen.length} selected</span>
               {actions(chosen, clear)}
+              {file && askExport && <Button look="secondary" onClick={() => setExporting(true)}><DownloadSimpleIcon aria-hidden />Export</Button>}
               <Button look="quiet" onClick={clear}>Clear</Button>
             </div>
           ) : (
@@ -360,6 +440,19 @@ export function DataTable<T extends object>({ label, rows, columns, getId, nameR
                 />
               )}
               {extra}
+              {rules && (
+                <Button
+                  look="secondary" className={cx('h-10', ruled > 0 && 'ring-ink!')} aria-expanded={writing}
+                  onClick={() => {
+                    const first = columns.find((c) => c.filter)
+                    if (!writing && !asRules?.rules.length && first?.filter) setAsRules(newGroup([newRule(first.id, first.filter)]))
+                    setWriting(!writing)
+                  }}
+                >
+                  <FunnelSimpleIcon aria-hidden weight="bold" />Rules{ruled > 0 && <span className="grid h-5 min-w-5 place-items-center rounded-full bg-act px-1.5 text-[0.75rem] text-on-act">{ruled}</span>}{ruled > 0 && <span className="sr-only">on</span>}
+                </Button>
+              )}
+              {groups && as === 'table' && <Select hideLabel label="Group by" className="w-44" value={group ?? 'none'} onChange={(id) => { setGroup(id === 'none' ? undefined : id); setTurned([]) }} options={[{ value: 'none', label: 'Not grouped' }, ...groups.map((id) => ({ value: id, label: `Group: ${byId.get(id)?.header}` }))]} />}
               {as !== 'table' && columns.filter((c) => c.filter).map((c) => filterFor(c, true))}
               <span className="ms-auto flex flex-wrap gap-2">
                 {as !== 'table' && (
@@ -375,7 +468,7 @@ export function DataTable<T extends object>({ label, rows, columns, getId, nameR
                   />
                 )}
                 {choose && as === 'table' && <Menu align="end" trigger={<Button look="secondary" className="h-10"><ColumnsIcon aria-hidden /> Columns</Button>} entries={columns.map((c): MenuEntry => ({ label: c.header, checked: !!shown[c.id], disabled: !!shown[c.id] && visible === 1, run: () => setShown((s) => ({ ...s, [c.id]: !s[c.id] })) }))} />}
-                {file && <Button look="secondary" className="h-10" onClick={save}><DownloadSimpleIcon aria-hidden /> Export</Button>}
+                {file && <Button look="secondary" className="h-10" onClick={() => (askExport ? setExporting(true) : save())}><DownloadSimpleIcon aria-hidden /> Export</Button>}
                 {(card || line) && (
                   <Segments
                     icons label="Show as" value={as} onChange={setAs}
@@ -386,6 +479,19 @@ export function DataTable<T extends object>({ label, rows, columns, getId, nameR
             </>
           )}
         </div>
+      )}
+      {exporting && <ExportWindow columns={columns.filter((c) => !c.buttons)} start={table.getVisibleLeafColumns().map((c) => c.id).filter((id) => !byId.get(id)?.buttons)} rows={{ ticked: chosen.length, found: found.length, all: rows.length }} onSave={save} onClose={() => setExporting(false)} />}
+      {rules && writing && (
+        <div className="mb-4 rounded-xl bg-side p-4 ring-1 ring-line">
+          <RuleBuilder columns={columns} today={today} value={asRules ?? newGroup()} onChange={(next) => { setAsRules(next); setPage(0) }} choices={(id) => { const c = byId.get(id); return c ? [...new Set(rows.map((r) => String((c.filterBy ?? c.value)(r))))].sort(compare) : [] }} />
+          <div className="mt-4 flex items-center justify-between gap-3 border-t border-line pt-3">
+            <p role="status" className="text-ink-2">{count(found.length)} of {count(rows.length)} match</p>
+            <div className="flex gap-2"><Button look="quiet" size="small" disabled={!asRules?.rules.length} onClick={() => { setAsRules(newGroup()); setPage(0) }}>Clear</Button><Button look="secondary" size="small" onClick={() => setWriting(false)}>Done</Button></div>
+          </div>
+        </div>
+      )}
+      {onArrange && (sorting.length > 0 || by || found.length < rows.length) && (
+        <p className="flex flex-wrap items-center gap-x-3 gap-y-1 pb-3 text-ink-2">Rows can be moved again in their own order.<Button look="secondary" size="small" onClick={() => { setSorting([]); setGroup(undefined); clearAll() }}>Show my order</Button></p>
       )}
       <FilterTags columns={columns} filters={asked} onChange={ask} />
       {as !== 'table' ? (
@@ -407,13 +513,15 @@ export function DataTable<T extends object>({ label, rows, columns, getId, nameR
         <table className={cx('table-fixed', looks[look], boxed ? '[&_tbody_tr:last-child]:border-b-0 [&_tbody_tr:last-child_td]:border-b-0' : look === 'grid' && 'border-s border-t border-line')} style={adjust ? { width: '100%', minWidth: table.getTotalSize() + tick } : { width: '100%', minWidth: Math.min(table.getTotalSize() + tick, 1200) }}>
           <caption className="sr-only">{label}</caption>
           <colgroup>
-            {actions && <col style={{ width: tick }} />}
+            {onArrange && <col style={{ width: grip }} />}
+            {actions && <col style={{ width: 44 }} />}
             {heads.map((h) => <col key={h.id} style={{ width: h.getSize() }} />)}
             {/* Takes up the spare room, so the other columns keep the width people gave them. */}
             {adjust && <col />}
           </colgroup>
           <thead style={headings[heading][0] as CSSProperties}>
             <tr style={headings[heading][1] as CSSProperties} className={cx('text-[0.8125rem] text-ink-2', heading === 'plain' ? look !== 'plain' && look !== 'cards' && 'border-b border-line' : cx('[&>*]:bg-panel', !boxed && look !== 'grid' && '[&>*:first-child]:rounded-s-lg [&>*:last-child]:rounded-e-lg'))}>
+              {onArrange && <th scope="col" className="relative"><span className="sr-only">Move</span></th>}
               {actions && (
                 <th className={cx('px-3 py-2 text-start', pins.start.length > 0 && 'sticky start-0 z-2 bg-panel')}>
                   <Checkbox aria-label="Select this page" checked={body.length > 0 && table.getIsAllPageRowsSelected()} indeterminate={!table.getIsAllPageRowsSelected() && body.some((r) => picked[r.id])} onCheckedChange={(on) => table.toggleAllPageRowsSelected(on)} />
@@ -481,37 +589,51 @@ export function DataTable<T extends object>({ label, rows, columns, getId, nameR
               {adjust && <td />}
             </tr>
           </thead>
-          <tbody ref={moves}>
-            {!blank && body.map((row, i) => {
-              const on = !!picked[row.id]
-              const stripe = look === 'striped' && i % 2 === 0
-              const colour = tint?.(row.original)
-              const ground = on ? 'bg-fill' : colour ? tints[colour] : stripe ? 'bg-side group-hover:bg-fill' : 'group-hover:bg-side'
-              // A pinned cell covers the ones that slide under it, so it always needs a colour.
-              const solid = on || colour || stripe ? ground : 'bg-panel group-hover:bg-side'
-              const cell = cx(look === 'cards' ? solid : ground, look === 'striped' && !boxed && 'first:rounded-s-md last:rounded-e-md')
-              return (
-                <tr key={row.id} data-move={row.id} className="group">
-                  {actions && (
-                    <td className={cx(pad, cell, pins.start.length > 0 && cx('sticky start-0 z-1', solid))}>
-                      <Checkbox aria-label={`Select ${nameRow(row.original)}`} checked={on} onCheckedChange={(next) => row.toggleSelected(next)} />
-                    </td>
-                  )}
-                  {row.getVisibleCells().map((c) => (
-                    <td key={c.id} style={pinStyle(c.column)} className={cx('truncate', pad, cell, dropLook(c.column.id), byId.get(c.column.id)?.number && 'text-end tabular-nums', c.column.getIsPinned() && cx(pinLook(c.column), solid))}>
-                      <table.FlexRender cell={c} />
-                    </td>
-                  ))}
-                  {adjust && <td className={cell} />}
-                </tr>
-              )
-            })}
-            {blank && <tr><td colSpan={many} className="px-3">{blank}</td></tr>}
+          <tbody ref={onArrange ? undefined : moves}>
+            {blank ? <tr><td colSpan={many} className="px-3">{blank}</td></tr>
+              : gathered ? gathered.map(([name, list]) => {
+                const open = turned.includes(name) === shut
+                return (
+                  <Fragment key={name}>
+                    <tr className="bg-side [&>*]:py-2">
+                      {tick > 0 && <td colSpan={Number(!!actions) + Number(!!onArrange)} />}
+                      {heads.map((h, i) => {
+                        const c = byId.get(h.column.id)
+                        if (!i) return (
+                          <th key={h.id} scope="row" className="px-3 text-start">
+                            <button type="button" aria-expanded={open} onClick={() => setTurned(turned.includes(name) ? turned.filter((f) => f !== name) : [...turned, name])} className="flex max-w-full items-center gap-2 rounded text-start font-[560]">
+                              <CaretRightIcon size={12} weight="bold" aria-hidden className={cx('shrink-0 transition-transform duration-150', open ? 'rotate-90' : 'rtl:rotate-180')} />
+                              <span className="truncate">{name || 'Empty'}</span><span className="font-[450] text-ink-2">{list.length}</span>
+                            </button>
+                          </th>
+                        )
+                        return <td key={h.id} className="truncate px-3 text-end font-[560] tabular-nums">{c?.sum && sumOf(c, list.map((r) => r.original))}</td>
+                      })}
+                      {adjust && <td />}
+                    </tr>
+                    {open && list.map((row, i) => drawRow(row, i))}
+                  </Fragment>
+                )
+              })
+              : onArrange ? body.map((row, i) => <ArrangedRow key={row.id} id={row.id} name={nameRow(row.original)} off={!arranging}>{(held) => drawRow(row, i, held)}</ArrangedRow>)
+              : body.map((row, i) => drawRow(row, i))}
           </tbody>
+          {adds && !blank && (
+            <tfoot>
+              <tr className="border-t border-edge font-[560]">
+                {tick > 0 && <td colSpan={Number(!!actions) + Number(!!onArrange)} />}
+                {heads.map((h, i) => {
+                  const c = byId.get(h.column.id)
+                  return i ? <td key={h.id} style={pinStyle(h.column)} className={cx('truncate px-3 py-2.5 text-end tabular-nums', h.column.getIsPinned() && cx(pinLook(h.column), 'bg-panel'))}>{c?.sum && sumOf(c, found)}</td> : <th key={h.id} scope="row" style={pinStyle(h.column)} className={cx('truncate px-3 py-2.5 text-start', h.column.getIsPinned() && cx(pinLook(h.column), 'bg-panel'))}>All {count(found.length)}</th>
+                })}
+                {adjust && <td />}
+              </tr>
+            </tfoot>
+          )}
         </table>
       </div>
       )}
-      {!waiting && !retry && found.length > smallest && (
+      {!waiting && !retry && !by && found.length > smallest && (
         <div className="flex flex-wrap items-center justify-between gap-3 pt-4">
           <div className="flex flex-wrap items-center gap-3">
             <p role="status" className="text-ink-2">{count(at * size + 1)} to {count(Math.min((at + 1) * size, found.length))} of {count(found.length)}</p>
@@ -521,5 +643,19 @@ export function DataTable<T extends object>({ label, rows, columns, getId, nameR
         </div>
       )}
     </div>
+  )
+  if (!onArrange) return drawn
+  return (
+    <ArrangeRows
+      ids={body.map((r) => r.id)}
+      nameOf={(id) => { const row = rows.find((r) => getId(r) === id); return row ? nameRow(row) : '' }}
+      onMove={(id, over) => {
+        const from = rows.findIndex((r) => getId(r) === id)
+        const moved = rows[from]
+        if (moved) onArrange(rows.toSpliced(from, 1).toSpliced(rows.findIndex((r) => getId(r) === over), 0, moved))
+      }}
+    >
+      {drawn}
+    </ArrangeRows>
   )
 }

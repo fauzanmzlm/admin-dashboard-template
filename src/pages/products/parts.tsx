@@ -5,7 +5,9 @@ import { Pattern } from '@/demo/pattern'
 import { change, type Level, levelOf, type Product, products, sizeFacts, type State } from '@/demo/products'
 import { cx } from '@/lib/cx'
 import type { MenuEntry } from '@/ui/menu'
+import type { Binned } from '@/ui/bin'
 import { toast } from '@/ui/toast'
+import { createStore } from '@/lib/store'
 
 /** The cover photo, or the tile laid as a floor. */
 export function Picture({ product: p, across, className, label }: { product: Pick<Product, 'shape' | 'ground' | 'ink' | 'photos' | 'name'>; across?: number; className?: string; label?: string }) {
@@ -27,15 +29,29 @@ export function setState(list: Product[], state: State) {
   const undo = change((all) => all.map((p) => (ids.has(p.id) ? { ...p, state } : p)))
   toast(`${these(list)} ${list.length === 1 ? 'is' : 'are'} now ${state === 'Draft' ? 'a draft' : state.toLowerCase()}`, { undo })
 }
+/** Deleted products wait here, so nothing is lost by a slip. */
+export const KEEP = 30
+export const bin = createStore<Binned<Product>[]>([])
 export function remove(list: Product[]) {
   const ids = new Set(list.map((p) => p.id))
-  toast(`${these(list)} deleted`, { undo: change((all) => all.filter((p) => !ids.has(p.id))) })
+  const undo = change((all) => all.filter((p) => !ids.has(p.id)))
+  bin.set((all) => [...list.map((p) => ({ ...p, binned: today })), ...all])
+  toast(`${these(list)} moved to the bin`, { undo: () => { undo(); erase(list) } })
+}
+export function erase(list: Product[]) {
+  const ids = new Set(list.map((p) => p.id))
+  bin.set((all) => all.filter((p) => !ids.has(p.id)))
+}
+export function putBack(list: Binned<Product>[]) {
+  change((all) => [...list, ...all])
+  erase(list)
+  toast(`${these(list)} ${list.length === 1 ? 'is' : 'are'} back`)
 }
 /** The first free address: "alfama-cobalt-2" when "alfama-cobalt" is taken. */
 export function freeId(wanted: string) {
-  const taken = new Set(products.get().map((p) => p.id))
+  const taken = new Set([...products.get(), ...bin.get()].map((p) => p.id))
   let id = wanted
-  for (let n = 2; taken.has(id) || id === 'new'; n++) id = `${wanted}-${n}`
+  for (let n = 2; taken.has(id) || id === 'new' || id === 'bin'; n++) id = `${wanted}-${n}`
   return id
 }
 
@@ -52,6 +68,6 @@ export function entriesFor(p: Product, go: NavigateFunction, gone?: () => void):
     },
     p.state === 'On sale' ? { label: 'Hide from the shop', icon: <EyeSlashIcon />, run: () => setState([p], 'Hidden') } : { label: 'Put on sale', icon: <EyeIcon />, run: () => setState([p], 'On sale') },
     'line',
-    { label: 'Delete', icon: <TrashIcon />, danger: true, run: () => { gone?.(); remove([p]) } },
+    { label: 'Move to the bin', icon: <TrashIcon />, danger: true, run: () => { gone?.(); remove([p]) } },
   ]
 }

@@ -1,14 +1,18 @@
-import { useEffect, useRef, useState } from 'react'
+import { useRef, useState } from 'react'
 import { Tile, type TileId, tileIds, tiles } from '@/demo/tiles'
-import { cx } from '@/lib/cx'
 import { count, price } from '@/lib/format'
+import { type Column, DataTable } from '@/ui/data-table'
+import { EditCell, SelectCell, SwitchCell } from '@/ui/edit-cell'
 import { NumberCell, NumberHead, Table } from '@/ui/table'
 import { toast } from '@/ui/toast'
 import type { Page } from '../types'
 
 export const page: Page = {
   when: 'Use it when people change many small values in one go, such as prices or stock. To change one row in depth, open a form instead.',
-  examples: [{ show: 'PriceList', title: 'A price list', note: 'Press a value to change it. Enter saves and moves down, Tab moves across, and Escape puts the old value back.', wide: true }],
+  examples: [
+    { show: 'PriceList', title: 'A price list', note: 'Press a value to change it. Enter saves and moves down, Tab moves across, and Escape puts the old value back.', wide: true },
+    { show: 'InTheRow', title: 'Switches and choices in the row', note: 'Each change is saved at once, and the message lets people undo it.', wide: true },
+  ],
 }
 
 type Row = { tile: TileId; price: number; stock: number; low: number }
@@ -19,65 +23,6 @@ const columns: { key: Key; name: string; show: (n: number) => string; check: (n:
   { key: 'stock', name: 'In stock', show: count, check: (n) => (Number.isInteger(n) && n >= 0 ? undefined : 'A whole number') },
   { key: 'low', name: 'Warn below', show: count, check: (n) => (Number.isInteger(n) && n >= 0 ? undefined : 'A whole number') },
 ]
-
-function Cell({ name, value, show, check, onSave, onDown }: { name: string; value: number; show: (n: number) => string; check: (n: number) => string | undefined; onSave: (n: number) => void; onDown: () => void }) {
-  const [draft, setDraft] = useState<string>()
-  const [problem, setProblem] = useState<string>()
-  const button = useRef<HTMLButtonElement>(null)
-  const back = useRef(false)
-  useEffect(() => {
-    if (draft === undefined && back.current) button.current?.focus()
-    back.current = false
-  }, [draft])
-
-  const save = () => {
-    if (draft === undefined) return true
-    const n = Number(draft.replace(/[€,\s]/g, ''))
-    const wrong = !draft.trim() || Number.isNaN(n) ? 'Type a number' : check(n)
-    setProblem(wrong)
-    if (wrong) return false
-    if (n !== value) onSave(n)
-    setDraft(undefined)
-    return true
-  }
-  const cancel = () => {
-    back.current = true
-    setProblem(undefined)
-    setDraft(undefined)
-  }
-
-  if (draft === undefined)
-    return <button ref={button} type="button" data-cell={name} aria-label={`${name}, ${show(value)}, change`} onClick={() => setDraft(String(value))} className="h-9 w-full rounded-md px-2 text-end hover:ring-1 hover:ring-edge hover:ring-inset">{show(value)}</button>
-  return (
-    <span className="relative block">
-      <input
-        autoFocus
-        inputMode="decimal"
-        aria-label={name}
-        aria-invalid={!!problem}
-        aria-describedby={problem && 'cell-problem'}
-        value={draft}
-        onFocus={(e) => e.target.select()}
-        onChange={(e) => {
-          setDraft(e.target.value)
-          setProblem(undefined)
-        }}
-        // Leaving with a wrong value puts the old one back, so nothing half-typed is kept.
-        onBlur={() => save() || cancel()}
-        onKeyDown={(e) => {
-          if (e.key === 'Escape') cancel()
-          if (e.key === 'Tab' && !save()) e.preventDefault()
-          if (e.key === 'Enter') {
-            e.preventDefault()
-            if (save()) onDown()
-          }
-        }}
-        className={cx('h-9 w-full rounded-md bg-panel px-2 text-end ring-2 outline-none ring-inset', problem ? 'ring-bad' : 'ring-ink')}
-      />
-      {problem && <span id="cell-problem" role="alert" className="absolute end-0 top-full z-2 mt-1 rounded-md bg-pop px-2 py-1 text-[0.8125rem] whitespace-nowrap text-bad shadow-pop">{problem}</span>}
-    </span>
-  )
-}
 
 export function PriceList() {
   const [rows, setRows] = useState(start)
@@ -107,7 +52,7 @@ export function PriceList() {
               </th>
               {columns.map((c) => (
                 <NumberCell key={c.key}>
-                  <Cell
+                  <EditCell
                     name={`${tiles[r.tile].name}, ${c.name}`}
                     value={r[c.key]}
                     show={c.show}
@@ -126,4 +71,23 @@ export function PriceList() {
       </Table>
     </div>
   )
+}
+
+const makers = ['Nuno Faria', 'Rosa Lima', 'Tomás Reis'] as const
+type Line = { tile: TileId; maker: (typeof makers)[number]; firing: number; shop: boolean }
+
+export function InTheRow() {
+  const [rows, setRows] = useState<Line[]>(tileIds.map((tile, i) => ({ tile, maker: makers[i % 3] ?? makers[0], firing: [400, 250, 600, 350, 500, 300][i] ?? 300, shop: i !== 3 })))
+  const change = (row: Line, part: Partial<Line>, said: string) => {
+    const put = (next: Line) => setRows((all) => all.map((r) => (r.tile === row.tile ? next : r)))
+    put({ ...row, ...part })
+    toast(said, { undo: () => put(row) })
+  }
+  const columns: Column<Line>[] = [
+    { id: 'tile', header: 'Tile', width: 180, value: (r) => tiles[r.tile].name, cell: (r) => <span className="flex items-center gap-3 font-[560]"><Tile id={r.tile} size={28} className="shrink-0 rounded-[5px]" />{tiles[r.tile].name}</span> },
+    { id: 'maker', header: 'Made by', width: 180, value: (r) => r.maker, cell: (r) => <SelectCell name={`Made by, ${tiles[r.tile].name}`} value={r.maker} options={makers} onChange={(maker) => change(r, { maker }, `${maker} makes ${tiles[r.tile].name} now`)} /> },
+    { id: 'firing', header: 'Each firing', width: 130, number: true, value: (r) => r.firing, cell: (r) => <EditCell name={`${tiles[r.tile].name}, each firing`} value={r.firing} show={count} check={(n) => (Number.isInteger(n) && n > 0 && n <= 1200 ? undefined : 'From 1 to 1,200')} onSave={(firing) => change(r, { firing }, `${tiles[r.tile].name}: ${count(firing)} in each firing`)} /> },
+    { id: 'shop', header: 'In the shop', width: 120, value: (r) => (r.shop ? 'Yes' : 'No'), cell: (r) => <SwitchCell name={`${tiles[r.tile].name} in the shop`} checked={r.shop} onChange={(shop) => change(r, { shop }, `${tiles[r.tile].name} is ${shop ? 'in' : 'out of'} the shop`)} /> },
+  ]
+  return <DataTable label="Tiles to change in the row" rows={rows} columns={columns} getId={(r) => r.tile} />
 }

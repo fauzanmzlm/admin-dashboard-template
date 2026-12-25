@@ -1,11 +1,11 @@
-import { AddressBookIcon, BellIcon, BookOpenIcon, BrowsersIcon, CalendarBlankIcon, ChartBarIcon, ChatCircleIcon, CursorClickIcon, EnvelopeSimpleIcon, ExamIcon, FileTextIcon, FolderIcon, GearSixIcon, type Icon, InvoiceIcon, KanbanIcon, LightbulbIcon, LockKeyIcon, MegaphoneSimpleIcon, MapTrifoldIcon, MagicWandIcon, PackageIcon, PaintBrushIcon, PuzzlePieceIcon, ReceiptIcon, SmileyIcon, SquaresFourIcon, TableIcon, TextboxIcon, TreeStructureIcon, UsersThreeIcon, WarningCircleIcon } from '@phosphor-icons/react'
+import { AddressBookIcon, BellIcon, CreditCardIcon, LifebuoyIcon, UserGearIcon, BookOpenIcon, BrowsersIcon, CalendarBlankIcon, ChartBarIcon, ChatCircleIcon, CursorClickIcon, EnvelopeSimpleIcon, ExamIcon, FileTextIcon, FolderIcon, GearSixIcon, type Icon, InvoiceIcon, KanbanIcon, LightbulbIcon, LockKeyIcon, MegaphoneSimpleIcon, MapTrifoldIcon, MagicWandIcon, PackageIcon, PaintBrushIcon, PuzzlePieceIcon, ReceiptIcon, SmileyIcon, SquaresFourIcon, TableIcon, TextboxIcon, TreeStructureIcon, UsersThreeIcon, WarningCircleIcon } from '@phosphor-icons/react'
 import { type Section, sections } from '@/pages/docs/list'
 import { authScreens } from '@/pages/auth/list'
 import { guidePages } from '@/pages/guide/list'
 import { landingPages } from '@/pages/landing/list'
 import { settingsPages } from '@/pages/settings/list'
 import { widgetPages } from '@/pages/widgets/list'
-import type { NavGroup, NavItem } from './nav-match'
+import type { AccountLink, NavGroup, NavItem } from './nav-match'
 
 const docs = (section: Section, icon: Icon): NavItem => {
   const { name, path, entries } = sections[section]
@@ -112,3 +112,14 @@ export const nav: NavGroup[] = [
     ],
   },
 ]
+
+/** The account menu, behind the picture at the top. Links that a role can't open are left out. */
+export const account: { profile: string; mine: AccountLink[]; help: AccountLink[] } = {
+  profile: '/profile',
+  mine: [
+    { label: 'Account settings', icon: UserGearIcon, to: '/settings/you' },
+    { label: 'Notification settings', icon: BellIcon, to: '/settings/notifications' },
+    { label: 'Billing', icon: CreditCardIcon, to: '/settings/billing' },
+  ],
+  help: [{ label: 'Help', icon: LifebuoyIcon, to: '/help' }],
+}

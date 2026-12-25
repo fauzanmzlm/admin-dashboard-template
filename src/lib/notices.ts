@@ -3,6 +3,7 @@ import { type Moment, type Notice, patched } from '@/ui/notices'
 import { toast } from '@/ui/toast'
 import { useAccess } from './access'
 import { addDays, weekday } from './dates'
+import { presence } from './presence'
 import { createStore } from './store'
 
 export type Often = 'now' | 'daily' | 'never'
@@ -58,7 +59,7 @@ export function arrive(notice: Notice) {
   const want = wishes.get()[notice.kind ?? '']
   if (!kind?.always && want && (want.often === 'never' || !want.app)) return false
   notices.set((all) => [notice, ...all.filter((n) => n.id !== notice.id)])
-  if (kind?.always || (want?.often !== 'daily' && !isQuiet(quiet.get(), notice))) toast(notice.title, { detail: notice.words, bad: notice.tone === 'problem' })
+  if (kind?.always || (want?.often !== 'daily' && presence.get() !== 'busy' && !isQuiet(quiet.get(), notice))) toast(notice.title, { detail: notice.words, bad: notice.tone === 'problem' })
   return true
 }
 

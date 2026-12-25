@@ -16,3 +16,6 @@ export const only = (items: NavItem[], opens: (path: string) => boolean): NavIte
     const children = only(item.children ?? [], opens)
     return children.length ? [{ ...item, children }] : []
   })
+
+/** A line in the account menu. */
+export type AccountLink = { label: string; icon: Icon; to: string }

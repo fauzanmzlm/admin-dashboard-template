@@ -16,13 +16,15 @@ export type MenuEntry =
       children?: MenuEntry[]
       danger?: boolean
       disabled?: boolean
+      /** Quiet text at the end, such as the current choice. */
+      after?: string
       checked?: boolean
     }
 
 const row = 'flex h-9 cursor-default items-center gap-2.5 rounded-lg px-2.5 outline-none select-none data-highlighted:bg-fill data-popup-open:bg-fill data-disabled:opacity-45 [&>svg]:size-4 [&>svg]:shrink-0'
-const popup = 'pop-motion max-h-(--available-height) min-w-48 overflow-y-auto rounded-xl bg-pop p-1 shadow-pop outline-none'
+export const menuPopup = 'pop-motion max-h-(--available-height) min-w-48 overflow-y-auto rounded-xl bg-pop p-1 shadow-pop outline-none'
 
-function Entries({ entries }: { entries: MenuEntry[] }) {
+export function MenuEntries({ entries }: { entries: MenuEntry[] }) {
   return entries.map((entry, i) => {
     if (entry === 'line') return <Base.Separator key={i} className="mx-2.5 my-1 h-px bg-line" />
     if ('heading' in entry) return <div key={entry.heading} className="px-2.5 pt-2 pb-1 text-[0.8125rem] text-ink-3">{entry.heading}</div>
@@ -33,12 +35,13 @@ function Entries({ entries }: { entries: MenuEntry[] }) {
           <Base.SubmenuTrigger className={row}>
             {entry.icon}
             {text}
+            {entry.after && <span className="text-[0.8125rem] text-ink-2">{entry.after}</span>}
             <CaretRightIcon className="text-ink-3 rtl:-scale-x-100" aria-hidden />
           </Base.SubmenuTrigger>
           <Base.Portal>
             <Base.Positioner sideOffset={4} alignOffset={-4} className="z-50 outline-none">
-              <Base.Popup className={popup}>
-                <Entries entries={entry.children} />
+              <Base.Popup className={menuPopup}>
+                <MenuEntries entries={entry.children} />
               </Base.Popup>
             </Base.Positioner>
           </Base.Portal>
@@ -83,8 +86,8 @@ export function Menu({ trigger, entries, side = 'bottom', align = 'start' }: Pro
       <Base.Trigger render={trigger} />
       <Base.Portal>
         <Base.Positioner side={side} align={align} sideOffset={6} className="z-50 outline-none">
-          <Base.Popup className={popup}>
-            <Entries entries={entries} />
+          <Base.Popup className={menuPopup}>
+            <MenuEntries entries={entries} />
           </Base.Popup>
         </Base.Positioner>
       </Base.Portal>
@@ -99,8 +102,8 @@ export function RightClickMenu({ entries, children, className, onOpen }: { entri
       <ContextMenu.Trigger className={className}>{children}</ContextMenu.Trigger>
       <ContextMenu.Portal>
         <ContextMenu.Positioner className="z-50 outline-none">
-          <ContextMenu.Popup className={popup}>
-            <Entries entries={entries} />
+          <ContextMenu.Popup className={menuPopup}>
+            <MenuEntries entries={entries} />
           </ContextMenu.Popup>
         </ContextMenu.Positioner>
       </ContextMenu.Portal>

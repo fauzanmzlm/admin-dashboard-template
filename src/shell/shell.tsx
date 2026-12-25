@@ -1,14 +1,12 @@
 import { Dialog } from '@base-ui/react/dialog'
-import { GearSixIcon, ListIcon, MoonIcon, SidebarSimpleIcon, SignOutIcon, SunIcon, XIcon } from '@phosphor-icons/react'
+import { GearSixIcon, ListIcon, MoonIcon, SidebarSimpleIcon, SunIcon, XIcon } from '@phosphor-icons/react'
 import { Fragment, useCallback, useEffect, useState } from 'react'
 import { Link, Outlet, useLocation } from 'react-router'
-import { brand, Mark, me } from '@/brand'
+import { brand, Mark } from '@/brand'
 import { change as changeNotices, rightNow, useNotices } from '@/lib/notices'
 import { cx } from '@/lib/cx'
 import { useSettings } from '@/lib/settings'
-import { initials } from '@/ui/avatar'
 import { Button } from '@/ui/button'
-import { Menu } from '@/ui/menu'
 import { NoticeBell } from '@/ui/notices'
 import { Tooltip } from '@/ui/tooltip'
 import { Guard, PreviewBar } from './access'
@@ -16,7 +14,8 @@ import { holds, type NavGroup, type NavItem } from './nav-match'
 import { NavTop, NavTree } from './nav-parts'
 import { Search } from './search'
 import { SettingsDialog } from './settings-dialog'
-import { CompanyMenu, companyEntries, useCompany } from './company'
+import { AccountMenu } from './account-menu'
+import { CompanyMenu } from './company'
 import { useHere, useNav } from './use-nav'
 
 /** Across the top there is less room, so each named group becomes one menu. */
@@ -153,7 +152,6 @@ function MobileNav() {
 function Tools() {
   const [settings, set] = useSettings()
   const [open, setOpen] = useState(false)
-  const company = useCompany()
   const dark = settings.theme === 'dark' || (settings.theme === 'system' && matchMedia('(prefers-color-scheme: dark)').matches)
   return (
     <div className="ms-auto flex items-center gap-1">
@@ -164,21 +162,7 @@ function Tools() {
       <Button look="quiet" icon className="max-[26rem]:hidden" aria-label="Layout and preview settings" onClick={() => setOpen(true)}>
         <GearSixIcon />
       </Button>
-      <Menu
-        align="end"
-        entries={[
-          // The side menu has its own switch. The other two layouts have no room for one.
-          ...(settings.layout === 'top' || settings.layout === 'columns' ? companyEntries(company) : []),
-          { label: 'Settings', icon: <GearSixIcon />, run: () => setOpen(true) },
-          'line',
-          { label: 'Sign out', icon: <SignOutIcon />, to: '/signed-out' },
-        ]}
-        trigger={
-          <button type="button" aria-label={`${initials(me.name)}, account menu for ${me.name}`} className="ms-1 grid size-9 place-items-center rounded-full bg-fill-strong text-[0.8125rem] font-[620]">
-            {initials(me.name)}
-          </button>
-        }
-      />
+      <AccountMenu onLayout={() => setOpen(true)} />
       <SettingsDialog open={open} onOpenChange={setOpen} />
     </div>
   )

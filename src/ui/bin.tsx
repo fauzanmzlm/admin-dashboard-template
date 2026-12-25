@@ -1,11 +1,10 @@
 import { ArrowCounterClockwiseIcon, TrashIcon } from '@phosphor-icons/react'
-import { useState } from 'react'
 import { daysBetween } from '@/lib/dates'
 import { count, day } from '@/lib/format'
 import { Empty } from './bits'
 import { Button } from './button'
+import { ask } from './center-alert'
 import { type Column, DataTable } from './data-table'
-import { Dialog } from './dialog'
 
 export type Binned<T> = T & { /** The day it was deleted. */ binned: string }
 type Props<T> = {
@@ -25,8 +24,10 @@ type Props<T> = {
 
 /** Deleted things, with a way to put them back until their time is up. */
 export function Bin<T extends object>({ names, rows, getId, nameOf, columns, keep, today, onBack, onErase }: Props<T>) {
-  const [erasing, setErasing] = useState<Binned<T>[]>([])
   const some = (list: Binned<T>[]) => (list.length === 1 && list[0] ? nameOf(list[0]) : `${count(list.length)} ${names[1]}`)
+  const erase = async (list: Binned<T>[]) => {
+    if (await ask(`Delete ${some(list)} for good?`, { detail: "This can't be undone.", yes: 'Delete for good', danger: true })) onErase(list)
+  }
   const left = (r: Binned<T>) => Math.max(0, keep - daysBetween(r.binned, today))
   const all: Column<Binned<T>>[] = [
     ...columns,
@@ -37,7 +38,7 @@ export function Bin<T extends object>({ names, rows, getId, nameOf, columns, kee
       cell: (r) => (
         <span className="flex justify-end gap-1">
           <Button look="secondary" size="small" aria-label={`Put back ${nameOf(r)}`} onClick={() => onBack([r])}>Put back</Button>
-          <Button look="quiet" size="small" icon aria-label={`Delete ${nameOf(r)} for good`} title="Delete for good" onClick={() => setErasing([r])}><TrashIcon aria-hidden /></Button>
+          <Button look="quiet" size="small" icon aria-label={`Delete ${nameOf(r)} for good`} title="Delete for good" onClick={() => void erase([r])}><TrashIcon aria-hidden /></Button>
         </span>
       ),
     },
@@ -47,20 +48,15 @@ export function Bin<T extends object>({ names, rows, getId, nameOf, columns, kee
       {rows.length ? (
         <DataTable
           label={`Deleted ${names[1]}`} rows={rows} columns={all} getId={getId} nameRow={nameOf} sort={{ id: 'binned', desc: true }}
-          filters={<Button look="quiet" onClick={() => setErasing(rows)}>Empty the bin</Button>}
+          filters={<Button look="quiet" onClick={() => void erase(rows)}>Empty the bin</Button>}
           actions={(picked, done) => (
             <>
               <Button look="secondary" onClick={() => { onBack(picked); done() }}><ArrowCounterClockwiseIcon aria-hidden />Put back</Button>
-              <Button look="danger" onClick={() => setErasing(picked)}>Delete for good</Button>
+              <Button look="danger" onClick={() => void erase(picked)}>Delete for good</Button>
             </>
           )}
         />
       ) : <Empty title="The bin is empty">Deleted {names[1]} stay here for {keep} days.</Empty>}
-      <Dialog
-        open={erasing.length > 0} onOpenChange={(open) => !open && setErasing([])}
-        title={`Delete ${some(erasing)} for good?`} intro="This can't be undone."
-        actions={<><Button look="secondary" onClick={() => setErasing([])}>Cancel</Button><Button look="danger" onClick={() => { onErase(erasing); setErasing([]) }}>Delete for good</Button></>}
-      />
     </>
   )
 }

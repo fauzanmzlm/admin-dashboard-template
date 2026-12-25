@@ -13,7 +13,7 @@ import { readDocument } from '@/lib/review/read'
 import { losesWords, settle, settled } from '@/lib/review/settle'
 import type { Mode, Reviewed, Reviewer, Role, Thread, Version } from '@/lib/review/types'
 import { Button } from '../button'
-import { Dialog } from '../dialog'
+import { ask } from '../center-alert'
 import { Menu } from '../menu'
 import { Offcanvas } from '../offcanvas'
 import { toast } from '../toast'
@@ -58,7 +58,6 @@ export function ReviewEditor({ label, value, onChange, people, me, start = 'sugg
   const [finding, setFinding] = useState(false)
   const [versions, setVersions] = useState(false)
   const [done, setDone] = useState(false)
-  const [asking, setAsking] = useState<Set<string>>()
   const [news, setNews] = useState('')
   const column = useRef<HTMLDivElement>(null)
 
@@ -132,7 +131,9 @@ export function ReviewEditor({ label, value, onChange, people, me, start = 'sugg
     requestAnimationFrame(() => next && [...document.querySelectorAll<HTMLElement>('[data-note]')].find((el) => el.dataset.note === next.id && el.offsetParent)?.focus({ preventScroll: true }))
     if (!ids) toast(`Every change ${accept ? 'accepted' : 'rejected'}`, { undo: () => editor.commands.undo() })
   }
-  const decide = (accept: boolean, ids?: Set<string>) => (!accept && losesWords(editor.state.doc, ids) ? setAsking(ids ?? new Set()) : settleThem(accept, ids))
+  const decide = async (accept: boolean, ids?: Set<string>) => {
+    if (accept || !losesWords(editor.state.doc, ids) || (await ask('Reject this layout change?', { detail: 'Some of these words were written or accepted after it. They will go too.', yes: 'Reject it', danger: true }))) settleThem(accept, ids)
+  }
 
   const thread = (id: string, next: (t: Thread) => Thread) => {
     const all = live.current.value.threads
@@ -281,13 +282,6 @@ export function ReviewEditor({ label, value, onChange, people, me, start = 'sugg
           }}
         />
       )}
-      <Dialog
-        open={!!asking}
-        onOpenChange={(o) => !o && setAsking(undefined)}
-        title="Reject this layout change?"
-        intro="Some of these words were written or accepted after it. They will go too."
-        actions={<><Button look="secondary" onClick={() => setAsking(undefined)}>Cancel</Button><Button look="danger" onClick={() => { settleThem(false, asking?.size ? asking : undefined); setAsking(undefined) }}>Reject it</Button></>}
-      />
     </div>
   )
 }

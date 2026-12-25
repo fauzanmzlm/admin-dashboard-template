@@ -5,6 +5,7 @@ import { RouterProvider } from 'react-router/dom'
 import { SettingsProvider, useSettings } from './lib/settings'
 import { routes } from './routes'
 import './styles.css'
+import { CenterAlerts } from './ui/center-alert'
 import { ToastProvider } from './ui/toast'
 import { TooltipProvider } from './ui/tooltip'
 
@@ -19,6 +20,7 @@ createRoot(document.getElementById('root') as HTMLElement).render(
       <TooltipProvider>
         <Messages>
           <RouterProvider router={router} />
+          <CenterAlerts />
         </Messages>
       </TooltipProvider>
     </SettingsProvider>

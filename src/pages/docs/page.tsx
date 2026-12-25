@@ -59,7 +59,14 @@ function Example({ loaded, example }: { loaded: Loaded; example: Loaded['page'][
   const id = useId()
   const Show = loaded.find(example.show)
   return (
-    <section aria-label={example.title} className="mt-10">
+    <>
+    {example.part && (
+      <div className="mt-14 border-t border-line pt-8">
+        <h2 className="text-xl">{example.part.title}</h2>
+        <p className="mt-1 max-w-prose text-ink-2">{example.part.note}</p>
+      </div>
+    )}
+    <section aria-label={example.title} className={example.part ? 'mt-8' : 'mt-10'}>
       <div className="flex items-end justify-between gap-4">
         <div>
           <h2>{example.title}</h2>
@@ -76,6 +83,7 @@ function Example({ loaded, example }: { loaded: Loaded; example: Loaded['page'][
         <div id={id} hidden={!open}>{open && <Code code={snippet(loaded.source, example.show)} name={example.title} />}</div>
       </div>
     </section>
+    </>
   )
 }
 

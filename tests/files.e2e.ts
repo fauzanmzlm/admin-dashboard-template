@@ -98,7 +98,7 @@ test('the bin gives back and deletes for good', async ({ page }) => {
   await page.getByRole('button', { name: 'Put back' }).click()
   await expect(item(page, /^Insurance/)).toHaveCount(0)
   await page.getByRole('button', { name: 'Empty the bin' }).click()
-  await page.getByRole('dialog').getByRole('button', { name: 'Delete for good' }).click()
+  await page.getByRole('alertdialog').getByRole('button', { name: 'Delete for good' }).click()
   await expect(page.getByText('The bin is empty')).toBeVisible()
   await page.getByRole('treeitem', { name: 'Team' }).click()
   await expect(item(page, /^Insurance/)).toBeVisible()

@@ -19,7 +19,7 @@ export const base: Entry[] = [
   { slug: 'offcanvas', name: 'Offcanvas', intro: 'Slide a panel in from any side, without leaving the page.' },
   { slug: 'placeholders', name: 'Placeholders', intro: 'Hold the shape of the page while its content loads.' },
   { slug: 'progress', name: 'Progress', intro: 'Show how far along something is.' },
-  { slug: 'notifications', name: 'Notifications', intro: 'Confirm what just happened, with a way to undo it.' },
+  { slug: 'notifications', name: 'Notifications', intro: 'Confirm what just happened at the edge of the screen, or ask about it in the centre.' },
   { slug: 'media-object', name: 'Media object', intro: 'Put a picture beside text. It is the base of comments, messages and activity.' },
   { slug: 'embed-video', name: 'Embed Video', intro: 'Play your own files, or videos from YouTube and Vimeo.' },
   { slug: 'typography', name: 'Typography', intro: 'Mona Sans, with one calm scale for headings, text and numbers.' },

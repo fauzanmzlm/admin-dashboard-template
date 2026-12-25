@@ -142,7 +142,7 @@ test('a deleted product waits in the bin until it is put back or erased', async 
   await expect(page.getByRole('row', { name: /Belem star, iron/ })).toContainText('30 days')
   await page.getByRole('button', { name: 'Put back Belem star, iron' }).click()
   await page.getByRole('button', { name: 'Delete Alfama arc, iron for good' }).click()
-  await page.getByRole('dialog').getByRole('button', { name: 'Delete for good' }).click()
+  await page.getByRole('alertdialog').getByRole('button', { name: 'Delete for good' }).click()
   await expect(page.getByText('The bin is empty')).toBeVisible()
   await page.getByRole('link', { name: 'Products' }).last().click()
   await expect(page.getByRole('link', { name: 'Belem star, iron' })).toBeVisible()

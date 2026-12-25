@@ -8,7 +8,7 @@ import { price } from '@/lib/format'
 import { initials } from '@/ui/avatar'
 import { Button, LinkButton } from '@/ui/button'
 import { Checkbox } from '@/ui/checkbox'
-import { Dialog, DialogClose } from '@/ui/dialog'
+import { askText } from '@/ui/center-alert'
 import { TextArea, TextField } from '@/ui/field'
 import { goodPassword, PasswordField, PasswordRules } from '@/ui/password-field'
 import { PictureField } from '@/ui/picture-field'
@@ -132,7 +132,13 @@ export function Notifications() {
 const word = brand.name.toLowerCase()
 
 export function Billing() {
-  const [sure, setSure] = useState('')
+  const closeAccount = async () => {
+    const typed = await askText(`Close the ${brand.name} account?`, {
+      detail: plan.closing, label: `Type ${word} to confirm`, yes: 'Close account', no: 'Keep it', danger: true,
+      check: (answer) => (answer.toLowerCase() === word ? undefined : `Type ${word} to go on, or keep the account`),
+    })
+    if (typed) toast('In a real app, the account would close now')
+  }
   return (
     <>
       <Group title="Your plan" words={plan.next}>
@@ -156,15 +162,7 @@ export function Billing() {
         </ul>
       </Group>
       <Group title="Close the account" words="We keep your data for 30 days, then delete it.">
-        <Dialog
-          trigger={<Button look="danger">Close account</Button>}
-          title={`Close the ${brand.name} account?`}
-          intro={plan.closing}
-          onOpenChange={() => setSure('')}
-          actions={<><DialogClose render={<Button look="secondary" />}>Keep it</DialogClose><DialogClose render={<Button look="danger" disabled={sure !== word} />} onClick={() => toast('In a real app, the account would close now')}>Close account</DialogClose></>}
-        >
-          <TextField label={`Type ${word} to confirm`} autoComplete="off" autoCapitalize="none" value={sure} onValueChange={setSure} />
-        </Dialog>
+        <Button look="danger" onClick={() => void closeAccount()}>Close account</Button>
       </Group>
     </>
   )

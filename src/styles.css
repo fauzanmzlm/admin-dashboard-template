@@ -198,6 +198,29 @@
   animation: lay 320ms cubic-bezier(0.2, 0.8, 0.2, 1) backwards;
 }
 
+/* The icon of an alert in the centre. Give what it draws pathLength="1". */
+@keyframes draw {
+  from {
+    opacity: 0;
+    stroke-dashoffset: 1;
+  }
+  1% {
+    opacity: 1;
+  }
+}
+@utility draw {
+  stroke-dasharray: 1 1;
+  animation: draw 320ms ease-out backwards;
+}
+@keyframes dot-in {
+  from {
+    opacity: 0;
+  }
+}
+@utility dot-in {
+  animation: dot-in 120ms 420ms ease-out backwards;
+}
+
 /* When one thing grows into another, the rest of the page stays still. */
 ::view-transition-old(root) {
   display: none;

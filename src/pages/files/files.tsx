@@ -9,7 +9,7 @@ import { daysBetween } from '@/lib/dates'
 import { createStore } from '@/lib/store'
 import { Empty } from '@/ui/bits'
 import { Button, ButtonGroup } from '@/ui/button'
-import { Dialog, DialogClose } from '@/ui/dialog'
+import { ask } from '@/ui/center-alert'
 import { TextField } from '@/ui/field'
 import { FileGrid } from '@/ui/file-grid'
 import { Lightbox } from '@/ui/lightbox'
@@ -58,7 +58,6 @@ export function FilesPage() {
   const [over, setOver] = useState<string>()
   const [moving, setMoving] = useState<string[]>()
   const [sharing, setSharing] = useState<string>()
-  const [erasing, setErasing] = useState<string[]>()
   const [clashes, setClashes] = useState<Clash[]>([])
   const [dropping, setDropping] = useState(false)
   const [menu, setMenu] = useState(false)
@@ -111,6 +110,13 @@ export function FilesPage() {
   const peek = (id?: string) => setQuery(id ? { open: id } : {}, { replace: true })
   const linkTo = (e: Entry) => `${location.origin}${e.kind === 'folder' ? pathOf(e.id) : `${e.in === 'shared' ? '/files/shared' : pathOf(e.in)}?open=${e.id}`}`
 
+  const eraseForGood = async (ids: string[]) => {
+    if (!(await ask(`Delete ${say(all.filter((e) => ids.includes(e.id)))} for good?`, { detail: 'Nobody can get this back.', yes: 'Delete for good', no: 'Keep', danger: true }))) return
+    erase(ids)
+    toast(`${things(ids.length)} deleted`)
+    setPicked(new Set())
+  }
+
   const open = (e: Entry) => {
     if (e.binned) return toast(`${e.name} is in the bin`, { detail: 'Put it back to open it.' })
     if (e.kind === 'folder') void go(pathOf(e.id))
@@ -119,7 +125,7 @@ export function FilesPage() {
   const say = (list: Entry[]) => (list.length === 1 ? (list[0]?.name ?? '') : things(list.length))
   const remove = (which = ids) => {
     const list = all.filter((e) => which.includes(e.id))
-    if (special?.id === 'bin') return setErasing(which)
+    if (special?.id === 'bin') return void eraseForGood(which)
     if (!list.length || list.some((e) => e.from?.can === 'view')) return
     const undo = bin(which)
     toast(`${say(list)} moved to the bin`, { undo })
@@ -201,10 +207,10 @@ export function FilesPage() {
 
   const entries: MenuEntry[] = !chosen.length
     ? special?.id === 'bin'
-      ? [{ label: 'Empty the bin', icon: <TrashIcon />, danger: true, disabled: !inside.length, run: () => setErasing(inside.map((e) => e.id)) }]
+      ? [{ label: 'Empty the bin', icon: <TrashIcon />, danger: true, disabled: !inside.length, run: () => void eraseForGood(inside.map((e) => e.id)) }]
       : [{ label: 'New folder', icon: <FolderPlusIcon />, run: make }, { label: 'Upload files', icon: <UploadSimpleIcon />, run: () => input.current?.click() }, 'line', { label: 'Select everything', icon: <SquaresFourIcon />, disabled: !list.length, run: () => setPicked(new Set(list.map((e) => e.id))) }]
     : special?.id === 'bin'
-      ? [{ label: 'Put back', icon: <ArrowCounterClockwiseIcon />, run: restore }, 'line', { label: 'Delete for good', icon: <TrashIcon />, danger: true, run: () => setErasing(ids) }]
+      ? [{ label: 'Put back', icon: <ArrowCounterClockwiseIcon />, run: restore }, 'line', { label: 'Delete for good', icon: <TrashIcon />, danger: true, run: () => void eraseForGood(ids) }]
       : [
           ...(one ? [{ label: 'Open', icon: one.kind === 'folder' ? <FolderOpenIcon /> : <EyeIcon />, run: () => open(one) }, ...(one.from ? [] : [{ label: 'Share', icon: <UsersIcon />, run: () => setSharing(one.id) }]), { label: 'Copy link', icon: <LinkIcon />, run: () => copyLink(linkTo(one)) }] : []),
           { label: chosen.every((e) => e.star) ? 'Remove star' : 'Star', icon: <StarIcon />, run: () => void star(ids, !chosen.every((e) => e.star)) },
@@ -284,7 +290,7 @@ export function FilesPage() {
           <div className="flex items-center gap-2">
             <Button look="quiet" icon aria-label="Folders" className="-ms-2 lg:hidden" onClick={() => setMenu(true)}><FoldersIcon /></Button>
             <h1 className="me-auto min-w-0 truncate">{title}</h1>
-            {special?.id === 'bin' ? inside.length > 0 && <Button look="danger" onClick={() => setErasing(inside.map((e) => e.id))}>Empty the bin</Button> : <><Button look="secondary" className="max-sm:hidden" onClick={make}><FolderPlusIcon aria-hidden />New folder</Button><span className="lg:hidden">{pick}</span></>}
+            {special?.id === 'bin' ? inside.length > 0 && <Button look="danger" onClick={() => void eraseForGood(inside.map((e) => e.id))}>Empty the bin</Button> : <><Button look="secondary" className="max-sm:hidden" onClick={make}><FolderPlusIcon aria-hidden />New folder</Button><span className="lg:hidden">{pick}</span></>}
           </div>
           <div className="flex flex-wrap items-center gap-2">
             <TextField hideLabel className="min-w-40 flex-1 max-sm:basis-full" label={`Search ${title}`} placeholder="Search" value={search} onValueChange={(text) => { setSearch(text); setPicked(new Set()) }} before={<MagnifyingGlassIcon aria-hidden />} />
@@ -331,7 +337,7 @@ export function FilesPage() {
             <div role="toolbar" aria-label="What to do with the selection" className="flex items-center gap-1 border-t border-line bg-bg py-2.5">
               <Button look="quiet" icon aria-label="Clear selection" onClick={() => setPicked(new Set())}><XIcon /></Button>
               <p role="status" className="me-auto truncate font-[560]">{chosen.length} selected</p>
-              {special?.id === 'bin' ? <><Button look="secondary" onClick={restore}>Put back</Button><Button look="danger" onClick={() => setErasing(ids)}>Delete for good</Button></> : (
+              {special?.id === 'bin' ? <><Button look="secondary" onClick={restore}>Put back</Button><Button look="danger" onClick={() => void eraseForGood(ids)}>Delete for good</Button></> : (
                 <>
                   <Button look="quiet" icon aria-label="Download" title="Download" onClick={() => save()}><DownloadSimpleIcon /></Button>
                   {mine && <Button look="quiet" icon aria-label="Move to the bin" title="Move to the bin" onClick={() => remove()}><TrashIcon /></Button>}
@@ -355,13 +361,6 @@ export function FilesPage() {
         for (const c of every ? clashes : clashes.slice(0, 1)) if (how !== 'skip') c.settle(how)
         setClashes(every ? [] : clashes.slice(1))
       }} />
-      <Dialog
-        open={!!erasing}
-        onOpenChange={(o) => !o && setErasing(undefined)}
-        title={erasing?.length === 1 ? `Delete ${all.find((e) => e.id === erasing[0])?.name} for good?` : `Delete ${things(erasing?.length ?? 0)} for good?`}
-        intro="Nobody can get this back."
-        actions={<><DialogClose render={<Button look="secondary">Keep</Button>} /><Button look="danger" onClick={() => { if (erasing) { erase(erasing); toast(`${things(erasing.length)} deleted`) } setErasing(undefined); setPicked(new Set()) }}>Delete for good</Button></>}
-      />
       <Lightbox
         noun="file"
         pictures={showing.map((e) => ({ alt: e.name, caption: <><span className="font-[560]">{e.name}</span><span className="ms-3 text-ink-2">{kinds[e.kind].name}, {bytes(e.size)}</span></>, ...previewOf(e) }))}

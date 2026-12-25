@@ -23,7 +23,7 @@ export type Page = {
   /** The keys, and what they do. */
   keys?: [keys: string[], does: string][]
   /** Which functions in the file to show, in order. `wide` drops the centring. */
-  examples: { show: string; title: string; note?: string; wide?: boolean }[]
+  examples: { show: string; title: string; note?: string; wide?: boolean; /** Starts a new part of the page above this example. */ part?: { title: string; note: string } }[]
 }
 
 export const pick = (name: string, label: string, options: string[], start = options[0] ?? ''): Control => ({ name, label, kind: 'pick', options, start })

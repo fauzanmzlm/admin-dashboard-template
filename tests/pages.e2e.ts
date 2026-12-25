@@ -8,10 +8,12 @@ test('settings save, undo and guard the account', async ({ page }) => {
   await expect(page.getByLabel('Name', { exact: true })).toHaveValue('Inês Matos')
   await page.goto('/settings/billing')
   await page.getByRole('button', { name: 'Close account' }).click()
-  const last = page.getByRole('dialog').getByRole('button', { name: 'Close account' })
-  await expect(last).toBeDisabled()
+  const last = page.getByRole('alertdialog').getByRole('button', { name: 'Close account' })
+  await last.click()
+  await expect(page.getByText('Type metadata to go on, or keep the account')).toBeVisible()
   await page.getByLabel('Type metadata to confirm').fill('metadata')
-  await expect(last).toBeEnabled()
+  await last.click()
+  await expect(page.getByText('the account would close now')).toBeVisible()
 })
 
 test('people are invited and removed', async ({ page }) => {

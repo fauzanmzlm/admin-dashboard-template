@@ -2,6 +2,7 @@ import { PlusIcon, WarningCircleIcon, XIcon } from '@phosphor-icons/react'
 import { type FormEvent, useRef, useState } from 'react'
 import { useNavigate, useParams } from 'react-router'
 import { customers } from '@/demo/customers'
+import { CustomerForm } from '../customers/form'
 import { today } from '@/demo/data'
 import { change, type Invoice, invoices, type Line, lineTotal, send, sums, usual, vatFor } from '@/demo/invoices'
 import { products } from '@/demo/products'
@@ -13,7 +14,7 @@ import { Button, LinkButton } from '@/ui/button'
 import { DateField } from '@/ui/date-field'
 import { MaskedField, TextArea, TextField } from '@/ui/field'
 import { useLeaveGuard } from '@/ui/leave-guard'
-import { SearchPick } from '@/ui/search-pick'
+import { Select2 } from '@/ui/select2'
 import { Select } from '@/ui/select'
 import { toast } from '@/ui/toast'
 
@@ -95,10 +96,12 @@ function Form({ invoice }: { invoice?: Invoice }) {
       <form ref={box} noValidate onSubmit={(e: FormEvent) => { e.preventDefault(); save(true) }} className="grid grid-cols-[minmax(0,1fr)] items-start gap-x-12 gap-y-10 xl:grid-cols-[minmax(0,1fr)_19rem]">
         <div className="grid min-w-0 gap-10">
           <section aria-label="Who and when" className="grid items-start gap-4 sm:grid-cols-2 lg:grid-cols-[minmax(0,2fr)_minmax(0,1fr)_minmax(0,1fr)]">
-            <SearchPick
-              label="Customer" placeholder="Type a name" className="sm:max-lg:col-span-2" value={d.customer || undefined} error={tried && !d.customer ? 'Choose a customer.' : undefined}
+            <Select2
+              label="Customer" placeholder="Choose a customer" className="sm:max-lg:col-span-2" error={tried && !d.customer ? 'Choose a customer.' : undefined}
               options={customers.use().map((c) => ({ value: c.name, label: c.name, note: [c.city, c.country].filter(Boolean).join(', ') }))}
-              onChange={(name = '') => set({ customer: name, ...(name && { vat: vatFor(name) }) })}
+              value={d.customer ? { value: d.customer, label: d.customer } : undefined}
+              onChange={(c) => set({ customer: c?.value ?? '', ...(c && { vat: vatFor(c.value) }) })}
+              form={{ label: 'New customer', show: (words, done) => <CustomerForm start={words} onDone={(made) => done(made && { value: made.name, label: made.name })} /> }}
             />
             <DateField label="Date" today={today} value={d.day || undefined} onChange={(day = '') => set({ day })} error={tried && !d.day ? 'Choose a date.' : undefined} />
             <Select label="Time to pay" value={String(d.days)} onChange={(v) => set({ days: Number(v) })} options={[['0', 'When ordered'], ['14', '14 days'], ['30', '30 days'], ['60', '60 days']].map(([value = '', label = '']) => ({ value, label }))} />

@@ -2,6 +2,7 @@ import { Combobox as Base } from '@base-ui/react/combobox'
 import { CaretDownIcon, CheckIcon, CircleNotchIcon, MagnifyingGlassIcon, PlusIcon, XIcon } from '@phosphor-icons/react'
 import { type ReactNode, useEffect, useRef, useState } from 'react'
 import { cx } from '@/lib/cx'
+import { Dialog } from './dialog'
 import { FieldFrame, fieldBox, type FieldLook } from './field'
 
 export type Pick2 = {
@@ -27,6 +28,8 @@ type Common = FieldLook & {
   least?: number
   /** Lets people add what isn't there. Returns the new choice, or nothing to refuse it. */
   create?: (words: string) => Pick2 | undefined
+  /** Adds a last choice that opens a small form. Call `done` with the new choice, or with nothing to go back. */
+  form?: { label: string; show: (words: string, done: (made?: Pick2) => void) => ReactNode }
   placeholder?: string
   /** Said when nothing matches. */
   none?: string
@@ -46,7 +49,7 @@ const plain = (text: string) => text.normalize('NFD').replace(/\p{M}/gu, '').toL
 const same = (a: Pick2, b: Pick2) => a.value === b.value
 
 /** Finds the choices for what someone typed, here or on a server. */
-function useChoices({ options, load, least = 0, create, none = 'Nothing matches. Try fewer letters.' }: Common, words: string, open: boolean) {
+function useChoices({ options, load, least = 0, create, form, none = 'Nothing matches. Try fewer letters.' }: Common, words: string, open: boolean) {
   const typed = words.trim()
   const [found, setFound] = useState<Found & { for?: string }>({ options: [] })
   const [page, setPage] = useState(1)
@@ -88,10 +91,11 @@ function useChoices({ options, load, least = 0, create, none = 'Nothing matches.
   const waiting = remote && !short && (state === 'busy' || (state === 'ready' && open && found.for !== typed))
   const exists = [...list, ...(options ?? [])].some((o) => plain(o.label) === plain(typed))
   const groups: Group[] = [...Map.groupBy(list, (o) => o.group ?? '')].map(([value, items]) => ({ value, items }))
-  if (create && typed && !exists && !waiting) groups.push({ value: NEW, items: [{ value: NEW, label: typed }] })
+  if (form) groups.push({ value: NEW, items: [{ value: NEW, label: form.label, note: typed && !exists ? `Starts with “${typed}”` : undefined }] })
+  else if (create && typed && !exists && !waiting) groups.push({ value: NEW, items: [{ value: NEW, label: typed }] })
 
   const missing = least - typed.length
-  const status = short ? `Type ${missing} more ${missing === 1 ? 'letter' : 'letters'}` : waiting && page === 1 ? 'Searching' : failed && page === 1 ? 'The search did not work.' : !groups.length ? none : undefined
+  const status = short ? `Type ${missing} more ${missing === 1 ? 'letter' : 'letters'}` : waiting && page === 1 ? 'Searching' : failed && page === 1 ? 'The search did not work.' : !list.length && (form || !groups.length) ? none : undefined
   return {
     groups, status, waiting,
     retry: failed ? () => setAttempt((n) => n + 1) : undefined,
@@ -101,7 +105,7 @@ function useChoices({ options, load, least = 0, create, none = 'Nothing matches.
   }
 }
 
-function List({ choices, limit, full }: { choices: ReturnType<typeof useChoices>; limit?: string; full?: (o: Pick2) => boolean }) {
+function List({ choices, limit, full, form }: { form?: boolean; choices: ReturnType<typeof useChoices>; limit?: string; full?: (o: Pick2) => boolean }) {
   const { status, waiting, retry, more, loadingMore, moreFailed } = choices
   return (
     <div
@@ -128,7 +132,7 @@ function List({ choices, limit, full }: { choices: ReturnType<typeof useChoices>
                 <Base.Item key={o.value} value={o} disabled={o.disabled || full?.(o)} className="flex min-h-9 cursor-default items-center gap-2.5 rounded-lg px-2.5 py-1.5 outline-none data-disabled:opacity-45 data-highlighted:bg-fill">
                   {o.value === NEW ? <PlusIcon aria-hidden /> : o.art}
                   <span className="min-w-0 flex-1">
-                    <span className="block truncate">{o.value === NEW ? `Add “${o.label}”` : o.label}</span>
+                    <span className="block truncate">{o.value === NEW && !form ? `Add “${o.label}”` : o.label}</span>
                     {o.note && <span className="block truncate text-[0.8125rem] text-ink-2">{o.note}</span>}
                   </span>
                   <Base.ItemIndicator><CheckIcon weight="bold" aria-hidden /></Base.ItemIndicator>
@@ -151,15 +155,23 @@ const popup = 'pop-motion flex max-h-[min(var(--available-height),22rem)] w-(--a
 export function Select2({ value, onChange, placeholder = 'Choose one', name, ...rest }: Common & { value?: Pick2; onChange: (value?: Pick2) => void }) {
   const [words, setWords] = useState('')
   const [open, setOpen] = useState(false)
+  const [making, setMaking] = useState<string>()
+  const trigger = useRef<HTMLButtonElement>(null)
   const choices = useChoices(rest, words, open)
-  const { label, hint, error, good, mark, size, disabled, hideLabel, className } = rest
+  const { label, hint, error, good, mark, size, disabled, hideLabel, className, form } = rest
+  const made = (next?: Pick2) => {
+    if (next) onChange(next)
+    setMaking(undefined)
+    trigger.current?.focus()
+  }
   return (
+    <>
     <Base.Root
       name={name}
       items={choices.groups}
       filter={null}
       value={value ?? null}
-      onValueChange={(o: Pick2 | null) => onChange(o?.value === NEW ? (rest.create?.(o.label) ?? value) : (o ?? undefined))}
+      onValueChange={(o: Pick2 | null) => o?.value === NEW && form ? setMaking(words.trim()) : onChange(o?.value === NEW ? (rest.create?.(o.label) ?? value) : (o ?? undefined))}
       inputValue={words}
       onInputValueChange={setWords}
       open={open}
@@ -173,7 +185,7 @@ export function Select2({ value, onChange, placeholder = 'Choose one', name, ...
     >
       <FieldFrame {...{ label, hint, error, good, mark, size, disabled, hideLabel, className }}>
         <div className={cx('relative flex h-(--field) items-center', fieldBox(error, disabled, good ? 'good' : undefined))}>
-          <Base.Trigger className={cx('flex h-full min-w-0 flex-1 items-center gap-2.5 rounded-lg ps-3 text-start outline-none', value ? 'pe-18' : 'pe-10')}>
+          <Base.Trigger ref={trigger} className={cx('flex h-full min-w-0 flex-1 items-center gap-2.5 rounded-lg ps-3 text-start outline-none', value ? 'pe-18' : 'pe-10')}>
             {value?.art}
             <span className={cx('truncate', !value && 'text-ink-3')}>{value?.label ?? placeholder}</span>
             <CaretDownIcon aria-hidden className={cx('absolute end-3 text-ink-3 transition-transform duration-150', open && 'rotate-180')} />
@@ -188,16 +200,18 @@ export function Select2({ value, onChange, placeholder = 'Choose one', name, ...
               <MagnifyingGlassIcon aria-hidden className="shrink-0 text-ink-3" />
               <Base.Input aria-label={`Search ${label}`} placeholder="Search" className="h-full min-w-0 flex-1 bg-transparent outline-none placeholder:text-ink-3" />
             </div>
-            <List choices={choices} />
+            <List choices={choices} form={!!form} />
           </Base.Popup>
         </Base.Positioner>
       </Base.Portal>
     </Base.Root>
+    {form && <Dialog open={making !== undefined} onOpenChange={(o) => !o && made()} title={form.label}>{making !== undefined && form.show(making, made)}</Dialog>}
+    </>
   )
 }
 
 /** Holds several, each with its own remove button. The list stays open while people choose. */
-export function Select2Many({ value, onChange, most, placeholder, name, ...rest }: Common & { value: Pick2[]; onChange: (value: Pick2[]) => void; /** The most people can choose. */ most?: number }) {
+export function Select2Many({ value, onChange, most, placeholder, name, ...rest }: Omit<Common, 'form'> & { value: Pick2[]; onChange: (value: Pick2[]) => void; /** The most people can choose. */ most?: number }) {
   const [words, setWords] = useState('')
   const [open, setOpen] = useState(false)
   const choices = useChoices(rest, words, open)

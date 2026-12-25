@@ -1,7 +1,9 @@
-import { useState } from 'react'
+import { type FormEvent, useState } from 'react'
 import { orders } from '@/demo/data'
 import { Tile, tileIds, tiles } from '@/demo/tiles'
 import { count, money } from '@/lib/format'
+import { Button } from '@/ui/button'
+import { TextField } from '@/ui/field'
 import { type Found, type Pick2, Select2, Select2Many } from '@/ui/select2'
 import { search } from '../keys'
 import { flag, type Page, text } from '../types'
@@ -29,6 +31,7 @@ export const page: Page = {
     { show: 'Pictures', title: 'Pictures, notes and closed choices', note: 'Tiles that are sold out stay in view, but nobody can choose them.' },
     { show: 'Server', title: 'From a server', note: 'Type two letters, such as “ho”. Scroll down to load the next page, or type “offline” to see it fail.' },
     { show: 'AddYourOwn', title: 'Add your own', note: 'Type a room that isn’t there, then press Enter.' },
+    { show: 'WithForm', title: 'Add one with a form', note: 'Type “Ana”, then choose New customer. The name is filled in, and the new customer is chosen when you save.' },
   ],
   states: [
     { name: 'Normal', show: <Select2 label="City" value={{ value: 'Porto', label: 'Porto' }} onChange={() => {}} options={[{ value: 'Porto', label: 'Porto' }]} /> },
@@ -45,6 +48,7 @@ export const page: Page = {
     ['load', 'Asks your server, in place of options. Gets the words, the page number and a signal to stop.'],
     ['least', 'How many letters to type before load is called.', '0'],
     ['create', 'Lets people add a choice. Gets the words and returns the new choice.', 'nobody can add'],
+    ['form', 'Adds a last choice that opens a small form, for when a new choice needs more than a name. Only for Select2.'],
     ['most', 'The most choices allowed. Only for Select2Many.', 'no limit'],
     ['name', 'Sends the value along with a form.'],
     ['none', 'What to say when nothing matches.', 'Nothing matches. Try fewer letters.'],
@@ -110,5 +114,48 @@ export function AddYourOwn() {
         return room
       }}
     />
+  )
+}
+
+export function WithForm() {
+  const [people, setPeople] = useState<Pick2[]>([{ value: 'rita', label: 'Rita Brandão', note: 'rita@hotel-brisa.example' }, { value: 'ade', label: 'Ade Oduya', note: 'ade@oduya.example' }])
+  const [person, setPerson] = useState<Pick2>()
+  return (
+    <Select2
+      className="w-full max-w-sm"
+      label="Customer"
+      placeholder="Choose a customer"
+      options={people}
+      value={person}
+      onChange={setPerson}
+      form={{
+        label: 'New customer',
+        show: (words, done) => (
+          <NewPerson
+            name={words}
+            onDone={(made) => {
+              if (made) setPeople((all) => [...all, made])
+              done(made)
+            }}
+          />
+        ),
+      }}
+    />
+  )
+}
+
+function NewPerson({ name: start, onDone }: { name: string; onDone: (made?: Pick2) => void }) {
+  const [name, setName] = useState(start)
+  const [email, setEmail] = useState('')
+  const save = (e: FormEvent) => {
+    e.preventDefault()
+    onDone({ value: crypto.randomUUID(), label: name.trim(), note: email })
+  }
+  return (
+    <form onSubmit={save} className="grid gap-4 pb-1">
+      <TextField required label="Name" autoComplete="off" value={name} onValueChange={setName} />
+      <TextField required label="Email" type="email" autoComplete="off" value={email} onValueChange={setEmail} />
+      <div className="mt-2 flex justify-end gap-2"><Button look="secondary" onClick={() => onDone()}>Cancel</Button><Button type="submit">Add customer</Button></div>
+    </form>
   )
 }

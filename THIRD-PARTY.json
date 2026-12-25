@@ -240,10 +240,22 @@
   "url": "https://www.npmjs.com/package/@tiptap/extension-heading"
  },
  {
+  "name": "@tiptap/extension-highlight",
+  "version": "3.35.3",
+  "licence": "MIT",
+  "url": "https://www.npmjs.com/package/@tiptap/extension-highlight"
+ },
+ {
   "name": "@tiptap/extension-horizontal-rule",
   "version": "3.35.3",
   "licence": "MIT",
   "url": "https://www.npmjs.com/package/@tiptap/extension-horizontal-rule"
+ },
+ {
+  "name": "@tiptap/extension-image",
+  "version": "3.35.3",
+  "licence": "MIT",
+  "url": "https://www.npmjs.com/package/@tiptap/extension-image"
  },
  {
   "name": "@tiptap/extension-italic",
@@ -294,10 +306,22 @@
   "url": "https://www.npmjs.com/package/@tiptap/extension-strike"
  },
  {
+  "name": "@tiptap/extension-table",
+  "version": "3.35.3",
+  "licence": "MIT",
+  "url": "https://www.npmjs.com/package/@tiptap/extension-table"
+ },
+ {
   "name": "@tiptap/extension-text",
   "version": "3.35.3",
   "licence": "MIT",
   "url": "https://www.npmjs.com/package/@tiptap/extension-text"
+ },
+ {
+  "name": "@tiptap/extension-text-align",
+  "version": "3.35.3",
+  "licence": "MIT",
+  "url": "https://www.npmjs.com/package/@tiptap/extension-text-align"
  },
  {
   "name": "@tiptap/extension-underline",

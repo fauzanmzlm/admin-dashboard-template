@@ -5,7 +5,7 @@ import { about, alerts, bills, type Member, members, plan, quiet as always, type
 import { saveFile } from '@/lib/csv'
 import { shortDate } from '@/lib/dates'
 import { price } from '@/lib/format'
-import { Avatar } from '@/ui/avatar'
+import { Avatar, initials } from '@/ui/avatar'
 import { Badge } from '@/ui/badge'
 import { Button, LinkButton } from '@/ui/button'
 import { Checkbox } from '@/ui/checkbox'
@@ -13,6 +13,7 @@ import { Dialog, DialogClose } from '@/ui/dialog'
 import { TextArea, TextField } from '@/ui/field'
 import { Menu } from '@/ui/menu'
 import { goodPassword, PasswordField, PasswordRules } from '@/ui/password-field'
+import { PictureField } from '@/ui/picture-field'
 import { Progress } from '@/ui/progress'
 import { Select } from '@/ui/select'
 import { Switch } from '@/ui/switch'
@@ -21,7 +22,7 @@ import { toast } from '@/ui/toast'
 import { Group } from './frame'
 
 export function You() {
-  const saved = { ...me, phone: about.phone, about: about.job }
+  const saved = { ...me, phone: about.phone, about: about.job, photo: '' }
   const [now, setNow] = useState(saved)
   const [last, setLast] = useState(saved)
   const [language, setLanguage] = useState('en')
@@ -37,7 +38,7 @@ export function You() {
     <form onSubmit={save}>
       <Group title="Profile" words="Your team sees this next to your work.">
         <div className="grid gap-4">
-          <div className="flex items-center gap-4"><Avatar name={now.name || me.name} size="large" decorative /><Button look="secondary" size="small" onClick={() => toast('Connect your own file upload here')}>Add a photo</Button></div>
+          <PictureField label="Photo" shape="round" width={256} value={now.photo || undefined} onChange={(photo = '') => setNow({ ...now, photo })} empty={<span aria-hidden className="text-xl font-[620] text-ink">{initials(now.name || me.name)}</span>} />
           <TextField label="Name" autoComplete="name" required value={now.name} onValueChange={set('name')} />
           <TextArea label="What you do" value={now.about} onChange={set('about')} limit={120} />
         </div>

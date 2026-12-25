@@ -42,12 +42,14 @@ export function readCsv(text: string): string[][] {
   return rows
 }
 
-/** Saves text as a file. The first character tells Excel to read accents correctly. */
-export function saveFile(name: string, text: string, type = 'text/csv') {
-  const url = URL.createObjectURL(new Blob(['\uFEFF', text], { type: `${type};charset=utf-8` }))
+export function saveBlob(name: string, blob: Blob) {
+  const url = URL.createObjectURL(blob)
   const link = document.createElement('a')
   link.href = url
   link.download = name
   link.click()
   setTimeout(() => URL.revokeObjectURL(url), 1000)
 }
+
+/** Saves text as a file. The first character tells Excel to read accents correctly. */
+export const saveFile = (name: string, text: string, type = 'text/csv') => saveBlob(name, new Blob(['\uFEFF', text], { type: `${type};charset=utf-8` }))

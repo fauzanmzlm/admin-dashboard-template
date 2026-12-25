@@ -1,19 +1,20 @@
 import { CartesianGrid, ResponsiveContainer, Scatter, ScatterChart, Tooltip, XAxis, YAxis, ZAxis } from 'recharts'
 import { tr } from '@/lib/i18n'
 import { useSettings } from '@/lib/settings'
-import { ChartFrame, palette, tick, Tip } from './frame'
+import { ChartFrame, palette, TALL, tick, Tip, useHidden } from './frame'
 
 export type Dot = { name: string; x: number; y: number; size?: number }
 type Axis = { name: string; format?: (n: number) => string; range?: [number, number]; ticks?: number[] }
 
 /** One dot for each thing, placed by two values. Add a size for a third. */
-export function Dots({ label, groups, x, y, size }: { label: string; groups: { name: string; dots: Dot[] }[]; x: Axis; y: Axis; size?: Axis }) {
+export function Dots({ label, groups, x, y, size, tools }: { label: string; groups: { name: string; dots: Dot[] }[]; x: Axis; y: Axis; size?: Axis; tools?: boolean }) {
   const [{ dir }] = useSettings()
   const rtl = dir === 'rtl'
+  const [hidden, onHide] = useHidden(groups.map((g) => g.name))
   const write = (axis: Axis, n: number) => axis.format?.(n) ?? String(n)
   return (
-    <ChartFrame label={label} legend={groups.map((g, i) => ({ name: g.name, colour: palette[i] ?? '' }))} numbers={{ head: [tr('Name'), x.name, y.name, ...(size ? [size.name] : [])], rows: groups.flatMap((g) => g.dots.map((d) => [d.name, write(x, d.x), write(y, d.y), ...(size ? [write(size, d.size ?? 0)] : [])])) }}>
-      <div dir="ltr" className="h-72">
+    <ChartFrame label={label} {...{ hidden, onHide, tools }} legend={groups.map((g, i) => ({ name: g.name, colour: palette[i] ?? '' }))} numbers={{ head: [tr('Name'), x.name, y.name, ...(size ? [size.name] : [])], rows: groups.flatMap((g) => g.dots.map((d) => [d.name, write(x, d.x), write(y, d.y), ...(size ? [write(size, d.size ?? 0)] : [])])) }}>
+      {(tall) => <div dir="ltr" style={{ height: tall ? TALL : 288 }}>
         <ResponsiveContainer>
           <ScatterChart margin={{ top: 8, right: 12, bottom: 18, left: rtl ? 12 : 8 }} accessibilityLayer title={label}>
             <CartesianGrid stroke="var(--line)" />
@@ -28,10 +29,10 @@ export function Dots({ label, groups, x, y, size }: { label: string; groups: { n
                 return active && d ? <Tip title={d.name} rows={[{ name: x.name, value: write(x, d.x) }, { name: y.name, value: write(y, d.y) }, ...(size ? [{ name: size.name, value: write(size, d.size ?? 0) }] : [])]} /> : null
               }}
             />
-            {groups.map((g, i) => <Scatter key={g.name} name={g.name} data={g.dots} fill={palette[i]} fillOpacity={0.75} stroke="var(--panel)" strokeWidth={1.5} isAnimationActive={false} />)}
+            {groups.map((g, i) => !hidden.has(g.name) && <Scatter key={g.name} name={g.name} data={g.dots} fill={palette[i]} fillOpacity={0.75} stroke="var(--panel)" strokeWidth={1.5} isAnimationActive={false} />)}
           </ScatterChart>
         </ResponsiveContainer>
-      </div>
+      </div>}
     </ChartFrame>
   )
 }

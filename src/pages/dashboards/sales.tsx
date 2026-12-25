@@ -85,7 +85,7 @@ export function Sales() {
       <div className="grid items-start gap-5 xl:grid-cols-[minmax(0,1fr)_25rem]">
         <div className="grid min-w-0 gap-5">
           <Panel title={tr('Sales, added up day by day')}>
-            <AxisChart label={tr('Sales, added up day by day')} data={line} x="day" height={300} format={money} range={[0, Math.max(400_000, sold)]} goal={{ value: SALES_GOAL, name: tr('Goal') }} lines={[{ key: 'now', name: tr('December') }, { key: 'before', name: tr('November'), colour: 'var(--ink-3)', dashed: true }]} />
+            <AxisChart tools label={tr('Sales, added up day by day')} data={line} x="day" height={300} format={money} range={[0, Math.max(400_000, sold)]} goal={{ value: SALES_GOAL, name: tr('Goal') }} lines={[{ key: 'now', name: tr('December') }, { key: 'before', name: tr('November'), colour: 'var(--ink-3)', dashed: true }]} />
           </Panel>
           <div className="grid gap-5 md:grid-cols-2">
             <Panel title={tr('Who sold it')}>

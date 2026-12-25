@@ -1,0 +1,101 @@
+import { readFile } from 'node:fs/promises'
+import AxeBuilder from '@axe-core/playwright'
+import { expect, type Page, test } from '@playwright/test'
+
+const part = (page: Page, name: string) => page.getByRole('region', { name, exact: true })
+
+test('dragging over a chart looks closer, and the buttons do the same', async ({ page }) => {
+  await page.goto('/charts/tools')
+  const box = part(page, 'Look closer')
+  await expect(box.getByRole('button', { name: 'Zoom out' })).toBeDisabled()
+  const chart = box.locator('.recharts-surface').first()
+  await chart.scrollIntoViewIfNeeded()
+  const at = await chart.boundingBox()
+  if (!at) throw new Error('No chart')
+  await page.mouse.move(at.x + at.width * 0.4, at.y + 100)
+  await page.mouse.down()
+  await page.mouse.move(at.x + at.width * 0.6, at.y + 110, { steps: 8 })
+  await page.mouse.up()
+  await expect(box.getByText(/^\d+ \w+ to \d+ \w+$/)).toBeVisible()
+  const first = await box.getByText(/^\d+ \w+ to \d+ \w+$/).textContent()
+  await box.getByRole('button', { name: 'Later' }).click()
+  await expect(box.getByText(/^\d+ \w+ to \d+ \w+$/)).not.toHaveText(first ?? '')
+  await box.getByRole('button', { name: 'Show everything' }).click()
+  await expect(box.getByText('Drag over a part to look closer')).toBeVisible()
+  await box.getByRole('button', { name: 'Zoom in' }).click()
+  await expect(box.getByRole('button', { name: 'Zoom out' })).toBeEnabled()
+})
+
+test('a chart fills the window, and saves a picture and its numbers', async ({ page }) => {
+  await page.goto('/charts/tools')
+  const box = part(page, 'Fill the window, or save it')
+  const menu = box.getByRole('button', { name: 'Options for Tiles shipped each month' })
+  await menu.click()
+  await page.getByRole('menuitem', { name: 'Fill the window' }).click()
+  const dialog = page.getByRole('dialog', { name: 'Tiles shipped each month' })
+  await expect.poll(async () => (await dialog.locator('.recharts-surface').first().boundingBox())?.height ?? 0).toBeGreaterThan(400)
+  expect((await new AxeBuilder({ page }).include('[role=dialog]').analyze()).violations.map((v) => v.id)).toEqual([])
+  await page.keyboard.press('Escape')
+  await expect(dialog).toBeHidden()
+
+  await menu.click()
+  const [picture] = await Promise.all([page.waitForEvent('download'), page.getByRole('menuitem', { name: 'Save as a picture' }).click()])
+  expect(picture.suggestedFilename()).toBe('tiles-shipped-each-month.png')
+  const file = await readFile(await picture.path())
+  expect(file.subarray(1, 4).toString()).toBe('PNG')
+  expect(file.length).toBeGreaterThan(20_000)
+
+  await menu.click()
+  const [numbers] = await Promise.all([page.waitForEvent('download'), page.getByRole('menuitem', { name: 'Save the numbers' }).click()])
+  expect(await readFile(await numbers.path(), 'utf8')).toContain('Month,2026,2025\r\nJan,"31,000","28,000"')
+})
+
+test('names in the legend hide, but never the last one', async ({ page }) => {
+  await page.goto('/charts/tools')
+  const box = part(page, 'Hide from the legend')
+  const lines = box.locator('.recharts-line-curve')
+  await expect(lines).toHaveCount(3)
+  await box.getByRole('button', { name: 'Highest' }).click()
+  await box.getByRole('button', { name: 'Usual' }).click()
+  await expect(lines).toHaveCount(1)
+  await box.getByRole('button', { name: 'Lowest' }).click()
+  await expect(lines).toHaveCount(1)
+  await box.getByRole('button', { name: 'Highest' }).click()
+  await expect(lines).toHaveCount(2)
+})
+
+test('treemap tiles open and close', async ({ page }) => {
+  await page.goto('/charts/treemap')
+  const box = part(page, 'Tiles that open')
+  await box.getByRole('button', { name: /^Homes/ }).click()
+  const back = box.getByRole('button', { name: 'Everything' })
+  await expect(back).toBeFocused()
+  await expect(box.getByRole('row', { name: /Kitchens/ })).toBeAttached()
+  await page.keyboard.press('Enter')
+  await expect(box.getByRole('button', { name: /^Homes/ })).toBeVisible()
+})
+
+test('charts are read with the arrow keys', async ({ page }) => {
+  await page.goto('/charts/candlestick')
+  const chart = part(page, 'A few weeks').getByRole('application')
+  await chart.focus()
+  await expect(chart.locator('[aria-live]')).toContainText('2 Nov. Opened at')
+  await page.keyboard.press('ArrowRight')
+  await expect(chart.locator('[aria-live]')).toContainText('9 Nov.')
+  await page.keyboard.press('End')
+  await expect(chart.locator('[aria-live]')).toContainText('21 Dec.')
+
+  await page.goto('/charts/polar-area')
+  await part(page, 'With colours').getByRole('application').focus()
+  await page.keyboard.press('ArrowRight')
+  await expect(part(page, 'With colours').getByText('Summer: 960')).toBeVisible()
+})
+
+test('the live chart starts paused for people who want less motion', async ({ page }) => {
+  await page.goto('/charts/live')
+  const last = () => page.getByRole('region', { name: /numbers/ }).getByRole('row').last().textContent()
+  const before = await last()
+  await page.getByRole('button', { name: 'Play' }).click()
+  await expect.poll(last).not.toBe(before)
+  await expect(page.getByRole('button', { name: 'Pause' })).toBeVisible()
+})

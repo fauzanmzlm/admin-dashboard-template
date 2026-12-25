@@ -110,7 +110,7 @@ export function Finance() {
       <div className="grid items-start gap-5 xl:grid-cols-[minmax(0,1fr)_23rem]">
         <div className="grid min-w-0 gap-5">
           <Panel title={tr('Money in, money out')} aside={<span className="text-[0.8125rem] text-ink-2">{tr('2027 is expected')}</span>}>
-            <AxisChart label={tr('Money in, money out')} data={cash.slice(-9).map(({ month, came, went, bank }) => ({ month, came, went, bank }))} x="month" height={290} format={money} bars={[{ key: 'came', name: tr('Came in') }, { key: 'went', name: tr('Went out'), colour: 'var(--edge)' }]} lines={[{ key: 'bank', name: tr('In the bank'), colour: 'var(--chart-3)' }]} />
+            <AxisChart tools label={tr('Money in, money out')} data={cash.slice(-9).map(({ month, came, went, bank }) => ({ month, came, went, bank }))} x="month" height={290} format={money} bars={[{ key: 'came', name: tr('Came in') }, { key: 'went', name: tr('Went out'), colour: 'var(--edge)' }]} lines={[{ key: 'bank', name: tr('In the bank'), colour: 'var(--chart-3)' }]} />
           </Panel>
           <MoneyOwed />
         </div>

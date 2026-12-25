@@ -1,4 +1,5 @@
 import { addDays, weekday } from '@/lib/dates'
+import { day } from '@/lib/format'
 import { tr } from '@/lib/i18n'
 import { land } from './names'
 import { shipped } from './data'
@@ -92,3 +93,44 @@ export const spending = {
     { from: 'run', to: 'wages', value: 47300 }, { from: 'run', to: 'rent', value: 24800 }, { from: 'run', to: 'post', value: 32500 },
   ],
 }
+
+/** The drying room, week by week: the coldest, usual and warmest it was. */
+export const drying = [[17, 21, 25], [18, 22, 26], [18, 22, 27], [19, 23, 29], [20, 25, 31], [21, 26, 33], [21, 27, 34], [20, 26, 32], [19, 24, 29], [18, 22, 26], [17, 21, 25], [16, 20, 24]]
+  .map(([low = 0, usual = 0, high = 0], i) => ({ name: shipped[i]?.month ?? '', low, usual, high }))
+
+/** What gas cost each week, for one megawatt hour. Each week opens where the last one closed. */
+const closes = [31.2, 32.4, 31.8, 33.1, 34.6, 34.1, 35.9, 37.2, 36.4, 35.1, 35.8, 34.2, 33.0, 33.6, 32.1, 31.4, 32.2, 33.9, 35.4, 34.8, 36.3, 37.9, 37.1, 36.2]
+export const gas = closes.map((close, i) => {
+  const open = closes[i - 1] ?? 30.5
+  const [up, down] = [0.4 + ((i * 7) % 5) * 0.25, 0.3 + ((i * 11) % 4) * 0.3]
+  return { name: day(addDays('2026-07-13', i * 7)), open, high: Math.max(open, close) + up, low: Math.min(open, close) - down, close }
+})
+
+/** Days each pattern takes from order to van. */
+export const waits = [
+  { name: 'Alfama', values: [6, 7, 7, 8, 8, 8, 9, 9, 10, 10, 11, 12, 19] }, { name: 'Belem', values: [9, 10, 11, 12, 12, 13, 13, 14, 15, 15, 16, 18] },
+  { name: 'Tejo', values: [8, 9, 9, 10, 11, 11, 12, 12, 13, 14, 15] }, { name: 'Rossio', values: [7, 8, 9, 9, 10, 10, 10, 11, 11, 12, 13, 20, 22] },
+  { name: 'Forno', values: [11, 13, 14, 15, 17, 18, 18, 19, 21, 22, 24] },
+]
+
+/** December's visitors, from the first look to the order. */
+export const toOrder = [{ name: tr('Visited the shop'), value: 1482 }, { name: tr('Looked at a pattern'), value: 1140 }, { name: tr('Worked out a price'), value: 412 }, { name: tr('Filled in the address'), value: 176 }, { name: tr('Placed an order'), value: 148 }]
+
+/** Sales this year, by who bought and then by what they bought it for. */
+export const buyersTree = [
+  { name: tr('Homes'), value: 1420000, parts: [{ name: tr('Kitchens'), value: 610000 }, { name: tr('Bathrooms'), value: 480000 }, { name: tr('Floors'), value: 210000 }, { name: tr('Stairs'), value: 74000 }, { name: tr('Outside'), value: 46000 }] },
+  { name: tr('Architects'), value: 1130000, parts: [{ name: tr('Restaurants'), value: 460000 }, { name: tr('Shops'), value: 290000 }, { name: tr('Offices'), value: 215000 }, { name: tr('Schools'), value: 165000 }] },
+  { name: tr('Hotels'), value: 640000, parts: [{ name: tr('Bathrooms'), value: 330000 }, { name: tr('Lobbies'), value: 190000 }, { name: tr('Pools'), value: 120000 }] },
+  { name: tr('Tile shops'), value: 310000 }, { name: tr('Samples'), value: 42000 },
+]
+
+/** Where December's sales went, one cost at a time. The same amounts as `spending`. */
+export const toProfit = [{ name: tr('Sales'), change: 331874 }, { name: tr('Clay and glaze'), change: -61200 }, { name: tr('Gas and power'), change: -38700 }, { name: tr('Wages'), change: -115800 }, { name: tr('Rent'), change: -24800 }, { name: tr('Delivery'), change: -32500 }, { name: tr('Left over') }]
+
+/** Each pattern's share of the tiles shipped, in 2025 and in 2026. */
+export const shares = [
+  { name: 'Alfama', from: 41, to: 34 }, { name: 'Belem', from: 17, to: 22, strong: true }, { name: 'Tejo', from: 19, to: 18 }, { name: 'Rossio', from: 15, to: 14 }, { name: 'Forno', from: 8, to: 12 },
+]
+
+/** Orders on each of the last 120 days. */
+export const lately = ordersByDay.slice(-120).map((orders, i) => ({ day: day(addDays('2026-12-24', i - 119)), orders }))

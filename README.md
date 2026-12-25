@@ -39,6 +39,8 @@ Components live in `src/ui`, and their pages in `src/pages/docs`. To add a page,
 
 Widgets live in `src/widgets`, one per file, ready to place on any dashboard. Their pages are in `src/pages/widgets`.
 
+Charts live in `src/ui/charts`. Each takes `tools` for a menu that fills the window and saves a picture or the numbers. The picture is drawn in the browser, so nothing leaves it.
+
 Landing pages live in `src/pages/landing` and share one header and footer in `frame.tsx`. The rooms and tiles are drawn in code, so there are no photos to license.
 
 ## Browsers

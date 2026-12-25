@@ -1,4 +1,4 @@
-import { BookOpenIcon, BrowsersIcon, CalendarBlankIcon, ChartBarIcon, ChatCircleIcon, CursorClickIcon, EnvelopeSimpleIcon, ExamIcon, FileTextIcon, FolderIcon, GearSixIcon, type Icon, InvoiceIcon, LockKeyIcon, MegaphoneSimpleIcon, MapTrifoldIcon, MagicWandIcon, PackageIcon, PaintBrushIcon, PuzzlePieceIcon, ReceiptIcon, SmileyIcon, SquaresFourIcon, TableIcon, TextboxIcon, TreeStructureIcon, UsersThreeIcon, WarningCircleIcon } from '@phosphor-icons/react'
+import { AddressBookIcon, BookOpenIcon, BrowsersIcon, CalendarBlankIcon, ChartBarIcon, ChatCircleIcon, CursorClickIcon, EnvelopeSimpleIcon, ExamIcon, FileTextIcon, FolderIcon, GearSixIcon, type Icon, InvoiceIcon, LightbulbIcon, LockKeyIcon, MegaphoneSimpleIcon, MapTrifoldIcon, MagicWandIcon, PackageIcon, PaintBrushIcon, PuzzlePieceIcon, ReceiptIcon, SmileyIcon, SquaresFourIcon, TableIcon, TextboxIcon, TreeStructureIcon, UsersThreeIcon, WarningCircleIcon } from '@phosphor-icons/react'
 import { type Section, sections } from '@/pages/docs/list'
 import { authScreens } from '@/pages/auth/list'
 import { guidePages } from '@/pages/guide/list'
@@ -35,12 +35,20 @@ export const nav: NavGroup[] = [
   {
     label: 'Apps',
     items: [
+      { label: 'Assistant', icon: LightbulbIcon, children: [{ label: 'Ask', to: '/assistant' }, { label: 'Use and cost', to: '/assistant/use' }] },
       { label: 'Chat', icon: ChatCircleIcon, to: '/chat' },
       { label: 'Mail', icon: EnvelopeSimpleIcon, to: '/mail' },
       { label: 'Calendar', icon: CalendarBlankIcon, to: '/calendar' },
       { label: 'Files', icon: FolderIcon, to: '/files' },
       { label: 'Documents', icon: FileTextIcon, to: '/documents' },
       { label: 'Exams', icon: ExamIcon, children: [{ label: 'My exams', to: '/exams/mine' }, { label: 'Manage exams', to: '/exams/manage' }, { label: 'Question bank', to: '/exams/questions' }] },
+    ],
+  },
+  {
+    label: 'Account',
+    items: [
+      { label: 'Team', icon: AddressBookIcon, children: [{ label: 'People', to: '/team' }, { label: 'Roles', to: '/team/roles' }] },
+      { label: 'Settings', icon: GearSixIcon, children: settingsPages.map((s) => ({ label: s.name, to: `/settings/${s.slug}` })) },
     ],
   },
   {
@@ -92,7 +100,6 @@ export const nav: NavGroup[] = [
           { label: 'Invoice', to: '/invoice' }, { label: 'Help', to: '/help' }, { label: 'Blank page', to: '/blank' },
         ],
       },
-      { label: 'Settings', icon: GearSixIcon, children: settingsPages.map((s) => ({ label: s.name, to: `/settings/${s.slug}` })) },
       {
         label: 'Messages',
         icon: WarningCircleIcon,

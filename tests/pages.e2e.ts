@@ -15,7 +15,7 @@ test('settings save, undo and guard the account', async ({ page }) => {
 })
 
 test('people are invited and removed', async ({ page }) => {
-  await page.goto('/settings/team')
+  await page.goto('/team')
   await page.getByRole('button', { name: 'Invite people' }).click()
   await page.getByRole('textbox', { name: 'Email addresses' }).fill('leo@metadata.example')
   await page.keyboard.press('Enter')

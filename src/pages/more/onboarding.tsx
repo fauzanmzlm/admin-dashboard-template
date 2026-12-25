@@ -9,7 +9,7 @@ const jobs = [
   { id: 'kiln', name: 'Add your first kiln', words: 'Its size and highest heat are enough.', to: '/', button: 'Add a kiln', time: '1 minute' },
   { id: 'tile', name: 'Add a tile', words: 'With a price and a firing time, so we can plan for you.', to: '/forms/step-by-step', button: 'Add a tile', time: '3 minutes' },
   { id: 'customers', name: 'Bring in your customers', words: 'Drop in a CSV file, or start typing.', to: '/forms/file-upload', button: 'Bring them in', time: '5 minutes' },
-  { id: 'team', name: 'Invite your team', words: 'They only see what their role allows.', to: '/settings/team', button: 'Invite people', time: '2 minutes' },
+  { id: 'team', name: 'Invite your team', words: 'They only see what their role allows.', to: '/team', button: 'Invite people', time: '2 minutes' },
   { id: 'pay', name: 'Get paid by card', words: 'Connect a payment provider for your invoices.', to: '/settings/billing', button: 'Connect', time: '10 minutes' },
 ]
 

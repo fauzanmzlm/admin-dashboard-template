@@ -9,6 +9,7 @@ import { dueOn, type Invoice, invoiceFor, invoices, sums } from '@/demo/invoices
 import { type Product, products, stockOf } from '@/demo/products'
 import { StatusMark } from '@/demo/status'
 import { Tile, tiles } from '@/demo/tiles'
+import { useAccess } from '@/lib/access'
 import { shortDate } from '@/lib/dates'
 import { count, day, money } from '@/lib/format'
 import { useInLink } from '@/lib/kept'
@@ -48,11 +49,12 @@ const samples: Column<Product>[] = [
 const views = ['orders', 'invoices', 'samples'] as const
 
 function Notes({ id, notes }: { id: string; notes: Note[] }) {
+  const mayWrite = useAccess().can('customers', 'change')
   const [text, setText] = useState('')
   const change = (next: (notes: Note[]) => Note[]) => customers.set((all) => all.map((c) => (c.id === id ? { ...c, notes: next(c.notes) } : c)))
   return (
     <Section title="Notes">
-      <form
+      {mayWrite && <form
         onSubmit={(e) => {
           e.preventDefault()
           if (!text.trim()) return
@@ -62,13 +64,13 @@ function Notes({ id, notes }: { id: string; notes: Note[] }) {
       >
         <TextArea hideLabel label="New note" placeholder="Something the team should know" rows={2} value={text} onChange={setText} />
         {text.trim() && <Button type="submit" size="small" className="mt-2">Save note</Button>}
-      </form>
-      <ul className="mt-5 grid gap-5">
+      </form>}
+      <ul className="grid gap-5 not-first:mt-5">
         {notes.map((n) => (
           <li key={n.id} className="group grid grid-cols-[auto_minmax(0,1fr)_auto] gap-x-3">
             <Avatar name={n.who} size="small" decorative />
             <div><p className="text-[0.8125rem] text-ink-2">{n.who}, {n.when.toLowerCase().replace(/^(\d+ )(\w)/, (_, d: string, m: string) => d + m.toUpperCase())}</p><p className="mt-0.5 [overflow-wrap:anywhere] whitespace-pre-wrap">{n.text}</p></div>
-            <Button look="quiet" size="small" icon aria-label={`Delete the note by ${n.who}`} onClick={() => { change((all) => all.filter((x) => x.id !== n.id)); toast('Note deleted', { undo: () => change(() => notes) }) }}><TrashIcon /></Button>
+            {mayWrite && <Button look="quiet" size="small" icon aria-label={`Delete the note by ${n.who}`} onClick={() => { change((all) => all.filter((x) => x.id !== n.id)); toast('Note deleted', { undo: () => change(() => notes) }) }}><TrashIcon /></Button>}
           </li>
         ))}
       </ul>
@@ -82,6 +84,7 @@ export function CustomerPage() {
   const chat = chats.use().find((x) => x.customer === id)
   const [view, setView] = useInLink('show', views)
   const everyBill = invoices.use()
+  const { can } = useAccess()
   const everyTile = products.use()
   if (!c) return <><h1>Customer not found</h1><Empty title="Nobody lives at this address" action={<LinkButton to="/customers" look="secondary">See all customers</LinkButton>}>They may have been removed, or the link is wrong.</Empty></>
   const s = standing(c.name)
@@ -112,8 +115,8 @@ export function CustomerPage() {
             label={`About ${c.name}`} value={view} onChange={(v) => setView(v as typeof view)}
             tabs={[
               { value: 'orders', label: 'Orders', count: theirOrders.length, panel: <DataTable label="Orders" rows={theirOrders} columns={columns} getId={(o) => o.id} sort={{ id: 'order', desc: true }} pageSize={8} empty="No orders yet. The first one shows up here." /> },
-              { value: 'invoices', label: 'Invoices', count: theirBills.length, panel: <DataTable label="Invoices" rows={theirBills} columns={bills} getId={(i) => i.id} sort={{ id: 'day', desc: true }} pageSize={8} empty="No invoices yet." /> },
-              {
+              ...(can('invoices') ? [{ value: 'invoices', label: 'Invoices', count: theirBills.length, panel: <DataTable label="Invoices" rows={theirBills} columns={bills} getId={(i) => i.id} sort={{ id: 'day', desc: true }} pageSize={8} empty="No invoices yet." /> }] : []),
+              ...(can('customers', 'change') ? [{
                 value: 'samples', label: 'Samples', count: theirSamples.length,
                 panel: (
                   <RelatedList
@@ -123,7 +126,7 @@ export function CustomerPage() {
                     empty="No samples yet. Add the ones you send."
                   />
                 ),
-              },
+              }] : []),
             ]}
           />
         </div>

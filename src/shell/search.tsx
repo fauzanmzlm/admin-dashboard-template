@@ -4,19 +4,19 @@ import { useNavigate } from 'react-router'
 import { cx } from '@/lib/cx'
 import { useSettings } from '@/lib/settings'
 import { type Command, CommandPalette } from '@/ui/command'
-import { nav } from './nav'
 import type { NavItem } from './nav-match'
+import { useNav } from './use-nav'
 
 type Place = { label: string; to: string; group: string; icon?: NavItem['icon'] }
 const places = (items: NavItem[], group: string, icon?: NavItem['icon']): Place[] =>
   items.flatMap((i) => (i.to ? [{ label: i.label, to: i.to, group, icon: i.icon ?? icon }] : places(i.children ?? [], i.label, i.icon ?? icon)))
-const everywhere = nav.flatMap((g) => places(g.items, g.label ?? 'Go to'))
 
 /** Finds any page in the menu, and a few actions. Opens with Ctrl K, or Cmd K on a Mac. */
 export function Search({ small }: { small?: boolean }) {
   const [open, setOpen] = useState(false)
   const [settings, set] = useSettings()
   const go = useNavigate()
+  const nav = useNav()
   const mac = /Mac|iP/.test(navigator.userAgent)
 
   useEffect(() => {
@@ -31,12 +31,12 @@ export function Search({ small }: { small?: boolean }) {
 
   const commands = useMemo<Command[]>(
     () => [
-      ...everywhere.map(({ label, to, group, icon: Icon }) => ({ label, group, icon: Icon && <Icon aria-hidden />, run: () => void go(to) })),
+      ...nav.flatMap((g) => places(g.items, g.label ?? 'Go to')).map(({ label, to, group, icon: Icon }) => ({ label, group, icon: Icon && <Icon aria-hidden />, run: () => void go(to) })),
       { label: 'Switch between light and dark', group: 'Actions', words: 'theme night', icon: <CircleHalfIcon aria-hidden />, run: () => set({ theme: document.documentElement.dataset.theme === 'dark' ? 'light' : 'dark' }) },
       { label: 'Switch reading direction', group: 'Actions', words: 'rtl arabic hebrew', icon: <TextAlignRightIcon aria-hidden />, run: () => set({ dir: settings.dir === 'rtl' ? 'ltr' : 'rtl' }) },
       { label: 'Sign out', group: 'Actions', icon: <SignOutIcon aria-hidden />, run: () => void go('/signed-out') },
     ],
-    [go, set, settings.dir],
+    [go, nav, set, settings.dir],
   )
   return (
     <>

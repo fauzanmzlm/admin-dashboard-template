@@ -1,17 +1,17 @@
 import { CaretDownIcon } from '@phosphor-icons/react'
 import { useEffect, useId, useState } from 'react'
-import { Link, useLocation } from 'react-router'
+import { Link } from 'react-router'
 import { cx } from '@/lib/cx'
 import { Button, LinkButton } from '@/ui/button'
 import { Menu, type MenuEntry } from '@/ui/menu'
 import { Tooltip } from '@/ui/tooltip'
 import { type NavGroup, type NavItem, holds } from './nav-match'
+import { useHere } from './use-nav'
 
 const row = 'flex min-h-9 w-full items-center gap-2.5 rounded-lg px-2.5 text-start text-ink-2 hover:bg-fill hover:text-ink pointer-coarse:min-h-11'
 
 function Branch({ item, depth }: { item: NavItem; depth: number }) {
-  const { pathname } = useLocation()
-  const inside = holds(item, pathname)
+  const inside = holds(item, useHere())
   const [open, setOpen] = useState(inside)
   const id = useId()
   useEffect(() => {
@@ -58,8 +58,7 @@ const toEntries = (items: NavItem[]): MenuEntry[] =>
 
 /** One top item as an icon (rail) or as text (top menu). Groups open a nested menu. */
 export function NavTop({ item, icon }: { item: NavItem; icon?: boolean }) {
-  const { pathname } = useLocation()
-  const inside = holds(item, pathname)
+  const inside = holds(item, useHere())
   const Icon = item.icon
   const look = cx(inside ? 'bg-fill-strong text-ink' : 'font-[450] text-ink-2')
   const content = icon ? Icon && <Icon weight={inside ? 'fill' : 'regular'} /> : item.label

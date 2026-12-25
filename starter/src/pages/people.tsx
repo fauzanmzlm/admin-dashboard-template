@@ -4,6 +4,7 @@ import { useEffect, useState } from 'react'
 import { useForm } from 'react-hook-form'
 import { z } from 'zod'
 import { type Person, teams } from '@/demo/people'
+import { useAccess } from '@/lib/access'
 import { send, useData } from '@/lib/api'
 import { shortDate } from '@/lib/dates'
 import { Avatar } from '@/ui/avatar'
@@ -47,6 +48,7 @@ function AddPerson({ onAdd, disabled }: { onAdd: (person: Person) => void; disab
 /** A list with search, export, adding, and removing with undo. Copy it for your own lists. */
 export function People() {
   const { data, failed, reload } = useData('/people')
+  const { can } = useAccess()
   const [people, setPeople] = useState<Person[]>([])
   useEffect(() => setPeople(data ?? []), [data])
 
@@ -75,7 +77,7 @@ export function People() {
   }
   return (
     <>
-      <div className="mb-6 flex flex-wrap items-center justify-between gap-4"><h1>People</h1><AddPerson onAdd={(p) => void add(p)} disabled={!data} /></div>
+      <div className="mb-6 flex flex-wrap items-center justify-between gap-4"><h1>People</h1>{can('list', 'add') && <AddPerson onAdd={(p) => void add(p)} disabled={!data} />}</div>
       {failed ? <Failed what="The people list" retry={reload} /> : !data ? <Waiting what="the people list" className="h-96" /> : (
         <DataTable
           label="People"
@@ -87,7 +89,7 @@ export function People() {
           search="Name, email or team"
           file="people"
           empty="Nobody here yet. Add the first person."
-          actions={(picked, clear) => <Button look="danger" onClick={() => { void remove(picked); clear() }}>Remove</Button>}
+          actions={can('list', 'delete') ? (picked, clear) => <Button look="danger" onClick={() => { void remove(picked); clear() }}>Remove</Button> : undefined}
         />
       )}
     </>

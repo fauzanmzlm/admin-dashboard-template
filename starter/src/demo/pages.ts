@@ -15,17 +15,3 @@ export const bills: Bill[] = [
   { id: 'B-1002', date: '2026-12-01', what: 'Team plan, December', amount: 39, paid: true },
   { id: 'B-1001', date: '2026-11-01', what: 'Team plan, November', amount: 39, paid: true },
 ]
-
-export type Role = 'Owner' | 'Manager' | 'Member' | 'Viewer'
-export const roles: { value: Role; label: Role; can: string }[] = [
-  { value: 'Owner', label: 'Owner', can: 'Everything, also billing and closing the account' },
-  { value: 'Manager', label: 'Manager', can: 'Invite people and change settings' },
-  { value: 'Member', label: 'Member', can: 'Do the daily work' },
-  { value: 'Viewer', label: 'Viewer', can: 'Look at everything, change nothing' },
-]
-export type Member = { name: string; email: string; role: Role; seen: string; waiting?: boolean }
-export const members: Member[] = [
-  { name: 'Sam Rivera', email: 'sam@example.com', role: 'Owner', seen: 'Now' },
-  { name: 'Noor Haddad', email: 'noor@example.com', role: 'Manager', seen: 'Today, 13:40' },
-  { name: 'Lena Fischer', email: 'lena@example.com', role: 'Member', seen: 'Yesterday' },
-]

@@ -1,0 +1,63 @@
+import { expect, test } from '@playwright/test'
+
+test('a question is answered, with a table, links and a next question', async ({ page }) => {
+  await page.goto('/assistant')
+  await page.getByRole('textbox', { name: 'Your question' }).fill('Who still has to pay us?')
+  await page.keyboard.press('Enter')
+  await expect(page).toHaveURL(/\/assistant\/t/)
+  await expect(page.getByRole('button', { name: 'Stop the answer' })).toBeVisible()
+  await expect(page.getByText('8 invoices are late')).toBeVisible()
+  await expect(page.getByRole('region', { name: 'The numbers in this answer' })).toBeVisible()
+  await expect(page.getByRole('button', { name: 'Ask', exact: true })).toBeVisible()
+  await page.getByRole('button', { name: /^Write a reminder to/ }).click()
+  await expect(page.getByText('Kind regards')).toBeVisible()
+  await page.getByRole('list', { name: 'Where this comes from' }).first().getByRole('link').first().click()
+  await expect(page).toHaveURL(/\/invoices\//)
+})
+
+test('an answer goes on while you look elsewhere, and can be stopped', async ({ page }) => {
+  await page.goto('/assistant')
+  await page.getByRole('button', { name: 'When is a kiln free today?' }).click()
+  await page.getByRole('link', { name: 'New question' }).click()
+  await expect(page.getByRole('navigation', { name: 'Conversations' }).getByRole('img', { name: 'Writing' })).toBeVisible()
+  await expect(page.getByRole('navigation', { name: 'Conversations' }).getByRole('img', { name: 'Writing' })).toHaveCount(0)
+  await page.getByRole('link', { name: 'When is a kiln free today', exact: true }).click()
+  await expect(page.getByText('check the finish time')).toBeVisible()
+  await page.getByRole('button', { name: 'Answer again' }).click()
+  await page.getByRole('button', { name: 'Stop the answer' }).click()
+  await expect(page.getByText('You stopped this answer.')).toBeVisible()
+})
+
+test('changing a question asks again from there', async ({ page }) => {
+  await page.goto('/assistant/late')
+  await page.getByRole('button', { name: 'Change this question' }).click()
+  await page.getByRole('textbox', { name: 'Your question' }).first().fill('Which tiles are running out?')
+  await page.getByRole('button', { name: 'Ask again' }).click()
+  await expect(page.getByText('need another firing soon')).toBeVisible()
+  await expect(page.getByText('invoices are late')).toHaveCount(0)
+})
+
+test('a conversation is renamed, deleted and brought back', async ({ page }) => {
+  await page.goto('/assistant/brisa')
+  await page.getByRole('button', { name: 'More for this conversation' }).click()
+  await page.getByRole('menuitem', { name: 'Change the name' }).click()
+  await page.getByRole('dialog').getByLabel('Name').fill('Brisa lobby')
+  await page.getByRole('button', { name: 'Save' }).click()
+  await page.getByRole('button', { name: 'More for this conversation' }).click()
+  await page.getByRole('menuitem', { name: 'Delete' }).click()
+  await expect(page.getByRole('link', { name: 'Brisa lobby' })).toHaveCount(0)
+  await page.getByRole('button', { name: 'Undo', exact: true }).click()
+  await expect(page.getByRole('link', { name: 'Brisa lobby' })).toBeVisible()
+})
+
+test('the limit stops new questions when it should', async ({ page }) => {
+  await page.goto('/assistant/use')
+  await page.getByRole('button', { name: 'Change limit' }).click()
+  await page.getByRole('textbox', { name: 'The most to spend in a month' }).fill('5')
+  await page.getByRole('switch', { name: 'Stop answering at the limit' }).click()
+  await page.getByRole('button', { name: 'Save' }).click()
+  await expect(page.getByText('December 2026 is over the limit')).toBeVisible()
+  await page.getByRole('link', { name: 'Ask', exact: true }).click()
+  await expect(page.getByText("This month's limit is reached")).toBeVisible()
+  await expect(page.getByRole('textbox', { name: 'Your question' })).toBeDisabled()
+})

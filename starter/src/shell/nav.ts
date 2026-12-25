@@ -1,4 +1,4 @@
-import { GearSixIcon, HouseIcon, PaintBrushIcon, UsersThreeIcon } from '@phosphor-icons/react'
+import { AddressBookIcon, GearSixIcon, HouseIcon, PaintBrushIcon, UsersThreeIcon } from '@phosphor-icons/react'
 import { settingsPages } from '@/pages/settings/list'
 import type { NavGroup } from './nav-match'
 
@@ -8,6 +8,7 @@ export const nav: NavGroup[] = [
     items: [
       { label: 'Home', icon: HouseIcon, to: '/' },
       { label: 'People', icon: UsersThreeIcon, to: '/people' },
+      { label: 'Team', icon: AddressBookIcon, children: [{ label: 'Who can sign in', to: '/team' }, { label: 'Roles', to: '/team/roles' }] },
       { label: 'Settings', icon: GearSixIcon, children: settingsPages.map((s) => ({ label: s.name, to: `/settings/${s.slug}` })) },
     ],
   },

@@ -2,6 +2,7 @@ import { CheckIcon, PaperPlaneTiltIcon, PlusIcon, XIcon } from '@phosphor-icons/
 import { useState } from 'react'
 import { today } from '@/demo/data'
 import { customerPath, dueOn, type Invoice, invoices, standingOf, sums } from '@/demo/invoices'
+import { useAccess } from '@/lib/access'
 import { day, money } from '@/lib/format'
 import { createStore } from '@/lib/store'
 import type { Range } from '@/ui/calendar'
@@ -35,6 +36,7 @@ const sum = (list: Invoice[]) => list.reduce((all, i) => all + sums(i).total, 0)
 
 export function Invoices() {
   const all = invoices.use()
+  const { can } = useAccess()
   const views = saved.use()
   const [when, setWhen] = useState<Range>({})
   const rows = when.from && when.to ? all.filter((i) => i.day >= (when.from ?? '') && i.day <= (when.to ?? '')) : all
@@ -46,7 +48,7 @@ export function Invoices() {
           <h1>Invoices</h1>
           <p className="mt-1 text-ink-2">{late.length ? <><span className="text-bad">{money(sum(late))} is late</span>, and {money(sum(waiting))} is still to come.</> : <>Nothing is late. {money(sum(waiting))} is still to come.</>}</p>
         </div>
-        <LinkButton to="/invoices/new"><PlusIcon aria-hidden />New invoice</LinkButton>
+        {can('invoices', 'add') && <LinkButton to="/invoices/new"><PlusIcon aria-hidden />New invoice</LinkButton>}
       </div>
       <DataTable
         label="Invoices" rows={rows} columns={columns} getId={(i) => i.id} nameRow={(i) => (i.state === 'Draft' ? `the draft for ${i.customer}` : `invoice ${i.id}`)}
@@ -62,8 +64,8 @@ export function Invoices() {
         actions={(picked, clear) => (
           <>
             <span className="text-ink-2">{money(sum(picked))}</span>
-            <Button look="secondary" onClick={() => { sendReminders(picked); clear() }}><PaperPlaneTiltIcon aria-hidden />Send reminder</Button>
-            <Button look="secondary" onClick={() => { settle(picked); clear() }}><CheckIcon aria-hidden />Mark as paid</Button>
+            {can('invoices', 'change') && <><Button look="secondary" onClick={() => { sendReminders(picked); clear() }}><PaperPlaneTiltIcon aria-hidden />Send reminder</Button>
+            <Button look="secondary" onClick={() => { settle(picked); clear() }}><CheckIcon aria-hidden />Mark as paid</Button></>}
           </>
         )}
       />

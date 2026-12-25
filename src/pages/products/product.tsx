@@ -7,6 +7,7 @@ import { Pattern } from '@/demo/pattern'
 import { change, type Product, products, type Size, sizeFacts, type SizeName } from '@/demo/products'
 import { StatusMark } from '@/demo/status'
 import { tiles } from '@/demo/tiles'
+import { useAccess } from '@/lib/access'
 import { cx } from '@/lib/cx'
 import { shortDate } from '@/lib/dates'
 import { count, day, money, price } from '@/lib/format'
@@ -77,10 +78,13 @@ function AddStock({ product: p, size, close }: { product: Product; size: Size; c
 export function ProductPage() {
   const { id = '' } = useParams()
   const go = useNavigate()
+  const { can } = useAccess()
   const p = products.use().find((x) => x.id === id)
   const [picked, setPicked] = useState<SizeName>()
   const [adding, setAdding] = useState(false)
   if (!p) return <><h1>Product not found</h1><Empty title="There is no tile at this address" action={<LinkButton to="/products" look="secondary">See all products</LinkButton>}>It may have been deleted, or the link is wrong.</Empty></>
+  // Changing it has its own button.
+  const more = entriesFor(p, go, can, () => void go('/products')).slice(can('products', 'change') ? 1 : 0)
   const size = p.sizes.find((s) => s.name === picked) ?? p.sizes.find((s) => s.name === '14 cm') ?? p.sizes[0]
   return (
     <>
@@ -90,11 +94,11 @@ export function ProductPage() {
         <div>
           <div className="flex items-start gap-3 max-sm:flex-wrap">
             <div className="me-auto min-w-0 max-sm:basis-full"><h1 className="[overflow-wrap:anywhere]">{p.name}</h1><p className="mt-1 max-w-prose text-ink-2">{p.about}</p></div>
-            <LinkButton look="secondary" to={`/products/${p.id}/edit`}><PencilSimpleIcon aria-hidden />Change</LinkButton>
-            <Menu align="end" trigger={<Button look="secondary" icon aria-label="More actions"><DotsThreeIcon weight="bold" /></Button>} entries={entriesFor(p, go, () => void go('/products')).slice(1)} />
+            {can('products', 'change') && <LinkButton look="secondary" to={`/products/${p.id}/edit`}><PencilSimpleIcon aria-hidden />Change</LinkButton>}
+            {more.length > 0 && <Menu align="end" trigger={<Button look="secondary" icon aria-label="More actions"><DotsThreeIcon weight="bold" /></Button>} entries={more} />}
           </div>
           <p className="mt-4 flex flex-wrap items-center gap-2"><StockMark product={p} />{p.state !== 'On sale' && <Badge>{p.state}</Badge>}</p>
-          <Section look="plain" className="mt-7" title="Sizes and stock" aside={size && <Button look="secondary" size="small" onClick={() => setAdding(true)}><PlusIcon aria-hidden />Add stock</Button>}>
+          <Section look="plain" className="mt-7" title="Sizes and stock" aside={size && can('products', 'change') && <Button look="secondary" size="small" onClick={() => setAdding(true)}><PlusIcon aria-hidden />Add stock</Button>}>
           <div role="region" aria-label="Sizes and stock, scrolls sideways" tabIndex={0} className="relative overflow-x-auto -outline-offset-2">
             <table className="w-full min-w-100">
               <thead><tr className="border-b border-line text-[0.8125rem] text-ink-2 *:py-2 *:font-[450]"><th scope="col" className="text-start">Size</th><th scope="col" className="text-start">Code</th><th scope="col" className="text-end">Each</th><th scope="col" className="text-end">In stock</th></tr></thead>

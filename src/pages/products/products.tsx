@@ -3,6 +3,7 @@ import { useMemo } from 'react'
 import { useNavigate } from 'react-router'
 import { cheapest, type Level, levelOf, levels, type Product, products, type State, states, stockOf } from '@/demo/products'
 import { Tile, type TileId, tileIds, tiles } from '@/demo/tiles'
+import { useAccess } from '@/lib/access'
 import { count, price } from '@/lib/format'
 import { createStore } from '@/lib/store'
 import { Badge } from '@/ui/badge'
@@ -25,6 +26,11 @@ const sorts: Record<Order, (a: Product, b: Product) => number> = {
 }
 const from = (p: Product) => (p.sizes.length > 1 ? `from ${price(cheapest(p))}` : price(cheapest(p)))
 
+function ShopCell({ product: p }: { product: Product }) {
+  const { can } = useAccess()
+  return can('products', 'change') ? <SelectCell name={`Shop, ${p.name}`} value={p.state} options={states} onChange={(state) => setState([p], state)} /> : p.state
+}
+
 const columns: Column<Product>[] = [
   {
     id: 'name', header: 'Product', width: 260, value: (p) => p.name,
@@ -35,12 +41,13 @@ const columns: Column<Product>[] = [
   { id: 'price', header: 'Price', width: 110, number: true, value: cheapest, cell: from },
   { id: 'stock', header: 'Pieces', width: 90, number: true, value: stockOf },
   { id: 'level', header: 'Stock', width: 130, value: levelOf, cell: (p) => <StockMark product={p} /> },
-  { id: 'state', header: 'Shop', width: 140, value: (p) => p.state, cell: (p) => <SelectCell name={`Shop, ${p.name}`} value={p.state} options={states} onChange={(state) => setState([p], state)} /> },
+  { id: 'state', header: 'Shop', width: 140, value: (p) => p.state, cell: (p) => <ShopCell product={p} /> },
 ]
 
 export function Products() {
   const go = useNavigate()
   const all = products.use()
+  const { can } = useAccess()
   const at = look.use()
   const binned = bin.use().length
   const set = (part: Partial<typeof start>) => look.set((now) => ({ ...now, ...part }))
@@ -58,7 +65,7 @@ export function Products() {
 
   const empty = all.length
     ? <Empty title="Nothing matches" action={<Button look="secondary" size="small" onClick={clear}>Clear filters</Button>} />
-    : <Empty title="No products yet" action={<LinkButton to="/products/new">Add product</LinkButton>}>Add the first one, and it shows up here and in the shop.</Empty>
+    : <Empty title="No products yet" action={can('products', 'add') && <LinkButton to="/products/new">Add product</LinkButton>}>Add the first one, and it shows up here and in the shop.</Empty>
 
   return (
     <>
@@ -68,8 +75,8 @@ export function Products() {
           <p className="mt-1 text-ink-2">{all.length} tiles. {[low && `${low} ${low === 1 ? 'is' : 'are'} running low`, out && `${out} ${out === 1 ? 'is' : 'are'} sold out`].filter(Boolean).join(', and ') || 'All are in stock'}.</p>
         </div>
         <div className="flex gap-2">
-          <LinkButton look="secondary" to="/products/bin"><TrashIcon aria-hidden />Bin{binned > 0 && <span className="text-ink-2">{binned}</span>}</LinkButton>
-          <LinkButton to="/products/new"><PlusIcon aria-hidden />Add product</LinkButton>
+          {can('products', 'delete') && <LinkButton look="secondary" to="/products/bin"><TrashIcon aria-hidden />Bin{binned > 0 && <span className="text-ink-2">{binned}</span>}</LinkButton>}
+          {can('products', 'add') && <LinkButton to="/products/new"><PlusIcon aria-hidden />Add product</LinkButton>}
         </div>
       </div>
       <div className="mb-6 flex flex-wrap items-center gap-2">
@@ -101,7 +108,7 @@ export function Products() {
                   <p className="text-ink-2">{from(p)}</p>
                   <p className="mt-1 flex flex-wrap items-center gap-x-2 gap-y-1 text-[0.8125rem] text-ink-2"><StockMark product={p} count={count(stockOf(p))} />{p.state !== 'On sale' && <Badge>{p.state}</Badge>}</p>
                 </div>
-                <span className="relative z-1 -me-1.5"><Menu align="end" trigger={<Button look="quiet" size="small" icon aria-label={`Actions for ${p.name}`}><DotsThreeIcon weight="bold" /></Button>} entries={entriesFor(p, go)} /></span>
+                {entriesFor(p, go, can).length > 0 && <span className="relative z-1 -me-1.5"><Menu align="end" trigger={<Button look="quiet" size="small" icon aria-label={`Actions for ${p.name}`}><DotsThreeIcon weight="bold" /></Button>} entries={entriesFor(p, go, can)} /></span>}
               </div>
             </li>
           ))}
@@ -109,13 +116,15 @@ export function Products() {
       ) : (
         <DataTable
           label="Products" rows={rows} columns={columns} getId={(p) => p.id} nameRow={(p) => p.name} pageSize={12} sizes={[12, 25, 50]} sort={{ id: 'name' }} choose file="products" tint={(p) => (levelOf(p) === 'Sold out' ? 'bad' : undefined)}
-          actions={(picked, done) => (
+          actions={can('products', 'change') || can('products', 'delete') ? (picked, done) => (
             <>
+              {can('products', 'change') && <>
               <Button look="secondary" onClick={() => { setState(picked, 'On sale'); done() }}>Put on sale</Button>
               <Button look="secondary" onClick={() => { setState(picked, 'Hidden'); done() }}>Hide</Button>
-              <Button look="danger" onClick={() => { remove(picked); done() }}>Move to the bin</Button>
+              </>}
+              {can('products', 'delete') && <Button look="danger" onClick={() => { remove(picked); done() }}>Move to the bin</Button>}
             </>
-          )}
+          ) : undefined}
         />
       )}
     </>

@@ -17,6 +17,8 @@ export const routes: RouteObject[] = [
     children: [
       { path: '/', ...page(async () => (await import('./pages/home')).Home) },
       { path: '/people', ...page(async () => (await import('./pages/people')).People) },
+      { path: '/team', ...page(async () => (await import('./pages/team/people')).People) },
+      { path: '/team/roles/:id?', ...page(async () => (await import('./pages/team/roles')).Roles) },
       {
         path: '/settings',
         ...page(async () => (await import('./pages/settings/frame')).SettingsFrame),

@@ -1,4 +1,5 @@
 import { Fragment, type ReactNode } from 'react'
+import { Link } from 'react-router'
 import { type Block, type Inline, readMarkdown } from '@/lib/markdown'
 import { Highlighted } from './code-block'
 
@@ -6,6 +7,7 @@ const words = (all: Inline[]): ReactNode =>
   all.map((one, i) => {
     if (one.kind === 'text') return one.text
     if (one.kind === 'code') return <code key={i}>{one.text}</code>
+    if (one.kind === 'link' && one.href.startsWith('/')) return <Link key={i} to={one.href}>{words(one.inside)}</Link>
     if (one.kind === 'link') return <a key={i} href={one.href} {...(/^https?:/.test(one.href) && { target: '_blank', rel: 'noreferrer' })}>{words(one.inside)}</a>
     return <one.kind key={i}>{words(one.inside)}</one.kind>
   })

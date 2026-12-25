@@ -3,6 +3,7 @@ import type { NavigateFunction } from 'react-router'
 import { today } from '@/demo/data'
 import { Pattern } from '@/demo/pattern'
 import { change, type Level, levelOf, type Product, products, sizeFacts, type State } from '@/demo/products'
+import type { useAccess } from '@/lib/access'
 import { cx } from '@/lib/cx'
 import type { MenuEntry } from '@/ui/menu'
 import type { Binned } from '@/ui/bin'
@@ -55,19 +56,21 @@ export function freeId(wanted: string) {
   return id
 }
 
-export function entriesFor(p: Product, go: NavigateFunction, gone?: () => void): MenuEntry[] {
-  return [
-    { label: 'Change', icon: <PencilSimpleIcon />, run: () => void go(`/products/${p.id}/edit`) },
-    {
-      label: 'Make a copy', icon: <CopySimpleIcon />,
-      run: () => {
-        const id = freeId(`${p.id}-copy`)
-        change((all) => [{ ...p, id, name: `${p.name}, copy`, state: 'Draft', added: today, sizes: p.sizes.map((s) => ({ ...s, code: `${s.code}-2`, stock: 0 })) }, ...all])
-        void go(`/products/${id}/edit`)
-      },
+export function entriesFor(p: Product, go: NavigateFunction, can: ReturnType<typeof useAccess>['can'], gone?: () => void): MenuEntry[] {
+  const erase: MenuEntry = { label: 'Move to the bin', icon: <TrashIcon />, danger: true, run: () => { gone?.(); remove([p]) } }
+  const copy: MenuEntry = {
+    label: 'Make a copy', icon: <CopySimpleIcon />,
+    run: () => {
+      const id = freeId(`${p.id}-copy`)
+      change((all) => [{ ...p, id, name: `${p.name}, copy`, state: 'Draft', added: today, sizes: p.sizes.map((s) => ({ ...s, code: `${s.code}-2`, stock: 0 })) }, ...all])
+      void go(can('products', 'change') ? `/products/${id}/edit` : `/products/${id}`)
     },
-    p.state === 'On sale' ? { label: 'Hide from the shop', icon: <EyeSlashIcon />, run: () => setState([p], 'Hidden') } : { label: 'Put on sale', icon: <EyeIcon />, run: () => setState([p], 'On sale') },
-    'line',
-    { label: 'Move to the bin', icon: <TrashIcon />, danger: true, run: () => { gone?.(); remove([p]) } },
+  }
+  const [changes, add, del] = [can('products', 'change'), can('products', 'add'), can('products', 'delete')]
+  return [
+    ...(changes ? [{ label: 'Change', icon: <PencilSimpleIcon />, run: () => void go(`/products/${p.id}/edit`) }] : []),
+    ...(add ? [copy] : []),
+    ...(changes ? [p.state === 'On sale' ? { label: 'Hide from the shop', icon: <EyeSlashIcon />, run: () => setState([p], 'Hidden') } : { label: 'Put on sale', icon: <EyeIcon />, run: () => setState([p], 'On sale') }] : []),
+    ...(del ? (changes || add ? ['line' as const, erase] : [erase]) : []),
   ]
 }

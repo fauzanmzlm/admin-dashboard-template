@@ -19,6 +19,7 @@ import { type Order, type Status, statuses } from '@/demo/data'
 import { invoiceFor } from '@/demo/invoices'
 import { StatusMark } from '@/demo/status'
 import { Tile, type TileId, tileIds, tiles } from '@/demo/tiles'
+import { useAccess } from '@/lib/access'
 import { useData } from '@/lib/api'
 import { cx } from '@/lib/cx'
 import { count, day, money } from '@/lib/format'
@@ -78,6 +79,7 @@ async function copy(text: string) {
 
 export function Orders() {
   const { data, failed, reload } = useData('/orders')
+  const mayMove = useAccess().can('orders', 'change')
   const [orders, setOrders] = useState<Order[]>()
   useEffect(() => setOrders(data), [data])
 
@@ -195,7 +197,7 @@ export function Orders() {
                 {table.getHeaderGroups().map((group) => (
                   <tr key={group.id} className="border-b border-line text-start text-[0.8125rem] text-ink-2">
                     <th className="w-9 py-2 text-start">
-                      <Checkbox aria-label="Select this page" checked={table.getIsAllPageRowsSelected()} indeterminate={!table.getIsAllPageRowsSelected() && page.some((r) => rowSelection[r.id])} onCheckedChange={(on) => table.toggleAllPageRowsSelected(on)} />
+                      {mayMove && <Checkbox aria-label="Select this page" checked={table.getIsAllPageRowsSelected()} indeterminate={!table.getIsAllPageRowsSelected() && page.some((r) => rowSelection[r.id])} onCheckedChange={(on) => table.toggleAllPageRowsSelected(on)} />}
                     </th>
                     {group.headers.map((h) => {
                       const sorted = h.column.getIsSorted()
@@ -232,7 +234,7 @@ export function Orders() {
                   return (
                     <tr key={row.id} data-move={row.id} className={cx('border-b border-line max-sm:grid max-sm:grid-cols-[minmax(0,1fr)_auto_2.75rem] max-sm:items-center max-sm:gap-x-2 max-sm:py-2', rowSelection[row.id] ? 'bg-fill' : 'hover:bg-side')}>
                       <td className="py-2 max-sm:hidden">
-                        <Checkbox aria-label={`Select order ${o.id}`} checked={!!rowSelection[row.id]} onCheckedChange={(on) => row.toggleSelected(on)} />
+                        {mayMove && <Checkbox aria-label={`Select order ${o.id}`} checked={!!rowSelection[row.id]} onCheckedChange={(on) => row.toggleSelected(on)} />}
                       </td>
                       {row.getAllCells().map((cell) => {
                         const id = cell.column.id

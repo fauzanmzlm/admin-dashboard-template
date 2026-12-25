@@ -37,24 +37,6 @@ export const bills: Bill[] = [
   { id: 'AZ-1020', date: '2026-09-01', what: 'Workshop plan, September', amount: 39, paid: true },
 ]
 
-export type Role = 'Owner' | 'Manager' | 'Maker' | 'Viewer'
-export const roles: { value: Role; label: Role; can: string }[] = [
-  { value: 'Owner', label: 'Owner', can: 'Everything, also billing and closing the account' },
-  { value: 'Manager', label: 'Manager', can: 'Orders, prices, people and firings' },
-  { value: 'Maker', label: 'Maker', can: 'Plan firings and update orders' },
-  { value: 'Viewer', label: 'Viewer', can: 'Look at everything, change nothing' },
-]
-export type Member = { name: string; email: string; role: Role; seen: string; waiting?: boolean }
-export const members: Member[] = [
-  { name: 'Inês Matos', email: 'ines@metadata.example', role: 'Owner', seen: 'Now' },
-  { name: 'Teresa Quintela', email: 'teresa@metadata.example', role: 'Manager', seen: 'Today, 13:40' },
-  { name: 'Joost van Rijn', email: 'joost@metadata.example', role: 'Maker', seen: 'Today, 12:05' },
-  { name: 'Marta Sá', email: 'marta@metadata.example', role: 'Manager', seen: 'Yesterday' },
-  { name: 'Rui Teles', email: 'rui@metadata.example', role: 'Maker', seen: 'Yesterday' },
-  { name: 'Nuno Faria', email: 'nuno@metadata.example', role: 'Viewer', seen: '21 December' },
-  { name: 'Ana Reis', email: 'ana@metadata.example', role: 'Maker', seen: 'Invited today', waiting: true },
-]
-
 export const helpTopics: { name: string; words: string; articles: { title: string; body: string }[] }[] = [
   { name: 'Getting started', words: 'Set up your workshop', articles: [
     { title: 'Add your kilns', body: 'Open the dashboard and choose Schedule firing. The first time, we ask for the size and the highest heat of each kiln.' },

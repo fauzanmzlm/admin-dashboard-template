@@ -1,6 +1,7 @@
 import { BellIcon, CheckIcon, FileTextIcon, PaperPlaneTiltIcon, PencilSimpleIcon, PrinterIcon, TrashIcon } from '@phosphor-icons/react'
 import { useNavigate, useParams } from 'react-router'
 import { change, customerPath, invoices, nameOf, send, standingOf } from '@/demo/invoices'
+import { useAccess } from '@/lib/access'
 import { shortDate } from '@/lib/dates'
 import { Breadcrumb, Empty } from '@/ui/bits'
 import { Button, LinkButton } from '@/ui/button'
@@ -14,6 +15,7 @@ export function InvoicePage() {
   // The Ready pages menu shows this one as an example.
   const { id = '2026-0912' } = useParams()
   const go = useNavigate()
+  const { can } = useAccess()
   const i = invoices.use().find((x) => x.id === id)
   if (!i) return <><h1>Invoice not found</h1><Empty title="There is no invoice with this number" action={<LinkButton to="/invoices" look="secondary">See all invoices</LinkButton>}>It may have been a draft that was sent or deleted.</Empty></>
   const draft = i.state === 'Draft'
@@ -33,12 +35,12 @@ export function InvoicePage() {
           <Button look="secondary" onClick={() => window.print()}><PrinterIcon aria-hidden />Print or save</Button>
           {draft && (
             <>
-              <Button look="danger" onClick={() => { const undo = change((all) => all.filter((x) => x.id !== i.id)); void go('/invoices'); toast('Draft deleted', { undo }) }}><TrashIcon aria-hidden />Delete</Button>
-              <LinkButton look="secondary" to={`/invoices/${i.id}/edit`}><PencilSimpleIcon aria-hidden />Change</LinkButton>
-              <Button onClick={() => { const number = send(i.id); void go(`/invoices/${number}`, { replace: true }); toast(`Invoice ${number} sent to ${i.customer}`) }}><PaperPlaneTiltIcon aria-hidden />Send</Button>
+              {can('invoices', 'delete') && <Button look="danger" onClick={() => { const undo = change((all) => all.filter((x) => x.id !== i.id)); void go('/invoices'); toast('Draft deleted', { undo }) }}><TrashIcon aria-hidden />Delete</Button>}
+              {can('invoices', 'change') && <><LinkButton look="secondary" to={`/invoices/${i.id}/edit`}><PencilSimpleIcon aria-hidden />Change</LinkButton>
+              <Button onClick={() => { const number = send(i.id); void go(`/invoices/${number}`, { replace: true }); toast(`Invoice ${number} sent to ${i.customer}`) }}><PaperPlaneTiltIcon aria-hidden />Send</Button></>}
             </>
           )}
-          {i.state === 'Sent' && (
+          {i.state === 'Sent' && can('invoices', 'change') && (
             <>
               <Button look={standing === 'Late' ? 'primary' : 'secondary'} onClick={() => sendReminders([i])}><BellIcon aria-hidden />Send reminder</Button>
               <Button look={standing === 'Late' ? 'secondary' : 'primary'} onClick={() => settle([i])}><CheckIcon aria-hidden />Mark as paid</Button>

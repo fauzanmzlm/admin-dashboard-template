@@ -3,8 +3,8 @@ import { Tile } from '@/demo/tiles'
 /** Your name and logo. The menu, sign-in screens and settings all read them from here. */
 export const brand = { name: 'Metadata' }
 
-/** The person signed in. Swap this for whoever your server says it is. */
-export const me = { name: 'Inês Matos', email: 'ines@metadata.example' }
+/** The person signed in. Swap this for whoever your server says it is. The role is one from src/access.ts. */
+export const me = { name: 'Inês Matos', email: 'ines@metadata.example', role: 'owner' }
 
 /** The companies or teams this person can work in. With only one, the switch in the menu is hidden. */
 export const companies: { id: string; name: string; about?: string }[] = [

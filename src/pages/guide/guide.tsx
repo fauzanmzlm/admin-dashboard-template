@@ -249,7 +249,46 @@ function Licences() {
   )
 }
 
-const pages: Record<GuideSlug, ComponentType> = { start: Start, 'make-it-yours': MakeItYours, pages: Pages, server: Server, 'sign-in': SignIn, starter: Starter, 'go-live': GoLive, licences: Licences }
+const RolesGuide = () => (
+  <>
+    <Part title="Name the parts of your app">
+      <p><File>src/access.ts</File> lists each part, the addresses that belong to it, and what people can do there. The roles to begin with are in the same file. The <TextLink to="/team/roles">Roles</TextLink> page draws its boxes from this list.</p>
+      <CodeBlock name="src/access.ts" code={"{\n  id: 'projects',\n  name: 'Projects',\n  group: 'Work',\n  pages: ['/projects'],\n  actions: ['see', 'add', 'change'],\n  forms: { add: '/projects/new' },\n},"} />
+      <p>The menu, search and the page itself now follow the role. Someone who can't see projects doesn't find them, and a link that somebody sends them says why it stays closed.</p>
+    </Part>
+    <Part title="Hide a button">
+      <p>Ask <File>can</File> before you show something that changes data. List an action only once your page obeys it, or the box on the Roles page promises something that isn't true.</p>
+      <CodeBlock name="In a page" code={"const { can } = useAccess()\n\n{can('projects', 'add') && <LinkButton to=\"/projects/new\">New project</LinkButton>}"} />
+    </Part>
+    <Part title="Use your own people">
+      <p>The person signed in is <File>me</File> in <File>src/brand.tsx</File>, with the id of their role. Fill both from your server. Changes to people go through <File>src/pages/team/parts.tsx</File>, and changes to roles through <File>src/pages/team/roles.tsx</File>.</p>
+      <Alert title="Your server has the last word" tone="warn">Hiding a button is only for comfort. Check the role on your server for every request, also when someone gives a role to somebody else.</Alert>
+    </Part>
+  </>
+)
+
+const AssistantGuide = () => (
+  <>
+    <Part title="How it works">
+      <p>The page sends the conversation to your server. Your server asks the AI company you chose, and passes the answer on while it is being written. Until you connect one, the <TextLink to="/assistant">Assistant</TextLink> answers a few example questions from the demo data.</p>
+      <Alert title="Keep the key on your server" tone="warn">Anyone can read what is in the page. A key that ends up there can be used by others, and you pay for it.</Alert>
+    </Part>
+    <Part title="What your server gets">
+      <p>With <File>VITE_API_URL</File> set, each question goes to <File>/assistant</File> with the whole conversation so far.</p>
+      <CodeBlock name="POST /assistant" code={'{\n  "model": "quick",\n  "messages": [{ "who": "you", "text": "Who still has to pay us?" }]\n}'} />
+    </Part>
+    <Part title="What it sends back">
+      <p>One piece of JSON on each line, as soon as you have it. Only the text is needed. The rest adds links, a table, a chart or questions to ask next.</p>
+      <CodeBlock name="The answer" code={'{"kind":"step","text":"Looked through the invoices"}\n{"kind":"text","text":"Eight invoices "}\n{"kind":"text","text":"are late."}\n{"kind":"source","source":{"name":"Invoice 2026-0825","to":"/invoices/2026-0825"}}\n{"kind":"used","read":4200,"wrote":85}'} />
+      <p>Every kind of piece is listed in <File>src/lib/assistant.ts</File>. When someone presses Stop, the request is cancelled, so stop the AI on your side as well.</p>
+    </Part>
+    <Part title="Models and cost">
+      <p>The names people choose from are in <File>models</File>, in the same file. Your server decides which real model is behind each. Replace the example prices with your own, and the <TextLink to="/assistant/use">Use and cost</TextLink> page adds them up. Keep the monthly limit on your server too, so it holds for everyone.</p>
+    </Part>
+  </>
+)
+
+const pages: Record<GuideSlug, ComponentType> = { start: Start, 'make-it-yours': MakeItYours, pages: Pages, server: Server, 'sign-in': SignIn, roles: RolesGuide, assistant: AssistantGuide, starter: Starter, 'go-live': GoLive, licences: Licences }
 
 export function Guide() {
   const { slug } = useParams()

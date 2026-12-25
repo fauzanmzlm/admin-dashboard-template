@@ -3,6 +3,16 @@ import type { Icon } from '@phosphor-icons/react'
 export type NavItem = { label: string; to?: string; icon?: Icon; count?: number; children?: NavItem[] }
 export type NavGroup = { label?: string; items: NavItem[] }
 
-/** True on the page itself and on the pages below it, such as one customer. */
-export const at = (to: string | undefined, path: string) => !!to && (to === path || (to !== '/' && path.startsWith(`${to}/`)))
-export const holds = (item: NavItem, path: string): boolean => at(item.to, path) || !!item.children?.some((c) => holds(c, path))
+const links = (items: NavItem[]): string[] => items.flatMap((i) => (i.to ? [i.to] : links(i.children ?? [])))
+/** The menu link for an address: the page itself, or the closest one above it, such as Customers for one customer. */
+export const closest = (items: NavItem[], path: string) =>
+  links(items).filter((to) => to === path || (to !== '/' && path.startsWith(`${to}/`))).sort((a, b) => b.length - a.length)[0]
+export const holds = (item: NavItem, here: string | undefined): boolean => (item.to ? item.to === here : !!item.children?.some((c) => holds(c, here)))
+
+/** The menu without the pages someone can't open, and without groups that have nothing left. */
+export const only = (items: NavItem[], opens: (path: string) => boolean): NavItem[] =>
+  items.flatMap((item) => {
+    if (item.to) return opens(item.to) ? [item] : []
+    const children = only(item.children ?? [], opens)
+    return children.length ? [{ ...item, children }] : []
+  })

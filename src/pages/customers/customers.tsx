@@ -5,6 +5,7 @@ import { type Customer, customers, type Kind, kinds, slug, standing } from '@/de
 import { today } from '@/demo/data'
 import { sellers } from '@/demo/money'
 import { Tile, tiles } from '@/demo/tiles'
+import { useAccess } from '@/lib/access'
 import { day, money } from '@/lib/format'
 import { Button } from '@/ui/button'
 import { type Column, DataTable } from '@/ui/data-table'
@@ -94,6 +95,7 @@ function ImportCustomers() {
 
 export function Customers() {
   const go = useNavigate()
+  const { can } = useAccess()
   const [kind, setKind] = useState<Kind | 'all'>('all')
   const rows = customers.use().map((c) => ({ ...c, ...standing(c.name) }))
   const late = rows.filter((c) => c.late > 0)
@@ -104,7 +106,7 @@ export function Customers() {
           <h1>Customers</h1>
           <p className="mt-1 text-ink-2">{rows.length} people and companies. {late.length} of them {late.length === 1 ? 'has' : 'have'} a late payment.</p>
         </div>
-        <div className="flex gap-2"><ImportCustomers /><AddCustomer /></div>
+        {can('customers', 'add') && <div className="flex gap-2"><ImportCustomers /><AddCustomer /></div>}
       </div>
       <DataTable
         key={kind}

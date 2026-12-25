@@ -1,7 +1,7 @@
 import { useState } from 'react'
 import { type CalendarEvent, type CalendarId, calendars, type Repeat } from '@/demo/calendar'
 import { today } from '@/demo/data'
-import { members } from '@/demo/pages'
+import { working } from '@/demo/team'
 import { addDays, dayName, weekday } from '@/lib/dates'
 import { clock } from '@/lib/format'
 import { Avatar } from '@/ui/avatar'
@@ -20,7 +20,7 @@ export const repeats: Record<Repeat, (day: string) => string> = {
   daily: () => 'Every day', workdays: () => 'Monday to Friday', weekly: (d) => `Every ${dayName(d)}`, monthly: (d) => `Every month on day ${Number(d.slice(8))}`, yearly: () => 'Every year',
 }
 type Draft = Omit<CalendarEvent, 'id'> & { id?: string }
-const people = [...members.filter((m) => !m.waiting).map((m) => m.name), ...new Set(events.get().flatMap((e) => e.people).filter((p) => !members.some((m) => m.name === p)))]
+const people = [...new Set([...working().map((m) => m.name), ...events.get().flatMap((e) => e.people)])]
 
 /** Quarter hours, and the odd time an event may already have. */
 const times = (from: number, to: number, own?: number) => [...new Set([...Array.from({ length: Math.round((to - from) * 4) + 1 }, (_, i) => from + i / 4), ...(own === undefined ? [] : [own])])].sort((a, b) => a - b).map((h) => ({ value: String(h), label: clock(h) }))

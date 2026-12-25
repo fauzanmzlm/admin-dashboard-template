@@ -1,7 +1,7 @@
 import { ArrowClockwiseIcon, CheckCircleIcon, FolderIcon, HardDrivesIcon, LinkIcon, StarIcon, XIcon } from '@phosphor-icons/react'
 import { useEffect, useRef, useState } from 'react'
 import type { Can, Entry } from '@/demo/files'
-import { members } from '@/demo/pages'
+import { working } from '@/demo/team'
 import { cx } from '@/lib/cx'
 import { Avatar, AvatarGroup } from '@/ui/avatar'
 import { Button } from '@/ui/button'
@@ -85,7 +85,7 @@ export function MoveDialog({ ids, close, move }: { ids: string[]; close: () => v
 
 export function ShareDialog({ e, link, close }: { e: Entry; link: string; close: () => void }) {
   const [who, setWho] = useState<string>()
-  const team = members.filter((m) => !m.waiting && m.name !== me && !e.people.some((p) => p.who === m.name))
+  const team = working().filter((m) => m.name !== me && !e.people.some((p) => p.who === m.name))
   const save = (people = e.people, open = !!e.link) => share(e.id, people, open)
   return (
     <Dialog open onOpenChange={(o) => !o && close()} size="medium" title={`Share ${e.name}`} actions={<><Button look="secondary" className="sm:me-auto" onClick={() => copyLink(link)}><LinkIcon aria-hidden />Copy link</Button><DialogClose render={<Button>Done</Button>} /></>}>

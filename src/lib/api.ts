@@ -16,17 +16,40 @@ export function setPreview(state: PreviewState) {
 
 const server = () => import.meta.env.VITE_API_URL
 
-/** Every request to your server goes through here. Add headers or `credentials` for all of them at once. */
-async function ask(method: string, path: string, body?: unknown) {
-  const answer = await fetch(server() + path, { method, ...(body !== undefined && { headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(body) }) })
+/** Someone whose time ran out goes back to the sign-in screen. */
+function check(answer: Response) {
   if (answer.status === 401 && session.active()) {
     session.end()
     location.assign('/sign-in')
   }
   if (!answer.ok) throw new Error(`The server answered ${answer.status}`)
+}
+
+/** Every request to your server goes through here, apart from `stream` below. Add headers or `credentials` for all of them at once. */
+async function ask(method: string, path: string, body?: unknown) {
+  const answer = await fetch(server() + path, { method, ...(body !== undefined && { headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(body) }) })
+  check(answer)
   const text = await answer.text()
   return text ? JSON.parse(text) : undefined
 }
+
+/** Asks for an answer that arrives bit by bit: one piece of JSON on each line. Stops when `signal` says so. */
+export async function* stream<T>(path: string, body: unknown, signal: AbortSignal): AsyncGenerator<T> {
+  const answer = await fetch(server() + path, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(body), signal })
+  check(answer)
+  if (!answer.body) throw new Error('The server sent nothing')
+  let rest = ''
+  const reader = answer.body.pipeThrough(new TextDecoderStream()).getReader()
+  for (;;) {
+    const { done, value = '' } = await reader.read()
+    // A line can be cut in half on the way, so the last piece waits for the rest of it.
+    const lines = (rest + value).split('\n')
+    rest = done ? '' : (lines.pop() ?? '')
+    for (const line of lines) if (line.trim()) yield JSON.parse(line) as T
+    if (done) return
+  }
+}
+export const connected = () => !!server()
 
 /** Sends a change, such as send('POST', '/people', person). Without a server, it waits a moment and does nothing. */
 export async function send(method: 'POST' | 'PUT' | 'PATCH' | 'DELETE', path: string, body?: unknown) {

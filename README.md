@@ -30,6 +30,8 @@ The **Guide** in the menu explains each step, with code to copy. In short:
 - **Menu:** `src/shell/nav.ts`. Nest `children` as deep as you need.
 - **Real data:** set `VITE_API_URL`. `src/demo/api.ts` lists the paths your server should answer.
 - **Sign in:** connect your own service in `src/pages/auth/screens.tsx`, in place of each `wait()`. The demo accepts any valid entry, and the code 482913.
+- **Roles:** `src/access.ts` lists the parts of the app and what each role can do. Your server has to check the same.
+- **Assistant:** set `VITE_API_URL` and answer `POST /assistant`. The guide shows the format. Keep your AI key on the server.
 - **Start clean:** `npm run starter` makes a version without the demo pages, in `dist-starter`.
 
 Components live in `src/ui`, and their pages in `src/pages/docs`. To add a page, put its name in `list.ts` and add a file with the same slug. Each example's code is cut from that file, so what people copy is what runs.

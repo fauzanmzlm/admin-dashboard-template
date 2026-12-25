@@ -24,6 +24,10 @@ export const routes: RouteObject[] = [
       { path: '/finance', ...page(async () => (await import('./pages/dashboards/finance')).Finance) },
       { path: '/customers', ...page(async () => (await import('./pages/customers/customers')).Customers) },
       { path: '/customers/:id', ...page(async () => (await import('./pages/customers/customer')).CustomerPage) },
+      { path: '/team', ...page(async () => (await import('./pages/team/people')).People) },
+      { path: '/team/roles/:id?', ...page(async () => (await import('./pages/team/roles')).Roles) },
+      { path: '/assistant/:id?', ...page(async () => (await import('./pages/assistant/assistant')).AssistantPage) },
+      { path: '/assistant/use', ...page(async () => (await import('./pages/assistant/use')).AssistantUse) },
       { path: '/chat/:id?', ...page(async () => (await import('./pages/chat/chat')).ChatPage) },
       { path: '/mail/:folder?/:id?', ...page(async () => (await import('./pages/mail/mail')).MailPage) },
       { path: '/calendar/:view?/:day?', ...page(async () => (await import('./pages/calendar/calendar')).CalendarPage) },
@@ -63,6 +67,7 @@ export const routes: RouteObject[] = [
       { path: '/icons', ...page(async () => (await import('./pages/icons')).Icons) },
       { path: '/profile', ...page(async () => (await import('./pages/more/profile')).Profile) },
       { path: '/profile/:name', ...page(async () => (await import('./pages/more/profile')).Profile) },
+      { path: '/settings/team', element: <Navigate to="/team" replace /> },
       {
         path: '/settings',
         ...page(async () => (await import('./pages/settings/frame')).SettingsFrame),

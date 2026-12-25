@@ -11,16 +11,16 @@ import { Button } from '@/ui/button'
 import { Menu } from '@/ui/menu'
 import { NoticeBell } from '@/ui/notices'
 import { Tooltip } from '@/ui/tooltip'
-import { nav } from './nav'
-import { holds, type NavItem } from './nav-match'
+import { Guard, PreviewBar } from './access'
+import { holds, type NavGroup, type NavItem } from './nav-match'
 import { NavTop, NavTree } from './nav-parts'
 import { Search } from './search'
 import { SettingsDialog } from './settings-dialog'
 import { CompanyMenu, companyEntries, useCompany } from './company'
+import { useHere, useNav } from './use-nav'
 
-const all = nav.flatMap((g) => g.items)
 /** Across the top there is less room, so each named group becomes one menu. */
-const across = nav.flatMap((g): NavItem[] => (g.label ? [{ label: g.label, children: g.items }] : g.items))
+const across = (nav: NavGroup[]) => nav.flatMap((g): NavItem[] => (g.label ? [{ label: g.label, children: g.items }] : g.items))
 
 export function Brand({ short }: { short?: boolean }) {
   return (
@@ -33,6 +33,7 @@ export function Brand({ short }: { short?: boolean }) {
 
 /** The side menu, with names or as icons only. The page moves over smoothly when it changes. */
 function Side({ icons }: { icons: boolean }) {
+  const nav = useNav()
   return (
     <div className={cx('sticky top-0 h-dvh shrink-0 overflow-hidden bg-side transition-[width] duration-200 ease-out', icons ? 'w-16' : 'w-58')}>
       {icons ? (
@@ -88,10 +89,13 @@ function MenuButton({ icons, onChange }: { icons: boolean; onChange: (icons: boo
 
 /** Icons choose a section, and the second column lists what is in it. */
 function Columns() {
-  const { pathname } = useLocation()
-  const here = all.find((i) => holds(i, pathname)) ?? all[0]
-  const [chosen, setChosen] = useState(here)
-  useEffect(() => setChosen(here), [here])
+  const link = useHere()
+  const nav = useNav()
+  const all = nav.flatMap((g) => g.items)
+  const here = (all.find((i) => holds(i, link)) ?? all[0])?.label
+  const [name, setName] = useState(here)
+  useEffect(() => setName(here), [here])
+  const chosen = all.find((i) => i.label === name) ?? all[0]
   return (
     <div className="sticky top-0 flex h-dvh shrink-0 bg-side">
       <nav aria-label="Sections" className="flex w-16 flex-col items-center gap-1 overflow-y-auto border-e border-line py-3.5 [scrollbar-width:none]">
@@ -101,7 +105,7 @@ function Columns() {
             const Icon = item.icon
             const on = item === chosen
             return (
-              <Button key={item.label} look="quiet" icon aria-label={item.label} title={item.label} aria-pressed={on} onClick={() => setChosen(item)} className={on ? 'bg-fill-strong' : 'text-ink-2'}>
+              <Button key={item.label} look="quiet" icon aria-label={item.label} title={item.label} aria-pressed={on} onClick={() => setName(item.label)} className={on ? 'bg-fill-strong' : 'text-ink-2'}>
                 {Icon && <Icon weight={on ? 'fill' : 'regular'} />}
               </Button>
             )
@@ -117,6 +121,7 @@ function Columns() {
 }
 
 function MobileNav() {
+  const nav = useNav()
   const [open, setOpen] = useState(false)
   const { pathname } = useLocation()
   useEffect(() => setOpen(false), [pathname])
@@ -190,6 +195,7 @@ export function Shell() {
     window.scrollTo(0, 0)
   }, [pathname])
   const top = layout === 'top'
+  const nav = useNav()
   return (
     <div className="flex min-h-dvh">
       <a href="#main" onClick={(e) => { e.preventDefault(); document.getElementById('main')?.focus() }} className="fixed start-3 top-3 z-50 -translate-y-20 rounded-lg bg-act px-4 py-2 text-on-act focus:translate-y-0">
@@ -200,6 +206,7 @@ export function Shell() {
         {layout === 'columns' && <Columns />}
       </div>
       <div className="min-w-0 flex-1">
+        <PreviewBar />
         <header className={cx('print:hidden flex h-16 items-center gap-1 px-4 sm:px-6 lg:px-10', top && 'lg:border-b lg:border-line lg:max-xl:px-6')}>
           <MobileNav />
           <div className={cx('min-w-0', !top && 'lg:hidden')}>
@@ -207,7 +214,7 @@ export function Shell() {
           </div>
           {top && (
             <nav aria-label="Main" className="ms-2 hidden gap-0.5 lg:flex">
-              {across.map((item) => <NavTop key={item.label} item={item} />)}
+              {across(nav).map((item) => <NavTop key={item.label} item={item} />)}
             </nav>
           )}
           {beside && <MenuButton icons={icons} onChange={setIcons} />}
@@ -215,7 +222,7 @@ export function Shell() {
           <Tools />
         </header>
         <main id="main" tabIndex={-1} className="mx-auto max-w-[90rem] px-4 pt-2 pb-16 outline-none sm:px-6 lg:px-10">
-          <Outlet />
+          <Guard><Outlet /></Guard>
         </main>
       </div>
     </div>

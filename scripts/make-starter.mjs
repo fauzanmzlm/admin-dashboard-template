@@ -4,11 +4,13 @@ import { cpSync, readFileSync, rmSync, writeFileSync } from 'node:fs'
 
 const out = 'dist-starter'
 const shared = [
-  'src/lib', 'src/ui', 'src/shell', 'src/pages/auth', 'src/pages/settings', 'src/pages/theme.tsx', 'src/main.tsx', 'src/styles.css', 'src/theme.ts',
+  'src/lib', 'src/ui', 'src/shell', 'src/pages/auth', 'src/pages/settings', 'src/pages/team', 'src/pages/theme.tsx', 'src/main.tsx', 'src/styles.css', 'src/theme.ts',
   'tests/theme.test.ts', 'tests/api.test.ts', '.gitignore', 'playwright.config.ts', 'tsconfig.json', 'vite.config.ts',
 ]
 rmSync(out, { recursive: true, force: true })
 for (const path of shared) cpSync(path, `${out}/${path}`, { recursive: true })
+// The assistant is only in the full version.
+rmSync(`${out}/src/lib/assistant.ts`)
 cpSync('starter', out, { recursive: true })
 
 const { scripts, devDependencies, dependencies, engines, type } = JSON.parse(readFileSync('package.json', 'utf8'))

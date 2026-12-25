@@ -1,23 +1,20 @@
-import { DesktopIcon, DeviceMobileIcon, DotsThreeIcon, DownloadSimpleIcon, UserPlusIcon } from '@phosphor-icons/react'
+import { DesktopIcon, DeviceMobileIcon, DownloadSimpleIcon } from '@phosphor-icons/react'
 import { type FormEvent, useState } from 'react'
 import { brand, me } from '@/brand'
-import { about, alerts, bills, type Member, members, plan, quiet as always, type Role, roles } from '@/demo/pages'
+import { about, alerts, bills, plan, quiet as always } from '@/demo/pages'
 import { saveFile } from '@/lib/csv'
 import { shortDate } from '@/lib/dates'
 import { price } from '@/lib/format'
-import { Avatar, initials } from '@/ui/avatar'
-import { Badge } from '@/ui/badge'
+import { initials } from '@/ui/avatar'
 import { Button, LinkButton } from '@/ui/button'
 import { Checkbox } from '@/ui/checkbox'
 import { Dialog, DialogClose } from '@/ui/dialog'
 import { TextArea, TextField } from '@/ui/field'
-import { Menu } from '@/ui/menu'
 import { goodPassword, PasswordField, PasswordRules } from '@/ui/password-field'
 import { PictureField } from '@/ui/picture-field'
 import { Progress } from '@/ui/progress'
 import { Select } from '@/ui/select'
 import { Switch } from '@/ui/switch'
-import { TagField } from '@/ui/tag-field'
 import { toast } from '@/ui/toast'
 import { Group } from './frame'
 
@@ -132,56 +129,6 @@ export function Notifications() {
   )
 }
 
-export function Team() {
-  const [people, setPeople] = useState<Member[]>(members)
-  const [open, setOpen] = useState(false)
-  const [emails, setEmails] = useState<string[]>([])
-  const [role, setRole] = useState<Role>(roles[2]?.value ?? 'Viewer')
-  const remove = (m: Member) => {
-    setPeople(people.filter((p) => p !== m))
-    toast(`${m.name} was removed`, { undo: () => setPeople(people) })
-  }
-  const invite = () => {
-    setPeople([...people, ...emails.map((email) => ({ name: email.split('@')[0] ?? email, email, role, seen: 'Invited today', waiting: true }))])
-    toast(emails.length === 1 ? 'Invite sent' : `${emails.length} invites sent`)
-    setEmails([])
-    setOpen(false)
-  }
-  return (
-    <>
-      <div className="mb-4 flex flex-wrap items-center gap-3">
-        <div className="me-auto"><h2>Team</h2><p className="text-ink-2">{people.length} of {plan.people} people on the {plan.name} plan</p></div>
-        <Dialog
-          open={open}
-          onOpenChange={setOpen}
-          trigger={<Button><UserPlusIcon aria-hidden />Invite people</Button>}
-          title="Invite people"
-          intro="They get an email with a link that works for seven days."
-          actions={<><DialogClose render={<Button look="secondary" />}>Cancel</DialogClose><Button disabled={!emails.length} onClick={invite}>Send {emails.length > 1 ? `${emails.length} invites` : 'invite'}</Button></>}
-        >
-          <div className="grid gap-4">
-            <TagField label="Email addresses" hint="Press Enter after each, or paste a list." value={emails} onChange={setEmails} check={(t) => (/^\S+@\S+\.\S+$/.test(t) ? undefined : `${t} is not an email address`)} />
-            <Select label="Role" value={role} onChange={setRole} options={roles} />
-            <p className="text-[0.8125rem] text-ink-2">{roles.find((r) => r.value === role)?.can}</p>
-          </div>
-        </Dialog>
-      </div>
-      <ul className="border-t border-line">
-        {people.map((m) => (
-          <li key={m.email} className="flex items-center gap-3 border-b border-line py-3">
-            <Avatar name={m.name} decorative />
-            <div className="min-w-0 flex-1"><p className="flex items-center gap-2 font-[560]"><span className="truncate">{m.name}</span>{m.waiting && <Badge>Waiting</Badge>}</p><p className="truncate text-[0.8125rem] text-ink-2">{m.email}</p></div>
-            <p className="w-28 text-[0.8125rem] text-ink-2 max-md:hidden">{m.seen}</p>
-            <Select hideLabel label={`Role of ${m.name}`} className="w-28 shrink-0 sm:w-32" disabled={m.role === 'Owner'} value={m.role} onChange={(r) => { setPeople(people.map((p) => (p === m ? { ...p, role: r } : p))); toast(`${m.name} is now ${r.toLowerCase()}`) }} options={m.role === 'Owner' ? roles : roles.slice(1)} />
-            <Menu align="end" trigger={<Button look="quiet" icon aria-label={`More for ${m.name}`} disabled={m.role === 'Owner'}><DotsThreeIcon weight="bold" aria-hidden /></Button>} entries={[...(m.waiting ? [{ label: 'Send the invite again', run: () => toast('Invite sent again') }] : []), { label: 'Remove from team', danger: true, run: () => remove(m) }]} />
-          </li>
-        ))}
-      </ul>
-      <dl className="mt-8 grid gap-x-8 gap-y-4 sm:grid-cols-2">{roles.map((r) => <div key={r.value}><dt className="font-[560]">{r.label}</dt><dd className="text-ink-2">{r.can}</dd></div>)}</dl>
-    </>
-  )
-}
-
 const word = brand.name.toLowerCase()
 
 export function Billing() {
@@ -223,4 +170,4 @@ export function Billing() {
   )
 }
 
-export const pages = { you: You, security: Security, notifications: Notifications, team: Team, billing: Billing }
+export const pages = { you: You, security: Security, notifications: Notifications, billing: Billing }

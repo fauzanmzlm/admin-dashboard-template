@@ -136,7 +136,7 @@ export function CompanyLanding() {
           </dl>
           <Floor tile="tejo" cols={8} rows={3} className="mt-10 w-full rounded-2xl max-lg:hidden" />
         </div>
-        <div id="samples" className="scroll-mt-24 rounded-2xl p-6 ring-1 ring-line sm:p-8">
+        <div id="samples" className="scroll-mt-24 rounded-2xl p-6 ring-1 ring-line soft:bg-panel sm:p-8">
           <h2 className="text-2xl font-[520] tracking-[-0.02em]">{tr('Hold one first')}</h2>
           <p className="mt-1 mb-6 text-ink-2">{tr('Samples are free, and arrive in about three days.')}</p>
           <Samples />

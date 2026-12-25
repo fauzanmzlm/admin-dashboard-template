@@ -7,6 +7,7 @@ import { change as changeNotices, rightNow, useNotices } from '@/lib/notices'
 import { cx } from '@/lib/cx'
 import { canFill, toggleFullScreen, useFullScreen } from '@/lib/full-screen'
 import { tr } from '@/lib/i18n'
+import { deeps } from '@/lib/pastels'
 import { useSettings } from '@/lib/settings'
 import { Button } from '@/ui/button'
 import { NoticeBell } from '@/ui/notices'
@@ -45,7 +46,7 @@ function Side({ icons }: { icons: boolean }) {
             {nav.map((g, i) => (
               <Fragment key={g.label ?? i}>
                 {i > 0 && <hr className="my-1.5 w-6 border-line" />}
-                {g.items.map((item) => <NavTop key={item.label} item={item} icon />)}
+                {g.items.map((item, n) => <NavTop key={item.label} item={item} icon tint={n} />)}
               </Fragment>
             ))}
           </div>
@@ -102,12 +103,12 @@ function Columns() {
       <nav aria-label={tr('Sections')} className="flex w-16 flex-col items-center gap-1 overflow-y-auto border-e border-line py-3.5 [scrollbar-width:none]">
         <Brand short />
         <div className="mt-3 grid gap-1">
-          {all.map((item) => {
+          {all.map((item, n) => {
             const Icon = item.icon
             const on = item === chosen
             return (
               <Button key={item.label} look="quiet" icon aria-label={item.label} title={item.label} aria-pressed={on} onClick={() => setName(item.label)} className={on ? 'bg-fill-strong' : 'text-ink-2'}>
-                {Icon && <Icon weight={on ? 'fill' : 'regular'} />}
+                {Icon && <Icon weight={on ? 'fill' : 'regular'} className={deeps[n % 4]} />}
               </Button>
             )
           })}

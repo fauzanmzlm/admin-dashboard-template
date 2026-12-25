@@ -138,7 +138,7 @@ function FileButtons({ item: i, u, focus }: { item: Upload; u: Uploads; focus: (
 
 function List({ u, focus }: Pick<Part, 'u' | 'focus'>) {
   return u.items.length > 0 && (
-    <ul aria-label={tr('Files')} className="divide-y divide-line rounded-xl ring-1 ring-line">
+    <ul aria-label={tr('Files')} className="divide-y divide-line rounded-xl ring-1 ring-line soft:bg-panel">
       {u.items.map((i) => (
         <li key={i.id} className="flex items-center gap-3 p-3">
           <FileArt name={i.name} picture={i.picture} />

@@ -44,7 +44,7 @@ export function MalaysianPay({ value, onChange, total, ways = ['fpx', 'duitnow',
       {value.way === 'wallet' && <RadioPick look="chips" label={tr('Your e-wallet')} error={errors.wallet} value={value.wallet} onChange={(wallet) => onChange({ ...value, wallet })} options={wallets.map((w) => ({ value: w, label: w }))} />}
       {value.way === 'duitnow' && <DuitNow total={total} onPaid={onPaid} />}
       {value.way === 'cash' && (
-        <dl className="grid grid-cols-[1fr_auto] gap-y-1.5 rounded-xl p-4 ring-1 ring-line ring-inset">
+        <dl className="grid grid-cols-[1fr_auto] gap-y-1.5 rounded-xl p-4 ring-1 ring-line soft:bg-panel ring-inset">
           <dt className="text-ink-2">{tr('Total')}</dt><dd className="text-end">{price(total)}</dd>
           <dt className="text-ink-2">{tr('Rounded to 5 sen')}</dt><dd className="text-end">{price(Math.round((rounded - total) * 100) / 100)}</dd>
           <dt className="font-[560]">{tr('Cash to pay')}</dt><dd className="text-end font-[560]">{price(rounded)}</dd>
@@ -64,9 +64,9 @@ function DuitNow({ total, onPaid }: { total: number; onPaid?: () => void }) {
     const timer = setInterval(() => setLeft((s) => s - 1), 1000)
     return () => clearInterval(timer)
   }, [running])
-  if (paid) return <p role="status" className="flex items-center gap-2 rounded-xl p-4 ring-1 ring-line ring-inset"><CheckCircleIcon aria-hidden size={20} weight="fill" className="text-good" />{tr('Paid {total}', { total: price(total) })}</p>
+  if (paid) return <p role="status" className="flex items-center gap-2 rounded-xl p-4 ring-1 ring-line soft:bg-panel ring-inset"><CheckCircleIcon aria-hidden size={20} weight="fill" className="text-good" />{tr('Paid {total}', { total: price(total) })}</p>
   return (
-    <div className="grid justify-items-center gap-4 rounded-xl p-5 text-center ring-1 ring-line ring-inset">
+    <div className="grid justify-items-center gap-4 rounded-xl p-5 text-center ring-1 ring-line soft:bg-panel ring-inset">
       {/* Your provider sends the real text for this code. This one says that it is a demo. */}
       <div role="img" aria-label={tr('DuitNow QR code for {total}', { total: price(total) })} className={left ? 'size-44 rounded-lg bg-white p-2.5 [&_svg]:size-full' : 'size-44 rounded-lg bg-white p-2.5 opacity-15 [&_svg]:size-full'} dangerouslySetInnerHTML={{ __html: renderSVG('Demo only. This is not a payment code.', { border: 0 }) }} />
       <div>

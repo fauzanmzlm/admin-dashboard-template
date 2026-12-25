@@ -30,7 +30,7 @@ export function FileSlots({ label, slots, tried, onChange, className, ...rules }
   return (
     <div role="group" aria-label={label} className={cx('w-full', className)}>
       <div className="flex items-baseline justify-between gap-3 pb-2"><p className="font-[560]">{label}</p><p role="status" className="text-[0.8125rem] text-ink-2">{tr('{got} of {n} added', { got, n: slots.length })}</p></div>
-      <ul className="divide-y divide-line rounded-xl ring-1 ring-line">
+      <ul className="divide-y divide-line rounded-xl ring-1 ring-line soft:bg-panel">
         {slots.map((s) => <Place key={s.id} slot={s} {...rules} tried={tried} onFile={(f) => setFiles((now) => ({ ...now, [s.id]: f }))} />)}
       </ul>
     </div>

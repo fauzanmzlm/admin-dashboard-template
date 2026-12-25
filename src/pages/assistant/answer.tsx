@@ -42,7 +42,7 @@ export function Answer({ m, talk, last, onAgain, onAsk }: { m: Message; talk: st
           <tbody>{table.rows.map((r) => <tr key={r.join()}>{r.map((c, i) => (table.numbers?.includes(i) ? <NumberCell key={i}>{c}</NumberCell> : i ? <td key={i}>{c}</td> : <th key={i} scope="row" className="font-[450]">{c}</th>))}</tr>)}</tbody>
         </Table>
       )}
-      {chart && <div className="rounded-xl p-4 ring-1 ring-line"><AxisChart label={chart.label} data={chart.rows} x="x" height={220} bars={[{ key: 'value', name: chart.name }]} /></div>}
+      {chart && <div className="rounded-xl p-4 ring-1 ring-line soft:bg-panel"><AxisChart label={chart.label} data={chart.rows} x="x" height={220} bars={[{ key: 'value', name: chart.name }]} /></div>}
       {m.state === 'failed' && <p role="alert" className="text-bad">{tr('The answer didn\'t arrive. Check your connection, then try again.')}</p>}
       {m.state === 'stopped' && <p className="text-ink-2">{tr('You stopped this answer.')}</p>}
       {!!m.sources?.length && (

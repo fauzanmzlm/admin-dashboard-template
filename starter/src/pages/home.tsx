@@ -6,6 +6,7 @@ import { Change } from '@/ui/change'
 import { AxisChart } from '@/ui/charts/axes'
 import { Fetched } from '@/ui/fetched'
 import { Failed, Panel, Waiting } from '@/ui/panel'
+import { SummaryCards } from '@/ui/summary-cards'
 import { TextLink } from '@/ui/text-link'
 
 function Newest() {
@@ -32,15 +33,7 @@ export function Home() {
       <div className="mt-6 grid grid-cols-[minmax(0,1fr)] gap-4 xl:grid-cols-[minmax(0,1fr)_20rem]">
         <Fetched boxed path="/figures" what={tr('The figures')} empty={tr('Figures appear after your first visitor.')} className="min-h-28 xl:col-span-2">
           {(figures) => (
-            <dl className="grid divide-line overflow-hidden rounded-xl bg-panel ring-1 ring-line max-sm:divide-y sm:grid-cols-3 sm:divide-x xl:col-span-2 rtl:divide-x-reverse">
-              {figures.map((f) => (
-                <div key={f.name} className="px-5 py-4">
-                  <dt className="text-ink-2">{tr(f.name)}</dt>
-                  <dd className="mt-0.5 text-xl font-[540] tracking-tight">{count(f.value)}</dd>
-                  <dd className="mt-0.5"><Change now={f.value} before={f.before} good={f.good ?? 'up'} than={tr('November')} /></dd>
-                </div>
-              ))}
-            </dl>
+            <SummaryCards className="xl:col-span-2" label={tr('At a glance')} items={figures.map((f) => ({ name: tr(f.name), value: count(f.value), note: <Change now={f.value} before={f.before} good={f.good ?? 'up'} than={tr('November')} /> }))} />
           )}
         </Fetched>
         <Panel title={tr('Sign-ups each month')}>

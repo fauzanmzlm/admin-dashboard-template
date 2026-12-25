@@ -29,7 +29,7 @@ export function Onboarding() {
       <p className="mt-1.5 mb-6 text-ink-2">{next ? tr('Do these in any order. You can start taking orders before you finish.') : tr('You can change all of this in Settings.')}</p>
       <Progress label={tr('Set up')} hideLabel value={(done.length / jobs.length) * 100} detail={tr('{n} of {n2} done', { n: done.length, n2: jobs.length })} />
       <p className="mt-2 text-[0.8125rem] text-ink-2">{tr('{n} of {n2} done', { n: done.length, n2: jobs.length })}</p>
-      <ul className="mt-6 overflow-hidden rounded-2xl ring-1 ring-line">
+      <ul className="mt-6 overflow-hidden rounded-2xl ring-1 ring-line soft:bg-panel">
         {jobs.map((j) => {
           const ready = done.includes(j.id)
           const here = open === j.id

@@ -192,12 +192,12 @@ export function Orders() {
           </div>
         ) : (
           <>
-            <table className="w-full table-fixed max-sm:block">
+            <table data-sheet="flush" className="w-full table-fixed max-sm:block">
               <caption className="sr-only">{tr('Orders')}</caption>
               <thead className="max-sm:hidden">
                 {table.getHeaderGroups().map((group) => (
                   <tr key={group.id} className="border-b border-line text-start text-[0.8125rem] text-ink-2">
-                    <th className="w-9 py-2 text-start">
+                    <th className="w-9 py-2 text-start soft:w-12">
                       {mayMove && <Checkbox aria-label={tr('Select this page')} checked={table.getIsAllPageRowsSelected()} indeterminate={!table.getIsAllPageRowsSelected() && page.some((r) => rowSelection[r.id])} onCheckedChange={(on) => table.toggleAllPageRowsSelected(on)} />}
                     </th>
                     {group.headers.map((h) => {
@@ -212,7 +212,7 @@ export function Orders() {
                         </th>
                       )
                     })}
-                    <th className="w-10"><span className="sr-only">{tr('Actions')}</span></th>
+                    <th className="w-10 soft:w-13"><span className="sr-only">{tr('Actions')}</span></th>
                   </tr>
                 ))}
               </thead>
@@ -233,7 +233,7 @@ export function Orders() {
                     />
                   )
                   return (
-                    <tr key={row.id} data-move={row.id} className={cx('border-b border-line max-sm:grid max-sm:grid-cols-[minmax(0,1fr)_auto_2.75rem] max-sm:items-center max-sm:gap-x-2 max-sm:py-2', rowSelection[row.id] ? 'bg-fill' : 'hover:bg-side')}>
+                    <tr key={row.id} data-move={row.id} className={cx('border-b border-line max-sm:grid max-sm:grid-cols-[minmax(0,1fr)_auto_2.75rem] max-sm:items-center max-sm:gap-x-2 max-sm:py-2 soft:max-sm:ps-3', rowSelection[row.id] ? 'bg-fill' : 'hover:bg-side')}>
                       <td className="py-2 max-sm:hidden">
                         {mayMove && <Checkbox aria-label={tr('Select order {id}', { id: o.id })} checked={!!rowSelection[row.id]} onCheckedChange={(on) => row.toggleSelected(on)} />}
                       </td>

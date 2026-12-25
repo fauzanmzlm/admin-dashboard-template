@@ -125,7 +125,7 @@ export function NoticeDay({ label, children, heading }: { label: string; childre
   return (
     <section aria-label={label}>
       <Name className={cx(heading ? 'mb-2 text-[0.8125rem] font-[450] text-ink-2' : 'px-4 pt-4 pb-1 text-[0.8125rem] text-ink-2')}>{label}</Name>
-      <ul ref={list} className={cx('relative', heading && 'divide-y divide-line overflow-hidden rounded-xl ring-1 ring-line')}>{children}</ul>
+      <ul ref={list} className={cx('relative', heading && 'divide-y divide-line overflow-hidden rounded-xl ring-1 ring-line soft:bg-panel')}>{children}</ul>
     </section>
   )
 }

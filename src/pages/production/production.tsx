@@ -1,5 +1,4 @@
 import { useEffect, useState } from 'react'
-import { Link } from 'react-router'
 import { StatusMark } from '@/demo/status'
 import { type Firing, now } from '@/demo/data'
 import { Tile, tiles } from '@/demo/tiles'
@@ -7,7 +6,9 @@ import { useData } from '@/lib/api'
 import { count, money } from '@/lib/format'
 import { tr } from '@/lib/i18n'
 import { Failed, Panel, Waiting } from '@/ui/panel'
+import { TextLink } from '@/ui/text-link'
 import { toast } from '@/ui/toast'
+import { FigureCards } from '@/widgets/figure-cards'
 import { BookFiring } from './book'
 import { Shipped, Wall } from './charts'
 import { Kilns } from './kilns'
@@ -42,6 +43,8 @@ export function Production() {
         <BookFiring firings={firings ?? []} add={add} disabled={!firings} />
       </div>
 
+      <FigureCards className="mb-7" />
+
       {kilnData.failed ? <Failed what={tr('The kiln schedule')} retry={kilnData.reload} /> : firings ? <Kilns firings={firings} cancel={cancel} /> : <Waiting what={tr('kiln schedule')} className="h-58" />}
 
       <div className="mt-8 grid items-start gap-5 xl:grid-cols-[minmax(0,1fr)_23rem]">
@@ -59,7 +62,7 @@ export function Production() {
             {shipped.failed ? <Failed what={tr('Shipments')} retry={shipped.reload} /> : !shipped.data ? <Waiting what={tr('shipments')} className="h-60" /> : shipped.data.length ? <Shipped data={shipped.data} /> : <p className="py-16 text-center text-ink-2">{tr('Nothing shipped yet. The first delivery will show up here.')}</p>}
           </Panel>
 
-          <Panel title={tr('Latest orders')} aside={<Link to="/orders" className="rounded font-[560] underline-offset-4 hover:underline">{tr('See all orders')}</Link>}>
+          <Panel title={tr('Latest orders')} aside={<TextLink alone to="/orders">{tr('See all orders')}</TextLink>}>
             {orders.failed ? (
               <Failed what={tr('Orders')} retry={orders.reload} />
             ) : !orders.data ? (

@@ -24,7 +24,7 @@ export function Fetched<P extends keyof Api>({ path, what, empty, className, box
   if (data?.length) return children(data)
   if (!data && !failed) return <Waiting what={what} className={className} />
   return (
-    <div className={cx('grid content-center', className, boxed && 'rounded-xl ring-1 ring-line')}>
+    <div className={cx('grid content-center', className, boxed && 'rounded-xl ring-1 ring-line soft:bg-panel')}>
       {failed ? <Failed what={what} retry={reload} /> : <Empty title={tr('Nothing yet')}>{empty}</Empty>}
     </div>
   )

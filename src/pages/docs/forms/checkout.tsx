@@ -104,7 +104,7 @@ export function Checkout() {
           </>}
         </section>
       </div>
-      <section aria-label="Your order" className="self-start rounded-xl p-5 ring-1 ring-line lg:sticky lg:top-24">
+      <section aria-label="Your order" className="self-start rounded-xl p-5 ring-1 ring-line soft:bg-panel lg:sticky lg:top-24">
         <h3 className="font-[560]">Your order</h3>
         <ul className="mt-4 grid gap-3">
           {basket.map((l) => (

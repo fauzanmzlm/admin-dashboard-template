@@ -2,6 +2,8 @@
 @import '@fontsource-variable/mona-sans/wdth.css';
 
 @custom-variant dark (&:where([data-theme='dark'], [data-theme='dark'] *));
+/* On when src/theme.ts says mood: 'soft'. Only then do soft-1 to soft-4, deep-1 to deep-4 and link have a colour. */
+@custom-variant soft (&:where([data-mood='soft'] *));
 
 /* The brand comes from src/theme.ts, which writes over these. Every screen reads these names, never a raw colour. */
 :root {
@@ -98,6 +100,17 @@
   --color-bad-fill: var(--bad-fill);
   --color-good: var(--good);
   --color-warn: var(--warn);
+  --color-link: var(--link);
+  --color-good-fill: var(--good-fill);
+  --color-warn-fill: var(--warn-fill);
+  --color-soft-1: var(--soft-1);
+  --color-deep-1: var(--deep-1);
+  --color-soft-2: var(--soft-2);
+  --color-deep-2: var(--deep-2);
+  --color-soft-3: var(--soft-3);
+  --color-deep-3: var(--deep-3);
+  --color-soft-4: var(--soft-4);
+  --color-deep-4: var(--deep-4);
   --color-chart-1: var(--chart-1);
   --color-chart-2: var(--chart-2);
   --color-chart-3: var(--chart-3);
@@ -121,6 +134,17 @@
   }
   #root {
     isolation: isolate;
+  }
+  /* On a tinted page a table gets white paper of its own, unless it is in a white box already. */
+  [data-mood='soft'] main [data-sheet]:not(.bg-panel *, [class~='soft:bg-panel'] *) {
+    border-radius: var(--radius-xl);
+    background: var(--panel);
+    box-shadow: 0 0 0 1px var(--line);
+    &[data-sheet='flush'] :is(th, td) {
+      &:first-child { padding-inline-start: 0.875rem; }
+      &:last-child { padding-inline-end: 0.875rem; }
+    }
+    &[data-sheet='flush'] tbody tr:last-child { border-bottom: 0; }
   }
   h1 {
     font-size: 1.75rem;

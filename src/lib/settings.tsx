@@ -3,7 +3,7 @@ import { createContext, type ReactNode, use, useEffect, useLayoutEffect, useMemo
 import { brand } from '@/brand'
 import { theme } from '@/theme'
 import type { Spot } from '@/ui/toast'
-import { type Theme, wear } from './theme'
+import { plain, type Theme, wear } from './theme'
 
 export type Settings = {
   theme: 'system' | 'light' | 'dark'
@@ -20,7 +20,9 @@ const defaults: Settings = { theme: 'system', layout: 'side', dir: 'ltr', messag
 
 function load(): Settings {
   try {
-    return { ...defaults, ...JSON.parse(localStorage.getItem(KEY) ?? '{}') }
+    const kept = JSON.parse(localStorage.getItem(KEY) ?? '{}')
+    // A theme kept by an older version can miss a part.
+    return { ...defaults, ...kept, ...(kept.look && { look: { ...plain, ...kept.look } }) }
   } catch {
     return defaults
   }

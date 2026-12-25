@@ -87,7 +87,7 @@ function RoomSizer({ add }: { add: (id: TileId, n: number) => void }) {
   const seen = Math.max(width, length / 0.72, 2.4) + 0.1
   const metres = (v: number) => `${v.toFixed(1)} m`
   return (
-    <div className="grid overflow-hidden rounded-2xl ring-1 ring-line lg:grid-cols-[minmax(0,1.35fr)_minmax(0,1fr)]">
+    <div className="grid overflow-hidden rounded-2xl ring-1 ring-line soft:bg-panel lg:grid-cols-[minmax(0,1.35fr)_minmax(0,1fr)]">
       <div className="grid place-items-center bg-side p-6 sm:p-10">
         <svg viewBox={`${130 - seen * 21.6} ${100 - seen * 15.5} ${seen * 43.2} ${seen * 31}`} role="img" aria-label={tr('{width} by {length}, laid with {name}', { width: metres(width), length: metres(length), name: tiles[tile].name })} className="w-full">
           <defs>

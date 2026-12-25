@@ -164,7 +164,7 @@ const headings: Record<NonNullable<TableLook['heading']>, [outer?: Vars, inner?:
   grey: [{ '--ground': 'var(--fill)', '--over': 'var(--fill-strong)' }, { '--panel': 'var(--ground)', '--fill': 'var(--over)' }],
   black: [
     { '--ground': 'var(--act)', '--text': 'var(--on-act)' },
-    { '--panel': 'var(--ground)', '--act': 'var(--text)', '--on-act': 'var(--ground)', '--ink': 'var(--text)', '--focus': 'var(--text)', '--ink-2': 'color-mix(in srgb, var(--text) 85%, var(--ground))', '--ink-3': 'color-mix(in srgb, var(--text) 70%, var(--ground))', '--edge': 'color-mix(in srgb, var(--text) 60%, var(--ground))', '--line': 'color-mix(in srgb, var(--text) 30%, var(--ground))', '--fill': 'color-mix(in srgb, var(--text) 18%, var(--ground))' },
+    { '--panel': 'var(--ground)', '--act': 'var(--text)', '--on-act': 'var(--ground)', '--ink': 'var(--text)', '--focus': 'var(--text)', '--ink-2': 'var(--text)', '--ink-3': 'var(--text)', '--edge': 'color-mix(in srgb, var(--text) 60%, var(--ground))', '--line': 'color-mix(in srgb, var(--text) 30%, var(--ground))', '--fill': 'color-mix(in srgb, var(--text) 18%, var(--ground))' },
   ],
 }
 
@@ -539,7 +539,7 @@ export function DataTable<T extends object>({ label, rows, columns, getId, nameR
           </ul>
         )
       ) : (
-      <div role="region" aria-label={tr('{label}, scrolls sideways', { label })} tabIndex={0} className={cx('relative overflow-x-auto -outline-offset-2', boxed && 'rounded-xl bg-panel ring-1 ring-line')}>
+      <div role="region" aria-label={tr('{label}, scrolls sideways', { label })} tabIndex={0} data-sheet={look === 'cards' ? undefined : ''} className={cx('relative overflow-x-auto -outline-offset-2', boxed && 'rounded-xl bg-panel ring-1 ring-line')}>
         <table className={cx('table-fixed', looks[look], boxed ? '[&_tbody_tr:last-child]:border-b-0 [&_tbody_tr:last-child_td]:border-b-0' : look === 'grid' && 'border-s border-t border-line')} style={adjust ? { width: '100%', minWidth: table.getTotalSize() + tick } : { width: '100%', minWidth: Math.min(table.getTotalSize() + tick, 1200) }}>
           <caption className="sr-only">{label}</caption>
           <colgroup>

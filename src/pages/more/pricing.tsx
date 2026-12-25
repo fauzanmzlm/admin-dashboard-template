@@ -17,7 +17,7 @@ export function Plans() {
       <div className="flex justify-center"><RadioPick label={tr('How to pay')} hideLabel look="chips" value={pay} onChange={setPay} options={[{ value: 'month', label: tr('Each month') }, { value: 'year', label: tr('Each year, two months free') }]} /></div>
       <ul className="mt-8 grid gap-4 lg:grid-cols-3">
         {plans.map((p) => (
-          <li key={p.name} className={cx('flex flex-col rounded-2xl p-6', p.main ? 'bg-side ring-2 ring-act' : 'ring-1 ring-line')}>
+          <li key={p.name} className={cx('flex flex-col rounded-2xl p-6', p.main ? 'bg-side ring-2 ring-act' : 'ring-1 ring-line soft:bg-panel')}>
             <div className="flex items-baseline justify-between gap-2"><h2 className="text-lg">{p.name}</h2>{p.main && <span className="text-[0.8125rem] text-ink-2">{tr('Most teams pick this')}</span>}</div>
             <p className="mt-0.5 text-ink-2">{p.words}</p>
             <p className="mt-5"><span className="text-4xl font-[520] tracking-tight">{money(yearly ? p.year : p.month)}</span> <span className="text-ink-2">{tr('a month')}</span></p>
@@ -43,7 +43,7 @@ export function Pricing() {
       <Plans />
       <section aria-labelledby="compare" className="mt-16">
         <h2 id="compare" className="text-lg">{tr('Compare the plans')}</h2>
-        <div role="region" aria-label={tr('Plans side by side')} tabIndex={0} className="relative mt-3 overflow-x-auto -outline-offset-2">
+        <div role="region" aria-label={tr('Plans side by side')} tabIndex={0} data-sheet="flush" className="relative mt-3 overflow-x-auto -outline-offset-2">
           <table className="w-full min-w-140 table-fixed">
             <thead><tr><td className="w-2/5" />{plans.map((p) => <th key={p.name} scope="col" className="py-3 font-[560]">{p.name}</th>)}</tr></thead>
             <tbody>

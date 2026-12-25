@@ -33,7 +33,7 @@ function TryIt({ bench, name }: { bench: BenchType; name: string }) {
   const [values, setValues] = useState<Values>(() => Object.fromEntries(bench.controls.map((c) => [c.name, c.start])))
   const set = (key: string, value: string | boolean) => setValues((v) => ({ ...v, [key]: value }))
   return (
-    <section aria-label="Try it" className="mt-6 overflow-hidden rounded-xl ring-1 ring-line">
+    <section aria-label="Try it" className="mt-6 overflow-hidden rounded-xl soft:bg-panel ring-1 ring-line">
       <h2 className="sr-only">Try it</h2>
       <div className="grid lg:grid-cols-[minmax(0,1fr)_18rem]">
         <div className="grid min-h-64 min-w-0 grid-cols-[minmax(0,1fr)] place-items-center p-6">{bench.show(values)}</div>
@@ -76,7 +76,7 @@ function Example({ loaded, example }: { loaded: Loaded; example: Loaded['page'][
           <CodeIcon aria-hidden /> Code
         </Button>
       </div>
-      <div className="mt-3 overflow-hidden rounded-xl ring-1 ring-line">
+      <div className="mt-3 overflow-hidden rounded-xl soft:bg-panel ring-1 ring-line">
         <div className={cx('p-5 sm:p-6', !example.wide && 'grid min-h-32 grid-cols-[minmax(0,1fr)] place-items-center')}>
           <Show />
         </div>

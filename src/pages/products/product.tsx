@@ -100,7 +100,7 @@ export function ProductPage() {
           </div>
           <p className="mt-4 flex flex-wrap items-center gap-2"><StockMark product={p} />{p.state !== 'On sale' && <Badge>{tr(p.state)}</Badge>}</p>
           <Section look="plain" className="mt-7" title={tr('Sizes and stock')} aside={size && can('products', 'change') && <Button look="secondary" size="small" onClick={() => setAdding(true)}><PlusIcon aria-hidden />{tr('Add stock')}</Button>}>
-          <div role="region" aria-label={tr('Sizes and stock, scrolls sideways')} tabIndex={0} className="relative overflow-x-auto -outline-offset-2">
+          <div role="region" aria-label={tr('Sizes and stock, scrolls sideways')} tabIndex={0} data-sheet="flush" className="relative overflow-x-auto -outline-offset-2">
             <table className="w-full min-w-100">
               <thead><tr className="border-b border-line text-[0.8125rem] text-ink-2 *:py-2 *:font-[450]"><th scope="col" className="text-start">{tr('Size')}</th><th scope="col" className="text-start">{tr('Code')}</th><th scope="col" className="text-end">{tr('Each')}</th><th scope="col" className="text-end">{tr('In stock')}</th></tr></thead>
               <tbody>

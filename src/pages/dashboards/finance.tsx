@@ -1,4 +1,4 @@
-import { PaperPlaneTiltIcon } from '@phosphor-icons/react'
+import { ArrowLineDownIcon, HandCoinsIcon, PaperPlaneTiltIcon, PiggyBankIcon, ReceiptIcon } from '@phosphor-icons/react'
 import { useState } from 'react'
 import { slug } from '@/demo/customers'
 import { type Age, ages, cash, costs, type Owed, owed, SALES, toPay } from '@/demo/money'
@@ -8,9 +8,11 @@ import { tr } from '@/lib/i18n'
 import { byRules } from '@/lib/paint'
 import { Badge } from '@/ui/badge'
 import { Button } from '@/ui/button'
+import { Change } from '@/ui/change'
 import { AxisChart } from '@/ui/charts/axes'
 import { type Column, DataTable } from '@/ui/data-table'
 import { Panel } from '@/ui/panel'
+import { SummaryCards } from '@/ui/summary-cards'
 import { TextLink } from '@/ui/text-link'
 import { toast } from '@/ui/toast'
 
@@ -99,7 +101,9 @@ function MoneyOwed() {
 }
 
 export function Finance() {
-  const now = cash.filter((c) => !c.expected).at(-1)
+  const [last, now] = cash.filter((c) => !c.expected).slice(-2)
+  const left = SALES - costs.reduce((sum, c) => sum + c.spent, 0)
+  const next = toPay.toSorted((a, b) => a.due.localeCompare(b.due))[0]
   const lowest = cash.filter((c) => c.expected).sort((a, b) => a.bank - b.bank)[0]
   const names: Record<string, string> = { 'Jan 27': tr('January'), 'Feb 27': tr('February'), 'Mar 27': tr('March') }
   return (
@@ -108,6 +112,15 @@ export function Finance() {
         <h1>{tr('{bank} in the bank', { bank: money(now?.bank ?? 0) })}</h1>
         {lowest && <p className="mt-1 text-ink-2">{tr('It will dip to about {bank} in', { bank: money(lowest.bank) })} {names[lowest.month]}{tr(', when less is sold and the winter gas bill comes.')}</p>}
       </div>
+      <SummaryCards
+        className="mb-5" label={tr('At a glance')}
+        items={[
+          { name: tr('Came in'), value: money(now?.came ?? 0), note: now && last && <Change now={now.came} before={last.came} unit="money" good="up" than={tr('November')} />, icon: <ArrowLineDownIcon /> },
+          { name: tr('Left over'), value: money(left), note: tr('{n}% of sales', { n: Math.round((left / SALES) * 100) }), icon: <PiggyBankIcon /> },
+          { name: tr('Money owed to you'), value: money(owed.reduce((sum, o) => sum + o.total, 0)), note: tr('{n} orders are late', { n: owed.filter((o) => o.days > 0).length }), icon: <HandCoinsIcon /> },
+          { name: tr('To pay soon'), value: money(toPay.reduce((sum, p) => sum + p.amount, 0)), note: next && tr('{what} on {day}', { what: next.what, day: day(next.due) }), icon: <ReceiptIcon /> },
+        ]}
+      />
       <div className="grid items-start gap-5 xl:grid-cols-[minmax(0,1fr)_23rem]">
         <div className="grid min-w-0 gap-5">
           <Panel title={tr('Money in, money out')} aside={<span className="text-[0.8125rem] text-ink-2">{tr('2027 is expected')}</span>}>

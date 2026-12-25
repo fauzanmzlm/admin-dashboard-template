@@ -4,7 +4,7 @@ import { theme as saved } from '@/theme'
 import { contrast, isHex, toHex } from '@/lib/colour'
 import { cx } from '@/lib/cx'
 import { useSettings } from '@/lib/settings'
-import { asFile, corners, css, fonts, greys, spacings, type Theme, tokens } from '@/lib/theme'
+import { asFile, corners, css, fonts, greys, moods, spacings, type Theme, tokens } from '@/lib/theme'
 import { Alert } from '@/ui/alert'
 import { Avatar } from '@/ui/avatar'
 import { Badge } from '@/ui/badge'
@@ -20,12 +20,15 @@ import { Tabs } from '@/ui/tabs'
 import { toast } from '@/ui/toast'
 
 const ready: { name: string; look: Theme }[] = [
-  { name: 'Ink', look: { brand: '#18202f', greys: 'cool', font: 'mona', corners: 'normal', spacing: 'normal' } },
-  { name: 'Cobalt', look: { brand: '#1f3fb5', greys: 'cool', font: 'geist', corners: 'small', spacing: 'normal' } },
-  { name: 'Moss', look: { brand: '#2f6b4a', greys: 'warm', font: 'figtree', corners: 'round', spacing: 'roomy' } },
-  { name: 'Brick', look: { brand: '#a5402a', greys: 'warm', font: 'serif', corners: 'small', spacing: 'normal' } },
-  { name: 'Plum', look: { brand: '#74326a', greys: 'plain', font: 'instrument', corners: 'round', spacing: 'normal' } },
-  { name: 'Marigold', look: { brand: '#f0b429', greys: 'plain', font: 'hanken', corners: 'square', spacing: 'tight' } },
+  { name: 'Soft blue', look: { brand: '#2848c2', mood: 'soft', greys: 'cool', font: 'mona', corners: 'normal', spacing: 'normal' } },
+  { name: 'Soft green', look: { brand: '#1f6b5c', mood: 'soft', greys: 'cool', font: 'mona', corners: 'normal', spacing: 'normal' } },
+  { name: 'Soft purple', look: { brand: '#5c4a9e', mood: 'soft', greys: 'cool', font: 'mona', corners: 'normal', spacing: 'normal' } },
+  { name: 'Ink', look: { brand: '#18202f', mood: 'quiet', greys: 'cool', font: 'mona', corners: 'normal', spacing: 'normal' } },
+  { name: 'Cobalt', look: { brand: '#1f3fb5', mood: 'quiet', greys: 'cool', font: 'geist', corners: 'small', spacing: 'normal' } },
+  { name: 'Moss', look: { brand: '#2f6b4a', mood: 'quiet', greys: 'warm', font: 'figtree', corners: 'round', spacing: 'roomy' } },
+  { name: 'Brick', look: { brand: '#a5402a', mood: 'quiet', greys: 'warm', font: 'serif', corners: 'small', spacing: 'normal' } },
+  { name: 'Plum', look: { brand: '#74326a', mood: 'quiet', greys: 'plain', font: 'instrument', corners: 'round', spacing: 'normal' } },
+  { name: 'Marigold', look: { brand: '#f0b429', mood: 'quiet', greys: 'plain', font: 'hanken', corners: 'square', spacing: 'tight' } },
 ]
 const same = (a: Theme, b: Theme) => (Object.keys(a) as (keyof Theme)[]).every((k) => a[k] === b[k])
 const names = <T extends string>(list: Record<T, unknown>, words: (key: T) => string) => (Object.keys(list) as T[]).map((value) => ({ value, label: words(value) }))
@@ -86,17 +89,17 @@ export function ThemeMaker() {
           <h1>Theme maker</h1>
           <p className="mt-1 max-w-prose text-ink-2">Make the template your own. Every page changes straight away, and only you see it until you save it in the code.</p>
         </div>
-        <Button look="secondary" onClick={() => change({ brand: toHex([0.35 + Math.random() * 0.4, 0.06 + Math.random() * 0.12, Math.random() * 360]), greys: any(Object.keys(greys) as Theme['greys'][]), font: any(Object.keys(fonts) as Theme['font'][]), corners: any(Object.keys(corners) as Theme['corners'][]) })}><ShuffleIcon aria-hidden />Surprise me</Button>
+        <Button look="secondary" onClick={() => change({ brand: toHex([0.35 + Math.random() * 0.4, 0.06 + Math.random() * 0.12, Math.random() * 360]), mood: any(Object.keys(moods) as Theme['mood'][]), greys: any(Object.keys(greys) as Theme['greys'][]), font: any(Object.keys(fonts) as Theme['font'][]), corners: any(Object.keys(corners) as Theme['corners'][]) })}><ShuffleIcon aria-hidden />Surprise me</Button>
         <Button look="secondary" disabled={!changed} onClick={() => { const before = settings.look; set({ look: undefined }); toast('Back to the saved theme', { undo: () => set({ look: before }) }) }}><ArrowCounterClockwiseIcon aria-hidden />Start over</Button>
       </div>
       <div className="grid grid-cols-[minmax(0,1fr)] items-start gap-x-12 gap-y-10 xl:grid-cols-[21rem_minmax(0,1fr)]">
         <div className="grid gap-7">
           <div role="group" aria-labelledby="ready">
             <p id="ready" className="mb-2 font-[560]">Start from</p>
-            <div className="grid grid-cols-2 gap-2 min-[25rem]:grid-cols-3">
+            <div className="grid grid-cols-2 gap-2">
               {ready.map((r) => (
                 <button key={r.name} type="button" aria-pressed={same(r.look, look)} onClick={() => change(r.look)} className="flex items-center gap-2 rounded-lg px-2.5 py-2 text-start ring-1 ring-line ring-inset hover:bg-fill aria-pressed:ring-2 aria-pressed:ring-act">
-                  <i aria-hidden className="size-4 shrink-0 rounded-full" style={{ background: r.look.brand }} />{r.name}
+                  <i aria-hidden className="size-4 shrink-0 rounded-full" style={{ background: r.look.brand, boxShadow: r.look.mood === 'soft' ? `0 0 0 3px ${tokens(r.look, 'light')['fill-strong']}` : undefined }} />{r.name}
                 </button>
               ))}
             </div>
@@ -116,7 +119,11 @@ export function ThemeMaker() {
             </div>
             <p className="mt-2 text-[0.8125rem] text-ink-3">For buttons, ticks and whatever is chosen.</p>
           </div>
-          <RadioPick label="Greys" look="chips" value={look.greys} onChange={(v) => change({ greys: v })} options={names(greys, (k) => greys[k])} />
+          <div>
+            <RadioPick label="Colour" look="chips" value={look.mood} onChange={(mood) => change({ mood })} options={names(moods, (k) => moods[k])} />
+            <p className="mt-2 text-[0.8125rem] text-ink-3">{look.mood === 'soft' ? 'Pastels for the menu, the page and summary cards, in the hue of your colour.' : 'White and grey. Colour stays with charts and statuses.'}</p>
+          </div>
+          {look.mood === 'quiet' && <RadioPick label="Greys" look="chips" value={look.greys} onChange={(v) => change({ greys: v })} options={names(greys, (k) => greys[k])} />}
           <Select label="Font" value={look.font} onChange={(font) => change({ font })} options={names(fonts, (k) => fonts[k].name)} />
           <RadioPick label="Corners" look="chips" value={look.corners} onChange={(v) => change({ corners: v })} options={names<Theme['corners']>(corners, capital)} />
           <RadioPick label="Spacing" look="chips" value={look.spacing} onChange={(v) => change({ spacing: v })} options={names<Theme['spacing']>(spacings, capital)} />

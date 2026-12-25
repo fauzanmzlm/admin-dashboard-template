@@ -176,7 +176,7 @@ export function Week<T extends Plan>({ label, plans, day, onDay, today, now, hou
           {actions}
         </div>
       )}
-      <div ref={box} role="region" aria-label={label} tabIndex={0} className={cx('relative overflow-auto rounded-lg ring-1 ring-line -outline-offset-2 ring-inset', className)}>
+      <div ref={box} role="region" aria-label={label} tabIndex={0} className={cx('relative overflow-auto rounded-lg soft:bg-panel ring-1 ring-line -outline-offset-2 ring-inset', className)}>
         <div className={single ? undefined : 'min-w-[46rem]'}>
           <div className="sticky top-0 z-4 grid border-b border-line bg-panel pb-1" style={columns}>
             <div className="sticky start-0 z-1 row-start-1 bg-panel" />

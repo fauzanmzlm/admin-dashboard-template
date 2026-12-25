@@ -17,7 +17,7 @@ type Props = {
 }
 
 export function TextLink({ children, to, href, alone, quiet, className }: Props) {
-  const look = cx('rounded-sm underline-offset-4', alone ? 'font-[560] hover:underline' : 'underline decoration-edge hover:decoration-ink', quiet && 'text-ink-2 hover:text-ink', className)
+  const look = cx('rounded-sm underline-offset-4', alone ? 'font-[560] hover:underline' : 'underline decoration-edge hover:decoration-ink', quiet ? 'text-ink-2 hover:text-ink' : 'soft:text-link', className)
   if (href)
     return (
       <a href={href} target="_blank" rel="noreferrer" className={look}>

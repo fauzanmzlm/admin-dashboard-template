@@ -23,7 +23,7 @@ function LiveSchedule() {
   const remove = (f: Firing) => setFirings((all) => all.filter((x) => x.id !== f.id))
   const put = (f: Firing) => setFirings((all) => [...all, f])
   return (
-    <section aria-label={tr('Try the schedule')} className="rounded-2xl p-4 ring-1 ring-line sm:p-6">
+    <section aria-label={tr('Try the schedule')} className="rounded-2xl p-4 ring-1 ring-line soft:bg-panel sm:p-6">
       <div className="mb-5 flex flex-wrap items-end justify-between gap-4">
         <div><h2 className="text-xl">{headline(firings, now)}</h2><p className="text-ink-2">{nextGap(firings, now)}</p></div>
         <BookFiring firings={firings} add={(f) => { put(f); toast(tr('{name} scheduled in kiln {kiln}', { name: tiles[f.tile].name, kiln: f.kiln }), { undo: () => remove(f) }) }} />

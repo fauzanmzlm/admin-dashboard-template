@@ -122,7 +122,7 @@ function Form({ invoice }: { invoice?: Invoice }) {
             <TextArea label={tr('Note')} className="sm:col-span-3" rows={2} value={d.note} onChange={(note) => set({ note })} />
           </section>
         </div>
-        <aside aria-label={tr('Total')} className="rounded-2xl p-5 ring-1 ring-line xl:sticky xl:top-20">
+        <aside aria-label={tr('Total')} className="rounded-2xl p-5 ring-1 ring-line soft:bg-panel xl:sticky xl:top-20">
           <dl className="grid gap-2.5 *:flex *:justify-between *:gap-4">
             {totals.map(([name, n]) => <div key={name}><dt className="text-ink-2">{name}</dt><dd>{price(n)}</dd></div>)}
             <div className="mt-1 items-baseline border-t border-line pt-3.5"><dt className="font-[560]">{tr('Total')}</dt><dd className="text-2xl font-[520] tracking-tight">{price(total)}</dd></div>

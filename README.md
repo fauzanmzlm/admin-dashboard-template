@@ -26,7 +26,7 @@ npm run dev
 The **Guide** in the menu explains each step, with code to copy. In short:
 
 - **Name and logo:** `src/brand.tsx`, and the title and icon in `index.html`.
-- **Colours, font, corners and spacing:** choose them on the theme maker page, then paste the result into `src/theme.ts`.
+- **Colours, font, corners and spacing:** choose them on the theme maker page, then paste the result into `src/theme.ts`. `mood: 'soft'` gives pastels, and `mood: 'quiet'` keeps everything white and grey.
 - **Menu:** `src/shell/nav.ts`. Nest `children` as deep as you need.
 - **Real data:** set `VITE_API_URL`. `src/demo/api.ts` lists the paths your server should answer.
 - **Sign in:** connect your own service in `src/pages/auth/screens.tsx`, in place of each `wait()`. The demo accepts any valid entry, and the code 482913.

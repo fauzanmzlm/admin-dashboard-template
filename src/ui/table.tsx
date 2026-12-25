@@ -24,7 +24,7 @@ const looks = {
 export function Table({ caption, showCaption, look = 'lines', dense, sticky, className, children }: Props) {
   return (
     // Focusable, so the keyboard can scroll it sideways on a phone.
-    <div role="region" aria-label={caption} tabIndex={0} className={cx('relative w-full overflow-auto -outline-offset-2', className)}>
+    <div role="region" aria-label={caption} tabIndex={0} data-sheet="" className={cx('relative w-full overflow-auto -outline-offset-2', className)}>
       <table
         className={cx(
           'w-full [&_td]:align-top [&_tfoot]:border-t [&_tfoot]:border-edge/60 [&_tfoot_:is(td,th)]:font-[560] [&_thead_th]:whitespace-nowrap [&_thead_th]:text-[0.8125rem] [&_thead_th]:font-[450] [&_thead_th]:text-ink-2 [&_th]:text-start',

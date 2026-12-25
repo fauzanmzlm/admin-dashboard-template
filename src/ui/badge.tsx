@@ -22,7 +22,7 @@ export function Badge({ children, tone = 'plain', dot, icon, outline, onRemove, 
     <span
       className={cx(
         'inline-flex h-6 items-center gap-1.5 rounded-md px-2 text-[0.8125rem] whitespace-nowrap',
-        outline ? 'ring-1 ring-inset ring-edge/60' : tone === 'bad' ? 'bg-bad-fill' : 'bg-fill',
+        outline ? 'ring-1 ring-inset ring-edge/60' : tone === 'bad' ? 'bg-bad-fill' : cx('bg-fill', tone === 'good' && 'soft:bg-good-fill', tone === 'warn' && 'soft:bg-warn-fill'),
         tone === 'bad' && 'text-bad',
       )}
     >

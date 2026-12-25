@@ -81,7 +81,7 @@ export function Month<T extends Plan>({ label, plans, day, today, onDay, onOpen,
   }
 
   return (
-    <div role="group" aria-label={label} className="flex min-h-0 flex-1 flex-col overflow-hidden rounded-lg ring-1 ring-line ring-inset max-sm:flex-none">
+    <div role="group" aria-label={label} className="flex min-h-0 flex-1 flex-col overflow-hidden rounded-lg soft:bg-panel ring-1 ring-line ring-inset max-sm:flex-none">
       <div aria-hidden className="grid grid-cols-7 border-b border-line">{days.slice(0, 7).map((d) => <span key={d} className="py-2 text-center text-[0.8125rem] text-ink-2">{dayName(d).slice(0, 3)}</span>)}</div>
       <div ref={box} className="grid min-h-0 flex-1 auto-rows-fr sm:min-h-125">
         {weeks.map((week) => {

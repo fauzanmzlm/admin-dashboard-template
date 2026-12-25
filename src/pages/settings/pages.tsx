@@ -90,7 +90,7 @@ export function Security() {
         </form>
       </Group>
       <Group title={tr('Second step')} words={tr('A code from your phone, after your password.')}>
-        <div className="flex flex-wrap items-center gap-4 rounded-xl p-4 ring-1 ring-line"><p className="me-auto">{tr('It\'s off. We recommend it for owners.')}</p><LinkButton to="/two-step" look="secondary">{tr('Set it up')}</LinkButton></div>
+        <div className="flex flex-wrap items-center gap-4 rounded-xl p-4 ring-1 ring-line soft:bg-panel"><p className="me-auto">{tr('It\'s off. We recommend it for owners.')}</p><LinkButton to="/two-step" look="secondary">{tr('Set it up')}</LinkButton></div>
       </Group>
       <Group title={tr('Where you\'re signed in')} words={tr('Sign out anything you don\'t know.')}>
         <ul>
@@ -120,13 +120,13 @@ export function Billing() {
   return (
     <>
       <Group title={tr('Your plan')} words={plan.next}>
-        <div className="rounded-xl p-5 ring-1 ring-line">
+        <div className="rounded-xl p-5 ring-1 ring-line soft:bg-panel">
           <div className="flex flex-wrap items-start gap-3"><div className="me-auto"><p className="text-lg font-[560]">{plan.name}</p><p className="text-ink-2">{plan.price}</p></div>{plan.to && <LinkButton to={plan.to} look="secondary">{tr('Change plan')}</LinkButton>}</div>
           <div className="mt-5 grid gap-4">{plan.uses.map((u) => <Progress key={u.label} {...u} />)}</div>
         </div>
       </Group>
       <Group title={tr('How you pay')}>
-        <div className="flex flex-wrap items-center gap-3 rounded-xl p-4 ring-1 ring-line"><div className="me-auto"><p className="font-[560]">{tr('Card ending in 4242')}</p><p className="text-[0.8125rem] text-ink-2">{tr('Works until 08/28')}</p></div><Button look="secondary" onClick={() => toast(tr('Your payment provider opens here'))}>{tr('Change card')}</Button></div>
+        <div className="flex flex-wrap items-center gap-3 rounded-xl p-4 ring-1 ring-line soft:bg-panel"><div className="me-auto"><p className="font-[560]">{tr('Card ending in 4242')}</p><p className="text-[0.8125rem] text-ink-2">{tr('Works until 08/28')}</p></div><Button look="secondary" onClick={() => toast(tr('Your payment provider opens here'))}>{tr('Change card')}</Button></div>
       </Group>
       <Group title={tr('Bills')} words={plan.bills}>
         <ul>

@@ -10,7 +10,7 @@ const useCentred = () => useLocation().pathname.endsWith('/centred')
 
 /** Goes to another of these screens, in the same layout. */
 export function AuthLink({ to, children }: { to: AuthSlug; children: ReactNode }) {
-  return <Link to={`/${to}${useCentred() ? '/centred' : ''}`} className="font-[560] underline underline-offset-3 hover:decoration-2">{children}</Link>
+  return <Link to={`/${to}${useCentred() ? '/centred' : ''}`} className="font-[560] underline underline-offset-3 soft:text-link hover:decoration-2">{children}</Link>
 }
 export const useAuthPath = () => {
   const centred = useCentred()
@@ -34,7 +34,7 @@ export function AuthFrame({ title, intro, art, children, footer }: Props) {
   const start = authScreens.findIndex((s) => pathname.startsWith(`/${s.slug}`))
   return (
     <main className={cx('min-h-dvh', split ? 'grid grid-rows-[auto_1fr] lg:grid-cols-[minmax(0,1fr)_minmax(0,1.15fr)] lg:grid-rows-1' : 'grid place-items-center')}>
-      <div className={cx('flex w-full flex-col p-6 sm:p-10', split ? 'max-lg:row-start-2' : 'max-w-md gap-10')}>
+      <div className={cx('flex w-full flex-col p-6 sm:p-10', split ? 'max-lg:row-start-2' : 'max-w-md gap-10 soft:sm:rounded-2xl soft:sm:bg-panel soft:sm:ring-1 soft:sm:ring-line')}>
         <div className="flex flex-wrap items-center justify-between gap-3"><Brand /><LanguageLinks /></div>
         <div className={cx('w-full', split && 'my-auto max-w-sm self-center py-8')}>
           {art && <div className="mb-6">{art}</div>}

@@ -1,4 +1,4 @@
-import { CaretLeftIcon, CaretRightIcon, CircleNotchIcon } from '@phosphor-icons/react'
+import { CaretLeftIcon, CaretRightIcon, CircleNotchIcon, TrayIcon } from '@phosphor-icons/react'
 import type { ReactNode } from 'react'
 import { cx } from '@/lib/cx'
 import { tr } from '@/lib/i18n'
@@ -64,7 +64,7 @@ export const Kbd = ({ children }: { children: ReactNode }) => (
 export function Empty({ art, title, children, action, className }: { art?: ReactNode; title: string; children?: ReactNode; action?: ReactNode; className?: string }) {
   return (
     <div className={cx('grid justify-items-center gap-1 py-8 text-center', className)}>
-      {art && <div className="mb-3">{art}</div>}
+      {art ? <div className="mb-3">{art}</div> : <span aria-hidden className="mb-3 hidden size-12 place-items-center rounded-full bg-soft-1 text-deep-1 soft:grid"><TrayIcon size={22} /></span>}
       <p className="font-[560]">{title}</p>
       {children && <p className="max-w-xs text-ink-2">{children}</p>}
       {action && <div className="mt-3">{action}</div>}

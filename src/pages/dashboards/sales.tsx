@@ -1,3 +1,4 @@
+import { FileTextIcon, MapPinIcon, TargetIcon, TrophyIcon } from '@phosphor-icons/react'
 import { useState } from 'react'
 import { bestCityMonth, byCity, cityMonths, type CitySales } from '@/demo/by-city'
 import { customers, standing } from '@/demo/customers'
@@ -17,6 +18,7 @@ import { type Column, DataTable } from '@/ui/data-table'
 import { Panel } from '@/ui/panel'
 import { Progress } from '@/ui/progress'
 import { Select } from '@/ui/select'
+import { SummaryCards } from '@/ui/summary-cards'
 import { TextLink } from '@/ui/text-link'
 import { toast } from '@/ui/toast'
 
@@ -63,6 +65,8 @@ const cityColumns: Column<CitySales>[] = [
   ...cityMonths.map((month, i): Column<CitySales> => ({ id: `m${i}`, header: month, width: 88, number: true, value: (c) => c.sales[i] ?? 0, write: (v) => money(Number(v)), cell: (c) => money(c.sales[i] ?? 0), sum: 'total', paint: shade })).slice(-4),
 ]
 
+const bestCity = byCity.filter((c) => !c.rest).toSorted((a, b) => (b.sales.at(-1) ?? 0) - (a.sales.at(-1) ?? 0))[0]
+
 export function Sales() {
   const [open, setOpen] = useState(quotes)
   const [won, setWon] = useState<Quote[]>([])
@@ -72,6 +76,7 @@ export function Sales() {
   // A quote won today lifts today's point on the line.
   const line = pace.map((p) => (p.day === '24' ? { ...p, now: sold } : p))
   const best = everyone.map((c) => ({ ...c, ...standing(c.name) })).sort((a, b) => b.spent - a.spent).slice(0, 5)
+  const top = sellers.map((s) => ({ name: s.name, total: s.sold + won.filter((q) => q.who === s.name).reduce((sum, q) => sum + q.value, 0) })).sort((a, b) => b.total - a.total)[0]
   const most = Math.max(...regions.map((r) => r.sales))
 
   const close = (q: Quote, win: boolean) => {
@@ -91,6 +96,15 @@ export function Sales() {
         <h1>{sold >= SALES_GOAL ? tr('December has reached its goal') : tr('December has passed November')}</h1>
         <p className="mt-1 text-ink-2">{tr('{sold} so far, {sold2} more than all of November. {x}', { sold: money(sold), sold2: money(sold - SALES_BEFORE), x: left > 0 ? tr('{left} to go for the goal.', { left: money(left) }) : tr('{x} above the goal.', { x: money(-left) }) })}</p>
       </div>
+      <SummaryCards
+        className="mb-5" label={tr('At a glance')}
+        items={[
+          { name: tr('Goal reached'), value: `${Math.floor((sold / SALES_GOAL) * 100)}%`, note: tr('of {goal}', { goal: money(SALES_GOAL) }), icon: <TargetIcon /> },
+          { name: tr('Open quotes'), value: money(open.reduce((sum, q) => sum + q.value, 0)), note: tr('{n} waiting for an answer', { n: open.length }), icon: <FileTextIcon /> },
+          { name: tr('Best seller'), value: top?.name ?? '', note: money(top?.total ?? 0), icon: <TrophyIcon /> },
+          { name: tr('Best city'), value: bestCity?.city ?? '', note: tr('{value} in December', { value: money(bestCity?.sales.at(-1) ?? 0) }), icon: <MapPinIcon /> },
+        ]}
+      />
       <div className="grid items-start gap-5 xl:grid-cols-[minmax(0,1fr)_25rem]">
         <div className="grid min-w-0 gap-5">
           <Panel title={tr('Sales, added up day by day')}>

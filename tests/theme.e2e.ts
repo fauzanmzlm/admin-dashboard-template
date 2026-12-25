@@ -7,7 +7,7 @@ test('a theme changes every page, stays, and can be taken back', async ({ page }
   await page.getByRole('textbox', { name: 'Colour code' }).fill('74326')
   await expect(page.getByText('Type a code such as #1f3fb5')).toBeVisible()
   await page.getByRole('textbox', { name: 'Colour code' }).fill('74326a')
-  await expect(page.getByLabel('Code in src/theme.ts')).toContainText("brand: '#74326a', greys: 'plain', font: 'hanken', corners: 'square', spacing: 'tight'")
+  await expect(page.getByLabel('Code in src/theme.ts')).toContainText("brand: '#74326a', mood: 'quiet', greys: 'plain', font: 'hanken', corners: 'square', spacing: 'tight'")
   await page.goto('/customers')
   const add = page.getByRole('button', { name: 'Add customer' })
   await expect(add).toHaveCSS('background-color', 'rgb(116, 50, 106)')
@@ -15,12 +15,12 @@ test('a theme changes every page, stays, and can be taken back', async ({ page }
   await expect(add).toHaveCSS('font-family', /Hanken Grotesk/)
   await page.goto('/theme')
   await page.getByRole('button', { name: 'Start over' }).click()
-  await expect(page.getByRole('button', { name: 'Ink' })).toHaveAttribute('aria-pressed', 'true')
+  await expect(page.getByRole('button', { name: 'Soft blue' })).toHaveAttribute('aria-pressed', 'true')
   await page.getByRole('button', { name: 'Undo' }).click()
   await expect(page.getByRole('textbox', { name: 'Colour code' })).toHaveValue('#74326a')
 })
 
-for (const name of ['Cobalt', 'Moss', 'Brick', 'Plum', 'Marigold'])
+for (const name of ['Soft green', 'Soft purple', 'Ink', 'Cobalt', 'Moss', 'Brick', 'Plum', 'Marigold'])
   test(`${name} has no accessibility faults, and nothing spills`, async ({ page }) => {
     test.setTimeout(90_000)
     await page.goto('/theme')
@@ -43,3 +43,27 @@ for (const name of ['Cobalt', 'Moss', 'Brick', 'Plum', 'Marigold'])
       }
     }
   })
+
+test('the soft and the quiet mood are one press apart', async ({ page }) => {
+  await page.goto('/theme')
+  const menu = page.getByRole('navigation', { name: 'Main' })
+  const ground = () => menu.evaluate((el) => getComputedStyle(el.parentElement as Element).backgroundColor)
+  const soft = await ground()
+  await page.getByRole('radio', { name: 'Quiet' }).click()
+  await expect(page.getByLabel('Code in src/theme.ts')).toContainText("mood: 'quiet'")
+  expect(await ground()).toBe('rgb(250, 250, 250)')
+  expect(soft).not.toBe('rgb(250, 250, 250)')
+  await expect(page.getByRole('radiogroup', { name: 'Greys' })).toBeVisible()
+})
+
+test('summary cards lead somewhere, and hide what a role may not open', async ({ page }) => {
+  await page.goto('/')
+  const cards = page.getByRole('list', { name: 'At a glance' })
+  await expect(cards.getByRole('link')).toHaveCount(4)
+  await cards.getByRole('link', { name: /Running low/ }).click()
+  await expect(page).toHaveURL(/products/)
+  await page.goto('/sales')
+  await expect(page.getByRole('list', { name: 'At a glance' })).toContainText('€127,150')
+  await page.getByRole('button', { name: 'Lost, The Copper Kettle' }).click()
+  await expect(page.getByRole('list', { name: 'At a glance' })).toContainText('€123,410')
+})

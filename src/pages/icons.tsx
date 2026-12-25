@@ -62,7 +62,7 @@ export function Icons() {
           {found.length > shown && <div className="mt-5 flex justify-center"><Button look="secondary" onClick={() => setShown(shown + step)}>Show more</Button></div>}
         </section>
         {choice && (
-          <section aria-label="Chosen icon" className="order-first lg:sticky lg:top-6 lg:order-none">
+          <section aria-label="Chosen icon" className="order-first lg:sticky lg:top-20 lg:order-none">
             <div className="grid h-52 place-items-center rounded-xl bg-side ring-1 ring-line max-lg:h-36"><choice.Icon size={104} weight={weight} aria-hidden /></div>
             <h2 className="mt-4 text-base font-[560] first-letter:uppercase">{choice.plain}</h2>
             <p className="mt-0.5 mb-4 text-ink-2">{choice.groups.map(sentence).join(', ')}</p>

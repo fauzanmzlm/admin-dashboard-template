@@ -1,6 +1,6 @@
 import { Dialog } from '@base-ui/react/dialog'
 import { GearSixIcon, ListIcon, MoonIcon, SidebarSimpleIcon, SunIcon, XIcon } from '@phosphor-icons/react'
-import { Fragment, useCallback, useEffect, useState } from 'react'
+import { Fragment, useCallback, useEffect, useState, useSyncExternalStore } from 'react'
 import { Link, Outlet, useLocation } from 'react-router'
 import { brand, Mark } from '@/brand'
 import { change as changeNotices, rightNow, useNotices } from '@/lib/notices'
@@ -168,43 +168,58 @@ function Tools() {
   )
 }
 
-export function Shell() {
+const onScroll = (tell: () => void) => {
+  addEventListener('scroll', tell, { passive: true })
+  return () => removeEventListener('scroll', tell)
+}
+
+/** Stays in place while the page scrolls under it. The line only shows once something has. Its height is --bar, in styles.css. */
+function TopBar({ icons }: { icons: boolean }) {
   const [{ layout }, set] = useSettings()
-  const icons = layout === 'rail'
-  const beside = layout === 'side' || icons
+  const nav = useNav()
+  const top = layout === 'top'
+  const scrolled = useSyncExternalStore(onScroll, () => scrollY > 0)
   const setIcons = useCallback((on: boolean) => set({ layout: on ? 'rail' : 'side' }), [set])
+  return (
+    <div data-bar className="sticky top-0 z-20 bg-bg [@media(max-height:30rem)]:static print:hidden">
+      <PreviewBar />
+      <header className={cx('flex h-16 items-center gap-1 px-4 transition-shadow duration-150 sm:px-6 lg:px-10', scrolled && 'shadow-[0_1px_0_var(--line)]', top && 'lg:shadow-[0_1px_0_var(--line)] lg:max-xl:px-6')}>
+        <MobileNav />
+        <div className={cx('min-w-0', !top && 'lg:hidden')}>
+          <Brand />
+        </div>
+        {top && (
+          <nav aria-label="Main" className="ms-2 hidden gap-0.5 lg:flex">
+            {across(nav).map((item) => <NavTop key={item.label} item={item} />)}
+          </nav>
+        )}
+        {(layout === 'side' || icons) && <MenuButton icons={icons} onChange={setIcons} />}
+        <Search small={top} />
+        <Tools />
+      </header>
+    </div>
+  )
+}
+
+export function Shell() {
+  const [{ layout }] = useSettings()
+  const icons = layout === 'rail'
   const { pathname } = useLocation()
   useEffect(() => {
     // Braces matter: newer browsers return a promise here, and React would call it as clean-up.
     window.scrollTo(0, 0)
   }, [pathname])
-  const top = layout === 'top'
-  const nav = useNav()
   return (
     <div className="flex min-h-dvh">
       <a href="#main" onClick={(e) => { e.preventDefault(); document.getElementById('main')?.focus() }} className="fixed start-3 top-3 z-50 -translate-y-20 rounded-lg bg-act px-4 py-2 text-on-act focus:translate-y-0">
         Skip to content
       </a>
       <div className="hidden lg:contents print:hidden">
-        {beside && <Side icons={icons} />}
+        {(layout === 'side' || icons) && <Side icons={icons} />}
         {layout === 'columns' && <Columns />}
       </div>
       <div className="min-w-0 flex-1">
-        <PreviewBar />
-        <header className={cx('print:hidden flex h-16 items-center gap-1 px-4 sm:px-6 lg:px-10', top && 'lg:border-b lg:border-line lg:max-xl:px-6')}>
-          <MobileNav />
-          <div className={cx('min-w-0', !top && 'lg:hidden')}>
-            <Brand />
-          </div>
-          {top && (
-            <nav aria-label="Main" className="ms-2 hidden gap-0.5 lg:flex">
-              {across(nav).map((item) => <NavTop key={item.label} item={item} />)}
-            </nav>
-          )}
-          {beside && <MenuButton icons={icons} onChange={setIcons} />}
-          <Search small={top} />
-          <Tools />
-        </header>
+        <TopBar icons={icons} />
         <main id="main" tabIndex={-1} className="mx-auto max-w-[90rem] px-4 pt-2 pb-16 outline-none sm:px-6 lg:px-10">
           <Guard><Outlet /></Guard>
         </main>

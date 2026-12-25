@@ -199,7 +199,7 @@ function Editor({ exam }: { exam?: Exam }) {
           <span className="text-ink-2">{pointsWord(points)}</span>
         </div>
       </div>
-      <div ref={side} className="min-w-0 scroll-mt-20">
+      <div ref={side} className="min-w-0">
         {q ? <QuestionEditor key={q.id} q={q} at={at} checked={checked} onChange={(next) => set({ questions: d.questions.map((x) => (x.id === next.id ? next : x)) })} onCopy={() => add({ ...q, id: crypto.randomUUID() }, at + 1)} onRemove={remove} /> : <Empty title="No questions yet">Add one, or take some from the question bank.</Empty>}
       </div>
     </div>

@@ -206,7 +206,7 @@ export function ReviewEditor({ label, value, onChange, people, me, start = 'sugg
       <style>{`${lit || 'u-none'}{background:color-mix(in oklab,var(--warn) 16%,transparent);border-bottom:2px solid var(--warn);cursor:pointer}${active ? `.review-text :is(ins,del,u-restyled,u-comment,table,tr,td,th,img,hr)[data-id=${JSON.stringify(active)}]{box-shadow:0 0 0 2px color-mix(in oklab,var(--focus) 45%,transparent)}` : ''}`}</style>
       <p role="status" className="sr-only">{news}</p>
       <div className="rounded-xl bg-panel ring-1 ring-line">
-        <div className="top-0 z-10 rounded-t-xl border-b border-line bg-panel @2xl:sticky">
+        <div className="top-(--bar,0px) z-10 rounded-t-xl border-b border-line bg-panel @2xl:sticky">
           <div className="flex flex-wrap items-center gap-1 p-1.5">
             {allowed[me.can].length > 1 && !locked && (
               <Menu trigger={<Button look="secondary" size="small" aria-label={`${modes[mode].label}, way of working`}>{modes[mode].icon}{modes[mode].label}<CaretDownIcon aria-hidden className="size-3! text-ink-3" /></Button>} entries={allowed[me.can].map((m) => ({ ...modes[m], checked: m === mode, run: () => setMode(m) }))} />

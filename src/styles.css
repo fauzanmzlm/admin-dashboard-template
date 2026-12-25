@@ -168,6 +168,20 @@
   }
 }
 
+/* The bar at the top of the app covers part of the page, so whatever scrolls into view stops below it. */
+html:has([data-bar]) {
+  --bar: 4rem;
+  scroll-padding-top: calc(var(--bar) + 1rem);
+}
+html:has([data-bar] [data-trying]) {
+  --bar: 6.5rem;
+}
+@media (max-height: 30rem) {
+  html:has([data-bar]) {
+    --bar: 0rem;
+  }
+}
+
 @keyframes slide {
   from {
     margin-inline-start: -40%;

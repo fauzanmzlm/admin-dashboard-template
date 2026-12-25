@@ -27,7 +27,7 @@ export function PreviewBar() {
   const { role, preview } = useAccess()
   if (!preview || !role) return null
   return (
-    <div role="status" className="sticky top-0 z-20 flex flex-wrap items-center gap-x-3 gap-y-1 bg-act px-4 py-2 text-on-act sm:px-6 lg:px-10 print:hidden">
+    <div role="status" data-trying className="flex flex-wrap items-center gap-x-3 gap-y-1 bg-act px-4 py-2 text-on-act sm:px-6 lg:px-10">
       <EyeIcon aria-hidden size={18} className="shrink-0" />
       <span className="me-auto">You are seeing the app as {role.name}.</span>
       <Link to={`/team/roles/${role.id}`} onClick={() => tryRole()} className="rounded px-1 font-[560] underline underline-offset-4 outline-offset-2 focus-visible:outline-on-act">Go back to your own view</Link>

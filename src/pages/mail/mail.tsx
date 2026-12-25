@@ -178,7 +178,7 @@ export function MailPage() {
       </nav>
       <div className={cx('flex min-h-0 flex-col max-lg:w-full lg:w-80 lg:shrink-0 lg:border-e lg:border-line lg:px-3', open && 'max-lg:hidden')}>
         <div className="grid gap-3 pb-3 lg:px-2">
-          <div className="flex items-center gap-2">
+          <div className="flex flex-wrap items-center gap-2">
             <h1 className="me-auto">{here.name}</h1>
             <span className="flex gap-2 xl:hidden">
               <Menu align="end" trigger={<Button look="secondary">{tr('Folders')}</Button>} entries={folders.map((f) => ({ label: f.name, icon: <f.Icon />, to: `/mail/${f.id}` }))} />

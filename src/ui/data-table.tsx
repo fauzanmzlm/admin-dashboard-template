@@ -169,6 +169,8 @@ const headings: Record<NonNullable<TableLook['heading']>, [outer?: Vars, inner?:
 }
 
 const narrow = '(max-width: 40rem)'
+/** Columns grow with the text size people choose. */
+const rem = (px: number) => `${px / 16}rem`
 const watch = (tell: () => void) => {
   const query = matchMedia(narrow)
   query.addEventListener('change', tell)
@@ -540,12 +542,12 @@ export function DataTable<T extends object>({ label, rows, columns, getId, nameR
         )
       ) : (
       <div role="region" aria-label={tr('{label}, scrolls sideways', { label })} tabIndex={0} data-sheet={look === 'cards' ? undefined : ''} className={cx('relative overflow-x-auto -outline-offset-2', boxed && 'rounded-xl bg-panel ring-1 ring-line')}>
-        <table className={cx('table-fixed', looks[look], boxed ? '[&_tbody_tr:last-child]:border-b-0 [&_tbody_tr:last-child_td]:border-b-0' : look === 'grid' && 'border-s border-t border-line')} style={adjust ? { width: '100%', minWidth: table.getTotalSize() + tick } : { width: '100%', minWidth: Math.min(table.getTotalSize() + tick, 1200) }}>
+        <table className={cx('table-fixed', looks[look], boxed ? '[&_tbody_tr:last-child]:border-b-0 [&_tbody_tr:last-child_td]:border-b-0' : look === 'grid' && 'border-s border-t border-line')} style={adjust ? { width: '100%', minWidth: rem(table.getTotalSize() + tick) } : { width: '100%', minWidth: rem(Math.min(table.getTotalSize() + tick, 1200)) }}>
           <caption className="sr-only">{label}</caption>
           <colgroup>
             {onArrange && <col style={{ width: grip }} />}
             {actions && <col style={{ width: 44 }} />}
-            {heads.map((h) => <col key={h.id} style={{ width: h.getSize() }} />)}
+            {heads.map((h) => <col key={h.id} style={{ width: rem(h.getSize()) }} />)}
             {/* Takes up the spare room, so the other columns keep the width people gave them. */}
             {adjust && <col />}
           </colgroup>

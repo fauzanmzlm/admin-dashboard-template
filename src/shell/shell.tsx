@@ -1,8 +1,7 @@
 import { Dialog } from '@base-ui/react/dialog'
 import { CornersInIcon, CornersOutIcon, GearSixIcon, ListIcon, MoonIcon, SidebarSimpleIcon, SunIcon, XIcon } from '@phosphor-icons/react'
-import { Fragment, useCallback, useEffect, useState, useSyncExternalStore } from 'react'
-import { Link, Outlet, useLocation } from 'react-router'
-import { brand, Mark } from '@/brand'
+import { Fragment, lazy, useCallback, useEffect, useState, useSyncExternalStore } from 'react'
+import { Outlet, useLocation } from 'react-router'
 import { change as changeNotices, rightNow, useNotices } from '@/lib/notices'
 import { cx } from '@/lib/cx'
 import { canFill, toggleFullScreen, useFullScreen } from '@/lib/full-screen'
@@ -10,29 +9,25 @@ import { tr } from '@/lib/i18n'
 import { deeps } from '@/lib/pastels'
 import { useSettings } from '@/lib/settings'
 import { Button } from '@/ui/button'
+import { PageName } from '@/lib/page-name'
+import { Later } from '@/ui/later'
 import { NoticeBell } from '@/ui/notices'
 import { Tooltip } from '@/ui/tooltip'
 import { Guard, PreviewBar } from './access'
 import { holds, type NavGroup, type NavItem } from './nav-match'
 import { NavTop, NavTree } from './nav-parts'
 import { Search } from './search'
-import { SettingsDialog } from './settings-dialog'
+import { Brand } from './brand'
 import { AccountMenu } from './account-menu'
 import { CompanyMenu } from './company'
+import { OfficialBanner, OfficialFooter } from './official'
 import { ThemeButton } from './theme-button'
-import { useHere, useNav } from './use-nav'
+import { useHere, useNames, useNav } from './use-nav'
+
+const SettingsDialog = lazy(async () => ({ default: (await import('./settings-dialog')).SettingsDialog }))
 
 /** Across the top there is less room, so each named group becomes one menu. */
 const across = (nav: NavGroup[]) => nav.flatMap((g): NavItem[] => (g.label ? [{ label: g.label, children: g.items }] : g.items))
-
-export function Brand({ short }: { short?: boolean }) {
-  return (
-    <Link to="/" aria-label={tr('{name}, go to the dashboard', { name: brand.name })} className="flex h-9 min-w-0 items-center gap-2.5 rounded-lg px-1.5 text-[1.0625rem] font-[620]">
-      <Mark />
-      {!short && <span className="truncate">{brand.name}</span>}
-    </Link>
-  )
-}
 
 /** The side menu, with names or as icons only. The page moves over smoothly when it changes. */
 function Side({ icons }: { icons: boolean }) {
@@ -182,7 +177,7 @@ function Tools({ tight }: { tight: boolean }) {
         <GearSixIcon />
       </Button>
       <AccountMenu onLayout={() => setOpen(true)} />
-      <SettingsDialog open={open} onOpenChange={setOpen} />
+      <Later when={open}><SettingsDialog open={open} onOpenChange={setOpen} /></Later>
     </div>
   )
 }
@@ -229,21 +224,26 @@ export function Shell() {
     window.scrollTo(0, 0)
   }, [pathname])
   return (
-    <div className="flex min-h-dvh">
-      <a href="#main" onClick={(e) => { e.preventDefault(); document.getElementById('main')?.focus() }} className="fixed start-3 top-3 z-50 -translate-y-20 rounded-lg bg-act px-4 py-2 text-on-act focus:translate-y-0">
+    <>
+      <a href="#main" onClick={(e) => { e.preventDefault(); document.getElementById('main')?.focus() }} className="print:hidden fixed start-3 top-3 z-50 -translate-y-20 rounded-lg bg-act px-4 py-2 text-on-act focus:translate-y-0">
         {tr('Skip to content')}
       </a>
-      <div className="hidden lg:contents print:hidden">
-        {(layout === 'side' || icons) && <Side icons={icons} />}
-        {layout === 'columns' && <Columns />}
+      <OfficialBanner />
+      <div className="flex min-h-dvh">
+        <div className="hidden lg:contents print:hidden">
+          {(layout === 'side' || icons) && <Side icons={icons} />}
+          {layout === 'columns' && <Columns />}
+        </div>
+        <div className="min-w-0 flex-1">
+          <TopBar icons={icons} />
+          <main id="main" tabIndex={-1} className="mx-auto max-w-[90rem] px-4 pt-2 pb-16 outline-none sm:px-6 lg:px-10">
+            <Guard><Outlet /></Guard>
+          </main>
+          <OfficialFooter />
+          <ThemeButton />
+          <PageName known={useNames()} />
+        </div>
       </div>
-      <div className="min-w-0 flex-1">
-        <TopBar icons={icons} />
-        <main id="main" tabIndex={-1} className="mx-auto max-w-[90rem] px-4 pt-2 pb-16 outline-none sm:px-6 lg:px-10">
-          <Guard><Outlet /></Guard>
-        </main>
-        <ThemeButton />
-      </div>
-    </div>
+    </>
   )
 }

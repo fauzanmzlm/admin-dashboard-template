@@ -99,6 +99,9 @@ function MakeItYours() {
         <CodeBlock name="src/theme.ts" code={asFile(look).trim()} />
         <p>To change a single colour, such as the red for problems, edit its name at the top of <File>src/styles.css</File>. Each has a value for light and one for dark. <TextLink to="/ui/colors">Colors</TextLink> shows them all.</p>
       </Part>
+      <Part title="A government site">
+        <p>Set <b className="font-[560]">official</b> in <File>src/brand.tsx</File> to show the banner at the top and the footer. Both start off, because only a real government site may use them. The <b className="font-[560]">digitalId</b> line shows the MyDigital ID button on the sign-in page. It is a design until your server is connected to MyDigital ID.</p>
+      </Part>
       <Part title="Menu">
         <p>The whole menu is one list in <File>src/shell/nav.ts</File>. Give a group a label to name it, and nest children as deep as you need. Search finds every page in the list by itself.</p>
         <CodeBlock name="src/shell/nav.ts" code={nav} />
@@ -135,6 +138,9 @@ const Pages = () => (
       <CodeBlock name="src/shell/nav.ts" code={"{ label: 'Projects', icon: FolderIcon, to: '/projects' },"} />
       <p>Icons come from Phosphor. Find a name on the <TextLink to="/icons">Icons</TextLink> page.</p>
     </Part>
+    <Part title="What you get for free">
+      <p>The browser tab takes its name from the menu, or from the <File>h1</File> on the page, and screen readers say it when the page changes. If a page breaks, people see a message with a “Try again” button and keep the menu. See it on <TextLink to="/breaks">a page that breaks</TextLink>. To collect errors, send them to your server from <File>src/shell/page-error.tsx</File>.</p>
+    </Part>
     <Part title="A whole list to copy from">
       <p>This page is in the starter version. It loads people, waits and fails politely, and lets you search, export, add, and remove with undo.</p>
       <CodeBlock name="src/pages/people.tsx" code={snippet(peopleSource, 'People')} />
@@ -159,6 +165,9 @@ const Server = () => (
     <Part title="Save changes">
       <p><File>send</File> sends a change to the same server. Change the screen first so it feels quick, and put it back if the server says no.</p>
       <CodeBlock name="In a page" code={"import { send } from '@/lib/api'\n\nconst rename = async (name: string) => {\n  const before = project\n  setProject({ ...project, name })\n  try {\n    await send('PATCH', `/projects/${project.id}`, { name })\n  } catch {\n    setProject(before)\n    toast('The name was not saved', { bad: true })\n  }\n}"} />
+    </Part>
+    <Part title="Approvals and the audit log">
+      <p>Who may do what to an application is one short list in <File>src/lib/approvals.ts</File>. Your server has to check the same rules. The <TextLink to="/audit">audit log</TextLink> shows lines from <File>src/lib/audit.ts</File>, and here they disappear on a reload. Write the real ones on your server, where nobody can skip or change them.</p>
     </Part>
     <Part title="Which screens use what">
       <p>The bigger apps keep their changes in one place each, so you can connect them one at a time.</p>

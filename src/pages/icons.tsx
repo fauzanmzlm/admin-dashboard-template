@@ -1,4 +1,6 @@
-import * as library from '@phosphor-icons/react'
+// From another entry than the rest of the app, so the whole set stays out of every other page.
+import * as library from '@phosphor-icons/react/ssr'
+import type { Icon as IconType } from '@phosphor-icons/react'
 import { icons } from '@phosphor-icons/core'
 import { useDeferredValue, useState } from 'react'
 import { cx } from '@/lib/cx'
@@ -11,7 +13,7 @@ import { Select } from '@/ui/select'
 import { Slider } from '@/ui/slider'
 
 const weights = ['thin', 'light', 'regular', 'bold', 'fill', 'duotone'] as const
-const parts = library as unknown as Record<string, library.Icon | undefined>
+const parts = library as unknown as Record<string, IconType | undefined>
 const all = icons.flatMap((i) => {
   const Icon = parts[`${i.pascal_name}Icon`]
   const words = [i.name.replaceAll('-', ' '), ...i.tags, ...i.categories].join(' ').toLowerCase()

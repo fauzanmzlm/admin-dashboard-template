@@ -1,7 +1,7 @@
 import AxeBuilder from '@axe-core/playwright'
 import { expect, type Page, test } from '@playwright/test'
 
-const button = (page: Page) => page.getByRole('button', { name: 'Change colours and font' })
+const button = (page: Page) => page.getByRole('button', { name: 'Change colours and text' })
 const panel = (page: Page) => page.getByRole('dialog', { name: 'Theme', exact: true })
 const brand = (page: Page) => page.evaluate(() => getComputedStyle(document.documentElement).getPropertyValue('--act').trim())
 

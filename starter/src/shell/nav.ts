@@ -1,4 +1,4 @@
-import { AddressBookIcon, BellIcon, CreditCardIcon, ShieldCheckIcon, GearSixIcon, HouseIcon, PaintBrushIcon, UsersThreeIcon } from '@phosphor-icons/react'
+import { AddressBookIcon, BellIcon, ClockCounterClockwiseIcon, CreditCardIcon, ShieldCheckIcon, GearSixIcon, HouseIcon, PaintBrushIcon, UsersThreeIcon } from '@phosphor-icons/react'
 import { tr } from '@/lib/i18n'
 import { settingsPages } from '@/pages/settings/list'
 import type { AccountLink, NavGroup } from './nav-match'
@@ -11,6 +11,7 @@ export const nav: NavGroup[] = [
       { label: tr('People'), icon: UsersThreeIcon, to: '/people' },
       { label: tr('Notifications'), icon: BellIcon, to: '/notifications' },
       { label: tr('Team'), icon: AddressBookIcon, children: [{ label: tr('Who can sign in'), to: '/team' }, { label: tr('Roles'), to: '/team/roles' }] },
+      { label: tr('Audit log'), icon: ClockCounterClockwiseIcon, to: '/audit' },
       { label: tr('Settings'), icon: GearSixIcon, children: settingsPages.map((s) => ({ label: s.name, to: `/settings/${s.slug}` })) },
     ],
   },

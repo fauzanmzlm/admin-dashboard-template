@@ -138,7 +138,7 @@ function OneRole({ role }: { role: Role }) {
           <thead><tr><th scope="col">{tr('Part of the app')}</th>{actions.map((a) => <th key={a.id} scope="col" className="w-16 text-center!">{a.name}</th>)}</tr></thead>
           {groups.map(([group, list]) => (
             <tbody key={group}>
-              <tr className="border-0!"><th scope="rowgroup" colSpan={5} className="pt-6! text-[0.8125rem] font-[450] text-ink-2">{group}</th></tr>
+              <tr className="border-0!"><th scope="rowgroup" colSpan={actions.length + 1} className="pt-6! text-[0.8125rem] font-[450] text-ink-2">{group}</th></tr>
               {list.map((area) => (
                 <tr key={area.id}>
                   <th scope="row" className="font-[450]">{area.name}</th>

@@ -1,4 +1,4 @@
-import { AddressBookIcon, BellIcon, CreditCardIcon, LifebuoyIcon, UserGearIcon, BookOpenIcon, BrowsersIcon, CalendarBlankIcon, ChartBarIcon, ChatCircleIcon, CursorClickIcon, EnvelopeSimpleIcon, ExamIcon, FileTextIcon, FolderIcon, GearSixIcon, type Icon, InvoiceIcon, KanbanIcon, LightbulbIcon, LockKeyIcon, MegaphoneSimpleIcon, MapTrifoldIcon, MagicWandIcon, PackageIcon, PaintBrushIcon, PuzzlePieceIcon, ReceiptIcon, SmileyIcon, SquaresFourIcon, TableIcon, TextboxIcon, TreeStructureIcon, UsersThreeIcon, WarningCircleIcon } from '@phosphor-icons/react'
+import { ClockCounterClockwiseIcon, PrinterIcon, StampIcon, AddressBookIcon, BellIcon, CreditCardIcon, LifebuoyIcon, UserGearIcon, BookOpenIcon, BrowsersIcon, CalendarBlankIcon, ChartBarIcon, ChatCircleIcon, CursorClickIcon, EnvelopeSimpleIcon, ExamIcon, FileTextIcon, FolderIcon, GearSixIcon, type Icon, InvoiceIcon, KanbanIcon, LightbulbIcon, LockKeyIcon, MegaphoneSimpleIcon, MapTrifoldIcon, MagicWandIcon, PackageIcon, PaintBrushIcon, PuzzlePieceIcon, ReceiptIcon, SmileyIcon, SquaresFourIcon, TableIcon, TextboxIcon, TreeStructureIcon, UsersThreeIcon, WarningCircleIcon } from '@phosphor-icons/react'
 import { tr } from '@/lib/i18n'
 import { type Section, sections } from '@/pages/docs/list'
 import { authScreens } from '@/pages/auth/list'
@@ -43,6 +43,8 @@ export const nav: NavGroup[] = [
       { label: tr('Calendar'), icon: CalendarBlankIcon, to: '/calendar' },
       { label: tr('Files'), icon: FolderIcon, to: '/files' },
       { label: tr('Documents'), icon: FileTextIcon, to: '/documents' },
+      { label: tr('Applications'), icon: StampIcon, to: '/applications' },
+      { label: tr('Reports'), icon: PrinterIcon, to: '/reports' },
       { label: tr('Exams'), icon: ExamIcon, children: [{ label: tr('My exams'), to: '/exams/mine' }, { label: tr('Manage exams'), to: '/exams/manage' }, { label: tr('Question bank'), to: '/exams/questions' }] },
     ],
   },
@@ -51,6 +53,7 @@ export const nav: NavGroup[] = [
     items: [
       { label: tr('Notifications'), icon: BellIcon, to: '/notifications' },
       { label: tr('Team'), icon: AddressBookIcon, children: [{ label: tr('People'), to: '/team' }, { label: tr('Roles'), to: '/team/roles' }] },
+      { label: tr('Audit log'), icon: ClockCounterClockwiseIcon, to: '/audit' },
       { label: tr('Settings'), icon: GearSixIcon, children: settingsPages.map((s) => ({ label: s.name, to: `/settings/${s.slug}` })) },
     ],
   },
@@ -107,7 +110,7 @@ export const nav: NavGroup[] = [
         label: tr('Messages'),
         icon: WarningCircleIcon,
         children: [
-          { label: tr('Not found'), to: '/404' }, { label: tr('No access'), to: '/403' }, { label: tr('Server error'), to: '/500' }, { label: tr('Maintenance'), to: '/maintenance' }, { label: tr('Coming soon'), to: '/coming-soon' },
+          { label: tr('Not found'), to: '/404' }, { label: tr('No access'), to: '/403' }, { label: tr('Server error'), to: '/500' }, { label: tr('A page that breaks'), to: '/breaks' }, { label: tr('Maintenance'), to: '/maintenance' }, { label: tr('Coming soon'), to: '/coming-soon' },
         ],
       },
     ],

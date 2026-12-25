@@ -11,6 +11,11 @@ export type Settings = {
   dir: 'ltr' | 'rtl'
   /** Where messages such as "Order packed" appear. */
   messages: Spot
+  text: 'normal' | 'large' | 'larger'
+  /** Darker text and clearer lines. Starts on where the device asks for it. */
+  contrast: boolean
+  /** Shows the government banner and footer as an example on this device. */
+  official?: boolean
   /** Tried in the theme maker. Without it, src/theme.ts decides. */
   look?: Theme
   /** Shows or hides the theme button for this person. Without it, src/brand.tsx decides. */
@@ -18,7 +23,7 @@ export type Settings = {
 }
 
 const KEY = `${brand.name.toLowerCase().replace(/\W+/g, '-')}-settings`
-const defaults: Settings = { theme: 'system', layout: 'side', dir: 'ltr', messages: 'bottom-end' }
+const defaults: Settings = { theme: 'system', layout: 'side', dir: 'ltr', messages: 'bottom-end', text: 'normal', contrast: matchMedia('(prefers-contrast: more)').matches }
 
 function load(): Settings {
   try {
@@ -53,6 +58,13 @@ export function SettingsProvider({ children }: { children: ReactNode }) {
     system.addEventListener('change', apply)
     return () => system.removeEventListener('change', apply)
   }, [settings])
+
+  // Before the first paint too. Every size in the app follows the size of the text.
+  useLayoutEffect(() => {
+    const root = document.documentElement
+    root.style.fontSize = { normal: '', large: '112.5%', larger: '125%' }[settings.text] ?? ''
+    root.toggleAttribute('data-contrast', settings.contrast)
+  }, [settings.text, settings.contrast])
 
   const { look = theme } = settings
   // Before the first paint, so the page never flashes in other colours.

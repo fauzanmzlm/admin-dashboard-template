@@ -4,8 +4,8 @@ import { me } from '@/brand'
 import { tr } from '@/lib/i18n'
 import { createStore } from './store'
 
-export type Action = 'see' | 'add' | 'change' | 'delete'
-export const actions: { id: Action; name: string }[] = [{ id: 'see', name: tr('See') }, { id: 'add', name: tr('Add') }, { id: 'change', name: tr('Change') }, { id: 'delete', name: tr('Delete') }]
+export type Action = 'see' | 'add' | 'change' | 'delete' | 'approve'
+export const actions: { id: Action; name: string }[] = [{ id: 'see', name: tr('See') }, { id: 'add', name: tr('Add') }, { id: 'change', name: tr('Change') }, { id: 'delete', name: tr('Delete') }, { id: 'approve', name: tr('Approve') }]
 
 export type Area = {
   id: string

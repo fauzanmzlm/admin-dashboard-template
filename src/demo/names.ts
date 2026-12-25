@@ -19,6 +19,7 @@ const malaysia: Record<string, string> = {
   // Places
   'Metadata Rotterdam': 'Metadata Port Klang', 'Rua do Forno 18, 4000 Porto': '18 Jalan Tanur, 30000 Ipoh', 'Avenida do Mar 7': '7 Jalan Pantai', Porto: 'Ipoh', Lisbon: 'Kuala Lumpur', Évora: 'Melaka', Coimbra: 'Shah Alam', Faro: 'Johor Bahru', Aveiro: 'Kuantan', Braga: 'Langkawi',
   Bristol: 'Tampines', Leeds: 'Jurong', Malmö: 'Da Nang', Rotterdam: 'Bangkok', Utrecht: 'Chiang Mai', Leipzig: 'Osaka', Galway: 'Wellington', Lyon: 'Bandar Seri Begawan', Valencia: 'Surabaya', Aarhus: 'Cebu', Bari: 'Siem Reap',
+  'Rua do Forno, in front of 18': 'Jalan Tanur, di hadapan 18', 'Workshop, Rua do Forno 22': 'Bengkel, 22 Jalan Tanur',
   // Numbers
   '+351 220 000 118': '+60 5-200 0118', 'PT50 0000 0000 0000 0000 0000 0': 'Bank Contoh, 0000 0000 0000',
 }

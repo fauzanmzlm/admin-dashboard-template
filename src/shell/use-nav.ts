@@ -2,7 +2,7 @@ import { useMemo } from 'react'
 import { useLocation } from 'react-router'
 import { useAccess } from '@/lib/access'
 import { nav } from './nav'
-import { closest, only } from './nav-match'
+import { closest, names, only } from './nav-match'
 
 /** The menu for whoever is signed in. */
 export function useNav() {
@@ -14,3 +14,5 @@ export function useNav() {
 const all = nav.flatMap((g) => g.items)
 /** The menu link that belongs to this page. */
 export const useHere = () => closest(all, useLocation().pathname)
+/** What the browser tab says for a page in the menu. */
+export const useNames = () => names(all, useLocation().pathname)

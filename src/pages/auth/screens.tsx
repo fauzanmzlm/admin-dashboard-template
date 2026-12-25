@@ -1,11 +1,11 @@
 import { zodResolver } from '@hookform/resolvers/zod'
-import { CheckIcon, CopyIcon, EnvelopeSimpleIcon, LockSimpleIcon } from '@phosphor-icons/react'
+import { CheckIcon, CopyIcon, EnvelopeSimpleIcon, IdentificationCardIcon, LockSimpleIcon } from '@phosphor-icons/react'
 import { type ComponentType, useEffect, useState } from 'react'
 import { useForm } from 'react-hook-form'
 import { Link, useLocation, useNavigate } from 'react-router'
 import { renderSVG } from 'uqr'
 import { z } from 'zod'
-import { brand, me } from '@/brand'
+import { brand, digitalId, me } from '@/brand'
 import { tr } from '@/lib/i18n'
 import { session } from '@/lib/session'
 import { Avatar } from '@/ui/avatar'
@@ -28,6 +28,16 @@ const newPassword = z.string().refine(goodPassword, tr('This password does not m
 const first = me.name.split(' ')[0]
 const mark = (icon: React.ReactNode) => <span aria-hidden className="grid size-12 place-items-center rounded-full bg-fill [&_svg]:size-6">{icon}</span>
 
+/** Stands in for MyDigital ID. With your own agreement, send people to its sign-in page here, and start the session when they come back. */
+function DigitalId() {
+  return (
+    <div className="mt-5 grid gap-5">
+      <p className="flex items-center gap-3 text-[0.8125rem] text-ink-2 before:h-px before:flex-1 before:bg-line after:h-px after:flex-1 after:bg-line">{tr('or')}</p>
+      <Button look="secondary" size="large" onClick={() => toast(tr('MyDigital ID opens here'), { detail: tr('This button is a design. It works once your server is connected to MyDigital ID.') })}><IdentificationCardIcon aria-hidden />{tr('Continue with MyDigital ID')}</Button>
+    </div>
+  )
+}
+
 const signIn = z.object({ email, password: z.string().min(8, tr('Passwords have at least 8 characters')) })
 function SignIn() {
   const go = useNavigate()
@@ -48,6 +58,7 @@ function SignIn() {
         </div>
         <Button type="submit" size="large" busy={isSubmitting}>{tr('Sign in')}</Button>
       </form>
+      {digitalId && <DigitalId />}
     </AuthFrame>
   )
 }

@@ -49,6 +49,8 @@ The browser tests run in Chrome. Every page was also opened in Firefox 162 and i
 
 ## Before you go live
 
+- **Applications and the audit log:** the steps and the lines live in the browser. Check the rules in `src/lib/approvals.ts` again on your server, and write the log there.
+- **Government banner and MyDigital ID:** the banner is off, and only a real government site may turn it on. The MyDigital ID button is a design until your server is connected.
 - **Card forms:** the two in `src/widgets` and the checkout under Forms are demos. They check what is typed and send nothing. Use your payment provider's own card fields instead, so card numbers never reach your server.
 - **Malaysia:** FPX, DuitNow QR, e-wallets and MyInvois are designs that send nothing. Connect your payment provider and the tax office's service on your server. Check SST rates and the public holidays in `src/lib/malaysia.ts` each year.
 - **Exams:** right answers, the clock and the marking all live in the browser, so anyone who looks can find them. For real exams, send the questions without `right` and `model`, and run `mark` from `src/lib/exam.ts` on your server.

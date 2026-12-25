@@ -19,9 +19,13 @@ export const areas: Area[] = [
   { id: 'calendar', name: tr('Calendar'), group: tr('Apps'), pages: ['/calendar'], actions: ['see'] },
   { id: 'files', name: tr('Files'), group: tr('Apps'), pages: ['/files'], actions: ['see'] },
   { id: 'documents', name: tr('Documents'), group: tr('Apps'), pages: ['/documents'], actions: ['see'] },
+  // Everyone can apply and see their own. `change` is for the officers who check, and `approve` for the managers who decide.
+  { id: 'applications', name: tr('Applications'), group: tr('Apps'), pages: ['/applications'], actions: ['see', 'add', 'change', 'approve'], forms: { add: '/applications/new' } },
+  { id: 'reports', name: tr('Reports'), group: tr('Apps'), pages: ['/reports'], actions: ['see'] },
   { id: 'exams', name: tr('Everyone’s exams'), group: tr('Apps'), pages: ['/exams/manage', '/exams/questions'], actions: ['see'] },
   { id: 'people', name: tr('People'), group: tr('Account'), pages: ['/team'], actions: ['see', 'add', 'change', 'delete'] },
   { id: 'roles', name: tr('Roles'), group: tr('Account'), pages: ['/team/roles'], actions: ['see', 'change'] },
+  { id: 'audit', name: tr('Audit log'), group: tr('Account'), pages: ['/audit'], actions: ['see'] },
   { id: 'use', name: tr('Assistant cost'), group: tr('Account'), pages: ['/assistant/use'], actions: ['see', 'change'] },
   { id: 'billing', name: tr('Billing'), group: tr('Account'), pages: ['/settings/billing'], actions: ['see'] },
 ]
@@ -33,15 +37,15 @@ export const startRoles: Role[] = [
     id: 'manager', name: tr('Manager'), about: tr('Runs the shop and the team.'),
     rights: {
       sales: ['see'], finance: ['see'], orders: ['see', 'change'], invoices: ['see', 'add', 'change', 'delete'], products: ['see', 'add', 'change', 'delete'], customers: ['see', 'add', 'change'],
-      assistant: ['see'], projects: ['see', 'add', 'change', 'delete'], chat: ['see'], mail: ['see'], calendar: ['see'], files: ['see'], documents: ['see'], exams: ['see'], people: ['see', 'add', 'change'], roles: ['see'], use: ['see'],
+      assistant: ['see'], projects: ['see', 'add', 'change', 'delete'], chat: ['see'], mail: ['see'], calendar: ['see'], files: ['see'], documents: ['see'], exams: ['see'], applications: ['see', 'add', 'change', 'approve'], reports: ['see'], audit: ['see'], people: ['see', 'add', 'change'], roles: ['see'], use: ['see'],
     },
   },
   {
     id: 'maker', name: tr('Maker'), about: tr('Plans firings and moves orders along.'),
-    rights: { orders: ['see', 'change'], products: ['see', 'change'], assistant: ['see'], projects: ['see', 'add', 'change'], chat: ['see'], calendar: ['see'], files: ['see'], documents: ['see'], people: ['see'] },
+    rights: { orders: ['see', 'change'], products: ['see', 'change'], assistant: ['see'], projects: ['see', 'add', 'change'], chat: ['see'], calendar: ['see'], files: ['see'], documents: ['see'], applications: ['see', 'add', 'change'], people: ['see'] },
   },
   {
     id: 'viewer', name: tr('Viewer'), about: tr('Looks at the shop and changes nothing.'),
-    rights: { sales: ['see'], orders: ['see'], products: ['see'], customers: ['see'], projects: ['see'], calendar: ['see'], files: ['see'], people: ['see'] },
+    rights: { sales: ['see'], orders: ['see'], products: ['see'], customers: ['see'], projects: ['see'], applications: ['see', 'add'], calendar: ['see'], files: ['see'], people: ['see'] },
   },
 ]

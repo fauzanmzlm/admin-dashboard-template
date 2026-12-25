@@ -66,7 +66,8 @@ const columns = helper.columns([
   helper.accessor('status', { header: tr('Status'), sortFn: 'text', cell: (c) => <StatusMark status={c.getValue()} /> }),
 ])
 const numeric = ['pieces', 'total']
-const narrow: Record<string, string> = { tile: 'max-xl:hidden', placed: 'max-lg:hidden', pieces: 'max-lg:hidden' }
+/** Measured on the table itself and in rem, so larger text also hides them sooner. */
+const narrow: Record<string, string> = { tile: '@max-[58rem]/orders:hidden', placed: '@max-[43rem]/orders:hidden', pieces: '@max-[43rem]/orders:hidden' }
 const none: Order[] = []
 
 async function copy(text: string) {
@@ -192,6 +193,7 @@ export function Orders() {
           </div>
         ) : (
           <>
+            <div className="@container/orders">
             <table data-sheet="flush" className="w-full table-fixed max-sm:block">
               <caption className="sr-only">{tr('Orders')}</caption>
               <thead className="max-sm:hidden">
@@ -258,6 +260,7 @@ export function Orders() {
                 })}
               </tbody>
             </table>
+            </div>
             <nav aria-label={tr('Pages')} className="flex items-center justify-between gap-2 pt-4 text-ink-2">
               <span>{tr('{first} to {Math} of {n}', { first, Math: Math.min(first + pagination.pageSize - 1, rows.length), n: rows.length })}</span>
               <span className="flex gap-1.5">

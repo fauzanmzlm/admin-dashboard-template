@@ -15,7 +15,7 @@ test('a role hides pages, menu links and buttons', async ({ page }) => {
   await page.keyboard.press('Escape')
   await menu.getByRole('link', { name: 'Orders' }).click()
   await page.getByRole('button', { name: 'Search' }).click()
-  await page.getByRole('combobox').fill('invoices')
+  await page.getByRole('dialog').getByRole('combobox').fill('invoices')
   await expect(page.getByRole('option', { name: 'Invoices', exact: true })).toHaveCount(0)
   await page.keyboard.press('Escape')
   await page.getByRole('link', { name: 'Go back to your own view' }).click()

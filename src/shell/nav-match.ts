@@ -9,6 +9,16 @@ export const closest = (items: NavItem[], path: string) =>
   links(items).filter((to) => to === path || (to !== '/' && path.startsWith(`${to}/`))).sort((a, b) => b.length - a.length)[0]
 export const holds = (item: NavItem, here: string | undefined): boolean => (item.to ? item.to === here : !!item.children?.some((c) => holds(c, here)))
 
+/** The names on the way to a page in the menu, the page first: Stock, Products. Nothing for a page that is not in it. */
+export const names = (items: NavItem[], path: string): string[] => {
+  for (const i of items) {
+    if (i.to === path) return [i.label]
+    const inside = names(i.children ?? [], path)
+    if (inside.length) return [...inside, i.label]
+  }
+  return []
+}
+
 /** The menu without the pages someone can't open, and without groups that have nothing left. */
 export const only = (items: NavItem[], opens: (path: string) => boolean): NavItem[] =>
   items.flatMap((item) => {

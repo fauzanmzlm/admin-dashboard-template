@@ -1,4 +1,4 @@
-import { useEffect, useState } from 'react'
+import { lazy, Suspense, useEffect, useState } from 'react'
 import { StatusMark } from '@/demo/status'
 import { type Firing, now } from '@/demo/data'
 import { Tile, tiles } from '@/demo/tiles'
@@ -10,9 +10,11 @@ import { TextLink } from '@/ui/text-link'
 import { toast } from '@/ui/toast'
 import { FigureCards } from '@/widgets/figure-cards'
 import { BookFiring } from './book'
-import { Shipped, Wall } from './charts'
 import { Kilns } from './kilns'
 import { headline, nextGap } from './schedule'
+import { Wall } from './wall'
+
+const Shipped = lazy(async () => ({ default: (await import('./charts')).Shipped }))
 
 export function Production() {
   const kilnData = useData('/firings')
@@ -59,7 +61,7 @@ export function Production() {
               </div>
             }
           >
-            {shipped.failed ? <Failed what={tr('Shipments')} retry={shipped.reload} /> : !shipped.data ? <Waiting what={tr('shipments')} className="h-60" /> : shipped.data.length ? <Shipped data={shipped.data} /> : <p className="py-16 text-center text-ink-2">{tr('Nothing shipped yet. The first delivery will show up here.')}</p>}
+            {shipped.failed ? <Failed what={tr('Shipments')} retry={shipped.reload} /> : !shipped.data ? <Waiting what={tr('shipments')} className="h-60" /> : shipped.data.length ? <Suspense fallback={<Waiting what={tr('shipments')} className="h-60" />}><Shipped data={shipped.data} /></Suspense> : <p className="py-16 text-center text-ink-2">{tr('Nothing shipped yet. The first delivery will show up here.')}</p>}
           </Panel>
 
           <Panel title={tr('Latest orders')} aside={<TextLink alone to="/orders">{tr('See all orders')}</TextLink>}>

@@ -21,6 +21,7 @@ test('the app fills the screen from the top bar, and menus still open there', as
 test('search can fill the screen too', async ({ page }) => {
   await page.goto('/orders')
   await page.getByRole('button', { name: 'Search' }).click()
+  await expect(page.getByRole('dialog').getByRole('combobox')).toBeFocused()
   await page.keyboard.type('fullscreen')
   await page.keyboard.press('Enter')
   await expect.poll(() => filled(page)).toBe(true)

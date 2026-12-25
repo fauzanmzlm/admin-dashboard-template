@@ -5,6 +5,7 @@ import { type Age, ages, cash, costs, type Owed, owed, SALES, toPay } from '@/de
 import { cx } from '@/lib/cx'
 import { day, money } from '@/lib/format'
 import { tr } from '@/lib/i18n'
+import { byRules } from '@/lib/paint'
 import { Badge } from '@/ui/badge'
 import { Button } from '@/ui/button'
 import { AxisChart } from '@/ui/charts/axes'
@@ -64,7 +65,7 @@ function MoneyOwed() {
     { id: 'customer', header: tr('Customer'), width: 210, value: (o) => o.customer, cell: (o) => <TextLink alone to={`/customers/${slug(o.customer)}`}>{o.customer}</TextLink> },
     { id: 'order', header: tr('Order'), width: 80, value: (o) => o.id },
     { id: 'placed', header: tr('Placed'), width: 90, value: (o) => o.placed, cell: (o) => day(o.placed) },
-    { id: 'days', header: tr('Late'), width: 170, value: (o) => o.days, cell: (o) => (o.days ? <span className="inline-flex items-center gap-2"><span className="text-bad">{o.days} {o.days === 1 ? tr('day') : tr('days')}</span>{asked.includes(o.id) && <Badge>{tr('Reminded')}</Badge>}</span> : <span className="text-ink-2">{tr('On time')}</span>) },
+    { id: 'days', header: tr('Late'), width: 170, value: (o) => o.days, paint: byRules([{ over: 30, as: 'bad', says: tr('Over 30 days late') }, { over: 14, as: 'warn', says: tr('15 to 30 days late') }]), cell: (o) => (o.days ? <span className="inline-flex items-center gap-2"><span>{o.days} {o.days === 1 ? tr('day') : tr('days')}</span>{asked.includes(o.id) && <Badge>{tr('Reminded')}</Badge>}</span> : <span className="text-ink-2">{tr('On time')}</span>) },
     { id: 'total', header: tr('Amount'), width: 100, number: true, value: (o) => o.total, cell: (o) => money(o.total) },
   ]
   return (

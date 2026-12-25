@@ -1,4 +1,5 @@
 import { useState } from 'react'
+import { bestCityMonth, byCity, cityMonths, type CitySales } from '@/demo/by-city'
 import { customers, standing } from '@/demo/customers'
 import { today } from '@/demo/data'
 import { pace, type Quote, quotes, SALES, SALES_BEFORE, SALES_GOAL, sellers, stages } from '@/demo/money'
@@ -7,10 +8,12 @@ import { regions } from '@/demo/widgets'
 import { daysBetween } from '@/lib/dates'
 import { money } from '@/lib/format'
 import { tr } from '@/lib/i18n'
+import { byAmount } from '@/lib/paint'
 import { Avatar } from '@/ui/avatar'
 import { Empty } from '@/ui/bits'
 import { Button, LinkButton } from '@/ui/button'
 import { AxisChart } from '@/ui/charts/axes'
+import { type Column, DataTable } from '@/ui/data-table'
 import { Panel } from '@/ui/panel'
 import { Progress } from '@/ui/progress'
 import { Select } from '@/ui/select'
@@ -53,6 +56,12 @@ function Quotes({ open, close }: { open: Quote[]; close: (q: Quote, won: boolean
     </Panel>
   )
 }
+
+const shade = byAmount<CitySales>({ from: 0, to: bestCityMonth, skip: (c) => !!c.rest })
+const cityColumns: Column<CitySales>[] = [
+  { id: 'city', header: tr('City'), width: 130, value: (c) => c.city },
+  ...cityMonths.map((month, i): Column<CitySales> => ({ id: `m${i}`, header: month, width: 88, number: true, value: (c) => c.sales[i] ?? 0, write: (v) => money(Number(v)), cell: (c) => money(c.sales[i] ?? 0), sum: 'total', paint: shade })).slice(-4),
+]
 
 export function Sales() {
   const [open, setOpen] = useState(quotes)
@@ -112,6 +121,9 @@ export function Sales() {
               </dl>
             </Panel>
           </div>
+          <Panel title={tr('Sales by city')} aside={<span className="text-[0.8125rem] text-ink-2">{tr('December so far')}</span>}>
+            <DataTable label={tr('Sales by city')} rows={byCity} columns={cityColumns} getId={(c) => c.city} height="compact" look="plain" />
+          </Panel>
           <Panel title={tr('Best customers')} aside={<TextLink alone to="/customers">{tr('See all customers')}</TextLink>}>
             <ol className="-mb-2 divide-y divide-line">
               {best.map((c) => (

@@ -92,6 +92,7 @@ export const tables: Entry[] = [
   { slug: 'filters', name: 'Filters and views', intro: 'Ask each column for what you need, and save the way you like to see it.' },
   { slug: 'rules', name: 'Filter builder', intro: 'Let people put rules together, with "and", "or" and groups.' },
   { slug: 'rich-cells', name: 'Rich cells', intro: 'Trends, progress, stars, people and actions inside a table.' },
+  { slug: 'coloured-cells', name: 'Coloured cells', intro: 'Colour a number by its size, a target or your own rules, and sum up a column.' },
   { slug: 'cards', name: 'Table, cards or list', intro: 'The same rows three ways, with cards first on a phone.' },
   { slug: 'compare', name: 'Compare table', intro: 'A few things side by side, with the best value marked.' },
   { slug: 'columns', name: 'Column tools', intro: 'Let people resize columns, move them, pin them to a side, or hide them.' },

@@ -6,6 +6,7 @@ import { Tile, type TileId, tileIds, tiles } from '@/demo/tiles'
 import { useAccess } from '@/lib/access'
 import { count, price } from '@/lib/format'
 import { tr } from '@/lib/i18n'
+import { byRules } from '@/lib/paint'
 import { createStore } from '@/lib/store'
 import { Badge } from '@/ui/badge'
 import { Empty } from '@/ui/bits'
@@ -40,7 +41,7 @@ const columns: Column<Product>[] = [
   { id: 'sizes', header: tr('Sizes'), width: 130, value: (p) => p.sizes.map((s) => s.name.slice(0, 2)).join(', '), cell: (p) => `${p.sizes.map((s) => s.name.slice(0, 2)).join(', ')} cm` },
   { id: 'codes', header: tr('Codes'), width: 240, value: (p) => p.sizes.map((s) => s.code).join(' '), hidden: true },
   { id: 'price', header: tr('Price'), width: 110, number: true, value: cheapest, cell: from },
-  { id: 'stock', header: tr('Pieces'), width: 90, number: true, value: stockOf },
+  { id: 'stock', header: tr('Pieces'), width: 90, number: true, value: stockOf, paint: byRules([{ as: 'bad', says: tr('Sold out'), when: (p) => levelOf(p) === 'Sold out' }, { as: 'warn', says: tr('Running low'), when: (p) => levelOf(p) === 'Running low' }], { quiet: true }) },
   { id: 'level', header: tr('Stock'), width: 130, value: levelOf, cell: (p) => <StockMark product={p} /> },
   { id: 'state', header: tr('Shop'), width: 140, value: (p) => p.state, cell: (p) => <ShopCell product={p} /> },
 ]

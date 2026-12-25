@@ -1,4 +1,5 @@
 import { tr } from '@/lib/i18n'
+import { months } from './months'
 import { type TileId, tiles } from './tiles'
 
 /** The demo is frozen at this moment, so every screen agrees. */
@@ -76,7 +77,6 @@ export const firings: Firing[] = [
   { id: 'f7', kiln: 4, tile: 'rossio', start: 12, end: 21.5 },
 ]
 
-const months = [tr('Jan'), tr('Feb'), tr('Mar'), tr('Apr'), tr('May'), tr('Jun'), tr('Jul'), tr('Aug'), tr('Sep'), tr('Oct'), tr('Nov'), tr('Dec')]
 const thisYear = [31, 34, 29, 38, 42, 40, 47, 45, 52, 49, 58, 61]
 const lastYear = [28, 30, 31, 30, 35, 36, 38, 41, 40, 43, 44, 48]
 export const shipped = months.map((month, i) => ({

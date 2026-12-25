@@ -26,6 +26,7 @@ import { type Filter, type Filters, passes } from '@/lib/filters'
 import { count } from '@/lib/format'
 import { locale, tr } from '@/lib/i18n'
 import { useMoves } from '@/lib/motion'
+import { type Paint, rangeOf } from '@/lib/paint'
 import { countRules, meets, newGroup, newRule, type RuleGroup } from '@/lib/rules'
 import { useSettings } from '@/lib/settings'
 import { swallowClick } from '@/lib/swallow-click'
@@ -37,6 +38,7 @@ import { ColumnFilter, FilterTags } from './column-filter'
 import { ExportWindow } from './export-window'
 import { TextField } from './field'
 import { Menu, type MenuEntry } from './menu'
+import { Painted, PaintKey, Spread } from './painted'
 import { Failed } from './panel'
 import { RuleBuilder } from './rule-builder'
 import { Segments } from './segments'
@@ -68,6 +70,12 @@ export type Column<T> = {
   write?: (value: string | number) => string
   /** Adds the column up at the bottom, and under every group. */
   sum?: 'total' | 'average'
+  /** Colours the cell by its number: `byAmount`, `byTarget`, `byRules`, `asBar` or `byChange` from `@/lib/paint`. */
+  paint?: Paint<T>
+  /** Shows the lowest, average and highest number at the bottom. Leave it off the first column, which names those rows. */
+  stats?: boolean
+  /** Draws a tiny chart in the heading of how the numbers are spread. */
+  spread?: boolean
   /** What to gather rows by, when that isn't `value`. A date could give its month. */
   groupBy?: (row: T) => string
 }
@@ -133,6 +141,8 @@ const features = tableFeatures({
   paginatedRowModel: createPaginatedRowModel(),
 })
 const compare = new Intl.Collator(locale, { numeric: true, sensitivity: 'base' }).compare
+
+const numbers = <T,>(c: Column<T>, rows: T[]) => rows.map(c.value).filter((v) => typeof v === 'number')
 
 const heights = { compact: 'px-3 py-1', normal: 'px-3 py-2.5', roomy: 'px-3 py-4' }
 const looks = {
@@ -301,6 +311,21 @@ export function DataTable<T extends object>({ label, rows, columns, getId, nameR
     const [x, y] = [by.value(a[0].original), by.value(b[0].original)]
     return typeof x === 'number' && typeof y === 'number' ? x - y : compare(String(x), String(y))
   })
+  // The scale comes from every row, so a colour means the same after a search.
+  const ranges = useMemo(() => new Map(columns.filter((c) => c.paint).map((c) => [c.id, rangeOf(numbers(c, rows))])), [columns, rows])
+  const lookOf = (id: string, r: T) => {
+    const [c, range] = [byId.get(id), ranges.get(id)]
+    const n = c?.value(r)
+    return c?.paint && range && typeof n === 'number' ? c.paint.look(n, range, r) : undefined
+  }
+  const writeOf = (c: Column<T>) => (n: number) => c.write?.(n) ?? count(Math.abs(n) < 100 ? Math.round(n * 100) / 100 : Math.round(n))
+  // Columns that share a scale share one line of the key.
+  const keys = [...Map.groupBy(columns.flatMap((c) => {
+    const range = ranges.get(c.id)
+    const key = shown[c.id] && range && range.low <= range.high ? c.paint?.key?.(range, writeOf(c)) : undefined
+    return key ? [{ of: c.header, key }] : []
+  }), (k) => JSON.stringify(k.key)).values()].flatMap(([first, ...rest]) => (first ? [rest.length ? { key: first.key } : first] : []))
+  const measured = columns.some((c) => c.stats && shown[c.id])
   const adds = columns.some((c) => c.sum && shown[c.id])
   const sumOf = (c: Column<T>, list: T[]) => {
     const all = list.reduce((n, r) => n + Number(c.value(r)), 0)
@@ -395,11 +420,15 @@ export function DataTable<T extends object>({ label, rows, columns, getId, nameR
             <Checkbox aria-label={tr('Select {original}', { original: nameRow(row.original) })} checked={on} onCheckedChange={(next) => row.toggleSelected(next)} />
           </td>
         )}
-        {row.getVisibleCells().map((c) => (
-          <td key={c.id} style={pinStyle(c.column)} className={cx('truncate', pad, cell, dropLook(c.column.id), byId.get(c.column.id)?.number && 'text-end tabular-nums', c.column.getIsPinned() && cx(pinLook(c.column), solid))}>
-            <table.FlexRender cell={c} />
+        {row.getVisibleCells().map((c) => {
+          const painted = lookOf(c.column.id, row.original)
+          const end = byId.get(c.column.id)?.number
+          return (
+          <td key={c.id} style={painted?.ground ? { ...pinStyle(c.column), background: painted.ground } : pinStyle(c.column)} className={cx('truncate', pad, cell, dropLook(c.column.id), end && 'text-end tabular-nums', c.column.getIsPinned() && cx(pinLook(c.column), solid))}>
+            {painted ? <Painted look={painted} end={end}><table.FlexRender cell={c} /></Painted> : <table.FlexRender cell={c} />}
           </td>
-        ))}
+          )
+        })}
         {adjust && <td className={cell} />}
       </tr>
     )
@@ -562,6 +591,7 @@ export function DataTable<T extends object>({ label, rows, columns, getId, nameR
                         </span>
                       )}
                     </span>
+                    {c?.spread && !blank && <Spread values={numbers(c, found)} end={c.number} />}
                     {adjust && (
                       <span
                         role="separator"
@@ -619,21 +649,36 @@ export function DataTable<T extends object>({ label, rows, columns, getId, nameR
               : onArrange ? body.map((row, i) => <ArrangedRow key={row.id} id={row.id} name={nameRow(row.original)} off={!arranging}>{(held) => drawRow(row, i, held)}</ArrangedRow>)
               : body.map((row, i) => drawRow(row, i))}
           </tbody>
-          {adds && !blank && (
+          {(adds || measured) && !blank && (
             <tfoot>
-              <tr className="border-t border-edge font-[560]">
+              {adds && <tr className="border-t border-edge font-[560]">
                 {tick > 0 && <td colSpan={Number(!!actions) + Number(!!onArrange)} />}
                 {heads.map((h, i) => {
                   const c = byId.get(h.column.id)
                   return i ? <td key={h.id} style={pinStyle(h.column)} className={cx('truncate px-3 py-2.5 text-end tabular-nums', h.column.getIsPinned() && cx(pinLook(h.column), 'bg-panel'))}>{c?.sum && sumOf(c, found)}</td> : <th key={h.id} scope="row" style={pinStyle(h.column)} className={cx('truncate px-3 py-2.5 text-start', h.column.getIsPinned() && cx(pinLook(h.column), 'bg-panel'))}>{tr('All {n}', { n: count(found.length) })}</th>
                 })}
                 {adjust && <td />}
-              </tr>
+              </tr>}
+              {measured && ([['low', tr('Lowest')], ['mean', tr('Average')], ['high', tr('Highest')]] as const).map(([which, name], at) => (
+                <tr key={which} className={cx(!at && 'border-t border-edge', '[&>*]:px-3 [&>*]:py-1.5', !at && '[&>*]:pt-2.5')}>
+                  {tick > 0 && <td colSpan={Number(!!actions) + Number(!!onArrange)} />}
+                  {heads.map((h, i) => {
+                    const c = byId.get(h.column.id)
+                    const pin = cx(h.column.getIsPinned() && cx(pinLook(h.column), 'bg-panel'))
+                    if (!i) return <th key={h.id} scope="row" style={pinStyle(h.column)} className={cx('truncate text-start font-[450] text-ink-2', pin)}>{name}</th>
+                    const all = c?.stats ? numbers(c, found) : []
+                    const { low, high } = rangeOf(all)
+                    return <td key={h.id} style={pinStyle(h.column)} className={cx('truncate tabular-nums', c?.number && 'text-end', pin)}>{c && all.length > 0 && writeOf(c)({ low, high, mean: all.reduce((a, b) => a + b, 0) / all.length }[which])}</td>
+                  })}
+                  {adjust && <td />}
+                </tr>
+              ))}
             </tfoot>
           )}
         </table>
       </div>
       )}
+      {as === 'table' && !blank && keys.length > 0 && <PaintKey parts={keys} />}
       {!waiting && !retry && !by && found.length > smallest && (
         <div className="flex flex-wrap items-center justify-between gap-3 pt-4">
           <div className="flex flex-wrap items-center gap-3">

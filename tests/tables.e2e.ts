@@ -182,3 +182,33 @@ test('a compare table can hide what is the same', async ({ page }) => {
   await expect(box.getByRole('rowheader', { name: 'Outdoors in frost' })).toBeHidden()
   await expect(box.getByRole('rowheader', { name: 'In a pool' })).toBeVisible()
 })
+
+test('cells are coloured by amount, target and rule, and say so', async ({ page }) => {
+  await page.goto('/tables/coloured-cells')
+  const cities = page.getByRole('region', { name: 'Sales by city', exact: false }).first()
+  const shade = (city: string) => cities.getByRole('row').filter({ hasText: city }).getByRole('cell').last().evaluate((el) => el.style.background)
+  expect(await shade('Lisbon')).toContain('40%')
+  expect(await shade('Everywhere else')).toBe('')
+  await expect(page.getByRole('cell', { name: '6.3 , Above the target' })).toBeVisible()
+  await expect(page.getByRole('cell', { name: '860 , Make more now' })).toBeVisible()
+  await expect(page.getByRole('list', { name: 'What the colours mean' }).filter({ hasText: 'Running low' })).toContainText('Plenty')
+})
+
+test('the lowest, average and highest follow a search, and the colours do not', async ({ page }) => {
+  await page.goto('/tables/coloured-cells')
+  const box = page.getByRole('region', { name: 'A column at a glance' })
+  const highest = box.getByRole('row').filter({ hasText: 'Highest' })
+  await expect(highest).toContainText('€18,560')
+  await box.getByRole('textbox').fill('greta')
+  await expect(highest).toContainText('€15,142')
+  const first = box.getByRole('row').filter({ hasText: '€15,142' }).first().getByRole('cell').last()
+  expect(await first.evaluate((el) => el.style.background)).not.toContain('40%')
+})
+
+test('sales by city fit beside the quotes', async ({ page }) => {
+  await page.setViewportSize({ width: 1280, height: 900 })
+  await page.goto('/sales')
+  const box = page.getByRole('region', { name: 'Sales by city, scrolls sideways' })
+  await expect(box.getByRole('row').last()).toContainText('€331,874')
+  expect(await box.evaluate((el) => el.scrollWidth - el.clientWidth)).toBeLessThanOrEqual(0)
+})

@@ -14,9 +14,11 @@ import { Badge } from '@/ui/badge'
 import { Breadcrumb, Empty } from '@/ui/bits'
 import { Button, LinkButton } from '@/ui/button'
 import { type Column, DataTable } from '@/ui/data-table'
+import { Details } from '@/ui/details'
 import { Dialog } from '@/ui/dialog'
 import { Menu } from '@/ui/menu'
 import { RadioPick } from '@/ui/radio'
+import { Section } from '@/ui/section'
 import { Stepper } from '@/ui/stepper'
 import { TextLink } from '@/ui/text-link'
 import { toast } from '@/ui/toast'
@@ -80,7 +82,6 @@ export function ProductPage() {
   const [adding, setAdding] = useState(false)
   if (!p) return <><h1>Product not found</h1><Empty title="There is no tile at this address" action={<LinkButton to="/products" look="secondary">See all products</LinkButton>}>It may have been deleted, or the link is wrong.</Empty></>
   const size = p.sizes.find((s) => s.name === picked) ?? p.sizes.find((s) => s.name === '14 cm') ?? p.sizes[0]
-  const facts: [string, string][] = [['Good for', p.places.join(', ')], ['Kiln', `${tiles[p.shape].heat} °C for ${String(tiles[p.shape].hours).replace('.5', '½').replace('.25', '¼')} hours`], ['Added', shortDate(p.added)]]
   return (
     <>
       <Breadcrumb items={[{ label: 'Products', to: '/products' }, { label: p.name }]} />
@@ -93,7 +94,7 @@ export function ProductPage() {
             <Menu align="end" trigger={<Button look="secondary" icon aria-label="More actions"><DotsThreeIcon weight="bold" /></Button>} entries={entriesFor(p, go, () => void go('/products')).slice(1)} />
           </div>
           <p className="mt-4 flex flex-wrap items-center gap-2"><StockMark product={p} />{p.state !== 'On sale' && <Badge>{p.state}</Badge>}</p>
-          <div className="mt-7 mb-2 flex items-center justify-between gap-3"><h2>Sizes and stock</h2>{size && <Button look="secondary" size="small" onClick={() => setAdding(true)}><PlusIcon aria-hidden />Add stock</Button>}</div>
+          <Section look="plain" className="mt-7" title="Sizes and stock" aside={size && <Button look="secondary" size="small" onClick={() => setAdding(true)}><PlusIcon aria-hidden />Add stock</Button>}>
           <div role="region" aria-label="Sizes and stock, scrolls sideways" tabIndex={0} className="relative overflow-x-auto -outline-offset-2">
             <table className="w-full min-w-100">
               <thead><tr className="border-b border-line text-[0.8125rem] text-ink-2 *:py-2 *:font-[450]"><th scope="col" className="text-start">Size</th><th scope="col" className="text-start">Code</th><th scope="col" className="text-end">Each</th><th scope="col" className="text-end">In stock</th></tr></thead>
@@ -109,13 +110,22 @@ export function ProductPage() {
               </tbody>
             </table>
           </div>
-          <dl className="mt-6 grid grid-cols-[auto_minmax(0,1fr)] gap-x-6 gap-y-2 [&_dt]:text-ink-2">{facts.map(([name, value]) => <div key={name} className="contents"><dt>{name}</dt><dd>{value}</dd></div>)}</dl>
+          </Section>
+          <div className="mt-7">
+            <Details
+              items={[
+                { name: 'Code', value: size?.code, copy: size?.code },
+                { name: 'Good for', value: p.places.join(', ') },
+                { name: 'Kiln', value: `${tiles[p.shape].heat} °C for ${String(tiles[p.shape].hours).replace('.5', '½').replace('.25', '¼')} hours` },
+                { name: 'Added', value: shortDate(p.added) },
+              ]}
+            />
+          </div>
         </div>
       </div>
-      <section aria-labelledby="sold" className="mt-12">
-        <h2 id="sold" className="mb-3">Orders for {tiles[p.shape].name}</h2>
+      <Section look="plain" className="mt-12" title={`Orders for ${tiles[p.shape].name}`} fold="open" remember="product-orders">
         <DataTable label="Orders" rows={orders.filter((o) => o.tile === p.shape)} columns={columns} getId={(o) => o.id} sort={{ id: 'order', desc: true }} pageSize={6} empty="Nobody has ordered this pattern yet." />
-      </section>
+      </Section>
       {adding && size && <AddStock product={p} size={size} close={() => setAdding(false)} />}
     </>
   )

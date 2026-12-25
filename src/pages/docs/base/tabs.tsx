@@ -1,8 +1,12 @@
 import { ChatCircleIcon, PackageIcon, ReceiptIcon } from '@phosphor-icons/react'
-import { useState } from 'react'
+import { type FormEvent, useRef, useState } from 'react'
 import { orders, type Status, statuses } from '@/demo/data'
 import { money } from '@/lib/format'
+import { useInLink } from '@/lib/kept'
+import { Button } from '@/ui/button'
+import { TextField } from '@/ui/field'
 import { Tabs } from '@/ui/tabs'
+import { toast } from '@/ui/toast'
 import { flag, type Page, pick } from '../types'
 
 export const page: Page = {
@@ -25,6 +29,8 @@ export const page: Page = {
   examples: [
     { show: 'WithIcons', title: 'With icons' },
     { show: 'Filter', title: 'Filtering a list', note: 'Counts tell people what they will find before they press.' },
+    { show: 'InTheLink', title: 'Kept in the link', note: 'Open Payment and reload, or send the link to someone. It opens the same tab.' },
+    { show: 'FormInTabs', title: 'A form in tabs', note: 'Save it empty. The tab with a mistake is marked and opened, and typed answers stay when you switch.' },
     { show: 'Many', title: 'More than fit', note: 'The row scrolls sideways, and arrow keys bring hidden tabs into view.' },
   ],
   states: [
@@ -35,7 +41,9 @@ export const page: Page = {
   keys: [[['Tab'], 'Moves to the open tab, then to what it shows'], [['←', '→'], 'Moves between the tabs'], [['Home', 'End'], 'The first or the last tab']],
   options: [
     ['label', 'What the tabs switch, for screen readers.'],
-    ['tabs', 'Each has a value and label, and can have an icon, a count and a panel.'],
+    ['tabs', 'Each has a value and label, and can have an icon, a count, a panel and wrong, the number of answers to fix.'],
+    ['keep', 'Keeps a tab once it has been opened, so typed answers and loaded data stay.', 'a tab starts fresh each time'],
+    ['useInLink', 'Not an option but a hook. Give its two values to value and onChange to keep the open tab in the link.'],
     ['look', 'line or fill.', 'line'],
     ['vertical', 'Stacks the tabs down the side.', 'a row'],
     ['value, onChange', 'Controls the open tab yourself.', 'it keeps track by itself'],
@@ -84,5 +92,49 @@ export function Many() {
     <div className="w-full max-w-sm">
       <Tabs label="Month" defaultValue="March" tabs={months.map((m) => ({ value: m, label: m, panel: `Orders placed in ${m}.` }))} />
     </div>
+  )
+}
+
+export function InTheLink() {
+  const [tab, setTab] = useInLink('order', ['items', 'delivery', 'payment'])
+  return (
+    <div className="w-full max-w-md">
+      <Tabs
+        label="Order 48212"
+        value={tab}
+        onChange={(next) => setTab(next as typeof tab)}
+        tabs={[{ value: 'items', label: 'Items', panel: '360 Tejo leaf, on one pallet.' }, { value: 'delivery', label: 'Delivery', panel: 'To Lisbon, on Tuesday.' }, { value: 'payment', label: 'Payment', panel: '€2,412, paid by card.' }]}
+      />
+    </div>
+  )
+}
+
+export function FormInTabs() {
+  const [tab, setTab] = useState('company')
+  const [name, setName] = useState('')
+  const [email, setEmail] = useState('')
+  const [tried, setTried] = useState(false)
+  const box = useRef<HTMLFormElement>(null)
+  const wrong = { name: name.trim() ? undefined : 'Type the name of the company.', email: /^\S+@\S+\.\S+$/.test(email) ? undefined : 'Type an email address, like ana@example.com.' }
+  const save = (e: FormEvent) => {
+    e.preventDefault()
+    setTried(true)
+    if (!wrong.name && !wrong.email) return toast('Company saved')
+    setTab(wrong.name ? 'company' : 'bills')
+    // Waits for the tab to open, then goes to the field.
+    requestAnimationFrame(() => box.current?.querySelector<HTMLElement>('[role=tabpanel]:not([hidden]) [aria-invalid=true]')?.focus())
+  }
+  return (
+    <form ref={box} noValidate onSubmit={save} className="w-full max-w-md">
+      <Tabs
+        keep label="Company" value={tab} onChange={setTab}
+        tabs={[
+          { value: 'company', label: 'Company', wrong: tried && wrong.name ? 1 : 0, panel: <TextField label="Company name" autoComplete="organization" value={name} onValueChange={setName} error={tried ? wrong.name : undefined} /> },
+          { value: 'bills', label: 'Invoices', wrong: tried && wrong.email ? 1 : 0, panel: <TextField label="Send invoices to" type="email" autoComplete="email" value={email} onValueChange={setEmail} error={tried ? wrong.email : undefined} /> },
+          { value: 'more', label: 'Notes', panel: <TextField label="Anything we should know" autoComplete="off" /> },
+        ]}
+      />
+      <Button type="submit" className="mt-5">Save</Button>
+    </form>
   )
 }

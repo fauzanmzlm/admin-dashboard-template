@@ -1,23 +1,30 @@
 import { Tabs as Base } from '@base-ui/react/tabs'
-import type { ReactNode } from 'react'
+import { type ReactNode, useState } from 'react'
 import { cx } from '@/lib/cx'
+import { Wrong } from './wrong'
 
 type Props = {
-  tabs: { value: string; label: string; icon?: ReactNode; count?: number; panel?: ReactNode }[]
+  tabs: { value: string; label: string; icon?: ReactNode; count?: number; /** How many answers in it need another look. */ wrong?: number; panel?: ReactNode }[]
   value?: string
   defaultValue?: string
   onChange?: (value: string) => void
   look?: 'line' | 'fill'
   vertical?: boolean
   label: string
+  /** Keeps a tab's content once it has been opened, so typed answers and loaded data stay. Without it, a tab starts fresh each time. */
+  keep?: boolean
   /** One panel shared by every tab, for filters. */
   children?: ReactNode
 }
 
-export function Tabs({ tabs, value, defaultValue = tabs[0]?.value, onChange, look = 'line', vertical, label, children }: Props) {
+export function Tabs({ tabs, value, defaultValue = tabs[0]?.value, onChange, look = 'line', vertical, label, keep, children }: Props) {
+  const [own, setOwn] = useState(defaultValue)
+  const open = value ?? own
+  const [seen, setSeen] = useState([open])
+  if (open !== undefined && !seen.includes(open)) setSeen([...seen, open])
   const line = look === 'line'
   return (
-    <Base.Root orientation={vertical ? 'vertical' : 'horizontal'} className={vertical ? 'flex gap-6' : undefined} value={value} defaultValue={value === undefined ? defaultValue : undefined} onValueChange={(next) => onChange?.(String(next))}>
+    <Base.Root orientation={vertical ? 'vertical' : 'horizontal'} className={vertical ? 'flex gap-6' : undefined} value={open} onValueChange={(next) => { setOwn(String(next)); onChange?.(String(next)) }}>
       <Base.List
         aria-label={label}
         className={cx(
@@ -37,6 +44,7 @@ export function Tabs({ tabs, value, defaultValue = tabs[0]?.value, onChange, loo
             {t.icon}
             {t.label}
             {t.count !== undefined && <span className="text-[0.8125rem] font-[450] text-ink-3">{t.count}</span>}
+            <Wrong count={t.wrong} />
           </Base.Tab>
         ))}
         <Base.Indicator
@@ -48,7 +56,7 @@ export function Tabs({ tabs, value, defaultValue = tabs[0]?.value, onChange, loo
       </Base.List>
       {children
         ? tabs.map((t) => <Base.Panel key={t.value} value={t.value} tabIndex={-1} className="outline-none">{children}</Base.Panel>)
-        : tabs.map((t) => t.panel && <Base.Panel key={t.value} value={t.value} className={vertical ? 'min-w-0 flex-1 py-1.5' : 'pt-4'}>{t.panel}</Base.Panel>)}
+        : tabs.map((t) => t.panel && <Base.Panel key={t.value} value={t.value} keepMounted={keep && seen.includes(t.value)} className={vertical ? 'min-w-0 flex-1 py-1.5' : 'pt-4'}>{t.panel}</Base.Panel>)}
     </Base.Root>
   )
 }

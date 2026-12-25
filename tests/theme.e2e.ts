@@ -27,7 +27,7 @@ for (const name of ['Cobalt', 'Moss', 'Brick', 'Plum', 'Marigold'])
     await page.getByRole('button', { name }).click()
     for (const scheme of ['light', 'dark'] as const) {
       await page.emulateMedia({ colorScheme: scheme })
-      for (const path of ['/theme', '/', '/invoices', '/products/new', '/calendar/week/2026-12-29', '/chat', '/base/buttons', '/forms/date-picker']) {
+      for (const path of ['/theme', '/', '/invoices', '/products/new', '/calendar/week/2026-12-29', '/chat', '/ui/buttons', '/forms/date-picker']) {
         await page.goto(path)
         await expect(page.locator('h1:visible')).toBeVisible()
         const { violations } = await new AxeBuilder({ page }).analyze()

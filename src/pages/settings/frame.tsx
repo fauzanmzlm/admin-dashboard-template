@@ -2,6 +2,7 @@ import { BellIcon, CreditCardIcon, ShieldCheckIcon, UserIcon, UsersIcon } from '
 import type { ReactNode } from 'react'
 import { Link, Outlet, useLocation } from 'react-router'
 import { cx } from '@/lib/cx'
+import { Section } from '@/ui/section'
 import { settingsPages } from './list'
 
 const icons = { you: UserIcon, security: ShieldCheckIcon, notifications: BellIcon, team: UsersIcon, billing: CreditCardIcon }
@@ -27,10 +28,5 @@ export function SettingsFrame() {
 
 /** One group of settings, with its name and a line of help at the side. */
 export function Group({ title, words, children }: { title: string; words?: string; children: ReactNode }) {
-  return (
-    <section aria-label={title} className="grid grid-cols-[minmax(0,1fr)] gap-x-10 gap-y-4 border-b border-line py-7 first:pt-0 last:border-0 md:grid-cols-[13rem_minmax(0,1fr)]">
-      <div><h2>{title}</h2>{words && <p className="mt-1 text-ink-2">{words}</p>}</div>
-      <div className="min-w-0">{children}</div>
-    </section>
-  )
+  return <div className="border-b border-line py-7 first:pt-0 last:border-0"><Section look="plain" beside title={title} words={words}>{children}</Section></div>
 }

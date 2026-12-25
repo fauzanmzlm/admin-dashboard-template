@@ -3,34 +3,55 @@ import { useState } from 'react'
 import { useParams } from 'react-router'
 import { chats } from '@/demo/chats'
 import { customers, type Note, ordersOf, standing } from '@/demo/customers'
-import { type Order } from '@/demo/data'
+import type { Order } from '@/demo/data'
 import { Floor } from '@/demo/floor'
+import { dueOn, type Invoice, invoiceFor, invoices, sums } from '@/demo/invoices'
+import { type Product, products, stockOf } from '@/demo/products'
 import { StatusMark } from '@/demo/status'
 import { Tile, tiles } from '@/demo/tiles'
 import { shortDate } from '@/lib/dates'
 import { count, day, money } from '@/lib/format'
+import { useInLink } from '@/lib/kept'
 import { Avatar } from '@/ui/avatar'
 import { Breadcrumb, Empty } from '@/ui/bits'
 import { Button, LinkButton } from '@/ui/button'
 import { type Column, DataTable } from '@/ui/data-table'
+import { Details } from '@/ui/details'
 import { TextArea } from '@/ui/field'
+import { RelatedList } from '@/ui/related-list'
+import { Section } from '@/ui/section'
+import { Tabs } from '@/ui/tabs'
+import { TextLink } from '@/ui/text-link'
 import { toast } from '@/ui/toast'
+import { InvoiceMark } from '../invoices/parts'
+import { Picture, StockMark } from '../products/parts'
 
 const columns: Column<Order>[] = [
-  { id: 'order', header: 'Order', width: 90, value: (o) => o.id },
+  { id: 'order', header: 'Order', width: 90, value: (o) => o.id, cell: (o) => <TextLink alone to={`/invoices/${invoiceFor(o.id)}`}>{o.id}</TextLink> },
   { id: 'tile', header: 'Tile', width: 160, value: (o) => tiles[o.tile].name, cell: (o) => <span className="flex items-center gap-2.5"><Tile id={o.tile} size={24} className="rounded-sm" />{tiles[o.tile].name}</span> },
   { id: 'placed', header: 'Placed', width: 90, value: (o) => o.placed, cell: (o) => day(o.placed) },
   { id: 'pieces', header: 'Pieces', width: 90, number: true, value: (o) => o.pieces, cell: (o) => count(o.pieces) },
   { id: 'total', header: 'Total', width: 100, number: true, value: (o) => o.total, cell: (o) => money(o.total) },
   { id: 'status', header: 'Status', width: 140, value: (o) => o.status, cell: (o) => <StatusMark status={o.status} /> },
 ]
+const bills: Column<Invoice>[] = [
+  { id: 'number', header: 'Invoice', width: 110, value: (i) => (i.state === 'Draft' ? 'Draft' : i.id), cell: (i) => <TextLink alone to={`/invoices/${i.id}`}>{i.state === 'Draft' ? 'Draft' : i.id}</TextLink> },
+  { id: 'day', header: 'Date', width: 90, value: (i) => i.day, cell: (i) => day(i.day) },
+  { id: 'state', header: 'Status', width: 150, value: dueOn, cell: (i) => <InvoiceMark invoice={i} /> },
+  { id: 'total', header: 'Amount', width: 110, number: true, value: (i) => sums(i).total, cell: (i) => money(sums(i).total) },
+]
+const samples: Column<Product>[] = [
+  { id: 'name', header: 'Tile', width: 220, value: (p) => p.name, cell: (p) => <span className="flex items-center gap-3"><Picture product={p} across={1} className="size-9 shrink-0 rounded-md ring-1 ring-line" /><TextLink alone to={`/products/${p.id}`} className="truncate">{p.name}</TextLink></span> },
+  { id: 'stock', header: 'Pieces', width: 90, number: true, value: stockOf },
+  { id: 'level', header: 'Stock', width: 130, value: stockOf, cell: (p) => <StockMark product={p} /> },
+]
+const views = ['orders', 'invoices', 'samples'] as const
 
 function Notes({ id, notes }: { id: string; notes: Note[] }) {
   const [text, setText] = useState('')
   const change = (next: (notes: Note[]) => Note[]) => customers.set((all) => all.map((c) => (c.id === id ? { ...c, notes: next(c.notes) } : c)))
   return (
-    <section aria-labelledby="notes">
-      <h2 id="notes" className="mb-3">Notes</h2>
+    <Section title="Notes">
       <form
         onSubmit={(e) => {
           e.preventDefault()
@@ -51,7 +72,7 @@ function Notes({ id, notes }: { id: string; notes: Note[] }) {
           </li>
         ))}
       </ul>
-    </section>
+    </Section>
   )
 }
 
@@ -59,8 +80,14 @@ export function CustomerPage() {
   const { id = '' } = useParams()
   const c = customers.use().find((x) => x.id === id)
   const chat = chats.use().find((x) => x.customer === id)
+  const [view, setView] = useInLink('show', views)
+  const everyBill = invoices.use()
+  const everyTile = products.use()
   if (!c) return <><h1>Customer not found</h1><Empty title="Nobody lives at this address" action={<LinkButton to="/customers" look="secondary">See all customers</LinkButton>}>They may have been removed, or the link is wrong.</Empty></>
   const s = standing(c.name)
+  const theirOrders = ordersOf(c.name)
+  const theirBills = everyBill.filter((i) => i.customer === c.name)
+  const theirSamples = (c.samples ?? []).flatMap((p) => everyTile.find((x) => x.id === p) ?? [])
   const figures: [string, string][] = [['Spent', money(s.spent)], ['Orders', String(s.orders)], ['Usual order', s.orders ? money(s.spent / s.orders) : 'None yet'], ['Late', s.late ? money(s.late) : 'Nothing']]
   return (
     <>
@@ -80,21 +107,38 @@ export function CustomerPage() {
         {figures.map(([name, value]) => <div key={name}><dt className="text-ink-2">{name}</dt><dd className={`text-xl font-[540] tracking-tight ${name === 'Late' && s.late ? 'text-bad' : ''}`}>{value}</dd></div>)}
       </dl>
       <div className="mt-8 grid items-start gap-10 xl:grid-cols-[minmax(0,1fr)_21rem]">
-        <section aria-labelledby="orders" className="min-w-0">
-          <h2 id="orders" className="mb-3">Orders since November</h2>
-          <DataTable label="Orders" rows={ordersOf(c.name)} columns={columns} getId={(o) => o.id} sort={{ id: 'order', desc: true }} pageSize={8} empty="No orders yet. The first one shows up here." />
-        </section>
-        <div className="grid gap-10">
-          <section aria-labelledby="details">
-            <h2 id="details" className="mb-3">Details</h2>
-            <dl className="grid grid-cols-[auto_minmax(0,1fr)] gap-x-6 gap-y-2 [&_dt]:text-ink-2">
-              <dt>Contact</dt><dd>{c.contact}</dd>
-              <dt>Email</dt><dd className="[overflow-wrap:anywhere]">{c.email}</dd>
-              <dt>Place</dt><dd>{[c.city, c.country].filter(Boolean).join(', ')}</dd>
-              <dt>Customer since</dt><dd>{shortDate(c.since)}</dd>
-              <dt>Looked after by</dt><dd>{c.owner}</dd>
-            </dl>
-          </section>
+        <div className="min-w-0">
+          <Tabs
+            label={`About ${c.name}`} value={view} onChange={(v) => setView(v as typeof view)}
+            tabs={[
+              { value: 'orders', label: 'Orders', count: theirOrders.length, panel: <DataTable label="Orders" rows={theirOrders} columns={columns} getId={(o) => o.id} sort={{ id: 'order', desc: true }} pageSize={8} empty="No orders yet. The first one shows up here." /> },
+              { value: 'invoices', label: 'Invoices', count: theirBills.length, panel: <DataTable label="Invoices" rows={theirBills} columns={bills} getId={(i) => i.id} sort={{ id: 'day', desc: true }} pageSize={8} empty="No invoices yet." /> },
+              {
+                value: 'samples', label: 'Samples', count: theirSamples.length,
+                panel: (
+                  <RelatedList
+                    look="plain" title="Samples they have" words="So nobody sends the same tile twice." one="sample" rows={theirSamples} all={everyTile} columns={samples} getId={(p) => p.id} nameOf={(p) => p.name}
+                    art={(p) => <Picture product={p} across={1} className="size-7 shrink-0 rounded-md ring-1 ring-line" />}
+                    onChange={(next) => customers.set((all) => all.map((x) => (x.id === c.id ? { ...x, samples: next.map((p) => p.id) } : x)))}
+                    empty="No samples yet. Add the ones you send."
+                  />
+                ),
+              },
+            ]}
+          />
+        </div>
+        <div className="grid gap-6">
+          <Section title="Details">
+            <Details
+              items={[
+                { name: 'Contact', value: c.contact },
+                { name: 'Email', value: c.email, copy: c.email },
+                { name: 'Place', value: [c.city, c.country].filter(Boolean).join(', ') },
+                { name: 'Customer since', value: shortDate(c.since) },
+                { name: 'Looked after by', value: c.owner },
+              ]}
+            />
+          </Section>
           <Notes id={c.id} notes={c.notes} />
         </div>
       </div>

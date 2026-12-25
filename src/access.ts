@@ -12,6 +12,7 @@ export const areas: Area[] = [
   { id: 'products', name: 'Products', group: 'Shop', pages: ['/products'], actions: ['see', 'add', 'change', 'delete'], forms: { add: '/products/new', change: '/products/:id/edit', delete: '/products/bin' } },
   { id: 'customers', name: 'Customers', group: 'Shop', pages: ['/customers'], actions: ['see', 'add', 'change'] },
   { id: 'assistant', name: 'Assistant', group: 'Apps', pages: ['/assistant'], actions: ['see'] },
+  { id: 'projects', name: 'Projects', group: 'Apps', pages: ['/projects'], actions: ['see', 'add', 'change', 'delete'] },
   { id: 'chat', name: 'Chat', group: 'Apps', pages: ['/chat'], actions: ['see'] },
   { id: 'mail', name: 'Mail', group: 'Apps', pages: ['/mail'], actions: ['see'] },
   { id: 'calendar', name: 'Calendar', group: 'Apps', pages: ['/calendar'], actions: ['see'] },
@@ -31,15 +32,15 @@ export const startRoles: Role[] = [
     id: 'manager', name: 'Manager', about: 'Runs the shop and the team.',
     rights: {
       sales: ['see'], finance: ['see'], orders: ['see', 'change'], invoices: ['see', 'add', 'change', 'delete'], products: ['see', 'add', 'change', 'delete'], customers: ['see', 'add', 'change'],
-      assistant: ['see'], chat: ['see'], mail: ['see'], calendar: ['see'], files: ['see'], documents: ['see'], exams: ['see'], people: ['see', 'add', 'change'], roles: ['see'], use: ['see'],
+      assistant: ['see'], projects: ['see', 'add', 'change', 'delete'], chat: ['see'], mail: ['see'], calendar: ['see'], files: ['see'], documents: ['see'], exams: ['see'], people: ['see', 'add', 'change'], roles: ['see'], use: ['see'],
     },
   },
   {
     id: 'maker', name: 'Maker', about: 'Plans firings and moves orders along.',
-    rights: { orders: ['see', 'change'], products: ['see', 'change'], assistant: ['see'], chat: ['see'], calendar: ['see'], files: ['see'], documents: ['see'], people: ['see'] },
+    rights: { orders: ['see', 'change'], products: ['see', 'change'], assistant: ['see'], projects: ['see', 'add', 'change'], chat: ['see'], calendar: ['see'], files: ['see'], documents: ['see'], people: ['see'] },
   },
   {
     id: 'viewer', name: 'Viewer', about: 'Looks at the shop and changes nothing.',
-    rights: { sales: ['see'], orders: ['see'], products: ['see'], customers: ['see'], calendar: ['see'], files: ['see'], people: ['see'] },
+    rights: { sales: ['see'], orders: ['see'], products: ['see'], customers: ['see'], projects: ['see'], calendar: ['see'], files: ['see'], people: ['see'] },
   },
 ]

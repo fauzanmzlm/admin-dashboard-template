@@ -8,7 +8,9 @@ import { cx } from '@/lib/cx'
 type Item = { id: string; name: string }
 type Props<T extends Item> = { label: string; items: T[]; onChange: (items: T[]) => void; children: (item: T, at: number) => ReactNode }
 
-export const useDragging = () => useSensors(useSensor(PointerSensor, { activationConstraint: { distance: 4 } }), useSensor(KeyboardSensor, { coordinateGetter: sortableKeyboardCoordinates }))
+/** `enter` leaves the Enter key for something else, such as opening a card. */
+const space = { start: ['Space'], cancel: ['Escape'], end: ['Space', 'Tab'] }
+export const useDragging = (enter = false) => useSensors(useSensor(PointerSensor, { activationConstraint: { distance: 4 } }), useSensor(KeyboardSensor, { coordinateGetter: sortableKeyboardCoordinates, keyboardCodes: enter ? space : undefined }))
 export const howTo = { draggable: 'Press space to pick it up, the arrow keys to move it, and space again to drop it. Escape puts it back.' }
 
 /** A list people can put in their own order, by dragging or with the keyboard. */

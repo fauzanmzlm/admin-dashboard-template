@@ -1,4 +1,4 @@
-import { AddressBookIcon, BookOpenIcon, BrowsersIcon, CalendarBlankIcon, ChartBarIcon, ChatCircleIcon, CursorClickIcon, EnvelopeSimpleIcon, ExamIcon, FileTextIcon, FolderIcon, GearSixIcon, type Icon, InvoiceIcon, LightbulbIcon, LockKeyIcon, MegaphoneSimpleIcon, MapTrifoldIcon, MagicWandIcon, PackageIcon, PaintBrushIcon, PuzzlePieceIcon, ReceiptIcon, SmileyIcon, SquaresFourIcon, TableIcon, TextboxIcon, TreeStructureIcon, UsersThreeIcon, WarningCircleIcon } from '@phosphor-icons/react'
+import { AddressBookIcon, BookOpenIcon, BrowsersIcon, CalendarBlankIcon, ChartBarIcon, ChatCircleIcon, CursorClickIcon, EnvelopeSimpleIcon, ExamIcon, FileTextIcon, FolderIcon, GearSixIcon, type Icon, InvoiceIcon, KanbanIcon, LightbulbIcon, LockKeyIcon, MegaphoneSimpleIcon, MapTrifoldIcon, MagicWandIcon, PackageIcon, PaintBrushIcon, PuzzlePieceIcon, ReceiptIcon, SmileyIcon, SquaresFourIcon, TableIcon, TextboxIcon, TreeStructureIcon, UsersThreeIcon, WarningCircleIcon } from '@phosphor-icons/react'
 import { type Section, sections } from '@/pages/docs/list'
 import { authScreens } from '@/pages/auth/list'
 import { guidePages } from '@/pages/guide/list'
@@ -36,6 +36,7 @@ export const nav: NavGroup[] = [
     label: 'Apps',
     items: [
       { label: 'Assistant', icon: LightbulbIcon, children: [{ label: 'Ask', to: '/assistant' }, { label: 'Use and cost', to: '/assistant/use' }] },
+      { label: 'Projects', icon: KanbanIcon, to: '/projects' },
       { label: 'Chat', icon: ChatCircleIcon, to: '/chat' },
       { label: 'Mail', icon: EnvelopeSimpleIcon, to: '/mail' },
       { label: 'Calendar', icon: CalendarBlankIcon, to: '/calendar' },

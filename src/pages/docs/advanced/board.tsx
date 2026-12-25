@@ -15,6 +15,9 @@ export const page: Page = {
     ['columns', 'An id and a name. Add most to warn when there is too much in one.'],
     ['cards', 'Each has an id, a name and the column it is in.'],
     ['onChange', 'Gets all cards after every move.'],
+    ['onOpen', 'Someone pressed a card, or used Enter on it.', 'cards don’t open'],
+    ['onMoved', 'Someone let go of a card in another column. It also gets all cards as they were, for an undo.'],
+    ['still', 'Keeps cards where they are, for people who may only look.'],
     ['aside', 'Something at the end of a column title.', 'nothing'],
   ],
 }

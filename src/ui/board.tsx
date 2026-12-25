@@ -18,12 +18,18 @@ type Props<T extends BoardCard> = {
   cards: T[]
   onChange: (cards: T[]) => void
   children: (card: T) => ReactNode
+  /** Opens a card, by pressing it or with Enter. */
+  onOpen?: (card: T) => void
+  /** Someone let go of a card in another column. `before` holds all cards as they were. */
+  onMoved?: (card: T, before: T[]) => void
+  /** Keeps cards where they are, for people who may only look. */
+  still?: boolean
   /** Sits at the end of a column's title, such as an add button. */
   aside?: (column: Column) => ReactNode
 }
 
 /** Columns of cards. Drag them, or use space and the arrow keys. */
-export function Board<T extends BoardCard>({ label, columns, cards, onChange, children, aside }: Props<T>) {
+export function Board<T extends BoardCard>({ label, columns, cards, onChange, children, onOpen, onMoved, still, aside }: Props<T>) {
   const [held, setHeld] = useState<{ id: string; before: T[] }>()
   const id = useId()
   const find = (key?: string | number) => cards.find((c) => c.id === key)
@@ -49,17 +55,22 @@ export function Board<T extends BoardCard>({ label, columns, cards, onChange, ch
     onDragCancel: ({ active }) => `${find(active.id)?.name} is back where it was.`,
   }
   const card = find(held?.id)
+  const end = () => {
+    const from = held?.before.find((c) => c.id === held.id)
+    if (held && card && from && from.column !== card.column) onMoved?.(card, held.before)
+    setHeld(undefined)
+  }
   return (
-    <DndContext id={id} sensors={useDragging()} collisionDetection={closestCorners} accessibility={{ announcements: say, screenReaderInstructions: howTo }} onDragStart={({ active }) => setHeld({ id: String(active.id), before: cards })} onDragOver={over} onDragEnd={() => setHeld(undefined)} onDragCancel={() => { if (held) onChange(held.before); setHeld(undefined) }}>
-      <div role="region" aria-label={label} tabIndex={0} className="flex w-full snap-x gap-4 overflow-x-auto pb-2 -outline-offset-2">
-        {columns.map((column) => <Lane key={column.id} column={column} cards={cards.filter((c) => c.column === column.id)} aside={aside?.(column)} held={held?.id}>{children}</Lane>)}
+    <DndContext id={id} sensors={useDragging(!!onOpen)} collisionDetection={closestCorners} accessibility={{ announcements: say, screenReaderInstructions: onOpen ? { draggable: `Press enter to open it. ${howTo.draggable}` } : howTo }} onDragStart={({ active }) => setHeld({ id: String(active.id), before: cards })} onDragOver={over} onDragEnd={end} onDragCancel={() => { if (held) onChange(held.before); setHeld(undefined) }}>
+      <div role="region" aria-label={label} tabIndex={0} className="relative flex w-full snap-x gap-4 overflow-x-auto pb-2 -outline-offset-2">
+        {columns.map((column) => <Lane key={column.id} column={column} cards={cards.filter((c) => c.column === column.id)} aside={aside?.(column)} held={held?.id} onOpen={onOpen} still={still}>{children}</Lane>)}
       </div>
       <DragOverlay dropAnimation={null}>{card && <div className="cursor-grabbing rounded-xl bg-pop p-3.5 shadow-pop">{children(card)}</div>}</DragOverlay>
     </DndContext>
   )
 }
 
-function Lane<T extends BoardCard>({ column, cards, aside, held, children }: { column: Column; cards: T[]; aside?: ReactNode; held?: string; children: (card: T) => ReactNode }) {
+function Lane<T extends BoardCard>({ column, cards, aside, held, onOpen, still, children }: { column: Column; cards: T[]; aside?: ReactNode; held?: string; onOpen?: (card: T) => void; still?: boolean; children: (card: T) => ReactNode }) {
   const { setNodeRef } = useDroppable({ id: column.id })
   const full = column.most !== undefined && cards.length > column.most
   return (
@@ -70,17 +81,31 @@ function Lane<T extends BoardCard>({ column, cards, aside, held, children }: { c
         {aside}
       </div>
       <SortableContext items={cards} strategy={verticalListSortingStrategy}>
-        <ul ref={setNodeRef} className="mt-1 grid min-h-24 flex-1 content-start gap-2">{cards.map((c) => <Item key={c.id} card={c} held={held === c.id}>{children(c)}</Item>)}</ul>
+        <ul ref={setNodeRef} className="mt-1 grid min-h-24 flex-1 content-start gap-2">{cards.map((c) => <Item key={c.id} card={c} held={held === c.id} still={still} open={onOpen && (() => onOpen(c))}>{children(c)}</Item>)}</ul>
       </SortableContext>
     </section>
   )
 }
 
-function Item({ card, held, children }: { card: BoardCard; held: boolean; children: ReactNode }) {
-  const { attributes, listeners, setNodeRef, transform, transition } = useSortable({ id: card.id })
+function Item({ card, held, open, still, children }: { card: BoardCard; held: boolean; open?: () => void; still?: boolean; children: ReactNode }) {
+  const { attributes, listeners, setNodeRef, transform, transition } = useSortable({ id: card.id, disabled: still })
   return (
     <li ref={setNodeRef} style={{ transform: CSS.Translate.toString(transform), transition }}>
-      <div {...attributes} {...listeners} className={cx('cursor-grab touch-manipulation rounded-xl bg-panel p-3.5 ring-1 ring-line', held && 'opacity-35')}>{children}</div>
+      <div
+        {...attributes}
+        {...listeners}
+        aria-disabled={undefined}
+        aria-describedby={still ? undefined : attributes['aria-describedby']}
+        aria-roledescription={still ? undefined : attributes['aria-roledescription']}
+        onClick={open}
+        onKeyDown={(e) => {
+          if (open && !held && e.key === 'Enter') open()
+          else listeners?.onKeyDown?.(e)
+        }}
+        className={cx(still ? (open ? 'cursor-pointer' : '') : 'cursor-grab touch-manipulation', 'rounded-xl bg-panel p-3.5 ring-1 ring-line', open && 'hover:ring-edge', held && 'opacity-35')}
+      >
+        {children}
+      </div>
     </li>
   )
 }

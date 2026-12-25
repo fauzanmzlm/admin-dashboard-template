@@ -1,0 +1,121 @@
+import { expect, type Page, test } from '@playwright/test'
+
+const terrace = '/projects/hotel-brisa-terrace'
+const column = (page: Page, name: string) => page.getByRole('region', { name, exact: true })
+const drag = async (page: Page, from: { x: number; y: number }, to: { x: number; y: number }) => {
+  await page.mouse.move(from.x, from.y)
+  await page.mouse.down()
+  await page.mouse.move(to.x, to.y, { steps: 12 })
+  await page.mouse.up()
+}
+
+test('a card is dragged to another stage, undone, and opened', async ({ page }) => {
+  await page.goto(terrace)
+  const card = column(page, 'Doing').getByRole('button', { name: /Order clay/ })
+  const box = (await card.boundingBox())!
+  const goal = (await column(page, 'Checking').boundingBox())!
+  await drag(page, { x: box.x + 40, y: box.y + 30 }, { x: goal.x + 60, y: goal.y + 90 })
+  await expect(column(page, 'Checking').getByText('Order clay for both loads')).toBeVisible()
+  await expect(page.getByText('Order clay for both loads is now in Checking')).toBeVisible()
+  await expect(page).toHaveURL(new RegExp(`${terrace}$`))
+  await page.getByRole('button', { name: 'Undo', exact: true }).click()
+  await expect(column(page, 'Doing').getByText('Order clay for both loads')).toBeVisible()
+  await column(page, 'Doing').getByRole('button', { name: /Order clay/ }).click()
+  await expect(page.getByRole('heading', { name: 'Order clay for both loads' })).toBeVisible()
+})
+
+test('the board works with the keyboard alone', async ({ page }) => {
+  await page.goto(terrace)
+  await column(page, 'Doing').getByRole('button', { name: /Plan the days/ }).focus()
+  await page.keyboard.press('Space')
+  await page.waitForTimeout(200)
+  await page.keyboard.press('ArrowRight')
+  await expect(column(page, 'Checking').getByText('Plan the days for laying')).toBeVisible()
+  await page.keyboard.press('Space')
+  await expect(page.getByText('Plan the days for laying is now in Checking')).toBeVisible()
+  await column(page, 'Checking').getByRole('button', { name: /Plan the days/ }).focus()
+  await page.keyboard.press('Enter')
+  await expect(page).toHaveURL(/HB-7$/)
+})
+
+test('a bar on the timeline is moved and stretched', async ({ page }) => {
+  await page.goto(`${terrace}?show=timeline`)
+  const bar = (name: string) => page.getByRole('button', { name: new RegExp(`^${name}`) })
+  const box = (await bar('Order clay').boundingBox())!
+  await drag(page, { x: box.x + 60, y: box.y + 10 }, { x: box.x + 60 + 90, y: box.y + 12 })
+  await expect(bar('Order clay')).toHaveAttribute('aria-label', /24 Dec 2026 to 1 Jan 2027/)
+  // Letting go doesn't open the task.
+  await expect(page).toHaveURL(/timeline$/)
+  const next = (await bar('Order clay').boundingBox())!
+  await drag(page, { x: next.x + next.width - 3, y: next.y + 10 }, { x: next.x + next.width - 3 + 120, y: next.y + 10 })
+  await expect(bar('Order clay')).toHaveAttribute('aria-label', /24 Dec 2026 to 5 Jan 2027/)
+  await expect(bar('First load')).toHaveAttribute('aria-label', /starts before Order clay for both loads is finished/)
+  await bar('Order clay').focus()
+  await page.keyboard.press('Alt+Shift+ArrowLeft')
+  await expect(bar('Order clay')).toHaveAttribute('aria-label', /24 Dec 2026 to 4 Jan 2027/)
+  await page.keyboard.press('Alt+ArrowLeft')
+  await expect(bar('Order clay')).toHaveAttribute('aria-label', /23 Dec 2026 to 3 Jan 2027/)
+})
+
+test('a project is made, filled, and deleted', async ({ page }) => {
+  await page.goto('/projects')
+  await page.getByRole('button', { name: 'New project' }).click()
+  const form = page.getByRole('dialog', { name: 'New project' })
+  await form.getByRole('button', { name: 'Add project' }).click()
+  await expect(form.getByText('Give the project a name.')).toBeVisible()
+  await form.getByRole('textbox', { name: 'Name' }).fill('Town library')
+  await form.getByRole('textbox', { name: 'Due' }).fill('31 Mar 2027')
+  await form.getByRole('button', { name: 'Add project' }).click()
+  await expect(page.getByRole('heading', { name: 'Town library' })).toBeVisible()
+  await page.getByRole('button', { name: 'Add the first task' }).click()
+  await page.getByRole('dialog').getByRole('textbox', { name: 'Name' }).fill('Measure the hall')
+  await page.getByRole('button', { name: 'Add task', exact: true }).click()
+  await expect(column(page, 'Planned').getByText('TL-1')).toBeVisible()
+  await page.getByRole('button', { name: 'More for this project' }).click()
+  await page.getByRole('menuitem', { name: 'Delete' }).click()
+  await expect(page.getByRole('heading', { name: 'Projects' })).toBeVisible()
+  await expect(page.getByRole('link', { name: 'Town library' })).toHaveCount(0)
+  await page.getByRole('button', { name: 'Undo', exact: true }).first().click()
+  await expect(page.getByRole('link', { name: 'Town library' })).toBeVisible()
+})
+
+test('a task keeps its steps, comments and what it waits for', async ({ page }) => {
+  await page.goto(`${terrace}/HB-4`)
+  await page.getByRole('checkbox', { name: 'Compare the price per tonne' }).click()
+  await page.getByRole('textbox', { name: 'New step' }).fill('Tell the kiln room')
+  await page.keyboard.press('Enter')
+  await expect(page.getByText('2 of 4 done')).toBeVisible()
+  await page.getByRole('textbox', { name: 'New comment' }).fill('Both quotes are in.')
+  await page.getByRole('button', { name: 'Comment', exact: true }).click()
+  await expect(page.getByText('Both quotes are in.')).toBeVisible()
+  // First load waits for this one, so it isn't offered.
+  await page.getByRole('combobox', { name: 'Add a task to wait for' }).click()
+  await expect(page.getByRole('option', { name: 'First load, 1,400 pieces' })).toHaveCount(0)
+  await page.getByRole('option', { name: 'Plan the days for laying' }).click()
+  await expect(page.getByRole('link', { name: 'Plan the days for laying' })).toBeVisible()
+  await expect(page.getByText('It starts before Agree on the pattern')).toHaveCount(0)
+  await page.getByRole('button', { name: 'Mark as done' }).click()
+  await expect(page.getByText('Inês Matos moved it to Done.')).toBeVisible()
+  await page.getByRole('link', { name: 'Hotel Brisa terrace' }).click()
+  await expect(column(page, 'Done').getByText('Order clay for both loads')).toBeVisible()
+})
+
+test('tasks are moved together from the list, and a viewer only looks', async ({ page }) => {
+  await page.goto(`${terrace}?show=list`)
+  await page.getByRole('checkbox', { name: /Pack and deliver/ }).click()
+  await page.getByRole('checkbox', { name: /Second load/ }).click()
+  await page.getByRole('button', { name: 'Give to' }).click()
+  await page.getByRole('menuitem', { name: 'Inês Matos' }).click()
+  await expect(page.getByText('2 tasks are now with Inês Matos')).toBeVisible()
+  await page.getByRole('navigation', { name: 'Main' }).getByRole('button', { name: 'Team' }).click()
+  await page.getByRole('link', { name: 'Roles', exact: true }).click()
+  await page.getByRole('link', { name: /^Viewer/ }).click()
+  await page.getByRole('button', { name: 'See the app as Viewer' }).click()
+  await page.getByRole('navigation', { name: 'Main' }).getByRole('link', { name: 'Projects' }).click()
+  await expect(page.getByRole('button', { name: 'New project' })).toHaveCount(0)
+  await page.getByRole('link', { name: 'Hotel Brisa terrace' }).click()
+  await column(page, 'Checking').getByRole('button', { name: /Glaze test/ }).click()
+  await expect(page.getByRole('heading', { name: 'Glaze test for salt and sun' })).toBeVisible()
+  await expect(page.getByRole('button', { name: 'Mark as done' })).toHaveCount(0)
+  await expect(page.getByRole('checkbox', { name: 'Compare on day 10' })).toBeDisabled()
+})

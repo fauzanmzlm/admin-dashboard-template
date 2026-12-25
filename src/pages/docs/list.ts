@@ -134,6 +134,7 @@ export const advanced: Entry[] = [
   { slug: 'panes', name: 'Resizable areas', intro: 'Two areas with a line between them to drag.' },
   { slug: 'sortable', name: 'Sortable list', intro: 'Let people put things in their own order.' },
   { slug: 'board', name: 'Task board', intro: 'Cards that move through a few stages.' },
+  { slug: 'gantt', name: 'Gantt chart', intro: 'Tasks as bars on a calendar, with lines to what they wait for.' },
   { slug: 'schedule', name: 'Week schedule', intro: 'Plans by day and hour, side by side when they clash.' },
   { slug: 'editor', name: 'Text editor', intro: 'Writing with headings, lists, links and quotes.' },
   { slug: 'review-editor', name: 'Review editor', intro: 'Tracked changes, comments and versions, for a text several people work on.' },

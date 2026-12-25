@@ -1,7 +1,8 @@
-import { CircleHalfIcon, MagnifyingGlassIcon, SignOutIcon, TextAlignRightIcon } from '@phosphor-icons/react'
+import { CircleHalfIcon, CornersInIcon, CornersOutIcon, MagnifyingGlassIcon, SignOutIcon, TextAlignRightIcon } from '@phosphor-icons/react'
 import { useEffect, useMemo, useState } from 'react'
 import { useNavigate } from 'react-router'
 import { cx } from '@/lib/cx'
+import { canFill, toggleFullScreen, useFullScreen } from '@/lib/full-screen'
 import { useSettings } from '@/lib/settings'
 import { type Command, CommandPalette } from '@/ui/command'
 import type { NavItem } from './nav-match'
@@ -17,6 +18,7 @@ export function Search({ small }: { small?: boolean }) {
   const [settings, set] = useSettings()
   const go = useNavigate()
   const nav = useNav()
+  const full = useFullScreen()
   const mac = /Mac|iP/.test(navigator.userAgent)
 
   useEffect(() => {
@@ -34,9 +36,10 @@ export function Search({ small }: { small?: boolean }) {
       ...nav.flatMap((g) => places(g.items, g.label ?? 'Go to')).map(({ label, to, group, icon: Icon }) => ({ label, group, icon: Icon && <Icon aria-hidden />, run: () => void go(to) })),
       { label: 'Switch between light and dark', group: 'Actions', words: 'theme night', icon: <CircleHalfIcon aria-hidden />, run: () => set({ theme: document.documentElement.dataset.theme === 'dark' ? 'light' : 'dark' }) },
       { label: 'Switch reading direction', group: 'Actions', words: 'rtl arabic hebrew', icon: <TextAlignRightIcon aria-hidden />, run: () => set({ dir: settings.dir === 'rtl' ? 'ltr' : 'rtl' }) },
+      ...(canFill() ? [{ label: full ? 'Leave full screen' : 'Full screen', group: 'Actions', words: 'fullscreen whole maximise', icon: full ? <CornersInIcon aria-hidden /> : <CornersOutIcon aria-hidden />, run: () => void toggleFullScreen() }] : []),
       { label: 'Sign out', group: 'Actions', icon: <SignOutIcon aria-hidden />, run: () => void go('/signed-out') },
     ],
-    [go, nav, set, settings.dir],
+    [full, go, nav, set, settings.dir],
   )
   return (
     <>

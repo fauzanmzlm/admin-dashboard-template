@@ -1,10 +1,11 @@
 import { Dialog } from '@base-ui/react/dialog'
-import { GearSixIcon, ListIcon, MoonIcon, SidebarSimpleIcon, SunIcon, XIcon } from '@phosphor-icons/react'
+import { CornersInIcon, CornersOutIcon, GearSixIcon, ListIcon, MoonIcon, SidebarSimpleIcon, SunIcon, XIcon } from '@phosphor-icons/react'
 import { Fragment, useCallback, useEffect, useState, useSyncExternalStore } from 'react'
 import { Link, Outlet, useLocation } from 'react-router'
 import { brand, Mark } from '@/brand'
 import { change as changeNotices, rightNow, useNotices } from '@/lib/notices'
 import { cx } from '@/lib/cx'
+import { canFill, toggleFullScreen, useFullScreen } from '@/lib/full-screen'
 import { useSettings } from '@/lib/settings'
 import { Button } from '@/ui/button'
 import { NoticeBell } from '@/ui/notices'
@@ -149,13 +150,28 @@ function MobileNav() {
   )
 }
 
-function Tools() {
+/** Left out where the bar has no room for it. Search still offers it there. */
+function FullScreenButton({ tight }: { tight: boolean }) {
+  const on = useFullScreen()
+  const name = on ? 'Leave full screen' : 'Full screen'
+  if (!canFill()) return null
+  return (
+    <Tooltip side="bottom" text={name}>
+      <Button look="quiet" icon className={cx('max-md:hidden', tight && 'lg:max-xl:hidden')} aria-label={name} onClick={() => void toggleFullScreen()}>
+        {on ? <CornersInIcon /> : <CornersOutIcon />}
+      </Button>
+    </Tooltip>
+  )
+}
+
+function Tools({ tight }: { tight: boolean }) {
   const [settings, set] = useSettings()
   const [open, setOpen] = useState(false)
   const dark = settings.theme === 'dark' || (settings.theme === 'system' && matchMedia('(prefers-color-scheme: dark)').matches)
   return (
     <div className="ms-auto flex items-center gap-1">
       <NoticeBell notices={useNotices()} today={rightNow().day} onChange={changeNotices} all="/notifications" />
+      <FullScreenButton tight={tight} />
       <Button look="quiet" icon className="max-[24rem]:hidden" aria-label={dark ? 'Use light theme' : 'Use dark theme'} onClick={() => set({ theme: dark ? 'light' : 'dark' })}>
         {dark ? <SunIcon /> : <MoonIcon />}
       </Button>
@@ -195,7 +211,7 @@ function TopBar({ icons }: { icons: boolean }) {
         )}
         {(layout === 'side' || icons) && <MenuButton icons={icons} onChange={setIcons} />}
         <Search small={top} />
-        <Tools />
+        <Tools tight={top} />
       </header>
     </div>
   )

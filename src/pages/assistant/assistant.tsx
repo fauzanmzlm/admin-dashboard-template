@@ -173,7 +173,7 @@ export function AssistantPage() {
     list.current?.querySelector('[aria-current]')?.scrollIntoView({ block: 'nearest' })
   }, [id])
   return (
-    <div className="-mb-16 flex h-[calc(100dvh-4.5rem)] min-h-96 max-lg:flex-col lg:-ms-2">
+    <div data-tall className="-mb-16 flex h-[calc(100dvh-4.5rem)] min-h-96 max-lg:flex-col lg:-ms-2">
       <div className={cx('flex min-h-0 flex-col lg:w-72 lg:shrink-0 lg:border-e lg:border-line lg:pe-4', id ? 'max-lg:hidden' : 'max-lg:order-2 max-lg:max-h-[45%] max-lg:border-t max-lg:border-line max-lg:pt-4')}>
         <div className="grid gap-3 pb-3 lg:ps-2">
           <LinkButton to="/assistant" look="secondary" className="max-lg:hidden"><PlusIcon aria-hidden />{tr('New question')}</LinkButton>

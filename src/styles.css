@@ -135,6 +135,16 @@
   #root {
     isolation: isolate;
   }
+  /* The theme button moves up for whatever else sits at the bottom of the page. */
+  [data-theme-button] {
+    translate: 0 calc(-1 * var(--lift, 0rem));
+    transition: translate 200ms ease-out;
+  }
+  :root:has([data-foot]) { --lift: 4rem; }
+  :root:has([data-spot='bottom-end'] [data-message]) { --lift: 5.5rem; }
+  @media (max-width: 39.99rem) {
+    :root:has([data-spot^='bottom'] [data-message]) { --lift: 5rem; }
+  }
   /* On a tinted page a table gets white paper of its own, unless it is in a white box already. */
   [data-mood='soft'] main [data-sheet]:not(.bg-panel *, [class~='soft:bg-panel'] *) {
     border-radius: var(--radius-xl);
@@ -337,4 +347,11 @@ html:has([data-bar] [data-trying]) {
   & .ProseMirror-selectednode { outline: 2px solid var(--focus); outline-offset: 3px; }
   & .found { background: color-mix(in oklab, var(--warn) 28%, transparent); }
   & .found-here { background: var(--act); color: var(--on-act); }
+}
+
+/* Pages as tall as the window need their own corner, so there it sits in the margin. Smaller screens have no margin to spare. */
+:root:has([data-tall]) [data-theme-button] {
+  inset-inline-end: 0.125rem;
+  & button { width: 2.25rem; height: 2.25rem; }
+  @media (max-width: 63.99rem) { display: none; }
 }

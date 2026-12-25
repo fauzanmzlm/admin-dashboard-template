@@ -19,6 +19,7 @@ import { Search } from './search'
 import { SettingsDialog } from './settings-dialog'
 import { AccountMenu } from './account-menu'
 import { CompanyMenu } from './company'
+import { ThemeButton } from './theme-button'
 import { useHere, useNav } from './use-nav'
 
 /** Across the top there is less room, so each named group becomes one menu. */
@@ -241,6 +242,7 @@ export function Shell() {
         <main id="main" tabIndex={-1} className="mx-auto max-w-[90rem] px-4 pt-2 pb-16 outline-none sm:px-6 lg:px-10">
           <Guard><Outlet /></Guard>
         </main>
+        <ThemeButton />
       </div>
     </div>
   )

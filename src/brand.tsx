@@ -4,6 +4,9 @@ import { Tile } from '@/demo/tiles'
 /** Your name and logo. The menu, sign-in screens and settings all read them from here. */
 export const brand = { name: 'Metadata' }
 
+/** The round button at the bottom of the page where people pick their own colours. Turn it off to keep one look for everyone. */
+export const themeButton: boolean = true
+
 /** The person signed in. Swap this for whoever your server says it is. The role is one from src/access.ts. */
 export const me = { name: tr('Inês Matos'), email: tr('ines@metadata.example'), role: 'owner' }
 

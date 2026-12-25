@@ -1,0 +1,100 @@
+import AxeBuilder from '@axe-core/playwright'
+import { expect, type Page, test } from '@playwright/test'
+
+const button = (page: Page) => page.getByRole('button', { name: 'Change colours and font' })
+const panel = (page: Page) => page.getByRole('dialog', { name: 'Theme', exact: true })
+const brand = (page: Page) => page.evaluate(() => getComputedStyle(document.documentElement).getPropertyValue('--act').trim())
+
+test('the theme button changes the page behind it, and remembers', async ({ page }) => {
+  await page.goto('/orders')
+  await button(page).click()
+  await expect(panel(page).getByRole('button', { name: 'Blue' })).toHaveAttribute('aria-pressed', 'true')
+  await panel(page).getByRole('button', { name: 'Green' }).click()
+  expect(await brand(page)).toBe('#1f6b5c')
+  await panel(page).getByRole('radio', { name: 'Round' }).click()
+  await panel(page).getByRole('radio', { name: 'Dark' }).click()
+  await expect(page.locator('html')).toHaveAttribute('data-theme', 'dark')
+  await page.waitForTimeout(300)
+  const { violations } = await new AxeBuilder({ page }).analyze()
+  expect(violations.map((v) => `${v.id}: ${v.nodes.map((n) => n.target).join(' | ')}`)).toEqual([])
+  await page.keyboard.press('Escape')
+  await expect(button(page)).toBeFocused()
+  await page.reload()
+  await button(page).click()
+  await expect(panel(page).getByRole('button', { name: 'Green' })).toHaveAttribute('aria-pressed', 'true')
+  await expect(panel(page).getByRole('radio', { name: 'Round' })).toBeChecked()
+  await panel(page).getByRole('button', { name: 'Start over' }).click()
+  await expect(panel(page).getByRole('button', { name: 'Blue' })).toHaveAttribute('aria-pressed', 'true')
+  await expect(panel(page).getByRole('button', { name: 'Start over' })).toBeDisabled()
+})
+
+test('a colour of your own, a font, and on to the theme maker', async ({ page }) => {
+  await page.goto('/')
+  await button(page).click()
+  await panel(page).getByRole('button', { name: 'Quiet' }).click()
+  await expect(page.locator('html')).toHaveAttribute('data-mood', 'quiet')
+  await panel(page).getByLabel('Your own').fill('#a5402a')
+  await expect(page.locator('html')).toHaveAttribute('data-mood', 'soft')
+  expect(await brand(page)).toBe('#a5402a')
+  await panel(page).getByRole('combobox', { name: 'Font' }).click()
+  await page.getByRole('option', { name: 'Figtree' }).click()
+  await expect(panel(page)).toBeVisible()
+  await panel(page).getByRole('link', { name: 'Theme maker' }).click()
+  await expect(page).toHaveURL('/theme')
+  await expect(panel(page)).toBeHidden()
+  await expect(page.getByRole('textbox', { name: 'Colour code' })).toHaveValue('#a5402a')
+})
+
+test('it can be hidden, and comes back from the settings', async ({ page }) => {
+  await page.goto('/')
+  await button(page).click()
+  await panel(page).getByRole('button', { name: 'Hide the theme button' }).click()
+  await expect(button(page)).toBeHidden()
+  await page.reload()
+  await expect(page.locator('h1:visible')).toBeVisible()
+  await expect(button(page)).toBeHidden()
+  await page.getByRole('button', { name: 'Layout and preview settings' }).click()
+  await page.getByRole('switch', { name: /Theme button/ }).click()
+  await page.keyboard.press('Escape')
+  await expect(button(page)).toBeVisible()
+})
+
+test('it keeps clear of save bars, messages and boxes to write in', async ({ page }) => {
+  const free = async (what: ReturnType<Page['locator']>) => {
+    await page.waitForTimeout(350)
+    const [a, b] = [await button(page).boundingBox(), await what.boundingBox()]
+    if (!a || !b) throw new Error('Not on screen')
+    expect(a.x + a.width <= b.x || b.x + b.width <= a.x || a.y + a.height <= b.y || b.y + b.height <= a.y).toBe(true)
+  }
+  await page.goto('/settings/you')
+  await free(page.getByRole('button', { name: 'Save', exact: true }))
+  await page.goto('/chat')
+  await page.getByRole('link', { name: /Rita Brandão/ }).click()
+  await free(page.getByRole('button', { name: 'Send', exact: true }))
+  // On pages as tall as the window it fits in the margin, and smaller screens leave it out.
+  expect(await button(page).evaluate((b) => { const { width, right } = b.getBoundingClientRect(); return [width, innerWidth - right] })).toEqual([36, 2])
+  await page.setViewportSize({ width: 800, height: 800 })
+  await expect(button(page)).toBeHidden()
+  await page.setViewportSize({ width: 1280, height: 720 })
+  await page.goto('/orders')
+  await page.getByRole('button', { name: /Actions for order/ }).first().click()
+  await page.getByRole('menuitem', { name: 'Copy order number' }).click()
+  await free(page.locator('[data-message]').first())
+  for (const path of ['/sign-in', '/landing/shop', '/exams/mine/kiln-safety/take']) {
+    await page.goto(path)
+    await page.waitForTimeout(500)
+    await expect(button(page)).toHaveCount(0)
+  }
+})
+
+test('on a phone the panel comes up from the bottom', async ({ page }) => {
+  await page.setViewportSize({ width: 360, height: 740 })
+  await page.goto('/')
+  await button(page).click()
+  await panel(page).getByRole('button', { name: 'Purple' }).click()
+  expect(await brand(page)).toBe('#5c4a9e')
+  await page.waitForTimeout(350)
+  const box = await panel(page).boundingBox()
+  expect(box && Math.round(box.y + box.height)).toBe(740)
+  expect(await page.evaluate(() => document.documentElement.scrollWidth - innerWidth)).toBeLessThanOrEqual(0)
+})

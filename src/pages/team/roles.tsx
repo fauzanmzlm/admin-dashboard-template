@@ -156,7 +156,7 @@ function OneRole({ role }: { role: Role }) {
         </Table>
       )}
       {mayChange && (
-        <div className="sticky bottom-0 z-1 flex flex-wrap items-center gap-2 bg-bg py-4">
+        <div data-foot className="sticky bottom-0 z-1 flex flex-wrap items-center gap-2 bg-bg py-4">
           <p role="status" className="me-auto text-ink-2">{changed ? tr('{changed} {x} changed', { changed, x: changed === 1 ? tr('part') : tr('parts') }) : tr('Everything is saved')}</p>
           {changed > 0 && <Button look="quiet" onClick={() => setRights(role.rights)}>{tr('Undo changes')}</Button>}
           <Button disabled={!changed} onClick={save}>{tr('Save')}</Button>

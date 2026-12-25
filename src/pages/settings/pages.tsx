@@ -54,7 +54,7 @@ export function You() {
           <Select label={tr('Time zone')} value={zone} onChange={setZone} options={[{ value: 'porto', label: tr('Porto, Lisbon') }, { value: 'paris', label: 'Paris, Amsterdam' }, { value: 'kl', label: 'Kuala Lumpur' }]} />
         </div>
       </Group>
-      <div className="sticky bottom-0 flex flex-wrap items-center gap-2 bg-bg py-4">
+      <div data-foot className="sticky bottom-0 flex flex-wrap items-center gap-2 bg-bg py-4">
         <p role="status" className="me-auto text-ink-2">{changed ? tr('You have changes to save') : tr('Everything is saved')}</p>
         {changed && <Button look="quiet" onClick={() => setNow(last)}>{tr('Undo changes')}</Button>}
         <Button type="submit" disabled={!changed}>{tr('Save')}</Button>

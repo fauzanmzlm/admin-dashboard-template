@@ -62,6 +62,7 @@ function List({ top }: { top: boolean }) {
     <Base.Root
       key={t.id}
       toast={t}
+      data-message=""
       swipeDirection={[top ? 'up' : 'down', 'right', 'left']}
       className={cx(
         // --out points from the edge into the page, so the same rules stack messages up or down.
@@ -110,7 +111,7 @@ export function ToastProvider({ spot = 'bottom-end', children }: { spot?: Spot; 
     <Base.Provider toastManager={manager}>
       {children}
       <Base.Portal>
-        <Base.Viewport className={cx('fixed inset-x-4 z-50 sm:w-90', top ? 'top-18' : 'bottom-4 sm:bottom-6', sides[side])}>
+        <Base.Viewport data-spot={spot} className={cx('fixed inset-x-4 z-50 sm:w-90', top ? 'top-18' : 'bottom-4 sm:bottom-6', sides[side])}>
           <List top={top} />
         </Base.Viewport>
       </Base.Portal>

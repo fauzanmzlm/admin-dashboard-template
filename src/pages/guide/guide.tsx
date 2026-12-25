@@ -95,6 +95,7 @@ function MakeItYours() {
       <Part title="Colours, font, corners and spacing">
         <p>Try them in the <TextLink to="/theme">theme maker</TextLink>, then replace everything in <File>src/theme.ts</File> with what it gives you. This is the theme you have on now.</p>
         <p>With <b className="font-[560]">mood: 'soft'</b> the menu, the page and summary cards take pastels in the hue of your colour. With <b className="font-[560]">'quiet'</b> they stay white and grey. Write <b className="font-[560]">soft:</b> in front of a Tailwind class to use it in the soft mood only.</p>
+        <p>The round button at the bottom of the page lets each person pick their own colours, on their own device. Set <b className="font-[560]">themeButton</b> in <File>src/brand.tsx</File> to <b className="font-[560]">false</b> to keep one look for everyone. It starts off in the starter version.</p>
         <CodeBlock name="src/theme.ts" code={asFile(look).trim()} />
         <p>To change a single colour, such as the red for problems, edit its name at the top of <File>src/styles.css</File>. Each has a value for light and one for dark. <TextLink to="/ui/colors">Colors</TextLink> shows them all.</p>
       </Part>

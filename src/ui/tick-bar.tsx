@@ -11,7 +11,7 @@ export function TickBar({ count, onClear, children, inside }: { count: number; o
   return (
     <>
       <span role="status" className="sr-only">{on ? tr('{count} selected', { count: number(count) }) : ''}</span>
-      <div inert={!on} role="group" aria-label={tr('Actions for ticked items')} className={cx('pointer-events-none inset-x-3 bottom-4 z-20 flex justify-center transition-[translate,opacity] duration-200 ease-out', inside ? 'absolute' : 'fixed', !on && 'translate-y-4 opacity-0')}>
+      <div inert={!on} data-foot={on && !inside ? '' : undefined} role="group" aria-label={tr('Actions for ticked items')} className={cx('pointer-events-none inset-x-3 bottom-4 z-20 flex justify-center transition-[translate,opacity] duration-200 ease-out', inside ? 'absolute' : 'fixed', !on && 'translate-y-4 opacity-0')}>
         <div className={cx('flex max-w-full items-center gap-2 overflow-x-auto rounded-xl bg-pop p-2 ps-4 shadow-pop', on && 'pointer-events-auto')}>
           <span aria-hidden className="me-2 font-[560] whitespace-nowrap">{tr('{count} selected', { count: number(count) })}</span>
           {children}

@@ -270,6 +270,7 @@ export function FilesPage() {
 
   return (
     <div
+      data-tall
       className="relative -mb-16 flex h-[calc(100dvh-4.5rem)] min-h-96 lg:-ms-2"
       onDragOver={(e) => { if (fromOutside(e) && data) { e.preventDefault(); setDropping(true) } }}
       onDragLeave={(e) => !e.currentTarget.contains(e.relatedTarget as Node | null) && setDropping(false)}

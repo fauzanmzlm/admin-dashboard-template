@@ -160,7 +160,7 @@ export function CalendarPage() {
   const e = opened?.event
 
   return (
-    <div className={cx('flex lg:-ms-2 lg:-mb-16 lg:h-[calc(100dvh-4.5rem)] lg:min-h-150', (view === 'year' || view === 'week' || view === 'day') && '-mb-16 h-[calc(100dvh-4.5rem)] min-h-125')}>
+    <div data-tall className={cx('flex lg:-ms-2 lg:-mb-16 lg:h-[calc(100dvh-4.5rem)] lg:min-h-150', (view === 'year' || view === 'week' || view === 'day') && '-mb-16 h-[calc(100dvh-4.5rem)] min-h-125')}>
       <div className="w-70 shrink-0 overflow-y-auto border-e border-line px-2 pb-6 max-xl:hidden">
         <div className="mb-5 grid p-1 [&>button]:w-full">{add}</div>
         {pickers('side')}

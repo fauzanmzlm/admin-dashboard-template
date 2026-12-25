@@ -137,7 +137,7 @@ export function ChatPage() {
   const found = all.filter((c) => !words || `${c.name} ${c.about} ${c.messages.map((m) => m.text ?? '').join(' ')}`.toLowerCase().includes(words))
   const open = all.find((c) => c.id === id)
   return (
-    <div className="-mb-16 flex h-[calc(100dvh-4.5rem)] min-h-96 lg:-ms-2">
+    <div data-tall className="-mb-16 flex h-[calc(100dvh-4.5rem)] min-h-96 lg:-ms-2">
       <div className={cx('flex min-h-0 flex-col max-lg:w-full lg:w-80 lg:shrink-0 lg:border-e lg:border-line lg:pe-4', open && 'max-lg:hidden')}>
         <div className="grid gap-3 pb-3 lg:ps-2">
           <h1>{tr('Chat')}</h1>

@@ -166,7 +166,7 @@ export function MailPage() {
   const write = <Button onClick={() => setDraft({ to: '', subject: '', body: '' })}><PencilSimpleIcon aria-hidden />{tr('New email')}</Button>
 
   return (
-    <div className="-mb-16 flex h-[calc(100dvh-4.5rem)] min-h-96 lg:-ms-2">
+    <div data-tall className="-mb-16 flex h-[calc(100dvh-4.5rem)] min-h-96 lg:-ms-2">
       <nav aria-label={tr('Folders')} className="flex w-44 shrink-0 flex-col gap-0.5 border-e border-line pe-4 max-xl:hidden">
         <div className="mb-4 grid ps-2 [&>button]:w-full">{write}</div>
         {folders.map((f) => (

@@ -13,6 +13,8 @@ export type Settings = {
   messages: Spot
   /** Tried in the theme maker. Without it, src/theme.ts decides. */
   look?: Theme
+  /** Shows or hides the theme button for this person. Without it, src/brand.tsx decides. */
+  themeButton?: boolean
 }
 
 const KEY = `${brand.name.toLowerCase().replace(/\W+/g, '-')}-settings`

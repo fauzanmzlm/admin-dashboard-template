@@ -3,6 +3,7 @@ import { RadioGroup } from '@base-ui/react/radio-group'
 import { StarIcon } from '@phosphor-icons/react'
 import { useState } from 'react'
 import { cx } from '@/lib/cx'
+import { tr } from '@/lib/i18n'
 
 type Props = {
   label: string
@@ -16,7 +17,7 @@ type Props = {
 }
 
 /** Stars people can give. The word beside them says what the choice means. */
-export function Rating({ label, value, onChange, words = ['Bad', 'Poor', 'Fine', 'Good', 'Great'], hideLabel, error, disabled }: Props) {
+export function Rating({ label, value, onChange, words = [tr('Bad'), tr('Poor'), tr('Fine'), tr('Good'), tr('Great')], hideLabel, error, disabled }: Props) {
   const [over, setOver] = useState<number>()
   const shown = over ?? value ?? 0
   return (
@@ -41,7 +42,7 @@ export function Rating({ label, value, onChange, words = ['Bad', 'Poor', 'Fine',
 export function Stars({ value, of = 5, size = 16 }: { value: number; of?: number; size?: number }) {
   const row = (weight: 'fill' | 'regular') => Array.from({ length: of }, (_, i) => <StarIcon key={i} size={size} weight={weight} className="shrink-0" />)
   return (
-    <span role="img" aria-label={`${value} out of ${of} stars`} className="relative inline-flex text-edge">
+    <span role="img" aria-label={tr('{value} out of {of} stars', { value, of })} className="relative inline-flex text-edge">
       {row('regular')}
       <span className="absolute inset-y-0 start-0 flex overflow-hidden text-chart-2" style={{ width: `${(value / of) * 100}%` }}>{row('fill')}</span>
     </span>

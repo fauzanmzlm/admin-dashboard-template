@@ -3,6 +3,7 @@ import { type KeyboardEvent, type MouseEvent, type PointerEvent as Press, type R
 import { cx } from '@/lib/cx'
 import { addDays, dayName, longDate, monthName, shortDate, weekday } from '@/lib/dates'
 import { clock } from '@/lib/format'
+import { tr } from '@/lib/i18n'
 import { useSettings } from '@/lib/settings'
 import { daysFrom, layDays } from '@/lib/spans'
 import { swallowClick } from '@/lib/swallow-click'
@@ -169,9 +170,9 @@ export function Week<T extends Plan>({ label, plans, day, onDay, today, now, hou
       {!bare && (
         <div className="mb-4 flex flex-wrap items-center gap-2">
           <h3 aria-live="polite" className="me-auto text-base font-[560]">{monthName(days[3] ?? day)}</h3>
-          <Button look="secondary" onClick={() => onDay(today)}>Today</Button>
-          <Button look="quiet" icon aria-label="Week before" onClick={() => onDay(addDays(monday, -7))}><CaretLeftIcon aria-hidden className="rtl:-scale-x-100" /></Button>
-          <Button look="quiet" icon aria-label="Week after" onClick={() => onDay(addDays(monday, 7))}><CaretRightIcon aria-hidden className="rtl:-scale-x-100" /></Button>
+          <Button look="secondary" onClick={() => onDay(today)}>{tr('Today')}</Button>
+          <Button look="quiet" icon aria-label={tr('Week before')} onClick={() => onDay(addDays(monday, -7))}><CaretLeftIcon aria-hidden className="rtl:-scale-x-100" /></Button>
+          <Button look="quiet" icon aria-label={tr('Week after')} onClick={() => onDay(addDays(monday, 7))}><CaretRightIcon aria-hidden className="rtl:-scale-x-100" /></Button>
           {actions}
         </div>
       )}
@@ -185,9 +186,9 @@ export function Week<T extends Plan>({ label, plans, day, onDay, today, now, hou
                 <span className={cx('ms-1.5 inline-grid h-6 min-w-6 place-items-center rounded-full text-[0.8125rem] font-[560]', d === today && 'bg-act text-on-act')}>{Number(d.slice(8))}</span>
               </div>
             ))}
-            {deep > 0 && <div className="sticky start-0 z-1 self-start bg-panel pe-2 pt-1 text-end text-xs text-ink-2" style={{ gridRow: `2 / span ${deep}` }}>All day</div>}
+            {deep > 0 && <div className="sticky start-0 z-1 self-start bg-panel pe-2 pt-1 text-end text-xs text-ink-2" style={{ gridRow: `2 / span ${deep}` }}>{tr('All day')}</div>}
             {whole.map(({ item, lane, start: at, span, before, after }) => (
-              <button key={item.id} type="button" onClick={() => onOpen?.(item)} aria-label={`${item.title}, ${item.last && item.last !== item.day ? `${shortDate(item.day)} to ${shortDate(item.last)}` : `${longDate(item.day)}, all day`}`} style={{ gridRow: lane + 2, gridColumn: `${at + 2} / span ${span}`, background: tint(item.colour), borderColor: item.colour ?? 'var(--chart-1)' }} className={cx('mx-0.5 mb-0.5 h-6 truncate px-1.5 text-start text-xs font-[560]', before ? 'rounded-s-none' : 'rounded-s-md border-s-3', !after && 'rounded-e-md')}>{item.title}</button>
+              <button key={item.id} type="button" onClick={() => onOpen?.(item)} aria-label={`${item.title}, ${item.last && item.last !== item.day ? tr('{day} to {last}', { day: shortDate(item.day), last: shortDate(item.last) }) : tr('{day}, all day', { day: longDate(item.day) })}`} style={{ gridRow: lane + 2, gridColumn: `${at + 2} / span ${span}`, background: tint(item.colour), borderColor: item.colour ?? 'var(--chart-1)' }} className={cx('mx-0.5 mb-0.5 h-6 truncate px-1.5 text-start text-xs font-[560]', before ? 'rounded-s-none' : 'rounded-s-md border-s-3', !after && 'rounded-e-md')}>{item.title}</button>
             ))}
           </div>
           <div className="grid" style={columns}>
@@ -197,11 +198,11 @@ export function Week<T extends Plan>({ label, plans, day, onDay, today, now, hou
                 {lanes(timed.filter((p) => p.day === d && p.to > first && p.from < last)).map(({ plan, lane, of }) => (
                   <button key={plan.id} type="button" onPointerDown={(e) => grab(e, d, plans.find((p) => p.id === plan.id))} onKeyDown={(e) => nudge(e, plan)} onClick={() => onOpen?.(plan)} style={{ top: (Math.max(plan.from, first) - first) * tall + 1, height: Math.max(22, (Math.min(plan.to, last) - Math.max(plan.from, first)) * tall - 3), insetInlineStart: `calc(${(lane / of) * 100}% + 2px)`, width: `calc(${100 / of}% - 4px)`, background: tint(plan.colour), borderColor: plan.colour ?? 'var(--chart-1)' }} className={cx('absolute flex cursor-pointer flex-col items-start overflow-hidden rounded-md border-s-3 px-1.5 py-0.5 text-start text-xs select-none hover:z-1 hover:shadow-pop', drag?.id === plan.id && 'z-2 shadow-pop')}>
                     <span className={cx('max-w-full font-[560]', plan.to - plan.from < 0.75 && 'truncate')}>{plan.title}</span>
-                    {(plan.to - plan.from >= 0.75 || drag?.id === plan.id) && <span className="text-ink-2">{clock(plan.from)}<span className={drag?.id === plan.id ? undefined : 'sr-only'}> to {clock(plan.to)}</span></span>}
+                    {(plan.to - plan.from >= 0.75 || drag?.id === plan.id) && <span className="text-ink-2">{clock(plan.from)}<span className={drag?.id === plan.id ? undefined : 'sr-only'}> {tr('to {to}', { to: clock(plan.to) })}</span></span>}
                     {onMove && <i aria-hidden onPointerDown={(e) => grab(e, d, plans.find((p) => p.id === plan.id), true)} className="absolute inset-x-0 bottom-0 h-1.5 cursor-ns-resize" />}
                   </button>
                 ))}
-                {drag?.id === NEW && drag.day === d && <div className="pointer-events-none absolute inset-x-0.5 z-2 rounded-md bg-act px-2 py-0.5 text-xs text-on-act" style={{ top: (drag.from - first) * tall + 1, height: (drag.to - drag.from) * tall - 2 }}>{clock(drag.from)} to {clock(drag.to)}</div>}
+                {drag?.id === NEW && drag.day === d && <div className="pointer-events-none absolute inset-x-0.5 z-2 rounded-md bg-act px-2 py-0.5 text-xs text-on-act" style={{ top: (drag.from - first) * tall + 1, height: (drag.to - drag.from) * tall - 2 }}>{tr('{from} to {to}', { from: clock(drag.from), to: clock(drag.to) })}</div>}
                 {d === today && now !== undefined && now > first && now < last && <i aria-hidden className="pointer-events-none absolute inset-x-0 z-1 h-0.5 bg-bad before:absolute before:-start-1 before:-top-[3px] before:size-2 before:rounded-full before:bg-bad" style={{ top: (now - first) * tall }} />}
               </div>
             ))}

@@ -2,6 +2,7 @@ import { Toast as Base } from '@base-ui/react/toast'
 import { CheckCircleIcon, CircleNotchIcon, WarningCircleIcon, XIcon } from '@phosphor-icons/react'
 import type { ReactNode } from 'react'
 import { cx } from '@/lib/cx'
+import { tr } from '@/lib/i18n'
 import { Button } from './button'
 
 /** Where messages appear. Start is on the left, or on the right in languages that read that way. Phones only use the top or bottom. */
@@ -31,7 +32,7 @@ export function toast(title: string, { detail, undo, bad, stay, id: same }: Opti
     type: bad ? 'bad' : 'good',
     priority: bad ? 'high' : 'low',
     actionProps: undo && {
-      children: 'Undo',
+      children: tr('Undo'),
       onClick: () => {
         undo()
         manager.close(id)
@@ -81,7 +82,7 @@ function List({ top }: { top: boolean }) {
           <Base.Description className="text-[0.8125rem] text-ink-2" />
         </div>
         <Base.Action render={<Button look="secondary" size="small" />} />
-        <Base.Close render={<Button look="quiet" size="small" icon aria-label="Dismiss" />}>
+        <Base.Close render={<Button look="quiet" size="small" icon aria-label={tr('Dismiss')} />}>
           <XIcon />
         </Base.Close>
       </Base.Content>
@@ -114,7 +115,7 @@ export function ToastProvider({ spot = 'bottom-end', children }: { spot?: Spot; 
         </Base.Viewport>
       </Base.Portal>
       <Base.Provider toastManager={nearby}>
-        <Base.Portal><Base.Viewport aria-label="Notes beside buttons"><Beside /></Base.Viewport></Base.Portal>
+        <Base.Portal><Base.Viewport aria-label={tr('Notes beside buttons')}><Beside /></Base.Viewport></Base.Portal>
       </Base.Provider>
     </Base.Provider>
   )

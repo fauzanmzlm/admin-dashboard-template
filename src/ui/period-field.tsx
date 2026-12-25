@@ -2,6 +2,7 @@ import { CalendarBlankIcon, CaretLeftIcon, CaretRightIcon, WarningCircleIcon } f
 import { type ReactNode, useId, useState } from 'react'
 import { cx } from '@/lib/cx'
 import { addPeriods, endOf, type Period, periodName, startOf, todayIso } from '@/lib/dates'
+import { tr } from '@/lib/i18n'
 import { Button } from './button'
 import { Calendar, type Range } from './calendar'
 import { type FieldLook, fieldBox, fieldSizes } from './field'
@@ -83,13 +84,13 @@ export function PeriodField({ unit, value, onChange, steps, label, today = today
     const to = addPeriods(startOf(value ?? today, unit), unit, n)
     const off = rest.disabled || (n < 0 ? !!min && endOf(to, unit) < min : !!max && to > max)
     return (
-      <Button look="quiet" icon aria-label={`${n < 0 ? 'Previous' : 'Next'} ${unit}`} disabled={off} onClick={() => onChange(to)}>
+      <Button look="quiet" icon aria-label={`${n < 0 ? tr('Previous') : tr('Next')} ${tr(unit)}`} disabled={off} onClick={() => onChange(to)}>
         {n < 0 ? <CaretLeftIcon aria-hidden className="rtl:-scale-x-100" /> : <CaretRightIcon aria-hidden className="rtl:-scale-x-100" />}
       </Button>
     )
   }
   return (
-    <Frame {...rest} label={label} text={value ? periodName(value, unit) : `Choose a ${unit}`} open={open} onOpen={setOpen} before={steps && step(-1)} after={steps && step(1)}>
+    <Frame {...rest} label={label} text={value ? periodName(value, unit) : tr('Choose a {unit}', { unit: tr(unit) })} open={open} onOpen={setOpen} before={steps && step(-1)} after={steps && step(1)}>
       {unit === 'week' ? (
         <Calendar autoFocus weekly label={label} today={today} min={min} max={max} value={value ? { from: startOf(value, unit), to: endOf(value, unit) } : {}} onPick={pick} />
       ) : (
@@ -117,7 +118,7 @@ export function PeriodRange({ unit, value, onChange, label, today = todayIso(), 
     <Frame
       {...rest}
       label={label}
-      text={from && to ? (startOf(from, unit) === startOf(to, unit) ? periodName(from, unit) : `${periodName(from, unit)} to ${periodName(to, unit)}`) : `Choose ${unit}s`}
+      text={from && to ? (startOf(from, unit) === startOf(to, unit) ? periodName(from, unit) : tr('{from} to {to}', { from: periodName(from, unit), to: periodName(to, unit) })) : tr('Choose {unit}s', { unit: tr(unit) })}
       open={open}
       onOpen={(next) => {
         setOpen(next)
@@ -142,7 +143,7 @@ export function PeriodRange({ unit, value, onChange, label, today = todayIso(), 
             setOpen(false)
           }}
         />
-        <p role="status" className="mt-3 border-t border-line pt-3 text-ink-2">{first ? `From ${periodName(first, unit)}. Now choose the last ${unit}.` : `Choose the first ${unit}.`}</p>
+        <p role="status" className="mt-3 border-t border-line pt-3 text-ink-2">{first ? tr('From {first}. Now choose the last {unit}.', { first: periodName(first, unit), unit: tr(unit) }) : tr('Choose the first {unit}.', { unit: tr(unit) })}</p>
       </div>
     </Frame>
   )

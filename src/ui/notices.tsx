@@ -4,6 +4,7 @@ import { type ReactElement, type ReactNode, useState } from 'react'
 import { useNavigate } from 'react-router'
 import { cx } from '@/lib/cx'
 import { addDays, dayName, daysBetween, longDate } from '@/lib/dates'
+import { time, tr } from '@/lib/i18n'
 import { useMoves } from '@/lib/motion'
 import { Avatar } from './avatar'
 import { Button, LinkButton } from './button'
@@ -40,9 +41,9 @@ export type ChangeNotices = (ids: string[], patch: Partial<Notice>) => void
 export const patched = (all: Notice[], ids: string[], patch: Partial<Notice>) => all.map((n) => (ids.includes(n.id) ? { ...n, ...patch } : n))
 
 export function dayLabel(day: string, today: string) {
-  if (day === today) return 'Today'
-  if (day === addDays(today, -1)) return 'Yesterday'
-  if (day === addDays(today, 1)) return 'Tomorrow'
+  if (day === today) return tr('Today')
+  if (day === addDays(today, -1)) return tr('Yesterday')
+  if (day === addDays(today, 1)) return tr('Tomorrow')
   return Math.abs(daysBetween(day, today)) < 7 ? dayName(day) : longDate(day)
 }
 
@@ -92,11 +93,11 @@ export function NoticeLine({ group, onChange, onOpen, onAnswer, tick, actions, n
               onOpen?.(n)
             }}
           >
-            {title}{!read && <span className="sr-only">, unread</span>}
+            {title}{!read && <span className="sr-only">{tr(', unread')}</span>}
             {many && <CaretDownIcon aria-hidden size={12} className={cx('ms-1.5 inline transition-transform', open && 'rotate-180')} />}
           </button>
           {n.words && !many && <p className="text-ink-2">{n.words}</p>}
-          <p className="text-[0.8125rem] text-ink-2"><time dateTime={`${n.day}T${n.time}`}>{n.time}</time>{note && `, ${note}`}</p>
+          <p className="text-[0.8125rem] text-ink-2"><time dateTime={`${n.day}T${n.time}`}>{time(n.time)}</time>{note && `, ${note}`}</p>
           {!many && n.ask && (
             n.answered ? <p className="mt-2 flex items-center gap-1.5 text-[0.8125rem] font-[560]"><CheckCircleIcon aria-hidden />{n.answered}</p> : (
               <div className="relative z-1 mt-2.5 flex w-fit flex-wrap gap-2">
@@ -107,7 +108,7 @@ export function NoticeLine({ group, onChange, onOpen, onAnswer, tick, actions, n
         </div>
         <div className="relative z-1 flex h-fit shrink-0 items-center">
           {actions}
-          <button type="button" aria-label={`Mark “${title}” as ${read ? 'unread' : 'read'}`} title={read ? 'Mark as unread' : 'Mark as read'} onClick={() => onChange(ids, { read: !read })} className="grid size-8 shrink-0 place-items-center rounded-lg hover:bg-fill-strong">
+          <button type="button" aria-label={tr('Mark “{title}” as {x}', { title, x: read ? tr('unread') : tr('read') })} title={read ? tr('Mark as unread') : tr('Mark as read')} onClick={() => onChange(ids, { read: !read })} className="grid size-8 shrink-0 place-items-center rounded-lg hover:bg-fill-strong">
             <i className={cx('size-2 rounded-full', read ? 'ring-1 ring-edge' : 'bg-chart-1')} />
           </button>
         </div>
@@ -141,9 +142,9 @@ export function Notices({ notices, today, onChange, onOpen, all, most = 20 }: Pr
   return (
     <div>
       <div className="px-4">
-        <Tabs label="Which notifications" value={show} onChange={setShow} tabs={[{ value: 'all', label: 'All' }, { value: 'unread', label: 'Unread', count: unread.length }]}>
+        <Tabs label={tr('Which notifications')} value={show} onChange={setShow} tabs={[{ value: 'all', label: tr('All') }, { value: 'unread', label: tr('Unread'), count: unread.length }]}>
           <div className="-mx-4 max-h-96 overflow-y-auto pb-2">
-            {!shown.length && <p className="px-4 py-12 text-center text-ink-2">You have read everything.</p>}
+            {!shown.length && <p className="px-4 py-12 text-center text-ink-2">{tr('You have read everything.')}</p>}
             {shown.map(([day, groups]) => {
               const some = groups.slice(0, left)
               left -= some.length
@@ -157,8 +158,8 @@ export function Notices({ notices, today, onChange, onOpen, all, most = 20 }: Pr
         </Tabs>
       </div>
       <div className="flex gap-1 border-t border-line p-2">
-        <Button look="quiet" className="flex-1" disabled={!unread.length} onClick={() => onChange(unread.map((n) => n.id), { read: true })}>Mark all as read</Button>
-        {all && <LinkButton look="quiet" to={all} className="flex-1">See all</LinkButton>}
+        <Button look="quiet" className="flex-1" disabled={!unread.length} onClick={() => onChange(unread.map((n) => n.id), { read: true })}>{tr('Mark all as read')}</Button>
+        {all && <LinkButton look="quiet" to={all} className="flex-1">{tr('See all')}</LinkButton>}
       </div>
     </div>
   )
@@ -174,7 +175,7 @@ export function NoticeBell({ trigger, ...rest }: Omit<Props, 'onOpen' | 'most'> 
       <Popover.Trigger
         render={
           trigger ?? (
-            <Button look="quiet" icon aria-label={unread ? `Notifications, ${unread} unread` : 'Notifications'} className="relative">
+            <Button look="quiet" icon aria-label={unread ? tr('Notifications, {unread} unread', { unread }) : tr('Notifications')} className="relative">
               <BellIcon aria-hidden />
               {unread > 0 && <span aria-hidden className="absolute end-0 top-0 grid h-4 min-w-4 place-items-center rounded-full bg-act px-1 text-[0.625rem] leading-none font-[620] text-on-act ring-2 ring-bg">{unread > 9 ? '9+' : unread}</span>}
             </Button>
@@ -185,7 +186,7 @@ export function NoticeBell({ trigger, ...rest }: Omit<Props, 'onOpen' | 'most'> 
         <Popover.Positioner sideOffset={8} align="end" className="z-30">
           {/* A press on "See all" goes to the page, so the list closes. */}
           <Popover.Popup onClick={(e) => (e.target as Element).closest('a') && setOpen(false)} className="pop-motion w-104 max-w-[calc(100vw-1.5rem)] overflow-hidden rounded-2xl bg-pop shadow-pop outline-none">
-            <Popover.Title className="px-4 pt-4 pb-1 text-base font-[560]">Notifications</Popover.Title>
+            <Popover.Title className="px-4 pt-4 pb-1 text-base font-[560]">{tr('Notifications')}</Popover.Title>
             <Notices {...rest} onOpen={(n) => { if (n.to) { setOpen(false); void go(n.to) } }} />
           </Popover.Popup>
         </Popover.Positioner>

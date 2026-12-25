@@ -1,5 +1,6 @@
 import { AsYouType, type CountryCode, getCountries, getCountryCallingCode, parsePhoneNumberFromString } from 'libphonenumber-js/min'
 import type { ComponentProps } from 'react'
+import { locale, tr } from '@/lib/i18n'
 import { type FieldLook, MaskedField } from './field'
 import { type Inside, PickInside } from './pick-inside'
 
@@ -9,7 +10,7 @@ type Props = FieldLook & Pick<ComponentProps<typeof MaskedField>, 'label' | 'hin
   onChange: (value: Phone) => void
 }
 
-const names = new Intl.DisplayNames('en', { type: 'region' })
+const names = new Intl.DisplayNames(locale, { type: 'region' })
 const countries: Inside[] = getCountries()
   .map((c) => ({ value: c, label: names.of(c) ?? c, short: `${c} +${getCountryCallingCode(c)}`, note: `+${getCountryCallingCode(c)}` }))
   .sort((a, b) => a.label.localeCompare(b.label))
@@ -39,7 +40,7 @@ export function PhoneField({ value, onChange, ...rest }: Props) {
       tidy={tidy}
       value={value.number}
       onChange={change}
-      before={<PickInside label={`Country for ${rest.label}`} options={countries} value={value.country} disabled={rest.disabled} onChange={(c) => onChange({ country: c as CountryCode, number: new AsYouType(c as CountryCode).input(value.number.replace(/\D/g, '')) })} />}
+      before={<PickInside label={tr('Country for {label}', { label: rest.label })} options={countries} value={value.country} disabled={rest.disabled} onChange={(c) => onChange({ country: c as CountryCode, number: new AsYouType(c as CountryCode).input(value.number.replace(/\D/g, '')) })} />}
     />
   )
 }

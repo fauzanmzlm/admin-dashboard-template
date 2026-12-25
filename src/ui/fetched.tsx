@@ -1,6 +1,7 @@
 import type { ReactNode } from 'react'
 import { type Api, useData } from '@/lib/api'
 import { cx } from '@/lib/cx'
+import { tr } from '@/lib/i18n'
 import { Empty } from './bits'
 import { Failed, Waiting } from './panel'
 
@@ -24,7 +25,7 @@ export function Fetched<P extends keyof Api>({ path, what, empty, className, box
   if (!data && !failed) return <Waiting what={what} className={className} />
   return (
     <div className={cx('grid content-center', className, boxed && 'rounded-xl ring-1 ring-line')}>
-      {failed ? <Failed what={what} retry={reload} /> : <Empty title="Nothing yet">{empty}</Empty>}
+      {failed ? <Failed what={what} retry={reload} /> : <Empty title={tr('Nothing yet')}>{empty}</Empty>}
     </div>
   )
 }

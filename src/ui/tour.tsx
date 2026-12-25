@@ -1,5 +1,6 @@
 import { Popover } from '@base-ui/react/popover'
 import { useLayoutEffect, useState } from 'react'
+import { tr } from '@/lib/i18n'
 import { Button } from './button'
 
 export type TourStop = {
@@ -45,9 +46,9 @@ export function Tour({ stops, at, onChange }: Props) {
             <Popover.Title className="font-[560]">{stop.title}</Popover.Title>
             <Popover.Description className="mt-1 text-ink-2">{stop.words}</Popover.Description>
             <div className="mt-4 flex items-center gap-2">
-              <span className="flex-1 text-[0.8125rem] text-ink-2">{at + 1} of {stops.length}</span>
-              {at > 0 ? <Button look="quiet" size="small" onClick={() => onChange(at - 1)}>Back</Button> : <Button look="quiet" size="small" onClick={() => onChange(undefined)}>Skip</Button>}
-              <Button size="small" onClick={() => onChange(last ? undefined : at + 1)}>{last ? 'Done' : 'Next'}</Button>
+              <span className="flex-1 text-[0.8125rem] text-ink-2">{tr('{at} of {n}', { at: at + 1, n: stops.length })}</span>
+              {at > 0 ? <Button look="quiet" size="small" onClick={() => onChange(at - 1)}>{tr('Back')}</Button> : <Button look="quiet" size="small" onClick={() => onChange(undefined)}>{tr('Skip')}</Button>}
+              <Button size="small" onClick={() => onChange(last ? undefined : at + 1)}>{last ? tr('Done') : tr('Next')}</Button>
             </div>
           </Popover.Popup>
         </Popover.Positioner>

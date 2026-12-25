@@ -1,10 +1,11 @@
 import { matchPath } from 'react-router'
 import { areas, startRoles } from '@/access'
 import { me } from '@/brand'
+import { tr } from '@/lib/i18n'
 import { createStore } from './store'
 
 export type Action = 'see' | 'add' | 'change' | 'delete'
-export const actions: { id: Action; name: string }[] = [{ id: 'see', name: 'See' }, { id: 'add', name: 'Add' }, { id: 'change', name: 'Change' }, { id: 'delete', name: 'Delete' }]
+export const actions: { id: Action; name: string }[] = [{ id: 'see', name: tr('See') }, { id: 'add', name: tr('Add') }, { id: 'change', name: tr('Change') }, { id: 'delete', name: tr('Delete') }]
 
 export type Area = {
   id: string
@@ -50,8 +51,8 @@ export function tick(rights: Rights, area: Area, action: Action, on: boolean): R
 /** "Everything", "See, change" or "Nothing". */
 export function inWords(role: Role, area: Area) {
   const has = area.actions.filter((a) => allows(role, area.id, a))
-  if (!has.length) return 'Nothing'
-  if (has.length === area.actions.length && has.length > 1) return 'Everything'
+  if (!has.length) return tr('Nothing')
+  if (has.length === area.actions.length && has.length > 1) return tr('Everything')
   return actions.filter((a) => has.includes(a.id)).map((a, i) => (i ? a.name.toLowerCase() : a.name)).join(', ')
 }
 

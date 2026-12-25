@@ -1,6 +1,7 @@
 import { Switch } from '@base-ui/react/switch'
 import { useEffect, useRef, useState } from 'react'
 import { cx } from '@/lib/cx'
+import { tr } from '@/lib/i18n'
 import { Select } from './select'
 
 type NumberProps = {
@@ -28,8 +29,8 @@ export function EditCell({ name, value, show, check, onSave, onDown }: NumberPro
 
   const save = () => {
     if (draft === undefined) return true
-    const n = Number(draft.replace(/[€,\s]/g, ''))
-    const wrong = !draft.trim() || Number.isNaN(n) ? 'Type a number' : check(n)
+    const n = Number(draft.replace(/[\s,%€]|RM/gi, ''))
+    const wrong = !draft.trim() || Number.isNaN(n) ? tr('Type a number') : check(n)
     setProblem(wrong)
     if (wrong) return false
     if (n !== value) onSave(n)
@@ -43,7 +44,7 @@ export function EditCell({ name, value, show, check, onSave, onDown }: NumberPro
   }
 
   if (draft === undefined)
-    return <button ref={button} type="button" data-cell={name} aria-label={`${name}, ${show(value)}, change`} onClick={() => setDraft(String(value))} className="h-9 w-full rounded-md px-2 text-end hover:ring-1 hover:ring-edge hover:ring-inset">{show(value)}</button>
+    return <button ref={button} type="button" data-cell={name} aria-label={tr('{name}, {value}, change', { name, value: show(value) })} onClick={() => setDraft(String(value))} className="h-9 w-full rounded-md px-2 text-end hover:ring-1 hover:ring-edge hover:ring-inset">{show(value)}</button>
   return (
     <span className="relative block">
       <input

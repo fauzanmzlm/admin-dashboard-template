@@ -1,6 +1,7 @@
 import { PlusIcon, StackPlusIcon, TrashIcon } from '@phosphor-icons/react'
 import { useEffect, useRef } from 'react'
 import type { Filter } from '@/lib/filters'
+import { tr } from '@/lib/i18n'
 import { isGroup, newGroup, newRule, type Rule, type RuleGroup, type Test, tests } from '@/lib/rules'
 import { Button } from './button'
 import { DateField } from './date-field'
@@ -12,7 +13,7 @@ export type RuleColumn = { id: string; header: string; filter?: Filter['kind']; 
 type Shared = { columns: RuleColumn[]; /** What a column of choices offers. */ choices: (column: string) => string[]; today?: string }
 type Props = Shared & { value: RuleGroup; onChange: (value: RuleGroup) => void; className?: string }
 
-const label = 'Which rows to show'
+const label = tr('Which rows to show')
 
 /** Rules that people put together themselves, with "and", "or" and a group inside. */
 export function RuleBuilder({ value, onChange, className, ...shared }: Props) {
@@ -44,10 +45,10 @@ function Group({ group, onChange, onRemove, onNew, ...shared }: Shared & { group
   return (
     <div className="grid grid-cols-[minmax(0,1fr)] gap-2.5">
       <div className="flex flex-wrap items-center gap-2">
-        <span>{onRemove ? 'Where' : 'Show rows where'}</span>
-        <Select hideLabel size="small" label={onRemove ? 'How this group counts' : 'How the rules count'} className="w-20" value={group.match} onChange={(match) => onChange({ ...group, match })} options={[{ value: 'all', label: 'all' }, { value: 'any', label: 'any' }]} />
-        <span>of these are true</span>
-        {onRemove && <Button look="quiet" size="small" icon className="ms-auto" aria-label="Remove this group" title="Remove this group" onClick={onRemove}><TrashIcon aria-hidden /></Button>}
+        <span>{onRemove ? tr('Where') : tr('Show rows where')}</span>
+        <Select hideLabel size="small" label={onRemove ? tr('How this group counts') : tr('How the rules count')} className="w-20" value={group.match} onChange={(match) => onChange({ ...group, match })} options={[{ value: 'all', label: tr('all') }, { value: 'any', label: tr('any') }]} />
+        <span>{tr('of these are true')}</span>
+        {onRemove && <Button look="quiet" size="small" icon className="ms-auto" aria-label={tr('Remove this group')} title={tr('Remove this group')} onClick={onRemove}><TrashIcon aria-hidden /></Button>}
       </div>
       {group.rules.length > 0 && (
         <ul className="grid grid-cols-[minmax(0,1fr)] gap-2.5">
@@ -55,7 +56,7 @@ function Group({ group, onChange, onRemove, onNew, ...shared }: Shared & { group
             const remove = () => set(group.rules.filter((x) => x !== r))
             return (
               <li key={r.id} data-rule={r.id} className="flex items-start gap-2 max-sm:flex-col max-sm:items-stretch max-sm:gap-1">
-                <span className="w-8 shrink-0 pt-1.5 text-[0.8125rem] text-ink-2 empty:max-sm:hidden">{i ? (group.match === 'all' ? 'and' : 'or') : ''}</span>
+                <span className="w-8 shrink-0 pt-1.5 text-[0.8125rem] text-ink-2 empty:max-sm:hidden">{i ? (group.match === 'all' ? tr('and') : tr('or')) : ''}</span>
                 {isGroup(r)
                   ? <div className="min-w-0 flex-1 rounded-xl p-3 ring-1 ring-line"><Group group={r} onChange={change} onRemove={remove} onNew={onNew} {...shared} /></div>
                   : <OneRule rule={r} at={i + 1} onChange={change} onRemove={remove} {...shared} />}
@@ -65,9 +66,9 @@ function Group({ group, onChange, onRemove, onNew, ...shared }: Shared & { group
         </ul>
       )}
       <div className="flex flex-wrap gap-2 sm:ps-10">
-        <Button look="secondary" size="small" onClick={() => add(false)}><PlusIcon aria-hidden />Add rule</Button>
+        <Button look="secondary" size="small" onClick={() => add(false)}><PlusIcon aria-hidden />{tr('Add rule')}</Button>
         {/* One level is as deep as most people can still read. */}
-        {!onRemove && <Button look="quiet" size="small" onClick={() => add(true)}><StackPlusIcon aria-hidden />Add group</Button>}
+        {!onRemove && <Button look="quiet" size="small" onClick={() => add(true)}><StackPlusIcon aria-hidden />{tr('Add group')}</Button>}
       </div>
     </div>
   )
@@ -83,26 +84,26 @@ function OneRule({ rule: r, at, columns, choices, today, onChange, onRemove }: S
       ? <DateField hideLabel size="small" className="w-40" label={`${words}, ${name}`} today={today} value={r[key]} onChange={(v) => set({ [key]: v })} />
       : <TextField hideLabel size="small" className={kind === 'words' ? 'min-w-32 flex-1' : 'w-28 max-sm:min-w-24 max-sm:flex-1'} label={`${words}, ${name}`} inputMode={kind === 'words' ? undefined : 'decimal'} autoComplete="off" value={r[key] ?? ''} onValueChange={(v) => set({ [key]: v })} />
   return (
-    <div role="group" aria-label={`Rule ${at}`} className="flex min-w-0 flex-1 flex-wrap items-start gap-2">
+    <div role="group" aria-label={tr('Rule {at}', { at })} className="flex min-w-0 flex-1 flex-wrap items-start gap-2">
       <Select
-        hideLabel size="small" label={`Column, ${name}`} className="w-36 max-sm:min-w-28 max-sm:flex-1" value={r.column}
+        hideLabel size="small" label={tr('Column, {name}', { name })} className="w-36 max-sm:min-w-28 max-sm:flex-1" value={r.column}
         options={columns.filter((c) => c.filter).map((c) => ({ value: c.id, label: c.header }))}
         onChange={(id) => {
           const next = columns.find((c) => c.id === id)
           if (next?.filter) onChange({ ...(next.filter === kind ? { ...r, any: undefined } : newRule(id, next.filter)), id: r.id, column: id })
         }}
       />
-      <Select hideLabel size="small" label={`Test, ${name}`} className="w-40 max-sm:min-w-28 max-sm:flex-1" value={r.test} onChange={(test: Test) => set({ test, ...((test === 'last') !== (r.test === 'last') && { value: undefined }) })} options={tests[kind].map(([value, words]) => ({ value, label: words }))} />
+      <Select hideLabel size="small" label={tr('Test, {name}', { name })} className="w-40 max-sm:min-w-28 max-sm:flex-1" value={r.test} onChange={(test: Test) => set({ test, ...((test === 'last') !== (r.test === 'last') && { value: undefined }) })} options={tests[kind].map(([value, words]) => ({ value, label: words }))} />
       {kind === 'choice' ? (
-        <Select2Many hideLabel size="small" className="min-w-40 flex-1" label={`Choices, ${name}`} placeholder="Choose" options={choices(r.column).map((v) => ({ value: v, label: column?.write?.(v) ?? v }))} value={(r.any ?? []).map((v) => ({ value: v, label: column?.write?.(v) ?? v }))} onChange={(all) => set({ any: all.map((o) => o.value) })} />
+        <Select2Many hideLabel size="small" className="min-w-40 flex-1" label={tr('Choices, {name}', { name })} placeholder={tr('Choose')} options={choices(r.column).map((v) => ({ value: v, label: column?.write?.(v) ?? tr(v) }))} value={(r.any ?? []).map((v) => ({ value: v, label: column?.write?.(v) ?? tr(v) }))} onChange={(all) => set({ any: all.map((o) => o.value) })} />
       ) : r.test !== 'empty' && r.test !== 'filled' && (
         <>
-          {field('value', r.test === 'between' ? 'From' : r.test === 'last' ? 'Number of days' : 'Value')}
-          {r.test === 'last' && <span className="pt-1.5">days</span>}
-          {r.test === 'between' && <><span className="pt-1.5">and</span>{field('to', 'To')}</>}
+          {field('value', r.test === 'between' ? tr('From') : r.test === 'last' ? tr('Number of days') : tr('Value'))}
+          {r.test === 'last' && <span className="pt-1.5">{tr('days')}</span>}
+          {r.test === 'between' && <><span className="pt-1.5">{tr('and')}</span>{field('to', tr('To'))}</>}
         </>
       )}
-      <Button look="quiet" size="small" icon aria-label={`Remove ${name}`} title="Remove" onClick={onRemove}><TrashIcon aria-hidden /></Button>
+      <Button look="quiet" size="small" icon aria-label={tr('Remove {name}', { name })} title={tr('Remove')} onClick={onRemove}><TrashIcon aria-hidden /></Button>
     </div>
   )
 }

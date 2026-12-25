@@ -1,4 +1,5 @@
 import { useState } from 'react'
+import { tr } from '@/lib/i18n'
 
 export type Card = { number: string; name: string; expiry: string; code: string }
 export type Problems = Partial<Record<keyof Card, string>>
@@ -27,13 +28,13 @@ export function adds(number: string) {
 
 export function check(card: Card, today = new Date()): Problems {
   const problems: Problems = {}
-  if (!adds(card.number)) problems.number = card.number ? 'Check the number, a digit looks wrong' : 'Enter the card number'
-  if (!card.name.trim()) problems.name = 'Enter the name on the card'
+  if (!adds(card.number)) problems.number = card.number ? tr('Check the number, a digit looks wrong') : tr('Enter the card number')
+  if (!card.name.trim()) problems.name = tr('Enter the name on the card')
   const [month = 0, year = 0] = card.expiry.split('/').map(Number)
-  if (!/^\d\d\/\d\d$/.test(card.expiry) || month < 1 || month > 12) problems.expiry = 'Use month and year, such as 08/28'
+  if (!/^\d\d\/\d\d$/.test(card.expiry) || month < 1 || month > 12) problems.expiry = tr('Use month and year, such as 08/28')
   // A card works until the last day of its month.
-  else if (new Date(2000 + year, month, 1) <= today) problems.expiry = 'This card has run out'
-  if (!/^\d{3,4}$/.test(card.code)) problems.code = 'Enter the 3 or 4 digits'
+  else if (new Date(2000 + year, month, 1) <= today) problems.expiry = tr('This card has run out')
+  if (!/^\d{3,4}$/.test(card.code)) problems.code = tr('Enter the 3 or 4 digits')
   return problems
 }
 

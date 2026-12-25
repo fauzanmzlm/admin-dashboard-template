@@ -1,5 +1,6 @@
 import { CheckCircleIcon, FireIcon, type Icon, PackageIcon, TrayIcon, WarningCircleIcon } from '@phosphor-icons/react'
 import { cx } from '@/lib/cx'
+import { tr } from '@/lib/i18n'
 import type { Status } from './data'
 
 const marks: Record<Status, [Icon, string]> = {
@@ -15,7 +16,7 @@ export function StatusMark({ status }: { status: Status }) {
   return (
     <span className={cx('inline-flex items-center gap-1.5 whitespace-nowrap', status === 'Payment late' && 'text-bad')}>
       <Mark size={16} weight="fill" className={colour} aria-hidden />
-      {status}
+      {tr(status)}
     </span>
   )
 }

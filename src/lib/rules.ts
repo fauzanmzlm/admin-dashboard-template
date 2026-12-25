@@ -1,3 +1,4 @@
+import { tr } from '@/lib/i18n'
 import { addDays } from './dates'
 import type { Filter } from './filters'
 
@@ -9,10 +10,10 @@ export type RuleGroup = { id: string; match: 'all' | 'any'; rules: (Rule | RuleG
 type Kind = Filter['kind']
 
 export const tests: Record<Kind, [test: Test, words: string][]> = {
-  words: [['has', 'contains'], ['hasNot', "doesn't contain"], ['is', 'is'], ['isNot', 'is not'], ['starts', 'starts with'], ['empty', 'is empty'], ['filled', 'is filled in']],
-  number: [['from', 'is at least'], ['to', 'is at most'], ['is', 'is'], ['isNot', 'is not'], ['between', 'is between']],
-  date: [['last', 'is in the last'], ['from', 'is on or after'], ['to', 'is on or before'], ['is', 'is on'], ['between', 'is between'], ['empty', 'is empty'], ['filled', 'is filled in']],
-  choice: [['any', 'is one of'], ['none', 'is none of']],
+  words: [['has', 'contains'], ['hasNot', tr('doesn\'t contain')], ['is', 'is'], ['isNot', tr('is not')], ['starts', tr('starts with')], ['empty', tr('is empty')], ['filled', tr('is filled in')]],
+  number: [['from', tr('is at least')], ['to', tr('is at most')], ['is', 'is'], ['isNot', tr('is not')], ['between', tr('is between')]],
+  date: [['last', tr('is in the last')], ['from', tr('is on or after')], ['to', tr('is on or before')], ['is', tr('is on')], ['between', tr('is between')], ['empty', tr('is empty')], ['filled', tr('is filled in')]],
+  choice: [['any', tr('is one of')], ['none', tr('is none of')]],
 }
 
 export const isGroup = (r: Rule | RuleGroup): r is RuleGroup => 'match' in r
@@ -20,7 +21,7 @@ export const newRule = (column: string, kind: Kind): Rule => ({ id: crypto.rando
 export const newGroup = (rules: RuleGroup['rules'] = [], match: RuleGroup['match'] = 'all'): RuleGroup => ({ id: crypto.randomUUID(), match, rules })
 
 /** Reads a number as people type it, such as 1,200 or €500. */
-const number = (typed = '') => (typed.trim() ? Number(typed.replace(/[\s,€%]/g, '')) : Number.NaN)
+const number = (typed = '') => (typed.trim() ? Number(typed.replace(/[\s,%€]|RM/gi, '')) : Number.NaN)
 
 /** Whether a rule has what it needs. Half-written rules are left out, so the table doesn't go empty while someone types. */
 export function whole(r: Rule, kind: Kind) {

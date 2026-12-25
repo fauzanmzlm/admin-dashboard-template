@@ -1,3 +1,4 @@
+import { locale, tr } from '@/lib/i18n'
 import type { Message, Part, Question } from '@/lib/assistant'
 import { addDays, daysBetween, monthName, weekday } from '@/lib/dates'
 import { clock, count, day, money } from '@/lib/format'
@@ -20,7 +21,7 @@ const wait = (ms: number, signal: AbortSignal) =>
   })
 
 type Reply = { needs?: string; what?: string; steps: string[]; text: string; extra?: Part[]; next?: string[] }
-const list = (all: string[]) => new Intl.ListFormat('en-GB').format(all)
+const list = (all: string[]) => new Intl.ListFormat(locale).format(all)
 
 function late(): Reply {
   const all = invoices.get().filter((i) => standingOf(i) === 'Late').map((i) => ({ i, total: sums(i).total, days: daysBetween(dueOn(i), today) })).sort((a, b) => b.total - a.total)
@@ -158,13 +159,13 @@ export const talks = createStore<Talk[]>([
   past('late', 'Who still has to pay', 0, 'Who still has to pay us?', { pinned: true }),
   past('year', 'How 2026 went', 0, 'How did we do this year?', { model: 'careful' }),
   past('stock', 'Tiles running out', 2, 'Which tiles are running out?'),
-  past('brisa', 'About Hotel Brisa', 5, 'Tell me about Hotel Brisa'),
+  past('brisa', tr('About Hotel Brisa'), 5, tr('Tell me about Hotel Brisa')),
   past('kiln', 'A free kiln', 12, 'When is a kiln free today?'),
 ])
 
 /** One person's questions to one model on one day. */
 export type Use = { day: string; who: string; model: string; questions: number; read: number; wrote: number }
-const askers = [['Inês Matos', 7], ['Marta Sá', 9], ['Teresa Quintela', 5], ['Joost van Rijn', 3], ['Rui Teles', 2]] as const
+const askers = [[tr('Inês Matos'), 7], [tr('Marta Sá'), 9], [tr('Teresa Quintela'), 5], [tr('Joost van Rijn'), 3], [tr('Rui Teles'), 2]] as const
 export const use = createStore<Use[]>(
   Array.from({ length: 90 }, (_, back) => {
     const date = addDays(today, -back)

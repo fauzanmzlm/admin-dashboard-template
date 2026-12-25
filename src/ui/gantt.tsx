@@ -1,6 +1,7 @@
 import { type CSSProperties, type KeyboardEvent, type PointerEvent as Press, type ReactNode, useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react'
 import { cx } from '@/lib/cx'
 import { addDays, daysBetween, monthName, monthOf, shortDate, weekday } from '@/lib/dates'
+import { tr } from '@/lib/i18n'
 import { clashes, type Linked, span } from '@/lib/projects'
 import { useSettings } from '@/lib/settings'
 import { swallowClick } from '@/lib/swallow-click'
@@ -155,7 +156,7 @@ export function Gantt<T extends GanttTask>({ label, tasks, today, zoom = 'days',
                   <button
                     type="button"
                     data-bar={t.id}
-                    aria-label={`${t.name}, ${shortDate(t.from)} to ${shortDate(t.to)}${bad.length ? `, starts before ${bad.map((b) => b.name).join(' and ')} is finished` : ''}`}
+                    aria-label={tr('{name}, {from} to {to}{x}', { name: t.name, from: shortDate(t.from), to: shortDate(t.to), x: bad.length ? tr(', starts before {bad} is finished', { bad: bad.map((b) => b.name).join(' and ') }) : '' })}
                     onClick={() => onOpen(task)}
                     onPointerDown={(e) => grab(e, task)}
                     onKeyDown={(e) => nudge(e, task)}
@@ -164,7 +165,7 @@ export function Gantt<T extends GanttTask>({ label, tasks, today, zoom = 'days',
                   >
                     {onChange && <span aria-hidden data-end="yes" className="absolute inset-y-0 end-0 w-2.5 cursor-ew-resize pointer-coarse:hidden" />}
                   </button>
-                  {drag?.id === t.id && <span aria-hidden className="absolute z-1 rounded-md bg-pop px-2 py-1 text-[0.8125rem] whitespace-nowrap shadow-pop" style={{ insetInlineStart: x(t.from) + long + 6, top: 12 }}>{shortDate(t.from).slice(0, -5)} to {shortDate(t.to).slice(0, -5)}</span>}
+                  {drag?.id === t.id && <span aria-hidden className="absolute z-1 rounded-md bg-pop px-2 py-1 text-[0.8125rem] whitespace-nowrap shadow-pop" style={{ insetInlineStart: x(t.from) + long + 6, top: 12 }}>{tr('{from} to {to}', { from: shortDate(t.from).slice(0, -5), to: shortDate(t.to).slice(0, -5) })}</span>}
                 </div>
               </li>
             )

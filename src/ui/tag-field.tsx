@@ -2,6 +2,7 @@ import { Field } from '@base-ui/react/field'
 import { XIcon } from '@phosphor-icons/react'
 import { useRef, useState } from 'react'
 import { cx } from '@/lib/cx'
+import { tr } from '@/lib/i18n'
 import { FieldFrame, fieldBox, type FieldLook } from './field'
 
 type Props = FieldLook & {
@@ -31,7 +32,7 @@ export function TagField({ value, onChange, check, max = 20, placeholder, ...fra
     const stuck: string[] = []
     let why: string | undefined
     for (const tag of text.split(/[,;\n\t]+/).map((t) => t.trim()).filter(Boolean)) {
-      const wrong = next.some((t) => t.toLowerCase() === tag.toLowerCase()) ? `${tag} is already there` : next.length >= max ? `${max} is the most you can add` : check?.(tag)
+      const wrong = next.some((t) => t.toLowerCase() === tag.toLowerCase()) ? tr('{tag} is already there', { tag }) : next.length >= max ? tr('{max} is the most you can add', { max }) : check?.(tag)
       if (wrong) {
         why ??= wrong
         stuck.push(tag)
@@ -39,7 +40,7 @@ export function TagField({ value, onChange, check, max = 20, placeholder, ...fra
     }
     if (next.length > value.length) {
       onChange(next)
-      setSaid(`Added ${next.slice(value.length).join(', ')}`)
+      setSaid(tr('Added {next}', { next: next.slice(value.length).join(', ') }))
     }
     // Leaves what didn't fit in the box, so it can be fixed.
     setTyped(stuck.join(', '))
@@ -47,7 +48,7 @@ export function TagField({ value, onChange, check, max = 20, placeholder, ...fra
   }
   const remove = (tag: string) => {
     onChange(value.filter((t) => t !== tag))
-    setSaid(`Removed ${tag}`)
+    setSaid(tr('Removed {tag}', { tag }))
     setProblem(undefined)
     input.current?.focus()
   }
@@ -56,11 +57,11 @@ export function TagField({ value, onChange, check, max = 20, placeholder, ...fra
     <FieldFrame {...frame} error={problem ?? frame.error}>
       <div className={cx('flex min-h-(--field) cursor-text flex-wrap items-center gap-1 p-1', fieldBox(problem ?? frame.error, frame.disabled, frame.good ? 'good' : undefined))} onClick={(e) => e.target === e.currentTarget && input.current?.focus()}>
         {value.length > 0 && (
-          <ul aria-label={`${frame.label}, added`} className="contents">
+          <ul aria-label={tr('{label}, added', { label: frame.label })} className="contents">
             {value.map((tag) => (
               <li key={tag} className="flex h-[calc(var(--field)-0.5rem)] max-w-full items-center rounded-md bg-fill ps-2.5">
                 <span className="truncate">{tag}</span>
-                <button type="button" disabled={frame.disabled} aria-label={`Remove ${tag}`} onClick={() => remove(tag)} className="grid size-8 place-items-center rounded-md hover:bg-fill-strong"><XIcon size={12} aria-hidden /></button>
+                <button type="button" disabled={frame.disabled} aria-label={tr('Remove {tag}', { tag })} onClick={() => remove(tag)} className="grid size-8 place-items-center rounded-md hover:bg-fill-strong"><XIcon size={12} aria-hidden /></button>
               </li>
             ))}
           </ul>

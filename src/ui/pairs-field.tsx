@@ -1,4 +1,5 @@
 import type { ClipboardEvent } from 'react'
+import { tr } from '@/lib/i18n'
 import { TextField } from './field'
 import { RowsField } from './rows-field'
 
@@ -31,7 +32,7 @@ export function readPairs(text: string): [string, string][] {
 }
 
 /** Names and their values, such as the measurements of a tile. Paste several lines to fill several rows. */
-export function PairsField({ label, pairs, onChange, one = 'pair', heads = ['Name', 'Value'], placeholders = ['', ''], move = true, min = 0, max = 50 }: Props) {
+export function PairsField({ label, pairs, onChange, one = 'pair', heads = [tr('Name'), tr('Value')], placeholders = ['', ''], move = true, min = 0, max = 50 }: Props) {
   const paste = (e: ClipboardEvent, at: number) => {
     const found = readPairs(e.clipboardData.getData('text'))
     if (found.length < 2) return
@@ -45,7 +46,7 @@ export function PairsField({ label, pairs, onChange, one = 'pair', heads = ['Nam
         const twice = p.name.trim() && pairs.slice(0, at).some((x) => x.name.trim().toLowerCase() === p.name.trim().toLowerCase())
         return (
           <>
-            <TextField hideLabel className="self-start" label={`${heads[0]} ${at + 1}`} placeholder={placeholders[0]} autoComplete="off" value={p.name} error={twice ? 'Already used above.' : undefined} onValueChange={(name) => set({ name })} onPaste={(e) => paste(e, at)} />
+            <TextField hideLabel className="self-start" label={`${heads[0]} ${at + 1}`} placeholder={placeholders[0]} autoComplete="off" value={p.name} error={twice ? tr('Already used above.') : undefined} onValueChange={(name) => set({ name })} onPaste={(e) => paste(e, at)} />
             <TextField hideLabel className="self-start" label={`${heads[1]} ${at + 1}`} placeholder={placeholders[1]} autoComplete="off" value={p.value} onValueChange={(value) => set({ value })} />
           </>
         )

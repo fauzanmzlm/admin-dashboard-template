@@ -1,5 +1,6 @@
 import { CheckIcon, CopyIcon } from '@phosphor-icons/react'
 import { type MouseEvent, useState } from 'react'
+import { tr } from '@/lib/i18n'
 import { Button } from './button'
 import { toast, toastBeside } from './toast'
 
@@ -11,11 +12,11 @@ export function CopyButton({ text, name }: { text: string; name: string }) {
     try {
       await navigator.clipboard.writeText(text)
       setCopied(true)
-      toastBeside(button, 'Copied')
+      toastBeside(button, tr('Copied'))
       setTimeout(() => setCopied(false), 1600)
     } catch {
-      toast('The browser blocked copying', { detail: 'Select the text and copy it by hand.', bad: true })
+      toast(tr('The browser blocked copying'), { detail: tr('Select the text and copy it by hand.'), bad: true })
     }
   }
-  return <Button look="quiet" size="small" icon className="-my-1.5 text-ink-3!" aria-label={`Copy ${name}`} onClick={(e) => void copy(e)}>{copied ? <CheckIcon aria-hidden /> : <CopyIcon aria-hidden />}</Button>
+  return <Button look="quiet" size="small" icon className="-my-1.5 text-ink-3!" aria-label={tr('Copy {name}', { name })} onClick={(e) => void copy(e)}>{copied ? <CheckIcon aria-hidden /> : <CopyIcon aria-hidden />}</Button>
 }

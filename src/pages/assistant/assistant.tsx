@@ -8,6 +8,7 @@ import { useAccess } from '@/lib/access'
 import { models } from '@/lib/assistant'
 import { cx } from '@/lib/cx'
 import { daysBetween } from '@/lib/dates'
+import { tr } from '@/lib/i18n'
 import { calm } from '@/lib/motion'
 import { Alert } from '@/ui/alert'
 import { Empty } from '@/ui/bits'
@@ -34,7 +35,7 @@ function Composer({ busy, model, onModel, onAsk, onStop, off }: { busy: boolean;
   return (
     <form onSubmit={submit} className="rounded-2xl bg-panel ring-1 ring-edge/70 ring-inset focus-within:ring-2 focus-within:ring-ink">
       <textarea
-        aria-label="Your question" placeholder="Ask a question" rows={1} value={text} disabled={off}
+        aria-label={tr('Your question')} placeholder={tr('Ask a question')} rows={1} value={text} disabled={off}
         onChange={(e) => setText(e.target.value)}
         onKeyDown={(e) => {
           // Enter asks and Shift with Enter starts a new line. Enter also confirms a word in Japanese or Chinese, so leave that alone.
@@ -46,10 +47,10 @@ function Composer({ busy, model, onModel, onAsk, onStop, off }: { busy: boolean;
       />
       <div className="flex items-center justify-between gap-2 p-2">
         <Menu
-          trigger={<Button look="quiet" size="small" className="text-ink-2">{models.find((m) => m.id === model)?.name}<span className="sr-only">, change model</span><CaretDownIcon aria-hidden className="size-3.5!" /></Button>}
+          trigger={<Button look="quiet" size="small" className="text-ink-2">{models.find((m) => m.id === model)?.name}<span className="sr-only">{tr(', change model')}</span><CaretDownIcon aria-hidden className="size-3.5!" /></Button>}
           entries={models.map((m) => ({ label: `${m.name}. ${m.about}`, checked: m.id === model, run: () => onModel(m.id) }))}
         />
-        {busy ? <Button icon aria-label="Stop the answer" onClick={onStop}><StopIcon weight="fill" aria-hidden /></Button> : <Button type="submit" icon aria-label="Ask" disabled={!text.trim() || off}><ArrowUpIcon weight="bold" aria-hidden /></Button>}
+        {busy ? <Button icon aria-label={tr('Stop the answer')} onClick={onStop}><StopIcon weight="fill" aria-hidden /></Button> : <Button type="submit" icon aria-label={tr('Ask')} disabled={!text.trim() || off}><ArrowUpIcon weight="bold" aria-hidden /></Button>}
       </div>
     </form>
   )
@@ -75,10 +76,10 @@ function useFollow(words: unknown) {
 function Rename({ talk, close }: { talk: Talk; close: () => void }) {
   const [name, setName] = useState(talk.name)
   return (
-    <Dialog open onOpenChange={(open) => !open && close()} title="Change the name">
+    <Dialog open onOpenChange={(open) => !open && close()} title={tr('Change the name')}>
       <form onSubmit={(e) => { e.preventDefault(); if (name.trim()) { edit(talk.id, (t) => ({ ...t, name: name.trim() })); close() } }} className="grid gap-4 pb-1">
-        <TextField label="Name" autoComplete="off" value={name} onValueChange={setName} />
-        <div className="flex justify-end gap-2"><Button look="secondary" onClick={close}>Cancel</Button><Button type="submit" disabled={!name.trim()}>Save</Button></div>
+        <TextField label={tr('Name')} autoComplete="off" value={name} onValueChange={setName} />
+        <div className="flex justify-end gap-2"><Button look="secondary" onClick={close}>{tr('Cancel')}</Button><Button type="submit" disabled={!name.trim()}>{tr('Save')}</Button></div>
       </form>
     </Dialog>
   )
@@ -96,21 +97,21 @@ function Talking({ talk }: { talk: Talk }) {
   return (
     <section aria-label={talk.name} className="flex min-h-0 min-w-0 flex-1 flex-col">
       <header className="flex h-14 shrink-0 items-center gap-2 border-b border-line lg:px-5">
-        <LinkButton to="/assistant" look="quiet" icon aria-label="All conversations" className="-ms-2 lg:hidden"><CaretLeftIcon className="rtl:-scale-x-100" /></LinkButton>
+        <LinkButton to="/assistant" look="quiet" icon aria-label={tr('All conversations')} className="-ms-2 lg:hidden"><CaretLeftIcon className="rtl:-scale-x-100" /></LinkButton>
         <h1 className="me-auto truncate text-base font-[560]">{talk.name}</h1>
         <Menu
           align="end"
-          trigger={<Button look="quiet" icon aria-label="More for this conversation"><DotsThreeIcon weight="bold" aria-hidden /></Button>}
+          trigger={<Button look="quiet" icon aria-label={tr('More for this conversation')}><DotsThreeIcon weight="bold" aria-hidden /></Button>}
           entries={[
-            { label: 'Change the name', run: () => setNaming(true) },
-            { label: talk.pinned ? 'Take off the top' : 'Keep at the top', run: () => edit(talk.id, (t) => ({ ...t, pinned: !t.pinned })) },
+            { label: tr('Change the name'), run: () => setNaming(true) },
+            { label: talk.pinned ? tr('Take off the top') : tr('Keep at the top'), run: () => edit(talk.id, (t) => ({ ...t, pinned: !t.pinned })) },
             'line',
-            { label: 'Delete', danger: true, run: () => { void go('/assistant'); toast('Conversation deleted', { undo: erase(talk.id) }) } },
+            { label: 'Delete', danger: true, run: () => { void go('/assistant'); toast(tr('Conversation deleted'), { undo: erase(talk.id) }) } },
           ]}
         />
       </header>
       <div className="relative min-h-0 flex-1">
-        <div ref={box} onScroll={look} role="region" aria-label="Questions and answers" tabIndex={0} className="h-full overflow-y-auto px-0.5 py-6 -outline-offset-2 lg:px-5">
+        <div ref={box} onScroll={look} role="region" aria-label={tr('Questions and answers')} tabIndex={0} className="h-full overflow-y-auto px-0.5 py-6 -outline-offset-2 lg:px-5">
           <ol className="mx-auto grid max-w-3xl grid-cols-[minmax(0,1fr)] gap-7">
             {talk.messages.map((m, i) => (
               <li key={m.id}>
@@ -121,12 +122,12 @@ function Talking({ talk }: { talk: Talk }) {
             ))}
           </ol>
         </div>
-        {away && <Button look="secondary" icon aria-label="Go to the latest" onClick={follow} className="absolute start-1/2 bottom-3 -translate-x-1/2 bg-panel! shadow-pop rtl:translate-x-1/2"><ArrowDownIcon aria-hidden /></Button>}
+        {away && <Button look="secondary" icon aria-label={tr('Go to the latest')} onClick={follow} className="absolute start-1/2 bottom-3 -translate-x-1/2 bg-panel! shadow-pop rtl:translate-x-1/2"><ArrowDownIcon aria-hidden /></Button>}
       </div>
-      <p role="status" className="sr-only">{busy ? 'Writing an answer' : last?.state === 'done' ? 'The answer is ready' : ''}</p>
+      <p role="status" className="sr-only">{busy ? tr('Writing an answer') : last?.state === 'done' ? tr('The answer is ready') : ''}</p>
       <div className="mx-auto w-full max-w-3xl shrink-0 pt-2 pb-4 lg:px-5">
         <Composer busy={busy} off={off} model={talk.model} onModel={(model) => edit(talk.id, (t) => ({ ...t, model }))} onAsk={onAsk} onStop={() => stop(talk.id)} />
-        <p className="mt-2 text-center text-xs text-ink-2">It can be wrong. Open the links to check what matters.</p>
+        <p className="mt-2 text-center text-xs text-ink-2">{tr('It can be wrong. Open the links to check what matters.')}</p>
       </div>
       {naming && <Rename talk={talk} close={() => setNaming(false)} />}
     </section>
@@ -143,11 +144,11 @@ function New() {
     <div className="flex min-h-0 flex-1 flex-col overflow-y-auto p-0.5 max-lg:pb-6 lg:px-5">
       <div className="m-auto w-full max-w-2xl">
         <span className="mb-4 block max-lg:hidden"><Mark size={44} /></span>
-        <h1>Ask about the workshop</h1>
-        <p className="mt-1 mb-5 text-ink-2">It answers from your orders, invoices, kilns and stock, and shows where each number comes from.</p>
-        {off && <div className="mb-4"><Alert tone="warn" title="This month's limit is reached">New questions start again next month, or when someone raises the limit.</Alert></div>}
+        <h1>{tr('Ask about the workshop')}</h1>
+        <p className="mt-1 mb-5 text-ink-2">{tr('It answers from your orders, invoices, kilns and stock, and shows where each number comes from.')}</p>
+        {off && <div className="mb-4"><Alert tone="warn" title={tr('This month\'s limit is reached')}>{tr('New questions start again next month, or when someone raises the limit.')}</Alert></div>}
         <Composer busy={false} off={off} model={model} onModel={setModel} onAsk={ask} onStop={() => {}} />
-        <ul aria-label="Questions to start with" className="mt-5 divide-y divide-line border-y border-line">
+        <ul aria-label={tr('Questions to start with')} className="mt-5 divide-y divide-line border-y border-line">
           {starters.map((q) => <li key={q}><button type="button" disabled={off} onClick={() => ask(q)} className="w-full py-3 text-start -outline-offset-2 hover:text-ink-2 disabled:text-ink-3">{q}</button></li>)}
         </ul>
       </div>
@@ -175,19 +176,19 @@ export function AssistantPage() {
     <div className="-mb-16 flex h-[calc(100dvh-4.5rem)] min-h-96 max-lg:flex-col lg:-ms-2">
       <div className={cx('flex min-h-0 flex-col lg:w-72 lg:shrink-0 lg:border-e lg:border-line lg:pe-4', id ? 'max-lg:hidden' : 'max-lg:order-2 max-lg:max-h-[45%] max-lg:border-t max-lg:border-line max-lg:pt-4')}>
         <div className="grid gap-3 pb-3 lg:ps-2">
-          <LinkButton to="/assistant" look="secondary" className="max-lg:hidden"><PlusIcon aria-hidden />New question</LinkButton>
-          <TextField hideLabel label="Search conversations" placeholder="Search" value={search} onValueChange={setSearch} before={<MagnifyingGlassIcon aria-hidden />} />
+          <LinkButton to="/assistant" look="secondary" className="max-lg:hidden"><PlusIcon aria-hidden />{tr('New question')}</LinkButton>
+          <TextField hideLabel label={tr('Search conversations')} placeholder={tr('Search')} value={search} onValueChange={setSearch} before={<MagnifyingGlassIcon aria-hidden />} />
         </div>
-        <nav ref={list} aria-label="Conversations" className="min-h-0 flex-1 overflow-y-auto p-0.5 pb-4">
+        <nav ref={list} aria-label={tr('Conversations')} className="min-h-0 flex-1 overflow-y-auto p-0.5 pb-4">
           {ages.map((name) => groups.get(name) && (
             <div key={name} className="not-first:mt-4">
-              <p className="px-2.5 pb-1 text-[0.8125rem] text-ink-2">{name}</p>
+              <p className="px-2.5 pb-1 text-[0.8125rem] text-ink-2">{tr(name)}</p>
               <ul className="grid gap-0.5">
                 {groups.get(name)?.map((t) => (
                   <li key={t.id}>
                     <Link to={`/assistant/${t.id}`} aria-current={t.id === id ? 'page' : undefined} className="flex min-h-9 items-center gap-2 rounded-lg px-2.5 text-ink-2 hover:bg-fill hover:text-ink aria-[current]:bg-fill aria-[current]:font-[560] aria-[current]:text-ink">
                       <span className="min-w-0 flex-1 truncate">{t.name}</span>
-                      {t.messages.at(-1)?.state === 'writing' && <span aria-label="Writing" role="img" className="size-2 shrink-0 animate-pulse rounded-full bg-ink-2" />}
+                      {t.messages.at(-1)?.state === 'writing' && <span aria-label={tr('Writing')} role="img" className="size-2 shrink-0 animate-pulse rounded-full bg-ink-2" />}
                       {t.pinned && <PushPinIcon size={14} aria-hidden className="shrink-0" />}
                     </Link>
                   </li>
@@ -195,11 +196,11 @@ export function AssistantPage() {
               </ul>
             </div>
           ))}
-          {!found.length && <Empty title={all.length ? 'Nothing matches' : 'No conversations yet'} action={words && <Button look="secondary" size="small" onClick={() => setSearch('')}>Clear search</Button>} />}
+          {!found.length && <Empty title={all.length ? tr('Nothing matches') : tr('No conversations yet')} action={words && <Button look="secondary" size="small" onClick={() => setSearch('')}>{tr('Clear search')}</Button>} />}
         </nav>
-        {can('use') && <LinkButton to="/assistant/use" look="quiet" size="small" className="mb-4 self-start text-ink-2 max-lg:hidden">Use and cost</LinkButton>}
+        {can('use') && <LinkButton to="/assistant/use" look="quiet" size="small" className="mb-4 self-start text-ink-2 max-lg:hidden">{tr('Use and cost')}</LinkButton>}
       </div>
-      {open ? <Talking key={open.id} talk={open} /> : id ? <div className="grid flex-1 place-content-center"><h1 className="sr-only">Conversation not found</h1><Empty title="This conversation isn't here" action={<LinkButton to="/assistant" look="secondary">Ask something new</LinkButton>}>It may have been deleted.</Empty></div> : <New />}
+      {open ? <Talking key={open.id} talk={open} /> : id ? <div className="grid flex-1 place-content-center"><h1 className="sr-only">{tr('Conversation not found')}</h1><Empty title={tr('This conversation isn\'t here')} action={<LinkButton to="/assistant" look="secondary">{tr('Ask something new')}</LinkButton>}>{tr('It may have been deleted.')}</Empty></div> : <New />}
     </div>
   )
 }

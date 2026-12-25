@@ -2,6 +2,7 @@ import { useState } from 'react'
 import type { Task } from '@/demo/widgets'
 import { cx } from '@/lib/cx'
 import { day } from '@/lib/format'
+import { tr } from '@/lib/i18n'
 import { Button } from '@/ui/button'
 import { Checkbox } from '@/ui/checkbox'
 import { Fetched } from '@/ui/fetched'
@@ -23,19 +24,19 @@ function List({ start }: { start: Task[] }) {
     const id = `new-${Date.now()}`
     setTasks((all) => [...all, { id, title: words, due: today }])
     setTitle('')
-    toast('Task added', { undo: () => setTasks((all) => all.filter((t) => t.id !== id)) })
+    toast(tr('Task added'), { undo: () => setTasks((all) => all.filter((t) => t.id !== id)) })
   }
 
   return (
     <>
-      <p aria-live="polite" className="-mt-2 text-ink-2">{left ? `${left} of ${tasks.length} left` : 'All done'}</p>
+      <p aria-live="polite" className="-mt-2 text-ink-2">{left ? tr('{left} of {n} left', { left, n: tasks.length }) : tr('All done')}</p>
       <ul className="mt-2 divide-y divide-line">
         {tasks.map((t) => (
           <li key={t.id} className="flex items-center justify-between gap-4 py-2.5">
             <Checkbox checked={!!t.done} onCheckedChange={(done) => flip(t.id, done)}>
               <span className={cx(t.done && 'text-ink-3 line-through')}>{t.title}</span>
             </Checkbox>
-            <span className="shrink-0 text-[0.8125rem] text-ink-2">{t.due === today ? 'Today' : day(t.due)}</span>
+            <span className="shrink-0 text-[0.8125rem] text-ink-2">{t.due === today ? tr('Today') : day(t.due)}</span>
           </li>
         ))}
       </ul>
@@ -46,8 +47,8 @@ function List({ start }: { start: Task[] }) {
           add()
         }}
       >
-        <TextField hideLabel label="New task" placeholder="New task for today" className="flex-1" value={title} onValueChange={setTitle} />
-        <Button type="submit" look="secondary" className="h-10">Add</Button>
+        <TextField hideLabel label={tr('New task')} placeholder={tr('New task for today')} className="flex-1" value={title} onValueChange={setTitle} />
+        <Button type="submit" look="secondary" className="h-10">{tr('Add')}</Button>
       </form>
     </>
   )
@@ -55,8 +56,8 @@ function List({ start }: { start: Task[] }) {
 
 export function Tasks() {
   return (
-    <Panel title="My tasks" className="h-full">
-      <Fetched path="/tasks" what="The task list" empty="Tasks you add show up here." className="h-72">
+    <Panel title={tr('My tasks')} className="h-full">
+      <Fetched path="/tasks" what={tr('The task list')} empty={tr('Tasks you add show up here.')} className="h-72">
         {(tasks) => <List start={tasks} />}
       </Fetched>
     </Panel>

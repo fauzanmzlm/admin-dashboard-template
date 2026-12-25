@@ -38,6 +38,7 @@ export const base: Entry[] = [
 
 export const forms: Entry[] = [
   { slug: 'checkout', name: 'Checkout', intro: 'Email, address, delivery and payment on one page, with the total beside them.', group: 'Whole forms' },
+  { slug: 'malaysian-payments', name: 'Malaysian payments', intro: 'Online banking, DuitNow QR, e-wallets, cards and cash, with a 5 sen rounding.', group: 'Whole forms' },
   { slug: 'booking', name: 'Booking', intro: 'Choose a day, a time and how many people, and see what is left.', group: 'Whole forms' },
   { slug: 'job-application', name: 'Job application', intro: 'Work history, a CV and questions, kept while people take their time.', group: 'Whole forms' },
   { slug: 'survey', name: 'Survey', intro: 'One question at a time, with the choice to skip.', group: 'Whole forms' },
@@ -56,6 +57,7 @@ export const forms: Entry[] = [
   { slug: 'phone-number', name: 'Phone number', intro: 'Pick the country, or paste the whole number and let it find out.', group: 'Text and numbers' },
   { slug: 'money', name: 'Money', intro: 'An amount and its currency, with the right number of cents.', group: 'Text and numbers' },
   { slug: 'address', name: 'Address', intro: 'Find it from a few letters, or type it yourself.', group: 'Text and numbers' },
+  { slug: 'mykad', name: 'MyKad', intro: 'A Malaysian identity card number that shows the birthday it holds.', group: 'Text and numbers' },
   { slug: 'markdown', name: 'Markdown', intro: 'Write with simple signs or the buttons, and preview it.', group: 'Text and numbers' },
   { slug: 'code-editor', name: 'Code editor', intro: 'Change a few lines of code or settings, with colours and line numbers.', group: 'Text and numbers' },
   { slug: 'names-and-values', name: 'Names and values', intro: 'Pairs that people make up, such as the measurements of a tile.', group: 'Text and numbers' },

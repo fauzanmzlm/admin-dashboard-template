@@ -1,4 +1,6 @@
 import { addDays, weekday } from '@/lib/dates'
+import { tr } from '@/lib/i18n'
+import { land } from './names'
 import { shipped } from './data'
 
 /** Tiles shipped, in thousands of pieces a year ago and now. */
@@ -19,8 +21,8 @@ const plan = [20, 100, 190, 300, 420, 540, 660, 780, 890, 980, 1040, 1040, 1040,
 export const firing = heat.map((n, i) => ({ hour: `${i} h`, heat: n, plan: plan[i] ?? 0 }))
 
 export const places = [
-  { country: 'Portugal', orders: 46 }, { country: 'United Kingdom', orders: 31 }, { country: 'Spain', orders: 22 },
-  { country: 'France', orders: 18 }, { country: 'Netherlands', orders: 14 }, { country: 'Sweden', orders: 9 }, { country: 'United States', orders: 5 },
+  { country: tr(land('Portugal')), orders: 46 }, { country: tr(land('United Kingdom')), orders: 31 }, { country: tr(land('Spain')), orders: 22 },
+  { country: tr(land('France')), orders: 18 }, { country: tr(land('Netherlands')), orders: 14 }, { country: tr(land('Sweden')), orders: 9 }, { country: tr(land('United States')), orders: 5 },
 ]
 
 /** What a tile costs to make, in cents. */
@@ -34,22 +36,22 @@ export const costs = [
 
 /** Tested in the workshop, scored out of 10. */
 export const scores = [
-  { score: 'Wear', glazed: 6, stone: 9 }, { score: 'Grip', glazed: 4, stone: 8 }, { score: 'Frost', glazed: 5, stone: 10 },
-  { score: 'Easy to clean', glazed: 9, stone: 6 }, { score: 'Colours', glazed: 10, stone: 5 }, { score: 'Price', glazed: 7, stone: 5 },
+  { score: tr('Wear'), glazed: 6, stone: 9 }, { score: tr('Grip'), glazed: 4, stone: 8 }, { score: tr('Frost'), glazed: 5, stone: 10 },
+  { score: tr('Easy to clean'), glazed: 9, stone: 6 }, { score: tr('Colours'), glazed: 10, stone: 5 }, { score: tr('Price'), glazed: 7, stone: 5 },
 ]
 
 /** Each firing: hours at full heat, tiles broken in every hundred, tiles in the load. */
-const load = (rows: [number, number, number][], from: number) => rows.map(([x, y, size], i) => ({ name: `Firing ${from + i}`, x, y, size }))
+const load = (rows: [number, number, number][], from: number) => rows.map(([x, y, size], i) => ({ name: tr('Firing {from}', { from: from + i }), x, y, size }))
 export const firings = [
-  { name: 'Old kilns', dots: load([[1.2, 4.1, 420], [1.5, 3.6, 480], [1.8, 3.1, 510], [2.0, 2.9, 460], [2.2, 2.4, 530], [2.5, 2.2, 540], [2.7, 2.3, 500], [3.0, 1.9, 520], [3.3, 2.5, 470], [3.6, 3.0, 490]], 401) },
-  { name: 'New kiln', dots: load([[1.3, 2.7, 720], [1.6, 2.2, 540], [1.9, 1.8, 310], [2.1, 1.4, 690], [2.4, 1.1, 460], [2.6, 1.0, 220], [2.9, 1.2, 600], [3.2, 1.5, 350], [3.5, 1.9, 710]], 501) },
+  { name: tr('Old kilns'), dots: load([[1.2, 4.1, 420], [1.5, 3.6, 480], [1.8, 3.1, 510], [2.0, 2.9, 460], [2.2, 2.4, 530], [2.5, 2.2, 540], [2.7, 2.3, 500], [3.0, 1.9, 520], [3.3, 2.5, 470], [3.6, 3.0, 490]], 401) },
+  { name: tr('New kiln'), dots: load([[1.3, 2.7, 720], [1.6, 2.2, 540], [1.9, 1.8, 310], [2.1, 1.4, 690], [2.4, 1.1, 460], [2.6, 1.0, 220], [2.9, 1.2, 600], [3.2, 1.5, 350], [3.5, 1.9, 710]], 501) },
 ]
 
 export const kilnUse = {
-  columns: ['Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'],
+  columns: [tr('Jul'), tr('Aug'), tr('Sep'), tr('Oct'), tr('Nov'), tr('Dec')],
   rows: [
-    { name: 'Kiln 1', values: [71, 64, 82, 78, 88, 91] }, { name: 'Kiln 2', values: [68, 59, 75, 72, 81, 84] },
-    { name: 'Kiln 3', values: [55, 48, 63, 70, 74, 79] }, { name: 'Kiln 4', values: [82, 77, 90, 89, 95, 90] },
+    { name: tr('Kiln 1'), values: [71, 64, 82, 78, 88, 91] }, { name: tr('Kiln 2'), values: [68, 59, 75, 72, 81, 84] },
+    { name: tr('Kiln 3'), values: [55, 48, 63, 70, 74, 79] }, { name: tr('Kiln 4'), values: [82, 77, 90, 89, 95, 90] },
   ],
 }
 
@@ -65,9 +67,9 @@ export const ordersByDay = Array.from({ length: 358 }, (_, i) => {
 /** How December's visitors became orders. */
 export const visitors = {
   nodes: [
-    { id: 'search', name: 'Search', column: 0 }, { id: 'social', name: 'Instagram', column: 0, colour: 'var(--chart-2)' }, { id: 'direct', name: 'Came directly', column: 0, colour: 'var(--chart-3)' },
-    { id: 'patterns', name: 'Patterns', column: 1, colour: 'var(--ink-3)' }, { id: 'samples', name: 'Samples', column: 1, colour: 'var(--ink-3)' },
-    { id: 'order', name: 'Placed an order', column: 2, colour: 'var(--chart-1)' }, { id: 'sample', name: 'Asked for a sample', column: 2, colour: 'var(--ink-3)' }, { id: 'left', name: 'Left', column: 2, colour: 'var(--edge)' },
+    { id: 'search', name: tr('Search'), column: 0 }, { id: 'social', name: 'Instagram', column: 0, colour: 'var(--chart-2)' }, { id: 'direct', name: tr('Came directly'), column: 0, colour: 'var(--chart-3)' },
+    { id: 'patterns', name: tr('Patterns'), column: 1, colour: 'var(--ink-3)' }, { id: 'samples', name: tr('Samples'), column: 1, colour: 'var(--ink-3)' },
+    { id: 'order', name: tr('Placed an order'), column: 2, colour: 'var(--chart-1)' }, { id: 'sample', name: tr('Asked for a sample'), column: 2, colour: 'var(--ink-3)' }, { id: 'left', name: tr('Left'), column: 2, colour: 'var(--edge)' },
   ],
   links: [
     { from: 'search', to: 'patterns', value: 620 }, { from: 'search', to: 'samples', value: 140 }, { from: 'social', to: 'patterns', value: 310 },
@@ -80,9 +82,9 @@ export const visitors = {
 /** Where €331,874 of December sales went. */
 export const spending = {
   nodes: [
-    { id: 'sales', name: 'Sales', column: 0 },
-    { id: 'made', name: 'Making tiles', column: 1, colour: 'var(--chart-2)' }, { id: 'run', name: 'Running costs', column: 1, colour: 'var(--chart-4)' }, { id: 'kept', name: 'Left over', column: 1, colour: 'var(--chart-3)' },
-    { id: 'clay', name: 'Clay and glaze', column: 2, colour: 'var(--chart-2)' }, { id: 'energy', name: 'Gas and power', column: 2, colour: 'var(--chart-2)' }, { id: 'wages', name: 'Wages', column: 2, colour: 'var(--ink-3)' }, { id: 'rent', name: 'Rent', column: 2, colour: 'var(--chart-4)' }, { id: 'post', name: 'Delivery', column: 2, colour: 'var(--chart-4)' },
+    { id: 'sales', name: tr('Sales'), column: 0 },
+    { id: 'made', name: tr('Making tiles'), column: 1, colour: 'var(--chart-2)' }, { id: 'run', name: tr('Running costs'), column: 1, colour: 'var(--chart-4)' }, { id: 'kept', name: tr('Left over'), column: 1, colour: 'var(--chart-3)' },
+    { id: 'clay', name: tr('Clay and glaze'), column: 2, colour: 'var(--chart-2)' }, { id: 'energy', name: tr('Gas and power'), column: 2, colour: 'var(--chart-2)' }, { id: 'wages', name: tr('Wages'), column: 2, colour: 'var(--ink-3)' }, { id: 'rent', name: tr('Rent'), column: 2, colour: 'var(--chart-4)' }, { id: 'post', name: tr('Delivery'), column: 2, colour: 'var(--chart-4)' },
   ],
   links: [
     { from: 'sales', to: 'made', value: 168400 }, { from: 'sales', to: 'run', value: 104600 }, { from: 'sales', to: 'kept', value: 58874 },

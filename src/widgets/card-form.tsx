@@ -3,6 +3,7 @@ import { useRef } from 'react'
 import { Tile, tiles } from '@/demo/tiles'
 import { asTyped, code, slashed, spaced, useCard } from '@/lib/card'
 import { money } from '@/lib/format'
+import { tr } from '@/lib/i18n'
 import { Button } from '@/ui/button'
 import { MaskedField } from '@/ui/field'
 import { Panel } from '@/ui/panel'
@@ -19,22 +20,22 @@ export function CardForm() {
   const { field, done, clear } = useCard()
   const form = useRef<HTMLFormElement>(null)
   return (
-    <Panel title="Pay by card" className="h-full">
+    <Panel title={tr('Pay by card')} className="h-full">
       <ul className="mb-3 grid gap-3">
         {lines.map((l) => (
           <li key={l.tile} className="flex items-center gap-3">
             <Tile id={l.tile} className="size-11 rounded-md" />
             <div className="flex-1">
               <p className="font-[560]">{tiles[l.tile].name}</p>
-              <p className="text-[0.8125rem] text-ink-2">{l.count} tiles</p>
+              <p className="text-[0.8125rem] text-ink-2">{tr('{count} tiles', { count: l.count })}</p>
             </div>
             <span>{money(l.count * tiles[l.tile].price)}</span>
           </li>
         ))}
       </ul>
       <dl className="mb-6 grid grid-cols-[1fr_auto] gap-y-1.5 border-t border-line pt-3">
-        <dt className="text-ink-2">Delivery</dt><dd className="text-end">{money(delivery)}</dd>
-        <dt className="font-[560]">Total</dt><dd className="text-end font-[560]">{money(total)}</dd>
+        <dt className="text-ink-2">{tr('Delivery')}</dt><dd className="text-end">{money(delivery)}</dd>
+        <dt className="font-[560]">{tr('Total')}</dt><dd className="text-end font-[560]">{money(total)}</dd>
       </dl>
       <form
         ref={form}
@@ -44,17 +45,17 @@ export function CardForm() {
           e.preventDefault()
           if (done()) {
             clear()
-            toast(`Paid ${money(total)}`, { detail: 'A demo, so no money moved.' })
+            toast(tr('Paid {total}', { total: money(total) }), { detail: tr('A demo, so no money moved.') })
           } else requestAnimationFrame(() => form.current?.querySelector<HTMLInputElement>('[aria-invalid=true]')?.focus())
         }}
       >
-        <MaskedField label="Card number" hint="This is a demo. Try 4242 4242 4242 4242." inputMode="numeric" autoComplete="off" before={<CreditCardIcon aria-hidden size={18} />} tidy={spaced} {...field('number')} />
-        <MaskedField label="Name on card" autoComplete="off" tidy={asTyped} {...field('name')} />
+        <MaskedField label={tr('Card number')} hint={tr('This is a demo. Try 4242 4242 4242 4242.')} inputMode="numeric" autoComplete="off" before={<CreditCardIcon aria-hidden size={18} />} tidy={spaced} {...field('number')} />
+        <MaskedField label={tr('Name on card')} autoComplete="off" tidy={asTyped} {...field('name')} />
         <div className="grid grid-cols-2 items-start gap-4">
-          <MaskedField label="Runs out" placeholder="MM/YY" inputMode="numeric" autoComplete="off" tidy={slashed} {...field('expiry')} />
-          <MaskedField label="Security code" inputMode="numeric" autoComplete="off" tidy={code} {...field('code')} />
+          <MaskedField label={tr('Runs out')} placeholder="MM/YY" inputMode="numeric" autoComplete="off" tidy={slashed} {...field('expiry')} />
+          <MaskedField label={tr('Security code')} inputMode="numeric" autoComplete="off" tidy={code} {...field('code')} />
         </div>
-        <Button type="submit" size="large">Pay {money(total)}</Button>
+        <Button type="submit" size="large">{tr('Pay {total}', { total: money(total) })}</Button>
       </form>
     </Panel>
   )

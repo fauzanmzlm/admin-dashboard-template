@@ -1,6 +1,7 @@
 import { ArrowCounterClockwiseIcon, CheckIcon, DotsThreeIcon, PencilSimpleIcon, TrashIcon, XIcon } from '@phosphor-icons/react'
 import { type ReactNode, useEffect, useRef, useState } from 'react'
 import { cx } from '@/lib/cx'
+import { tr } from '@/lib/i18n'
 import type { Change } from '@/lib/review/list'
 import { type Reply, type Reviewer, type Thread, when } from '@/lib/review/types'
 import { Avatar } from '../avatar'
@@ -28,11 +29,11 @@ export function sentence(c: Change): ReactNode {
   const removed = c.removed.trim()
   const block = c.notes.find((n) => n.startsWith('New '))
   const more = c.notes.filter((n) => n !== block || removed).map((n) => <span key={n} className="mt-0.5 block text-[0.8125rem] text-ink-2">{n}</span>)
-  if (added && removed) return <>Replaced <del className="text-ink-2">{short(removed)}</del> with <strong className="font-[560]">{short(added)}</strong>{more}</>
-  if (added) return <>{block ? `${block}:` : 'Added'} <strong className="font-[560]">{short(added)}</strong>{more}</>
-  if (removed) return <>Took out <del className="text-ink-2">{short(removed)}</del>{more}</>
+  if (added && removed) return <>{tr('Replaced')} <del className="text-ink-2">{short(removed)}</del> {tr('with')} <strong className="font-[560]">{short(added)}</strong>{more}</>
+  if (added) return <>{block ? `${block}:` : tr('Added')} <strong className="font-[560]">{short(added)}</strong>{more}</>
+  if (removed) return <>{tr('Took out')} <del className="text-ink-2">{short(removed)}</del>{more}</>
   if (c.notes.length) return c.notes.join(', ')
-  return c.added ? 'Added a space' : 'Took out a space'
+  return c.added ? tr('Added a space') : tr('Took out a space')
 }
 
 function Writer({ label, start = '', button, people, focus, onSave, onCancel }: { label: string; start?: string; button: string; people: Reviewer[]; focus?: boolean; onSave: (text: string) => void; onCancel?: () => void }) {
@@ -54,10 +55,10 @@ function Writer({ label, start = '', button, people, focus, onSave, onCancel }: 
         if (e.key === 'Escape' && !e.defaultPrevented) onCancel?.()
       }}
     >
-      <MentionField label={label} hint="" people={people} value={text} onChange={setText} placeholder="Type @ to name someone" />
+      <MentionField label={label} hint="" people={people} value={text} onChange={setText} placeholder={tr('Type @ to name someone')} />
       {(text.trim() || onCancel) && (
         <div className="flex justify-end gap-1.5">
-          {onCancel && <Button look="quiet" size="small" onClick={onCancel}>Cancel</Button>}
+          {onCancel && <Button look="quiet" size="small" onClick={onCancel}>{tr('Cancel')}</Button>}
           <Button size="small" type="submit" disabled={!text.trim()}>{button}</Button>
         </div>
       )}
@@ -81,13 +82,13 @@ function Said({ of, thread, acts }: { of: Reply; thread: string; acts: Acts }) {
         {of.who === acts.me.name && !editing && (
           <Menu
             align="end"
-            trigger={<Button look="quiet" size="small" icon aria-label={`Actions for your ${reply ? 'reply' : 'comment'}`}><DotsThreeIcon weight="bold" /></Button>}
-            entries={[{ label: 'Change', icon: <PencilSimpleIcon />, run: () => setEditing(true) }, { label: 'Delete', icon: <TrashIcon />, danger: true, run: () => acts.remove(thread, reply) }]}
+            trigger={<Button look="quiet" size="small" icon aria-label={tr('Actions for your {x}', { x: reply ? tr('reply') : tr('comment') })}><DotsThreeIcon weight="bold" /></Button>}
+            entries={[{ label: tr('Change'), icon: <PencilSimpleIcon />, run: () => setEditing(true) }, { label: 'Delete', icon: <TrashIcon />, danger: true, run: () => acts.remove(thread, reply) }]}
           />
         )}
       </div>
       {editing
-        ? <Writer label={`Change your ${reply ? 'reply' : 'comment'}`} start={of.text} button="Save" people={acts.people} focus onCancel={() => setEditing(false)} onSave={(text) => { acts.edit(thread, reply, text); setEditing(false) }} />
+        ? <Writer label={tr('Change your {x}', { x: reply ? tr('reply') : tr('comment') })} start={of.text} button={tr('Save')} people={acts.people} focus onCancel={() => setEditing(false)} onSave={(text) => { acts.edit(thread, reply, text); setEditing(false) }} />
         : <Words text={of.text} people={acts.people} />}
     </div>
   )
@@ -95,7 +96,7 @@ function Said({ of, thread, acts }: { of: Reply; thread: string; acts: Acts }) {
 
 export function Replies({ thread, acts, active }: { thread?: Thread; acts: Acts; active: boolean }) {
   if (!thread?.replies.length) return null
-  if (!active) return <p className="mt-2 text-[0.8125rem] text-ink-2">{thread.replies.length} {thread.replies.length === 1 ? 'reply' : 'replies'}</p>
+  if (!active) return <p className="mt-2 text-[0.8125rem] text-ink-2">{thread.replies.length} {thread.replies.length === 1 ? tr('reply') : tr('replies')}</p>
   return <div className="mt-3 grid gap-3 border-t border-line pt-3">{thread.replies.map((r) => <Said key={r.id} of={r} thread={thread.id} acts={acts} />)}</div>
 }
 
@@ -109,13 +110,13 @@ export function ChangeNote({ change, thread, active, acts }: { change: Change; t
       <div className="flex items-center gap-2">
         <Avatar name={change.who} size="small" decorative />
         <p className="min-w-0 flex-1 leading-tight"><span className="block truncate font-[560]">{change.who}</span><span className="text-[0.8125rem] text-ink-2">{when(change.at, acts.now())}</span></p>
-        {can && <Button look="quiet" size="small" icon aria-label={`Accept the change by ${change.who}`} title="Accept" onClick={() => acts.decide(true, change)}><CheckIcon weight="bold" className="text-good" /></Button>}
-        {can && <Button look="quiet" size="small" icon aria-label={`Reject the change by ${change.who}`} title="Reject" onClick={() => acts.decide(false, change)}><XIcon weight="bold" className="text-bad" /></Button>}
-        {!can && mine && <Button look="quiet" size="small" onClick={() => acts.decide(false, change)}>Take back</Button>}
+        {can && <Button look="quiet" size="small" icon aria-label={tr('Accept the change by {who}', { who: change.who })} title={tr('Accept')} onClick={() => acts.decide(true, change)}><CheckIcon weight="bold" className="text-good" /></Button>}
+        {can && <Button look="quiet" size="small" icon aria-label={tr('Reject the change by {who}', { who: change.who })} title={tr('Reject')} onClick={() => acts.decide(false, change)}><XIcon weight="bold" className="text-bad" /></Button>}
+        {!can && mine && <Button look="quiet" size="small" onClick={() => acts.decide(false, change)}>{tr('Take back')}</Button>}
       </div>
       <p className="mt-2 [overflow-wrap:anywhere]">{sentence(change)}</p>
       <Replies {...{ thread, acts, active }} />
-      {active && <Writer label="Reply" button="Reply" people={acts.people} onSave={(text) => acts.reply(change.id, text)} />}
+      {active && <Writer label={tr('Reply')} button={tr('Reply')} people={acts.people} onSave={(text) => acts.reply(change.id, text)} />}
     </>
   )
 }
@@ -125,7 +126,7 @@ export function CommentNote({ thread, active, acts, onSave, onCancel }: { thread
     return (
       <>
         <p className="truncate text-[0.8125rem] text-ink-2">{thread.quote}</p>
-        <Writer label="Comment" button="Comment" people={acts.people} focus onSave={onSave} onCancel={onCancel} />
+        <Writer label={tr('Comment')} button={tr('Comment')} people={acts.people} focus onSave={onSave} onCancel={onCancel} />
       </>
     )
   return (
@@ -134,14 +135,14 @@ export function CommentNote({ thread, active, acts, onSave, onCancel }: { thread
       <Replies {...{ thread, acts, active: active || !!thread.resolved }} />
       {thread.resolved ? (
         <div className="mt-2.5 flex items-center justify-between gap-2 text-[0.8125rem] text-ink-2">
-          <span>Resolved by {thread.resolved.who}</span>
-          <Button look="quiet" size="small" onClick={() => acts.resolve(thread.id, false)}><ArrowCounterClockwiseIcon aria-hidden className="rtl:-scale-x-100" />Open again</Button>
+          <span>{tr('Resolved by {who}', { who: thread.resolved.who })}</span>
+          <Button look="quiet" size="small" onClick={() => acts.resolve(thread.id, false)}><ArrowCounterClockwiseIcon aria-hidden className="rtl:-scale-x-100" />{tr('Open again')}</Button>
         </div>
       ) : (
         active && (
           <>
-            <Writer label="Reply" button="Reply" people={acts.people} onSave={(text) => acts.reply(thread.id, text)} />
-            <Button look="quiet" size="small" className="-ms-2.5 mt-1" onClick={() => acts.resolve(thread.id, true)}><CheckIcon aria-hidden />Resolve</Button>
+            <Writer label={tr('Reply')} button={tr('Reply')} people={acts.people} onSave={(text) => acts.reply(thread.id, text)} />
+            <Button look="quiet" size="small" className="-ms-2.5 mt-1" onClick={() => acts.resolve(thread.id, true)}><CheckIcon aria-hidden />{tr('Resolve')}</Button>
           </>
         )
       )}

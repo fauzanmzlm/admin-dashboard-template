@@ -3,6 +3,7 @@ import type { ReactNode } from 'react'
 import { Link, Outlet, useLocation } from 'react-router'
 import { useAccess } from '@/lib/access'
 import { cx } from '@/lib/cx'
+import { tr } from '@/lib/i18n'
 import { Section } from '@/ui/section'
 import { settingsPages } from './list'
 
@@ -13,9 +14,9 @@ export function SettingsFrame() {
   const { opens } = useAccess()
   return (
     <>
-      <h1>Settings</h1>
+      <h1>{tr('Settings')}</h1>
       <div className="mt-6 grid grid-cols-[minmax(0,1fr)] gap-8 lg:grid-cols-[12rem_minmax(0,1fr)] lg:gap-12">
-        <nav aria-label="Settings" className="flex gap-1 overflow-x-auto max-lg:-mx-4 max-lg:px-4 max-lg:pb-1 lg:flex-col">
+        <nav aria-label={tr('Settings')} className="flex gap-1 overflow-x-auto max-lg:-mx-4 max-lg:px-4 max-lg:pb-1 lg:flex-col">
           {settingsPages.filter((p) => opens(`/settings/${p.slug}`)).map(({ slug, name }) => {
             const Icon = icons[slug]
             const here = pathname.endsWith(`/${slug}`)

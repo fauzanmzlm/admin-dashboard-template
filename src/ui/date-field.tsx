@@ -3,6 +3,7 @@ import { CalendarBlankIcon } from '@phosphor-icons/react'
 import { useId, useState } from 'react'
 import { cx } from '@/lib/cx'
 import { daysBetween, readDate, shortDate, todayIso } from '@/lib/dates'
+import { tr } from '@/lib/i18n'
 import { Button } from './button'
 import { Calendar, type Range } from './calendar'
 import { type FieldLook, fieldBox, fieldSizes, TextField } from './field'
@@ -28,7 +29,7 @@ type DateProps = Limits & FieldLook & {
 }
 
 /** Type a date or pick one. It reads 28/12/2026, 28.12.26 and 28 Dec. */
-export function DateField({ label, value, onChange, hint, error, closedNote = 'That day is not available', startWith, disabled, className, size, mark, good, hideLabel, ...limits }: DateProps) {
+export function DateField({ label, value, onChange, hint, error, closedNote = tr('That day is not available'), startWith, disabled, className, size, mark, good, hideLabel, ...limits }: DateProps) {
   const today = limits.today ?? todayIso()
   const [draft, setDraft] = useState<string>()
   const [problem, setProblem] = useState<string>()
@@ -40,11 +41,11 @@ export function DateField({ label, value, onChange, hint, error, closedNote = 'T
     const wrong = !draft.trim()
       ? undefined
       : !day
-        ? 'Type a date such as 28/12/2026'
+        ? tr('Type a date such as 28/12/2026')
         : limits.min && day < limits.min
-          ? `Choose ${shortDate(limits.min)} or later`
+          ? tr('Choose {min} or later', { min: shortDate(limits.min) })
           : limits.max && day > limits.max
-            ? `Choose ${shortDate(limits.max)} or earlier`
+            ? tr('Choose {max} or earlier', { max: shortDate(limits.max) })
             : limits.closed?.(day)
               ? closedNote
               : undefined
@@ -60,7 +61,7 @@ export function DateField({ label, value, onChange, hint, error, closedNote = 'T
         hint={hint}
         error={problem ?? error}
         {...{ size, mark, good, disabled, className, hideLabel }}
-        placeholder="DD/MM/YYYY"
+        placeholder={tr('DD/MM/YYYY')}
         autoComplete="off"
         value={draft ?? (value ? shortDate(value) : '')}
         onValueChange={(typed) => {
@@ -69,11 +70,11 @@ export function DateField({ label, value, onChange, hint, error, closedNote = 'T
         }}
         onBlur={settle}
         onKeyDown={(e) => e.key === 'Enter' && settle()}
-        after={<Popover.Trigger disabled={disabled} render={<Button look="quiet" size="small" icon className="-me-2" aria-label={`Open calendar for ${label}`} />}><CalendarBlankIcon aria-hidden /></Popover.Trigger>}
+        after={<Popover.Trigger disabled={disabled} render={<Button look="quiet" size="small" icon className="-me-2" aria-label={tr('Open calendar for {label}', { label })} />}><CalendarBlankIcon aria-hidden /></Popover.Trigger>}
       />
       <Popover.Portal>
         <Popover.Positioner sideOffset={10} align="end" className="z-50">
-          <Popover.Popup aria-label={`Calendar for ${label}`} initialFocus={false} className={popup}>
+          <Popover.Popup aria-label={tr('Calendar for {label}', { label })} initialFocus={false} className={popup}>
             <Calendar
               autoFocus
               label={label}
@@ -129,14 +130,14 @@ export function DateRange({ label, value, onChange, shortcuts, disabled, classNa
       >
         <Popover.Trigger id={`${id}b`} aria-labelledby={`${id} ${id}b`} disabled={disabled} className={cx('flex h-(--field) items-center gap-2 px-3 text-start hover:bg-fill', fieldBox(undefined, disabled))}>
           <CalendarBlankIcon aria-hidden className="text-ink-3" />
-          <span className="flex-1 truncate"><bdi>{value.from && value.to ? `${shortDate(value.from)} to ${shortDate(value.to)}` : 'Choose dates'}</bdi></span>
+          <span className="flex-1 truncate"><bdi>{value.from && value.to ? tr('{from} to {to}', { from: shortDate(value.from), to: shortDate(value.to) }) : tr('Choose dates')}</bdi></span>
         </Popover.Trigger>
         <Popover.Portal>
           <Popover.Positioner sideOffset={8} align="start" className="z-50">
             <Popover.Popup aria-label={label} initialFocus={false} className={popup}>
               <div className="flex gap-4 max-md:flex-col">
                 {shortcuts && (
-                  <ul aria-label="Quick choices" className="flex gap-1 md:w-36 md:flex-col md:border-e md:border-line md:pe-4 max-md:flex-wrap">
+                  <ul aria-label={tr('Quick choices')} className="flex gap-1 md:w-36 md:flex-col md:border-e md:border-line md:pe-4 max-md:flex-wrap">
                     {shortcuts.map((s) => (
                       <li key={s.label}>
                         <button type="button" aria-pressed={s.from === value.from && s.to === value.to} onClick={() => change({ from: s.from, to: s.to })} className="h-9 w-full rounded-lg px-2.5 text-start hover:bg-fill aria-pressed:bg-fill-strong aria-pressed:font-[560]">{s.label}</button>
@@ -157,7 +158,7 @@ export function DateRange({ label, value, onChange, shortcuts, disabled, classNa
                     }}
                   />
                   <p role="status" className="mt-3 border-t border-line pt-3 text-ink-2">
-                    {first ? `From ${shortDate(first)}. Now choose the last day.` : length ? `${length} ${length === 1 ? 'day' : 'days'}` : 'Choose the first day.'}
+                    {first ? tr('From {first}. Now choose the last day.', { first: shortDate(first) }) : length ? (length === 1 ? tr('1 day') : tr('{n} days', { n: length })) : tr('Choose the first day.')}
                   </p>
                 </div>
               </div>

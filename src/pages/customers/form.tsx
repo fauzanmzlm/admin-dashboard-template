@@ -2,6 +2,7 @@ import { type FormEvent, useState } from 'react'
 import { customers, type Customer, type Kind, kinds, slug } from '@/demo/customers'
 import { today } from '@/demo/data'
 import { sellers } from '@/demo/money'
+import { tr } from '@/lib/i18n'
 import { Button } from '@/ui/button'
 import { TextField } from '@/ui/field'
 import { RadioPick } from '@/ui/radio'
@@ -14,11 +15,11 @@ export function CustomerForm({ start = '', onDone }: { start?: string; onDone: (
   const [email, setEmail] = useState('')
   const [city, setCity] = useState('')
   const [kind, setKind] = useState<Kind>('Home')
-  const [owner, setOwner] = useState('Beatriz Lobo')
+  const [owner, setOwner] = useState(tr('Beatriz Lobo'))
   const taken = customers.use().some((c) => c.id === slug(name))
   const errors = {
-    name: !slug(name) ? 'Type a name.' : taken ? 'There is already a customer with this name.' : undefined,
-    email: /^\S+@\S+\.\S+$/.test(email) ? undefined : 'Type an email address, like ana@example.com.',
+    name: !slug(name) ? tr('Type a name.') : taken ? tr('There is already a customer with this name.') : undefined,
+    email: /^\S+@\S+\.\S+$/.test(email) ? undefined : tr('Type an email address, like ana@example.com.'),
     city: city.trim() ? undefined : 'Type a town or city.',
   }
   const save = (e: FormEvent) => {
@@ -33,14 +34,14 @@ export function CustomerForm({ start = '', onDone }: { start?: string; onDone: (
   }
   return (
     <form noValidate onSubmit={save} className="grid gap-4 pb-1">
-      <TextField label="Name" hint="A person or a company" value={name} onValueChange={setName} error={tried ? errors.name : undefined} autoComplete="off" />
-      <RadioPick label="Kind" look="chips" value={kind} onChange={setKind} options={kinds.map((k) => ({ value: k, label: k }))} />
-      <TextField label="Email" type="email" value={email} onValueChange={setEmail} error={tried ? errors.email : undefined} autoComplete="off" />
+      <TextField label={tr('Name')} hint={tr('A person or a company')} value={name} onValueChange={setName} error={tried ? errors.name : undefined} autoComplete="off" />
+      <RadioPick label={tr('Kind')} look="chips" value={kind} onChange={setKind} options={kinds.map((k) => ({ value: k, label: tr(k) }))} />
+      <TextField label={tr('Email')} type="email" value={email} onValueChange={setEmail} error={tried ? errors.email : undefined} autoComplete="off" />
       <div className="grid grid-cols-2 items-start gap-3">
-        <TextField label="City" value={city} onValueChange={setCity} error={tried ? errors.city : undefined} autoComplete="off" />
-        <Select label="Looked after by" value={owner} onChange={setOwner} options={sellers.map((s) => ({ value: s.name, label: s.name }))} />
+        <TextField label={tr('City')} value={city} onValueChange={setCity} error={tried ? errors.city : undefined} autoComplete="off" />
+        <Select label={tr('Looked after by')} value={owner} onChange={setOwner} options={sellers.map((s) => ({ value: s.name, label: s.name }))} />
       </div>
-      <div className="mt-2 flex justify-end gap-2"><Button look="secondary" onClick={() => onDone()}>Cancel</Button><Button type="submit">Add customer</Button></div>
+      <div className="mt-2 flex justify-end gap-2"><Button look="secondary" onClick={() => onDone()}>{tr('Cancel')}</Button><Button type="submit">{tr('Add customer')}</Button></div>
     </form>
   )
 }

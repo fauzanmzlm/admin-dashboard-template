@@ -1,3 +1,5 @@
+import { tr } from '@/lib/i18n'
+
 export const settingsPages = [
-  { slug: 'you', name: 'You' }, { slug: 'security', name: 'Security' }, { slug: 'notifications', name: 'Notifications' }, { slug: 'billing', name: 'Billing' },
+  { slug: 'you', name: tr('You') }, { slug: 'security', name: tr('Security') }, { slug: 'notifications', name: tr('Notifications') }, { slug: 'billing', name: tr('Billing') },
 ] as const

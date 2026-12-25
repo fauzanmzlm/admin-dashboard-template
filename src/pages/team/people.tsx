@@ -6,6 +6,7 @@ import { type Person, people } from '@/demo/team'
 import { inWords, roles, useAccess } from '@/lib/access'
 import { areas } from '@/access'
 import { shortDate } from '@/lib/dates'
+import { tr } from '@/lib/i18n'
 import { Alert } from '@/ui/alert'
 import { Avatar } from '@/ui/avatar'
 import { Button, LinkButton } from '@/ui/button'
@@ -27,7 +28,7 @@ function RoleCell({ person: p }: { person: Person }) {
   const { can } = useAccess()
   roles.use()
   if (fixed(p) || !can('people', 'change')) return roleName(p.role)
-  return <Select hideLabel size="small" className="w-full" label={`Role, ${p.name}`} value={p.role} onChange={(role) => giveRole([p], role)} options={giving()} />
+  return <Select hideLabel size="small" className="w-full" label={tr('Role, {name}', { name: p.name })} value={p.role} onChange={(role) => giveRole([p], role)} options={giving()} />
 }
 
 function InvitePeople() {
@@ -41,19 +42,19 @@ function InvitePeople() {
     <Dialog
       open={open}
       onOpenChange={setOpen}
-      trigger={<Button><UserPlusIcon aria-hidden />Invite people</Button>}
-      title="Invite people"
-      intro="They get an email with a link that works for seven days."
+      trigger={<Button><UserPlusIcon aria-hidden />{tr('Invite people')}</Button>}
+      title={tr('Invite people')}
+      intro={tr('They get an email with a link that works for seven days.')}
       actions={
         <>
-          <DialogClose render={<Button look="secondary" />}>Cancel</DialogClose>
-          <Button disabled={!emails.length || !role} onClick={() => { if (!role) return; invite(emails, role.id); setEmails([]); setOpen(false) }}>Send {emails.length > 1 ? `${emails.length} invites` : 'invite'}</Button>
+          <DialogClose render={<Button look="secondary" />}>{tr('Cancel')}</DialogClose>
+          <Button disabled={!emails.length || !role} onClick={() => { if (!role) return; invite(emails, role.id); setEmails([]); setOpen(false) }}>{tr('Send {x}', { x: emails.length > 1 ? tr('{n} invites', { n: emails.length }) : tr('invite') })}</Button>
         </>
       }
     >
       <div className="grid gap-4">
-        <TagField label="Email addresses" hint="Press Enter after each, or paste a list." value={emails} onChange={setEmails} check={(t) => (!/^\S+@\S+\.\S+$/.test(t) ? `${t} is not an email address` : taken(t) ? `${t} is on the team already` : undefined)} />
-        <Select label="Role" value={role?.id} onChange={setRole} hint={role?.about} options={choices.map((r) => ({ value: r.id, label: r.name }))} />
+        <TagField label={tr('Email addresses')} hint={tr('Press Enter after each, or paste a list.')} value={emails} onChange={setEmails} check={(t) => (!/^\S+@\S+\.\S+$/.test(t) ? tr('{t} is not an email address', { t }) : taken(t) ? tr('{t} is on the team already', { t }) : undefined)} />
+        <Select label={tr('Role')} value={role?.id} onChange={setRole} hint={role?.about} options={choices.map((r) => ({ value: r.id, label: r.name }))} />
       </div>
     </Dialog>
   )
@@ -67,35 +68,35 @@ function About({ person: p, close }: { person: Person; close: () => void }) {
   return (
     <Offcanvas
       open onOpenChange={(open) => !open && close()} title={p.name} intro={p.email}
-      actions={mayChange && (p.state === 'Invited' ? <Button look="secondary" onClick={() => inviteAgain(p)}>Send the invite again</Button> : <Button look="secondary" onClick={() => pause([p], p.state === 'Active')}>{p.state === 'Active' ? 'Pause' : 'Let them back in'}</Button>)}
+      actions={mayChange && (p.state === 'Invited' ? <Button look="secondary" onClick={() => inviteAgain(p)}>{tr('Send the invite again')}</Button> : <Button look="secondary" onClick={() => pause([p], p.state === 'Active')}>{p.state === 'Active' ? tr('Pause') : tr('Let them back in')}</Button>)}
     >
       <Details items={[
-        { name: 'Status', value: <StateMark state={p.state} /> },
-        { name: 'Last seen', value: p.seen },
-        { name: p.state === 'Invited' ? 'Invited' : 'Joined', value: shortDate(p.joined) },
-        { name: 'Code at sign-in', value: p.code ? 'On' : <span className="text-warn">Off</span> },
+        { name: tr('Status'), value: <StateMark state={p.state} /> },
+        { name: tr('Last seen'), value: p.seen },
+        { name: p.state === 'Invited' ? tr('Invited') : tr('Joined'), value: shortDate(p.joined) },
+        { name: tr('Code at sign-in'), value: p.code ? tr('On') : <span className="text-warn">{tr('Off')}</span> },
       ]} />
-      <Section look="plain" level={3} title="Role" className="mt-7">
+      <Section look="plain" level={3} title={tr('Role')} className="mt-7">
         <RoleCell person={p} />
         {role && <p className="mt-2 text-ink-2">{role.about}</p>}
       </Section>
       {role && (
-        <Section look="plain" level={3} title="What they can do" className="mt-7" fold="closed">
-          {role.all ? <p className="text-ink-2">Everything, everywhere.</p> : <Details look="lines" items={areas.map((a) => ({ name: a.name, value: inWords(role, a) === 'Nothing' ? <span className="text-ink-3">Nothing</span> : inWords(role, a) }))} />}
-          {can('roles') && <p className="mt-4"><TextLink to={`/team/roles/${role.id}`}>See the {role.name} role</TextLink></p>}
+        <Section look="plain" level={3} title={tr('What they can do')} className="mt-7" fold="closed">
+          {role.all ? <p className="text-ink-2">{tr('Everything, everywhere.')}</p> : <Details look="lines" items={areas.map((a) => ({ name: a.name, value: inWords(role, a) === 'Nothing' ? <span className="text-ink-3">{tr('Nothing')}</span> : inWords(role, a) }))} />}
+          {can('roles') && <p className="mt-4"><TextLink to={`/team/roles/${role.id}`}>{tr('See the {name} role', { name: role.name })}</TextLink></p>}
         </Section>
       )}
-      <Section look="plain" level={3} title="Signed in on" className="mt-7">
+      <Section look="plain" level={3} title={tr('Signed in on')} className="mt-7">
         {p.devices.length ? (
           <ul className="divide-y divide-line">
             {p.devices.map((d) => (
               <li key={d.id} className="flex items-center gap-3 py-2.5 first:pt-0">
-                <div className="min-w-0 flex-1"><p className="truncate">{d.name}</p><p className="truncate text-[0.8125rem] text-ink-2">{d.where}, {d.seen === 'Now' ? 'now' : d.seen}</p></div>
-                {mayChange && <Button look="secondary" size="small" aria-label={`Sign out, ${d.name}`} onClick={() => signOut(p, d.id)}>Sign out</Button>}
+                <div className="min-w-0 flex-1"><p className="truncate">{d.name}</p><p className="truncate text-[0.8125rem] text-ink-2">{d.where}, {d.seen === 'Now' ? tr('now') : d.seen}</p></div>
+                {mayChange && <Button look="secondary" size="small" aria-label={tr('Sign out, {name}', { name: d.name })} onClick={() => signOut(p, d.id)}>{tr('Sign out')}</Button>}
               </li>
             ))}
           </ul>
-        ) : <p className="text-ink-2">Nowhere right now.</p>}
+        ) : <p className="text-ink-2">{tr('Nowhere right now.')}</p>}
       </Section>
     </Offcanvas>
   )
@@ -109,53 +110,53 @@ export function People() {
   const shown = all.find((p) => p.email === open)
   const [change, erase] = [can('people', 'change'), can('people', 'delete')]
   const entries = (p: Person): MenuEntry[] => [
-    { label: 'See details', run: () => setOpen(p.email) },
-    ...(change && !fixed(p) ? [p.state === 'Invited' ? { label: 'Send the invite again', run: () => inviteAgain(p) } : { label: p.state === 'Active' ? 'Pause' : 'Let them back in', run: () => pause([p], p.state === 'Active') }] : []),
-    ...(erase && !fixed(p) ? ['line' as const, { label: 'Remove from team', danger: true, run: () => remove([p]) }] : []),
+    { label: tr('See details'), run: () => setOpen(p.email) },
+    ...(change && !fixed(p) ? [p.state === 'Invited' ? { label: tr('Send the invite again'), run: () => inviteAgain(p) } : { label: p.state === 'Active' ? tr('Pause') : tr('Let them back in'), run: () => pause([p], p.state === 'Active') }] : []),
+    ...(erase && !fixed(p) ? ['line' as const, { label: tr('Remove from team'), danger: true, run: () => remove([p]) }] : []),
   ]
   const columns: Column<Person>[] = [
     {
-      id: 'name', header: 'Name', width: 270, value: (p) => `${p.name} ${p.email}`,
+      id: 'name', header: tr('Name'), width: 270, value: (p) => `${p.name} ${p.email}`,
       cell: (p) => (
         <span className="flex items-center gap-3">
           <Avatar name={p.name} decorative />
           <span className="min-w-0">
-            <button type="button" onClick={() => setOpen(p.email)} className="block max-w-full truncate rounded font-[560] underline-offset-4 hover:underline">{p.name}{p.email === me.email && <span className="font-[450] text-ink-2"> (you)</span>}</button>
+            <button type="button" onClick={() => setOpen(p.email)} className="block max-w-full truncate rounded font-[560] underline-offset-4 hover:underline">{p.name}{p.email === me.email && <span className="font-[450] text-ink-2"> {tr('(you)')}</span>}</button>
             <span className="block truncate text-[0.8125rem] text-ink-2">{p.email}</span>
           </span>
         </span>
       ),
     },
-    { id: 'role', header: 'Role', width: 150, value: (p) => roleName(p.role), cell: (p) => <RoleCell person={p} />, filter: 'choice' },
-    { id: 'state', header: 'Status', width: 120, value: (p) => p.state, cell: (p) => <StateMark state={p.state} />, filter: 'choice' },
-    { id: 'seen', header: 'Last seen', width: 150, value: (p) => p.seen },
-    { id: 'code', header: 'Code at sign-in', width: 140, value: (p) => (p.code ? 'On' : 'Off'), cell: (p) => (p.code ? 'On' : <span className="text-ink-2">Off</span>), filter: 'choice' },
-    { id: 'joined', header: 'Joined', width: 120, value: (p) => p.joined, cell: (p) => shortDate(p.joined), hidden: true },
-    { id: 'more', header: 'Actions', width: 60, buttons: true, value: () => '', cell: (p) => <Menu align="end" trigger={<Button look="quiet" size="small" icon aria-label={`More for ${p.name}`}><DotsThreeIcon weight="bold" aria-hidden /></Button>} entries={entries(p)} /> },
+    { id: 'role', header: tr('Role'), width: 150, value: (p) => roleName(p.role), cell: (p) => <RoleCell person={p} />, filter: 'choice' },
+    { id: 'state', header: tr('Status'), width: 120, value: (p) => p.state, cell: (p) => <StateMark state={p.state} />, filter: 'choice' },
+    { id: 'seen', header: tr('Last seen'), width: 150, value: (p) => p.seen },
+    { id: 'code', header: tr('Code at sign-in'), width: 140, value: (p) => (p.code ? tr('On') : tr('Off')), cell: (p) => (p.code ? tr('On') : <span className="text-ink-2">{tr('Off')}</span>), filter: 'choice' },
+    { id: 'joined', header: tr('Joined'), width: 120, value: (p) => p.joined, cell: (p) => shortDate(p.joined), hidden: true },
+    { id: 'more', header: tr('Actions'), width: 60, buttons: true, value: () => '', cell: (p) => <Menu align="end" trigger={<Button look="quiet" size="small" icon aria-label={tr('More for {name}', { name: p.name })}><DotsThreeIcon weight="bold" aria-hidden /></Button>} entries={entries(p)} /> },
   ]
   const unsafe = all.filter((p) => !p.code && p.state === 'Active')
-  const line = (p: Person) => <div className="flex items-center gap-3"><Avatar name={p.name} decorative /><div className="min-w-0 flex-1"><button type="button" onClick={() => setOpen(p.email)} className="block max-w-full truncate rounded font-[560]">{p.name}</button><p className="truncate text-[0.8125rem] text-ink-2">{roleName(p.role)}{p.state !== 'Active' && `, ${p.state.toLowerCase()}`}</p></div><Menu align="end" trigger={<Button look="quiet" icon aria-label={`More for ${p.name}`}><DotsThreeIcon weight="bold" aria-hidden /></Button>} entries={entries(p)} /></div>
+  const line = (p: Person) => <div className="flex items-center gap-3"><Avatar name={p.name} decorative /><div className="min-w-0 flex-1"><button type="button" onClick={() => setOpen(p.email)} className="block max-w-full truncate rounded font-[560]">{p.name}</button><p className="truncate text-[0.8125rem] text-ink-2">{roleName(p.role)}{p.state !== 'Active' && `, ${p.state.toLowerCase()}`}</p></div><Menu align="end" trigger={<Button look="quiet" icon aria-label={tr('More for {name}', { name: p.name })}><DotsThreeIcon weight="bold" aria-hidden /></Button>} entries={entries(p)} /></div>
   return (
     <>
       <div className="mb-6 flex flex-wrap items-end justify-between gap-4">
         <div>
-          <h1>People</h1>
-          <p className="mt-1 text-ink-2">{all.length} of {plan.people} people on the {plan.name} plan.</p>
+          <h1>{tr('People')}</h1>
+          <p className="mt-1 text-ink-2">{tr('{n} of {people} people on the {name} plan.', { n: all.length, people: plan.people, name: plan.name })}</p>
         </div>
         <div className="flex gap-2">
-          {can('roles') && <LinkButton look="secondary" to="/team/roles">Roles</LinkButton>}
+          {can('roles') && <LinkButton look="secondary" to="/team/roles">{tr('Roles')}</LinkButton>}
           {can('people', 'add') && <InvitePeople />}
         </div>
       </div>
-      {change && unsafe.length > 0 && <div className="mb-6"><Alert title={`${unsafe.map((p) => p.name).join(' and ')} ${unsafe.length === 1 ? 'signs' : 'sign'} in with only a password`}>A code from their phone keeps others out, even if they know it.</Alert></div>}
+      {change && unsafe.length > 0 && <div className="mb-6"><Alert title={tr('{unsafe} {x} in with only a password', { unsafe: unsafe.map((p) => p.name).join(' and '), x: unsafe.length === 1 ? tr('signs') : tr('sign') })}>{tr('A code from their phone keeps others out, even if they know it.')}</Alert></div>}
       <DataTable
-        label="People" rows={all} columns={columns} getId={(p) => p.email} nameRow={(p) => p.name} search="Name, email or role" choose file="people" groups={['role', 'state']}
+        label={tr('People')} rows={all} columns={columns} getId={(p) => p.email} nameRow={(p) => p.name} search={tr('Name, email or role')} choose file="people" groups={['role', 'state']}
         line={line}
         actions={change || erase ? (picked, done) => (
           <>
-            {change && <Menu trigger={<Button look="secondary">Change role</Button>} entries={giving().map((r) => ({ label: r.label, run: () => { giveRole(picked, r.value); done() } }))} />}
-            {change && <Button look="secondary" onClick={() => { pause(picked, true); done() }}><PauseIcon aria-hidden />Pause</Button>}
-            {erase && <Button look="danger" onClick={() => { remove(picked); done() }}>Remove</Button>}
+            {change && <Menu trigger={<Button look="secondary">{tr('Change role')}</Button>} entries={giving().map((r) => ({ label: r.label, run: () => { giveRole(picked, r.value); done() } }))} />}
+            {change && <Button look="secondary" onClick={() => { pause(picked, true); done() }}><PauseIcon aria-hidden />{tr('Pause')}</Button>}
+            {erase && <Button look="danger" onClick={() => { remove(picked); done() }}>{tr('Remove')}</Button>}
           </>
         ) : undefined}
       />

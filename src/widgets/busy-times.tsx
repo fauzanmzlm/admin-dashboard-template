@@ -1,17 +1,18 @@
 import { useState } from 'react'
+import { tr } from '@/lib/i18n'
 import { Fetched } from '@/ui/fetched'
 import { Panel } from '@/ui/panel'
 
 const opens = 8
 const hour = (i: number) => `${String(i + opens).padStart(2, '0')}:00`
 const shade = (share: number) => (share ? `color-mix(in oklab, var(--chart-1) ${Math.round(12 + share * 88)}%, var(--panel))` : 'var(--fill)')
-const orders = (n: number) => `${n} ${n === 1 ? 'order' : 'orders'}`
+const orders = (n: number) => (n === 1 ? tr('1 order') : tr('{n} orders', { n }))
 
 export function BusyTimes() {
   const [at, setAt] = useState<{ day: number; hour: number }>()
   return (
-    <Panel title="Busy times" className="h-full">
-      <Fetched path="/busy" what="The busy times chart" empty="A pattern shows up here after a week of orders." className="h-80">
+    <Panel title={tr('Busy times')} className="h-full">
+      <Fetched path="/busy" what={tr('The busy times chart')} empty={tr('A pattern shows up here after a week of orders.')} className="h-80">
         {(days) => {
           const most = Math.max(...days.flatMap((d) => d.hours))
           const peak = days.flatMap((d) => d.hours.map((n, i) => ({ n, day: d.day, i }))).reduce((a, b) => (b.n > a.n ? b : a))
@@ -19,13 +20,13 @@ export function BusyTimes() {
           return (
             <>
               <p className="-mt-2 min-h-10 text-ink-2 sm:min-h-6">
-                {row ? `${row.day} at ${hour(at.hour)}: ${orders(row.hours[at.hour] ?? 0)}` : `Most orders come in on ${peak.day} at ${hour(peak.i)}.`}
+                {row ? tr('{day} at {hour}: {hours}', { day: row.day, hour: hour(at.hour), hours: orders(row.hours[at.hour] ?? 0) }) : tr('Most orders come in on {day} at {i}.', { day: peak.day, i: hour(peak.i) })}
               </p>
               <table className="mt-3 w-full table-fixed border-separate border-spacing-0.5" onPointerLeave={() => setAt(undefined)}>
-                <caption className="sr-only">Orders by weekday and hour</caption>
+                <caption className="sr-only">{tr('Orders by weekday and hour')}</caption>
                 <thead>
                   <tr className="text-[0.75rem] text-ink-2">
-                    <th className="w-10"><span className="sr-only">Day</span></th>
+                    <th className="w-10"><span className="sr-only">{tr('Day')}</span></th>
                     {days[0]?.hours.map((_, i) => <th key={i} scope="col" className="overflow-visible font-[450]"><span className={i % 3 ? 'sr-only' : ''}>{i + opens}</span></th>)}
                   </tr>
                 </thead>
@@ -41,7 +42,7 @@ export function BusyTimes() {
                 </tbody>
               </table>
               <div aria-hidden className="mt-4 flex items-center justify-end gap-2 text-[0.8125rem] text-ink-2">
-                None
+                {tr('None')}
                 <span className="flex gap-0.5">{[0, 0.1, 0.35, 0.65, 1].map((s) => <i key={s} className="size-4 rounded-[3px]" style={{ background: shade(s) }} />)}</span>
                 {orders(most)}
               </div>

@@ -1,6 +1,7 @@
 import { quiet as always } from '@/demo/pages'
 import { cx } from '@/lib/cx'
 import { addDays, dayName } from '@/lib/dates'
+import { tr } from '@/lib/i18n'
 import { kinds, type Often, quiet, type Quiet, wish, wishes } from '@/lib/notices'
 import { Checkbox } from '@/ui/checkbox'
 import { Select } from '@/ui/select'
@@ -8,8 +9,8 @@ import { Switch } from '@/ui/switch'
 import { TimeField } from '@/ui/time-field'
 import { Group } from './frame'
 
-const ways = [['app', 'App'], ['email', 'Email'], ['phone', 'Phone']] as const
-const often: { value: Often; label: string }[] = [{ value: 'now', label: 'Straight away' }, { value: 'daily', label: 'Once a day' }, { value: 'never', label: 'Never' }]
+const ways = [['app', tr('App')], ['email', tr('Email')], ['phone', tr('Phone')]] as const
+const often: { value: Often; label: string }[] = [{ value: 'now', label: tr('Straight away') }, { value: 'daily', label: tr('Once a day') }, { value: 'never', label: tr('Never') }]
 // 5 January 2026 was a Monday.
 const days = Array.from({ length: 7 }, (_, i) => dayName(addDays('2026-01-05', i)))
 
@@ -19,7 +20,7 @@ export function Notifications() {
   const set = (patch: Partial<Quiet>) => quiet.set((q) => ({ ...q, ...patch }))
   return (
     <>
-      <Group title="What we tell you" words="Changes are saved as you make them. Once a day means one summary in the morning.">
+      <Group title={tr('What we tell you')} words={tr('Changes are saved as you make them. Once a day means one summary in the morning.')}>
         <ul>
           {kinds.map((k) => {
             const want = wanted[k.id] ?? { ...k.ways, often: k.often }
@@ -33,23 +34,23 @@ export function Notifications() {
                       {ways.map(([id, name]) => <Checkbox key={id} disabled={off} checked={want[id] && want.often !== 'never'} onCheckedChange={(on) => { wish(k.id, { [id]: on }) }}>{name}</Checkbox>)}
                     </div>
                   </div>
-                  {k.always ? <p className="text-[0.8125rem] text-ink-2">Can’t be turned off</p> : <Select hideLabel label={`How often: ${k.name}`} value={want.often} onChange={(to) => { wish(k.id, { often: to }) }} options={often} />}
+                  {k.always ? <p className="text-[0.8125rem] text-ink-2">{tr('Can’t be turned off')}</p> : <Select hideLabel label={tr('How often: {name}', { name: k.name })} value={want.often} onChange={(to) => { wish(k.id, { often: to }) }} options={often} />}
                 </div>
               </li>
             )
           })}
         </ul>
       </Group>
-      <Group title="Quiet hours" words={always}>
-        <Switch checked={now.on} onCheckedChange={(on) => set({ on })} hint="They wait in the list, without a message, an email or a sound">Hold everything until later</Switch>
+      <Group title={tr('Quiet hours')} words={always}>
+        <Switch checked={now.on} onCheckedChange={(on) => set({ on })} hint={tr('They wait in the list, without a message, an email or a sound')}>{tr('Hold everything until later')}</Switch>
         {now.on && (
           <div className="mt-5 grid gap-5">
             <div className="grid grid-cols-2 gap-4 sm:max-w-sm">
-              <TimeField label="From" value={now.from} onChange={(from) => from && set({ from })} />
-              <TimeField label="To" value={now.to} onChange={(to) => to && set({ to })} />
+              <TimeField label={tr('From')} value={now.from} onChange={(from) => from && set({ from })} />
+              <TimeField label={tr('To')} value={now.to} onChange={(to) => to && set({ to })} />
             </div>
             <fieldset>
-              <legend className="font-[560]">Quiet all day</legend>
+              <legend className="font-[560]">{tr('Quiet all day')}</legend>
               <div className="mt-2 flex flex-wrap gap-1.5">
                 {days.map((name, i) => {
                   const on = now.days.includes(i)

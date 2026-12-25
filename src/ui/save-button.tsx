@@ -1,5 +1,6 @@
 import { CheckIcon, CircleNotchIcon, WarningCircleIcon } from '@phosphor-icons/react'
 import { type ReactNode, useEffect, useLayoutEffect, useRef, useState } from 'react'
+import { tr } from '@/lib/i18n'
 import { move } from '@/lib/motion'
 import { Button, type ButtonProps } from './button'
 
@@ -10,11 +11,11 @@ type Props = Omit<ButtonProps, 'onClick' | 'children' | 'busy'> & {
 }
 
 /** Goes from "Save" to a spinner to "Saved", and changes its width smoothly. */
-export function SaveButton({ children = 'Save', onSave, ...rest }: Props) {
+export function SaveButton({ children = tr('Save'), onSave, ...rest }: Props) {
   const [state, setState] = useState<'idle' | 'busy' | 'done' | 'failed'>('idle')
   const box = useRef<HTMLSpanElement>(null)
   const width = useRef<number>(undefined)
-  const words = { idle: children, busy: 'Saving', done: 'Saved', failed: 'Try again' }[state]
+  const words = { idle: children, busy: tr('Saving'), done: tr('Saved'), failed: tr('Try again') }[state]
   const icons: Record<typeof state, ReactNode> = { idle: null, busy: <CircleNotchIcon aria-hidden className="animate-spin" />, done: <CheckIcon aria-hidden weight="bold" />, failed: <WarningCircleIcon aria-hidden /> }
 
   useLayoutEffect(() => {

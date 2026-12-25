@@ -30,6 +30,7 @@ The **Guide** in the menu explains each step, with code to copy. In short:
 - **Menu:** `src/shell/nav.ts`. Nest `children` as deep as you need.
 - **Real data:** set `VITE_API_URL`. `src/demo/api.ts` lists the paths your server should answer.
 - **Sign in:** connect your own service in `src/pages/auth/screens.tsx`, in place of each `wait()`. The demo accepts any valid entry, and the code 482913.
+- **Languages and countries:** `src/countries.ts` holds currency, times, weekends and tax. Words live in `src/languages`, one file each. English and Bahasa Melayu are ready, and Portugal and Malaysia. Ask a native speaker to read the Malay before you launch.
 - **Roles:** `src/access.ts` lists the parts of the app and what each role can do. Your server has to check the same.
 - **Assistant:** set `VITE_API_URL` and answer `POST /assistant`. The guide shows the format. Keep your AI key on the server.
 - **Start clean:** `npm run starter` makes a version without the demo pages, in `dist-starter`.
@@ -47,6 +48,7 @@ The browser tests run in Chrome. Every page was also opened in Firefox 162 and i
 ## Before you go live
 
 - **Card forms:** the two in `src/widgets` and the checkout under Forms are demos. They check what is typed and send nothing. Use your payment provider's own card fields instead, so card numbers never reach your server.
+- **Malaysia:** FPX, DuitNow QR, e-wallets and MyInvois are designs that send nothing. Connect your payment provider and the tax office's service on your server. Check SST rates and the public holidays in `src/lib/malaysia.ts` each year.
 - **Exams:** right answers, the clock and the marking all live in the browser, so anyone who looks can find them. For real exams, send the questions without `right` and `model`, and run `mark` from `src/lib/exam.ts` on your server.
 - **Documents:** save the text, comments and versions that `ReviewEditor` hands to `onChange`, and check on your server who may accept a change. Who can do what is only a matter of buttons in the browser. Clean HTML before you show it outside the editor. Two people can't type in the same document at once. For that, add a collaboration server such as Yjs.
 - **Tables:** `DataTable` filters, sorts and pages in the browser, which is fine for a few thousand rows. For more, send the filters to your server; they are plain data. Save what `onViews` gives you with the person's account. The rules people write are plain data too, in `src/lib/rules.ts`.

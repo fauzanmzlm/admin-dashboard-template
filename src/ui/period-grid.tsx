@@ -2,6 +2,7 @@ import { CaretDownIcon, CaretLeftIcon, CaretRightIcon } from '@phosphor-icons/re
 import { useEffect, useRef, useState } from 'react'
 import { cx } from '@/lib/cx'
 import { addMonths, addPeriods, endOf, monthName, periodName, startOf, todayIso } from '@/lib/dates'
+import { tr } from '@/lib/i18n'
 import { Button } from './button'
 
 type Unit = 'month' | 'quarter' | 'year'
@@ -82,20 +83,20 @@ export function PeriodGrid({ unit: wanted, label, value, onPick, open, today = t
     go(d)
   }
 
-  const title = unit === 'year' ? `${first.slice(0, 4)} to ${cells.at(-1)?.slice(0, 4)}` : first.slice(0, 4)
+  const title = unit === 'year' ? tr('{first} to {cells}', { first: first.slice(0, 4), cells: cells.at(-1)?.slice(0, 4) }) : first.slice(0, 4)
   return (
     <div ref={box} role="group" aria-label={label} onPointerLeave={() => setOver(undefined)}>
       <div className="flex h-8 items-center justify-between">
-        <Button look="quiet" size="small" icon aria-label={unit === 'year' ? 'Earlier years' : 'Previous year'} disabled={!!min && first <= min} onClick={() => setNear(addMonths(near, -page * 12))}><CaretLeftIcon aria-hidden className="rtl:-scale-x-100" /></Button>
+        <Button look="quiet" size="small" icon aria-label={unit === 'year' ? tr('Earlier years') : tr('Previous year')} disabled={!!min && first <= min} onClick={() => setNear(addMonths(near, -page * 12))}><CaretLeftIcon aria-hidden className="rtl:-scale-x-100" /></Button>
         <span aria-live="polite" className="font-[560]">
           {unit === 'year' ? <bdi>{title}</bdi> : (
-            <button type="button" aria-label={`${title}, change year`} onClick={() => { moved.current = true; setYears(true) }} className="flex h-8 items-center gap-1 rounded-lg px-2 hover:bg-fill">
+            <button type="button" aria-label={tr('{title}, change year', { title })} onClick={() => { moved.current = true; setYears(true) }} className="flex h-8 items-center gap-1 rounded-lg px-2 hover:bg-fill">
               {title}
               <CaretDownIcon aria-hidden className="size-3 text-ink-3" />
             </button>
           )}
         </span>
-        <Button look="quiet" size="small" icon aria-label={unit === 'year' ? 'Later years' : 'Next year'} disabled={!!max && after > max} onClick={() => setNear(addMonths(near, page * 12))}><CaretRightIcon aria-hidden className="rtl:-scale-x-100" /></Button>
+        <Button look="quiet" size="small" icon aria-label={unit === 'year' ? tr('Later years') : tr('Next year')} disabled={!!max && after > max} onClick={() => setNear(addMonths(near, page * 12))}><CaretRightIcon aria-hidden className="rtl:-scale-x-100" /></Button>
       </div>
       <div className={cx('mt-2 grid gap-y-1', across === 2 ? 'grid-cols-2' : 'grid-cols-3')}>
         {cells.map((d, i) => {
@@ -120,7 +121,7 @@ export function PeriodGrid({ unit: wanted, label, value, onPick, open, today = t
                 {unit === 'month' ? <span className="text-[0.8125rem]">{monthName(d).slice(0, -5)}</span> : unit === 'year' ? d.slice(0, 4) : (
                   <>
                     <span className="font-[560]">{`Q${i + 1}`}<span className="sr-only"> {d.slice(0, 4)}</span></span>
-                    <span className={cx('text-[0.8125rem] font-[450]', !edge && 'text-ink-2')}>{short(d)} to {short(addMonths(d, 2))}</span>
+                    <span className={cx('text-[0.8125rem] font-[450]', !edge && 'text-ink-2')}>{tr('{d} to {d2}', { d: short(d), d2: short(addMonths(d, 2)) })}</span>
                   </>
                 )}
                 {now && <i aria-hidden className="absolute bottom-2 size-1 rounded-full bg-current" />}

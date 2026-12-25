@@ -1,5 +1,6 @@
 import { BuildingsIcon, CaretUpDownIcon } from '@phosphor-icons/react'
 import { companies } from '@/brand'
+import { tr } from '@/lib/i18n'
 import { createStore } from '@/lib/store'
 import { initials } from '@/ui/avatar'
 import { Menu, type MenuEntry } from '@/ui/menu'
@@ -28,7 +29,7 @@ function change(id: string, name: string) {
   } catch {
     // The browser keeps nothing, so it lasts until a reload.
   }
-  toast(`You are in ${name} now`)
+  toast(tr('You are in {name} now', { name }))
 }
 
 const choices = (now: ReturnType<typeof useCompany>): MenuEntry[] => companies.map((c) => ({ label: c.name, checked: c === now, run: () => change(c.id, c.name) }))
@@ -45,7 +46,7 @@ export function CompanyMenu({ short }: { short?: boolean }) {
       side={short ? 'inline-end' : 'bottom'}
       entries={choices(now)}
       trigger={short ? (
-        <button type="button" title={now.name} aria-label={`${initials(now.name)}, ${now.name}, change company`} className="mb-2 grid size-9 place-items-center rounded-lg text-[0.8125rem] font-[620] ring-1 ring-line ring-inset hover:bg-fill data-popup-open:bg-fill">
+        <button type="button" title={now.name} aria-label={tr('{name}, {name2}, change company', { name: initials(now.name), name2: now.name })} className="mb-2 grid size-9 place-items-center rounded-lg text-[0.8125rem] font-[620] ring-1 ring-line ring-inset hover:bg-fill data-popup-open:bg-fill">
           {initials(now.name)}
         </button>
       ) : (
@@ -53,7 +54,7 @@ export function CompanyMenu({ short }: { short?: boolean }) {
           <span className="min-w-0 flex-1">
             <span className="block truncate font-[560]">{now.name}</span>
             {now.about && <span className="block truncate text-[0.8125rem] text-ink-2">{now.about}</span>}
-            <span className="sr-only">, change company</span>
+            <span className="sr-only">{tr(', change company')}</span>
           </span>
           <CaretUpDownIcon size={16} aria-hidden className="shrink-0 text-ink-2" />
         </button>

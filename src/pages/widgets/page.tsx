@@ -2,6 +2,7 @@ import { CodeIcon } from '@phosphor-icons/react'
 import { useState } from 'react'
 import { type Params, useLoaderData } from 'react-router'
 import { cx } from '@/lib/cx'
+import { tr } from '@/lib/i18n'
 import { Button } from '@/ui/button'
 import { CopyCode } from '@/ui/copy-code'
 import { Offcanvas } from '@/ui/offcanvas'
@@ -38,10 +39,10 @@ function Block({ widget: { Show, file, name, note, span } }: { widget: Widget })
           title={name}
           intro={`src/widgets/${file}.tsx`}
           onOpenChange={(open) => open && void load()}
-          trigger={<Button look="quiet" size="small" aria-label={`Code for ${name}`}><CodeIcon aria-hidden /> Code</Button>}
+          trigger={<Button look="quiet" size="small" aria-label={tr('Code for {name}', { name })}><CodeIcon aria-hidden /> {tr('Code')}</Button>}
           actions={<CopyCode code={code} name={name} />}
         >
-          <pre tabIndex={0} role="region" aria-label={`Code for ${name}`} dir="ltr" className="overflow-x-auto rounded-lg bg-side p-4 font-mono text-[0.8125rem] leading-relaxed -outline-offset-2">{code}</pre>
+          <pre tabIndex={0} role="region" aria-label={tr('Code for {name}', { name })} dir="ltr" className="overflow-x-auto rounded-lg bg-side p-4 font-mono text-[0.8125rem] leading-relaxed -outline-offset-2">{code}</pre>
         </Offcanvas>
       </div>
     </div>

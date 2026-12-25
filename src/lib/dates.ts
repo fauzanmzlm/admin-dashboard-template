@@ -1,3 +1,5 @@
+import { here, locale, tr, weekend } from './i18n'
+
 /** Dates are plain "2026-12-28" strings, worked out in UTC, so no time zone can move them by a day. */
 const at = (iso: string) => new Date(`${iso}T00:00:00Z`)
 const iso = (d: Date) => d.toISOString().slice(0, 10)
@@ -34,7 +36,7 @@ export function weeks(month: string): (string | null)[][] {
 }
 
 const write = (options: Intl.DateTimeFormatOptions) => {
-  const format = new Intl.DateTimeFormat('en-GB', { ...options, timeZone: 'UTC' })
+  const format = new Intl.DateTimeFormat(locale, { ...options, timeZone: 'UTC' })
   return (day: string) => format.format(at(day))
 }
 export const shortDate = write({ day: 'numeric', month: 'short', year: 'numeric' })
@@ -61,14 +63,14 @@ export function weekNumber(day: string) {
 }
 
 export function periodName(day: string, unit: Period) {
-  if (unit === 'week') return `Week ${weekNumber(day)}, ${shortDate(startOf(day, unit))} to ${shortDate(endOf(day, unit))}`
-  if (unit === 'quarter') return `Q${quarterOf(day)} ${day.slice(0, 4)}`
+  if (unit === 'week') return tr('Week {day}, {day2} to {day3}', { day: weekNumber(day), day2: shortDate(startOf(day, unit)), day3: shortDate(endOf(day, unit)) })
+  if (unit === 'quarter') return tr('Q{n} {year}', { n: quarterOf(day), year: day.slice(0, 4) })
   return unit === 'year' ? day.slice(0, 4) : monthName(day)
 }
 
-/** Reads "9", "930", "9:30", "9.30 pm" and "21h30". Returns "09:30", or undefined for anything else. */
+/** Reads "9", "930", "9:30", "9.30 pm", "9:30 PTG" and "21h30". Returns "09:30", or undefined for anything else. */
 export function readTime(typed: string) {
-  const found = /^(\d{1,2})(?:[:.h ]?(\d{2}))?h? ?([ap])?\.?m?\.?$/.exec(typed.trim().toLowerCase())
+  const found = /^(\d{1,2})(?:[:.h ]?(\d{2}))?h? ?([ap])?\.?m?\.?$/.exec(typed.trim().toLowerCase().replace(/\s+/g, ' ').replace(/pg$/, 'am').replace(/ptg$/, 'pm'))
   if (!found) return
   const [, h = '', m = '00', half] = found
   let hours = Number(h)
@@ -80,6 +82,8 @@ export function readTime(typed: string) {
 
 /** Put together by hand, because browsers disagree about the comma. */
 export const longDate = (day: string) => `${dayName(day)} ${Number(day.slice(8))} ${monthName(day)}`
+/** A day off where this person is: Saturday and Sunday, or Friday and Saturday in Kedah, Kelantan and Terengganu. */
+export const isWeekend = (day: string) => weekend.includes(weekday(day))
 
 /** Today where the person is. */
 export function todayIso() {
@@ -87,7 +91,10 @@ export function todayIso() {
   return iso(new Date(Date.UTC(d.getFullYear(), d.getMonth(), d.getDate())))
 }
 
-const months = ['jan', 'feb', 'mar', 'apr', 'may', 'jun', 'jul', 'aug', 'sep', 'oct', 'nov', 'dec']
+const english = ['jan', 'feb', 'mar', 'apr', 'may', 'jun', 'jul', 'aug', 'sep', 'oct', 'nov', 'dec']
+const own = english.map((_, i) => new Date(Date.UTC(2026, i, 1)).toLocaleDateString(here.language, { month: 'long', timeZone: 'UTC' }).toLowerCase())
+/** "Dec", "December", and the same in the chosen language. */
+const monthNumber = (typed: string) => (english.indexOf(typed.slice(0, 3)) + 1 || own.findIndex((m) => m.startsWith(typed)) + 1)
 
 /** Reads "28/12/2026", "28.12.26", "28 Dec" and "2026-12-28", with the day first. Returns undefined for anything else. */
 export function readDate(typed: string, today: string) {
@@ -95,7 +102,7 @@ export function readDate(typed: string, today: string) {
   if (parts.length < 2 || parts.length > 3) return
   if (/^\d{4}$/.test(parts[0] ?? '')) parts.reverse()
   const [d = '', m = '', y] = parts
-  const month = /^\d+$/.test(m) ? Number(m) : m.length > 2 ? months.indexOf(m.slice(0, 3)) + 1 : 0
+  const month = /^\d+$/.test(m) ? Number(m) : m.length > 2 ? monthNumber(m) : 0
   if (!/^\d{1,2}$/.test(d) || (y && !/^(\d{2}|\d{4})$/.test(y))) return
   const year = y ? (y.length === 2 ? `20${y}` : y) : today.slice(0, 4)
   const day = `${year}-${String(month).padStart(2, '0')}-${d.padStart(2, '0')}`

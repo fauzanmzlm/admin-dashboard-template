@@ -1,6 +1,7 @@
 import { useRef, useState } from 'react'
 import { asTyped, code, slashed, spaced, useCard } from '@/lib/card'
 import { cx } from '@/lib/cx'
+import { tr } from '@/lib/i18n'
 import { Button } from '@/ui/button'
 import { MaskedField } from '@/ui/field'
 import { Panel } from '@/ui/panel'
@@ -27,16 +28,16 @@ export function CardPreview() {
   const form = useRef<HTMLFormElement>(null)
   const number = card.number || '•••• •••• •••• ••••'
   return (
-    <Panel title="Add a card" className="h-full">
+    <Panel title={tr('Add a card')} className="h-full">
       <div aria-hidden className="mx-auto mb-6 aspect-[1.586] w-full max-w-80 perspective-[1000px]">
         <div className={cx('relative size-full transition-transform duration-500 ease-out transform-3d', turned && 'rotate-y-180')}>
           <div className={side}>
             <Pattern />
             <div className="relative flex h-full flex-col p-5">
-              <span className="text-base font-[600]">Metadata Card</span>
+              <span className="text-base font-[600]">{tr('Metadata Card')}</span>
               <span dir="ltr" className="mt-auto text-start text-lg tracking-wide">{number}</span>
               <span className="mt-2 flex max-w-[70%] justify-between gap-4 text-[0.8125rem]">
-                <span className="truncate">{card.name || 'Name on card'}</span>
+                <span className="truncate">{card.name || tr('Name on card')}</span>
                 <span>{card.expiry || 'MM/YY'}</span>
               </span>
             </div>
@@ -44,7 +45,7 @@ export function CardPreview() {
           <div className={cx(side, 'rotate-y-180')}>
             <div className="mt-6 h-10 bg-black" />
             <div className="mx-5 mt-5 flex h-9 items-center justify-end rounded bg-[#F6F5EF] px-3 text-[#18202F]">{card.code || '•••'}</div>
-            <p className="mx-5 mt-2 text-end text-[0.8125rem]">Security code</p>
+            <p className="mx-5 mt-2 text-end text-[0.8125rem]">{tr('Security code')}</p>
           </div>
         </div>
       </div>
@@ -56,17 +57,17 @@ export function CardPreview() {
           e.preventDefault()
           if (done()) {
             clear()
-            toast('Card added', { detail: 'A demo, so nothing was saved.' })
+            toast(tr('Card added'), { detail: tr('A demo, so nothing was saved.') })
           } else requestAnimationFrame(() => form.current?.querySelector<HTMLInputElement>('[aria-invalid=true]')?.focus())
         }}
       >
-        <MaskedField label="Card number" hint="This is a demo. Try 4242 4242 4242 4242." inputMode="numeric" autoComplete="off" tidy={spaced} {...field('number')} />
-        <MaskedField label="Name on card" autoComplete="off" tidy={asTyped} {...field('name')} />
+        <MaskedField label={tr('Card number')} hint={tr('This is a demo. Try 4242 4242 4242 4242.')} inputMode="numeric" autoComplete="off" tidy={spaced} {...field('number')} />
+        <MaskedField label={tr('Name on card')} autoComplete="off" tidy={asTyped} {...field('name')} />
         <div className="grid grid-cols-2 items-start gap-4">
-          <MaskedField label="Runs out" placeholder="MM/YY" inputMode="numeric" autoComplete="off" tidy={slashed} {...field('expiry')} />
-          <MaskedField label="Security code" inputMode="numeric" autoComplete="off" onFocus={() => setTurned(true)} onBlur={() => setTurned(false)} tidy={code} {...field('code')} />
+          <MaskedField label={tr('Runs out')} placeholder="MM/YY" inputMode="numeric" autoComplete="off" tidy={slashed} {...field('expiry')} />
+          <MaskedField label={tr('Security code')} inputMode="numeric" autoComplete="off" onFocus={() => setTurned(true)} onBlur={() => setTurned(false)} tidy={code} {...field('code')} />
         </div>
-        <Button type="submit" size="large">Add card</Button>
+        <Button type="submit" size="large">{tr('Add card')}</Button>
       </form>
     </Panel>
   )

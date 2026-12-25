@@ -3,6 +3,7 @@ import { type ReactElement, useMemo, useRef, useState } from 'react'
 import { readCsv } from '@/lib/csv'
 import { cx } from '@/lib/cx'
 import { count } from '@/lib/format'
+import { locale, tr } from '@/lib/i18n'
 import { Button } from './button'
 import { Checkbox } from './checkbox'
 import { Dialog } from './dialog'
@@ -84,7 +85,7 @@ function ImportSteps({ title, trigger, fields, names, checkRow, onAdd, example, 
 
   const read = (text: string, from: string) => {
     const [first, ...found] = readCsv(text)
-    const wrong = !first ? 'This file is empty.' : !found.length ? 'There is only one line. The first line names the columns, and the rows come under it.' : found.length > limit ? `That is ${count(found.length)} rows. Bring in up to ${count(limit)} at a time.` : text.includes('\u0000') ? 'This is not a CSV file. In Excel, choose Save as, then CSV.' : undefined
+    const wrong = !first ? tr('This file is empty.') : !found.length ? tr('There is only one line. The first line names the columns, and the rows come under it.') : found.length > limit ? tr('That is {n} rows. Bring in up to {limit} at a time.', { n: count(found.length), limit: count(limit) }) : text.includes('\u0000') ? tr('This is not a CSV file. In Excel, choose Save as, then CSV.') : undefined
     setProblem(wrong)
     if (wrong || !first) return
     setHeads(first)
@@ -98,7 +99,7 @@ function ImportSteps({ title, trigger, fields, names, checkRow, onAdd, example, 
     try {
       read(await file.text(), file.name)
     } catch {
-      setProblem('The file could not be read. Try again, or paste the rows below.')
+      setProblem(tr('The file could not be read. Try again, or paste the rows below.'))
     }
   }
 
@@ -109,7 +110,7 @@ function ImportSteps({ title, trigger, fields, names, checkRow, onAdd, example, 
       const bad: Record<string, string> = {}
       for (const f of fields) {
         const v = row[f.id]?.trim() ?? ''
-        const wrong = !v ? (f.need ? 'Fill this in.' : undefined) : f.check?.(v)
+        const wrong = !v ? (f.need ? tr('Fill this in.') : undefined) : f.check?.(v)
         if (wrong) bad[f.id] = wrong
       }
       const clash = Object.keys(bad).length ? undefined : checkRow?.(row, rows)
@@ -136,71 +137,71 @@ function ImportSteps({ title, trigger, fields, names, checkRow, onAdd, example, 
   const first = shown.slice(0, 50)
 
   const buttons = at === 0 ? undefined : at === 1 ? (
-    <><Button look="secondary" onClick={() => setAt(0)}>Back</Button><Button disabled={missing.length > 0} onClick={check}>Check the rows</Button></>
+    <><Button look="secondary" onClick={() => setAt(0)}>{tr('Back')}</Button><Button disabled={missing.length > 0} onClick={check}>{tr('Check the rows')}</Button></>
   ) : (
-    <><Button look="secondary" onClick={() => setAt(1)}>Back</Button><Button disabled={!good.length} onClick={() => { onAdd(good.map((r) => Object.fromEntries(Object.entries(r).map(([k, v]) => [k, v.trim()])))); onOpenChange(false) }}>Add {some(good.length)}</Button></>
+    <><Button look="secondary" onClick={() => setAt(1)}>{tr('Back')}</Button><Button disabled={!good.length} onClick={() => { onAdd(good.map((r) => Object.fromEntries(Object.entries(r).map(([k, v]) => [k, v.trim()])))); onOpenChange(false) }}>{tr('Add {n}', { n: some(good.length) })}</Button></>
   )
 
   return (
     <Dialog open={open} onOpenChange={onOpenChange} trigger={trigger} title={title} size={at === 2 ? 'wide' : 'large'} actions={buttons}>
-      <div className="pt-1 pb-6"><Steps label="Import" steps={['Choose a file', 'Match columns', 'Check the rows']} at={at} /></div>
+      <div className="pt-1 pb-6"><Steps label={tr('Import')} steps={[tr('Choose a file'), tr('Match columns'), tr('Check the rows')]} at={at} /></div>
       {at === 0 && (
         <div className="grid gap-5">
           <div
-            role="group" aria-label="File"
+            role="group" aria-label={tr('File')}
             onDragOver={(e) => { e.preventDefault(); setOver(true) }}
             onDragLeave={() => setOver(false)}
             onDrop={(e) => { e.preventDefault(); setOver(false); void take(e.dataTransfer.files[0]) }}
             className={cx('grid justify-items-center gap-3 rounded-xl border border-dashed px-4 py-8 text-center', over ? 'border-ink bg-fill' : 'border-edge')}
           >
             <FileCsvIcon size={32} aria-hidden className="text-ink-2" />
-            <p>Drop a CSV file here, or choose one. The first line should name the columns.</p>
+            <p>{tr('Drop a CSV file here, or choose one. The first line should name the columns.')}</p>
             <span className="flex flex-wrap justify-center gap-2">
-              <Button look="secondary" onClick={() => input.current?.click()}>Choose a file</Button>
-              {example && <Button look="quiet" onClick={() => read(example, 'Example file')}>Use an example</Button>}
+              <Button look="secondary" onClick={() => input.current?.click()}>{tr('Choose a file')}</Button>
+              {example && <Button look="quiet" onClick={() => read(example, tr('Example file'))}>{tr('Use an example')}</Button>}
             </span>
-            <input ref={input} type="file" accept=".csv,.tsv,.txt,text/csv" aria-label="CSV file" tabIndex={-1} className="sr-only" onChange={(e) => { void take(e.target.files?.[0]); e.target.value = '' }} />
+            <input ref={input} type="file" accept=".csv,.tsv,.txt,text/csv" aria-label={tr('CSV file')} tabIndex={-1} className="sr-only" onChange={(e) => { void take(e.target.files?.[0]); e.target.value = '' }} />
           </div>
           {problem && <p role="alert" className="flex items-start gap-2 text-bad"><WarningCircleIcon size={18} aria-hidden className="mt-px shrink-0" />{problem}</p>}
-          <TextArea label="Or paste rows from a spreadsheet" rows={4} value={pasted} onChange={setPasted} />
-          <Button look="secondary" className="justify-self-end" disabled={!pasted.trim()} onClick={() => read(pasted, 'Pasted rows')}>Use these rows</Button>
+          <TextArea label={tr('Or paste rows from a spreadsheet')} rows={4} value={pasted} onChange={setPasted} />
+          <Button look="secondary" className="justify-self-end" disabled={!pasted.trim()} onClick={() => read(pasted, tr('Pasted rows'))}>{tr('Use these rows')}</Button>
         </div>
       )}
       {at === 1 && (
         <>
-          <p className="pb-4 text-ink-2">{name} has {count(lines.length)} {lines.length === 1 ? 'row' : 'rows'}. Choose which column goes where.</p>
+          <p className="pb-4 text-ink-2">{tr('{name} has {n} {x}. Choose which column goes where.', { name, n: count(lines.length), x: lines.length === 1 ? tr('row') : tr('rows') })}</p>
           <ul className="divide-y divide-line border-y border-line">
             {fields.map((f) => {
               const col = map[f.id]
               const seen = col === undefined ? [] : lines.map((l) => l[col] ?? '').filter(Boolean).slice(0, 3)
               return (
                 <li key={f.id} className="grid items-center gap-x-4 gap-y-1.5 py-3 sm:grid-cols-[9rem_14rem_minmax(0,1fr)]">
-                  <span className="flex items-baseline gap-2"><span className="font-[560]">{f.name}</span>{f.need && <span className="text-[0.8125rem] text-ink-3">Required</span>}</span>
+                  <span className="flex items-baseline gap-2"><span className="font-[560]">{f.name}</span>{f.need && <span className="text-[0.8125rem] text-ink-3">{tr('Required')}</span>}</span>
                   <Select
-                    hideLabel size="small" label={`Column for ${f.name}`} value={col === undefined ? 'none' : String(col)}
-                    options={[{ value: 'none', label: 'Not in this file' }, ...heads.map((h, i) => ({ value: String(i), label: h || `Column ${i + 1}` }))]}
+                    hideLabel size="small" label={tr('Column for {name}', { name: f.name })} value={col === undefined ? 'none' : String(col)}
+                    options={[{ value: 'none', label: tr('Not in this file') }, ...heads.map((h, i) => ({ value: String(i), label: h || tr('Column {i}', { i: i + 1 }) }))]}
                     // A column can only go to one place, so taking it leaves the other empty.
                     onChange={(v) => setMap((now) => {
                       const next = Object.fromEntries(Object.entries(now).filter(([k, i]) => k !== f.id && String(i) !== v))
                       return v === 'none' ? next : { ...next, [f.id]: Number(v) }
                     })}
                   />
-                  <span dir="auto" className="truncate text-ink-2">{seen.join(', ') || (col === undefined ? '' : 'This column is empty')}</span>
+                  <span dir="auto" className="truncate text-ink-2">{seen.join(', ') || (col === undefined ? '' : tr('This column is empty'))}</span>
                 </li>
               )
             })}
           </ul>
-          {missing.length > 0 && <p role="status" className="pt-3 text-bad">Choose a column for {new Intl.ListFormat('en-GB').format(missing.map((f) => f.name.toLowerCase()))}.</p>}
+          {missing.length > 0 && <p role="status" className="pt-3 text-bad">{tr('Choose a column for {x}.', { x: new Intl.ListFormat(locale).format(missing.map((f) => f.name.toLowerCase())) })}</p>}
         </>
       )}
       {at === 2 && (
         <>
           <div className="flex flex-wrap items-center justify-between gap-3 pb-3">
-            <p role="status">{some(good.length)} ready.{bad > 0 && <span className="text-bad"> {count(bad)} {bad === 1 ? 'row needs' : 'rows need'} fixing, or {bad === 1 ? 'it is' : 'they are'} left out.</span>}</p>
-            {bad > 0 && <Checkbox checked={onlyBad} onCheckedChange={(on) => setOnlyBad(on)}>Only rows to fix</Checkbox>}
+            <p role="status">{tr('{n} ready.', { n: some(good.length) })}{bad > 0 && <span className="text-bad"> {tr('{bad} {x} fixing, or {x2} left out.', { bad: count(bad), x: bad === 1 ? tr('row needs') : tr('rows need'), x2: bad === 1 ? tr('it is') : tr('they are') })}</span>}</p>
+            {bad > 0 && <Checkbox checked={onlyBad} onCheckedChange={(on) => setOnlyBad(on)}>{tr('Only rows to fix')}</Checkbox>}
           </div>
-          <Table caption="Rows to add" dense>
-            <thead><tr><th scope="col">Row</th>{fields.map((f) => <th key={f.id} scope="col">{f.name}</th>)}</tr></thead>
+          <Table caption={tr('Rows to add')} dense>
+            <thead><tr><th scope="col">{tr('Row')}</th>{fields.map((f) => <th key={f.id} scope="col">{f.name}</th>)}</tr></thead>
             <tbody>
               {first.map((i) => (
                 <tr key={i} className="align-top">
@@ -215,8 +216,8 @@ function ImportSteps({ title, trigger, fields, names, checkRow, onAdd, example, 
                     return (
                       <td key={f.id} className="min-w-32">
                         {wrong || fixing.includes(i)
-                          ? <TextField hideLabel size="small" className="min-w-40" label={`${f.name}, row ${i + 2}`} autoComplete="off" value={v} error={wrong} onValueChange={set} onBlur={() => f.tidy && v && f.tidy(v) !== v && set(f.tidy(v))} />
-                          : <span dir="auto" className="block max-w-52 truncate" title={v}>{v || <span className="text-ink-3">Empty</span>}</span>}
+                          ? <TextField hideLabel size="small" className="min-w-40" label={tr('{name}, row {i}', { name: f.name, i: i + 2 })} autoComplete="off" value={v} error={wrong} onValueChange={set} onBlur={() => f.tidy && v && f.tidy(v) !== v && set(f.tidy(v))} />
+                          : <span dir="auto" className="block max-w-52 truncate" title={v}>{v || <span className="text-ink-3">{tr('Empty')}</span>}</span>}
                       </td>
                     )
                   })}
@@ -224,7 +225,7 @@ function ImportSteps({ title, trigger, fields, names, checkRow, onAdd, example, 
               ))}
             </tbody>
           </Table>
-          {shown.length > first.length && <p className="pt-3 text-ink-2">The first {first.length} of {count(shown.length)} rows are shown.</p>}
+          {shown.length > first.length && <p className="pt-3 text-ink-2">{tr('The first {n} of {n2} rows are shown.', { n: first.length, n2: count(shown.length) })}</p>}
         </>
       )}
     </Dialog>

@@ -1,7 +1,8 @@
 import { useState } from 'react'
 import { type TileId, tiles } from '@/demo/tiles'
 import { Floor } from '@/demo/floor'
-import { clock, count } from '@/lib/format'
+import { count, hhmm } from '@/lib/format'
+import { tr } from '@/lib/i18n'
 import { RadioPick } from '@/ui/radio'
 import { Slider } from '@/ui/slider'
 
@@ -15,11 +16,11 @@ const heatAt = (share: number, peak: number) => {
   return COLD + (peak - COLD) * (1 - (share - HELD) / (1 - HELD)) ** 1.9
 }
 const words = (share: number, heat: number) => {
-  if (share === 0) return 'The glaze goes on as a pale powder. It looks nothing like the finished tile.'
-  if (share < TOP) return heat < 500 ? 'The last water leaves the clay. Too fast, and the tile cracks.' : 'The clay starts to glow, and the glaze begins to melt.'
-  if (share < HELD) return 'We hold the heat here. The glaze turns to glass and takes its colour.'
-  if (share < 1) return heat > 300 ? 'The kiln cools by itself. We keep the door shut.' : 'Nearly there. The colour is set for good.'
-  return 'Cool enough to hold. We check every tile by hand.'
+  if (share === 0) return tr('The glaze goes on as a pale powder. It looks nothing like the finished tile.')
+  if (share < TOP) return heat < 500 ? tr('The last water leaves the clay. Too fast, and the tile cracks.') : tr('The clay starts to glow, and the glaze begins to melt.')
+  if (share < HELD) return tr('We hold the heat here. The glaze turns to glass and takes its colour.')
+  if (share < 1) return heat > 300 ? tr('The kiln cools by itself. We keep the door shut.') : tr('Nearly there. The colour is set for good.')
+  return tr('Cool enough to hold. We check every tile by hand.')
 }
 
 /** Drag through one firing and watch the tile change. */
@@ -47,9 +48,9 @@ export function KilnDay() {
           <path d={line} fill="none" stroke="var(--edge)" strokeWidth="2" vectorEffect="non-scaling-stroke" />
           <path d={line} fill="none" stroke="var(--chart-4)" strokeWidth="3" vectorEffect="non-scaling-stroke" style={{ clipPath: `inset(-5px ${100 - share * 100}% -5px -5px)` }} />
         </svg>
-        <Slider label="Time in the kiln" value={share} onChange={setShare} min={0} max={1} step={0.01} format={(n) => `${clock(n * hours)} of ${clock(hours)}`} />
-        <div className="mt-6"><RadioPick label="Tile" look="chips" value={tile} onChange={setTile} options={(['rossio', 'tejo', 'belem', 'forno'] as const).map((id) => ({ value: id, label: tiles[id].name }))} /></div>
-        <p className="sr-only">{name} is fired at up to {peak} degrees.</p>
+        <Slider label={tr('Time in the kiln')} value={share} onChange={setShare} min={0} max={1} step={0.01} format={(n) => tr('{n} of {hours}', { n: hhmm(n * hours), hours: hhmm(hours) })} />
+        <div className="mt-6"><RadioPick label={tr('Tile')} look="chips" value={tile} onChange={setTile} options={(['rossio', 'tejo', 'belem', 'forno'] as const).map((id) => ({ value: id, label: tiles[id].name }))} /></div>
+        <p className="sr-only">{tr('{name} is fired at up to {peak} degrees.', { name, peak })}</p>
       </div>
     </div>
   )

@@ -2,6 +2,7 @@ import { useState } from 'react'
 import { type TileId, tiles } from '@/demo/tiles'
 import { cx } from '@/lib/cx'
 import { count, money } from '@/lib/format'
+import { tr } from '@/lib/i18n'
 import { Fetched } from '@/ui/fetched'
 import { Panel } from '@/ui/panel'
 
@@ -27,7 +28,7 @@ function Stock({ stock }: { stock: { tile: TileId; count: number }[] }) {
           })}
         </svg>
         <p className="pointer-events-none text-center">
-          <span className="block text-[0.8125rem] text-ink-2">{shown ? tiles[shown.tile].name : 'In the warehouse'}</span>
+          <span className="block text-[0.8125rem] text-ink-2">{shown ? tiles[shown.tile].name : tr('In the warehouse')}</span>
           <span className="block text-2xl font-[520] tracking-tight">{money(shown?.value ?? total)}</span>
         </p>
       </div>
@@ -47,8 +48,8 @@ function Stock({ stock }: { stock: { tile: TileId; count: number }[] }) {
 
 export function StockRing() {
   return (
-    <Panel title="Stock value" className="h-full">
-      <Fetched path="/stock" what="The stock list" empty="Finished tiles show up here." className="h-96">
+    <Panel title={tr('Stock value')} className="h-full">
+      <Fetched path="/stock" what={tr('The stock list')} empty={tr('Finished tiles show up here.')} className="h-96">
         {(stock) => <Stock stock={stock} />}
       </Fetched>
     </Panel>

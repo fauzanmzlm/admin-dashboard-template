@@ -1,5 +1,6 @@
 import { Combobox as Base } from '@base-ui/react/combobox'
 import { CaretDownIcon, CheckIcon, MagnifyingGlassIcon } from '@phosphor-icons/react'
+import { tr } from '@/lib/i18n'
 
 export type Inside = { value: string; label: string; /** Shown in the field once chosen. */ short: string; note?: string }
 
@@ -17,9 +18,9 @@ export function PickInside({ label, options, value, onChange, disabled }: { labe
           <Base.Popup aria-label={label} className="pop-motion flex max-h-[min(var(--available-height),20rem)] w-72 max-w-[calc(100vw-1rem)] flex-col overflow-hidden rounded-xl bg-pop shadow-pop outline-none">
             <div className="flex h-11 shrink-0 items-center gap-2 border-b border-line px-3.5">
               <MagnifyingGlassIcon aria-hidden className="shrink-0 text-ink-3" />
-              <Base.Input aria-label={`Search ${label.toLowerCase()}`} placeholder="Search" className="h-full min-w-0 flex-1 bg-transparent outline-none placeholder:text-ink-3" />
+              <Base.Input aria-label={tr('Search {label}', { label: label.toLowerCase() })} placeholder={tr('Search')} className="h-full min-w-0 flex-1 bg-transparent outline-none placeholder:text-ink-3" />
             </div>
-            <Base.Empty><p className="p-3.5 text-ink-2 empty:hidden">Nothing matches. Try fewer letters.</p></Base.Empty>
+            <Base.Empty><p className="p-3.5 text-ink-2 empty:hidden">{tr('Nothing matches. Try fewer letters.')}</p></Base.Empty>
             <Base.List className="min-h-0 flex-1 overflow-y-auto overscroll-contain p-1 empty:hidden">
               {(o: Inside) => (
                 <Base.Item key={o.value} value={o} className="flex min-h-9 cursor-default items-center gap-2.5 rounded-lg px-2.5 outline-none data-highlighted:bg-fill">

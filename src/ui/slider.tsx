@@ -1,5 +1,6 @@
 import { Slider as Base } from '@base-ui/react/slider'
 import { cx } from '@/lib/cx'
+import { tr } from '@/lib/i18n'
 
 type Props<V extends number | [number, number]> = {
   label: string
@@ -29,8 +30,8 @@ export function Slider<V extends number | [number, number]>({ label, value, onCh
           <Base.Indicator className="rounded-full bg-act" />
           {range ? (
             <>
-              <Base.Thumb index={0} aria-label={`${label}, from`} getAriaValueText={(_, n) => format(n)} className={thumb} />
-              <Base.Thumb index={1} aria-label={`${label}, to`} getAriaValueText={(_, n) => format(n)} className={thumb} />
+              <Base.Thumb index={0} aria-label={tr('{label}, from', { label })} getAriaValueText={(_, n) => format(n)} className={thumb} />
+              <Base.Thumb index={1} aria-label={tr('{label}, to', { label })} getAriaValueText={(_, n) => format(n)} className={thumb} />
             </>
           ) : (
             <Base.Thumb getAriaValueText={(_, n) => format(n)} className={thumb} />

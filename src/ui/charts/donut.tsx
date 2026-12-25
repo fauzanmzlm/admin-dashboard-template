@@ -1,6 +1,7 @@
 import { useState } from 'react'
 import { cx } from '@/lib/cx'
 import { count } from '@/lib/format'
+import { tr } from '@/lib/i18n'
 import { ChartFrame, palette } from './frame'
 
 type Part = { name: string; value: number; colour?: string }
@@ -13,7 +14,7 @@ export function Donut({ label, parts, middle, format = count }: { label: string;
   const percent = (p: Part) => `${Math.round((p.value / total) * 100)}%`
   let start = 0
   return (
-    <ChartFrame label={label} numbers={{ head: ['Part', 'Value', 'Share'], rows: parts.map((p) => [p.name, format(p.value), percent(p)]) }}>
+    <ChartFrame label={label} numbers={{ head: [tr('Part'), tr('Value'), tr('Share')], rows: parts.map((p) => [p.name, format(p.value), percent(p)]) }}>
       <div className="flex flex-wrap items-center justify-center gap-x-10 gap-y-5">
         <div className="relative grid size-52 shrink-0 place-items-center">
           <svg viewBox="0 0 100 100" aria-hidden className="absolute inset-0 -rotate-90" fill="none" strokeWidth="13">

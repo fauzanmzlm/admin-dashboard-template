@@ -5,6 +5,7 @@ import { TextSelection } from '@tiptap/pm/state'
 import { EditorContent, useEditor, useEditorState } from '@tiptap/react'
 import { type ReactNode, useEffect, useMemo, useRef, useState } from 'react'
 import { cx } from '@/lib/cx'
+import { tr } from '@/lib/i18n'
 import { reviewExtensions } from '@/lib/review/extensions'
 import { Find } from '@/lib/review/find'
 import { type Change, commentPlaces, listChanges } from '@/lib/review/list'
@@ -24,12 +25,12 @@ import { FindBar, Tools } from './tools'
 import { Versions } from './versions'
 
 const modes: Record<Mode, { label: string; icon: ReactNode }> = {
-  edit: { label: 'Editing', icon: <PencilSimpleIcon /> },
-  suggest: { label: 'Suggesting', icon: <PencilSimpleLineIcon /> },
-  view: { label: 'Viewing', icon: <EyeIcon /> },
+  edit: { label: tr('Editing'), icon: <PencilSimpleIcon /> },
+  suggest: { label: tr('Suggesting'), icon: <PencilSimpleLineIcon /> },
+  view: { label: tr('Viewing'), icon: <EyeIcon /> },
 }
 const allowed: Record<Role, Mode[]> = { edit: ['edit', 'suggest', 'view'], suggest: ['suggest', 'view'], comment: ['view'] }
-const looks = { all: 'Show changes', accepted: 'As if all accepted', original: 'Original text' }
+const looks = { all: tr('Show changes'), accepted: tr('As if all accepted'), original: tr('Original text') }
 
 type Props = {
   label: string
@@ -124,15 +125,15 @@ export function ReviewEditor({ label, value, onChange, people, me, start = 'sugg
     const at = changes.findIndex((c) => ids?.has(c.id))
     apply((tr) => settle(tr, accept, ids))
     const left = listChanges(editor.state.doc)
-    setNews(`${accept ? 'Accepted' : 'Rejected'}. ${left.length ? `${left.length} changes left` : 'No changes left'}`)
+    setNews(`${accept ? tr('Accepted') : tr('Rejected')}. ${left.length ? tr('{n} changes left', { n: left.length }) : tr('No changes left')}`)
     const next = ids && at >= 0 ? (left[at] ?? left.at(-1)) : undefined
     setActive(next?.id)
     // The button that was pressed is gone, so the keyboard moves to the next note.
     requestAnimationFrame(() => next && [...document.querySelectorAll<HTMLElement>('[data-note]')].find((el) => el.dataset.note === next.id && el.offsetParent)?.focus({ preventScroll: true }))
-    if (!ids) toast(`Every change ${accept ? 'accepted' : 'rejected'}`, { undo: () => editor.commands.undo() })
+    if (!ids) toast(tr('Every change {x}', { x: accept ? tr('accepted') : tr('rejected') }), { undo: () => editor.commands.undo() })
   }
   const decide = async (accept: boolean, ids?: Set<string>) => {
-    if (accept || !losesWords(editor.state.doc, ids) || (await ask('Reject this layout change?', { detail: 'Some of these words were written or accepted after it. They will go too.', yes: 'Reject it', danger: true }))) settleThem(accept, ids)
+    if (accept || !losesWords(editor.state.doc, ids) || (await ask(tr('Reject this layout change?'), { detail: tr('Some of these words were written or accepted after it. They will go too.'), yes: tr('Reject it'), danger: true }))) settleThem(accept, ids)
   }
 
   const thread = (id: string, next: (t: Thread) => Thread) => {
@@ -154,7 +155,7 @@ export function ReviewEditor({ label, value, onChange, people, me, start = 'sugg
       if (reply) return thread(id, (t) => ({ ...t, replies: t.replies.filter((r) => r.id !== reply) }))
       save({ threads: before.filter((t) => t.id !== id) })
       // The mark stays until the page closes, so undo can bring the comment back in its place.
-      toast('Comment deleted', { undo: () => save({ threads: before }) })
+      toast(tr('Comment deleted'), { undo: () => save({ threads: before }) })
     },
     resolve: (id, yes) => {
       thread(id, (t) => ({ ...t, resolved: yes ? { who: me.name, at: now().toISOString() } : undefined }))
@@ -179,9 +180,9 @@ export function ReviewEditor({ label, value, onChange, people, me, start = 'sugg
   }
 
   const items: Item[] = [
-    ...changes.map((c) => ({ id: c.id, pos: c.pos, name: `Change by ${c.who}`, note: <ChangeNote change={c} thread={value.threads.find((t) => t.id === c.id)} active={active === c.id} acts={acts} /> })),
-    ...open.map((t) => ({ id: t.id, pos: places.get(t.id), name: `Comment by ${t.who}`, note: <>{!places.has(t.id) && <p className="mb-2 text-[0.8125rem] text-ink-2">These words are gone: “{t.quote}”</p>}<CommentNote thread={t} active={active === t.id} acts={acts} /></> })),
-    ...(draft ? [{ id: draft.id, pos: places.get(draft.id), name: 'New comment', note: <CommentNote thread={draft} active acts={acts} onCancel={dropDraft} onSave={(text) => { save({ threads: [...live.current.value.threads, { ...draft, text }] }); setDraft(undefined) }} /> }] : []),
+    ...changes.map((c) => ({ id: c.id, pos: c.pos, name: tr('Change by {who}', { who: c.who }), note: <ChangeNote change={c} thread={value.threads.find((t) => t.id === c.id)} active={active === c.id} acts={acts} /> })),
+    ...open.map((t) => ({ id: t.id, pos: places.get(t.id), name: tr('Comment by {who}', { who: t.who }), note: <>{!places.has(t.id) && <p className="mb-2 text-[0.8125rem] text-ink-2">{tr('These words are gone: “')}{t.quote}”</p>}<CommentNote thread={t} active={active === t.id} acts={acts} /></> })),
+    ...(draft ? [{ id: draft.id, pos: places.get(draft.id), name: tr('New comment'), note: <CommentNote thread={draft} active acts={acts} onCancel={dropDraft} onSave={(text) => { save({ threads: [...live.current.value.threads, { ...draft, text }] }); setDraft(undefined) }} /> }] : []),
   ].sort((a, b) => (a.pos ?? Infinity) - (b.pos ?? Infinity))
 
   const quoted = (id: string) => `u-comment[data-id=${JSON.stringify(id)}]`
@@ -189,7 +190,7 @@ export function ReviewEditor({ label, value, onChange, people, me, start = 'sugg
   const saveVersion = (name: string): Version => ({ ...stamp(), name, content: editor.getJSON() })
   const at = changes.findIndex((c) => c.id === active)
   const saved = items.length
-  const words = changes.length ? `${changes.length} ${changes.length === 1 ? 'change' : 'changes'}` : 'No changes'
+  const words = changes.length ? (changes.length === 1 ? tr('1 change') : tr('{n} changes', { n: changes.length })) : tr('No changes')
 
   return (
     <div
@@ -209,23 +210,23 @@ export function ReviewEditor({ label, value, onChange, people, me, start = 'sugg
         <div className="top-(--bar,0px) z-10 rounded-t-xl border-b border-line bg-panel @2xl:sticky">
           <div className="flex flex-wrap items-center gap-1 p-1.5">
             {allowed[me.can].length > 1 && !locked && (
-              <Menu trigger={<Button look="secondary" size="small" aria-label={`${modes[mode].label}, way of working`}>{modes[mode].icon}{modes[mode].label}<CaretDownIcon aria-hidden className="size-3! text-ink-3" /></Button>} entries={allowed[me.can].map((m) => ({ ...modes[m], checked: m === mode, run: () => setMode(m) }))} />
+              <Menu trigger={<Button look="secondary" size="small" aria-label={tr('{label}, way of working', { label: modes[mode].label })}>{modes[mode].icon}{modes[mode].label}<CaretDownIcon aria-hidden className="size-3! text-ink-3" /></Button>} entries={allowed[me.can].map((m) => ({ ...modes[m], checked: m === mode, run: () => setMode(m) }))} />
             )}
-            {mode === 'view' && look === 'all' && !locked && <Button look="secondary" size="small" disabled={empty} onClick={comment}><ChatCenteredTextIcon aria-hidden />Comment</Button>}
+            {mode === 'view' && look === 'all' && !locked && <Button look="secondary" size="small" disabled={empty} onClick={comment}><ChatCenteredTextIcon aria-hidden />{tr('Comment')}</Button>}
             <Menu trigger={<Button look="quiet" size="small">{looks[look]}<CaretDownIcon aria-hidden className="size-3! text-ink-3" /></Button>} entries={(Object.keys(looks) as (keyof typeof looks)[]).map((l) => ({ label: looks[l], checked: l === look, run: () => setLook(l) }))} />
             <span className="flex-1" />
             {look === 'all' && (
-              <div role="group" aria-label="Changes" className="flex items-center gap-0.5">
-                <span className="px-1.5 text-[0.8125rem] whitespace-nowrap text-ink-2">{at >= 0 ? `${at + 1} of ${words}` : words}</span>
-                <Button look="quiet" size="small" icon aria-label="Previous change" title="Previous change" disabled={!changes.length} onClick={() => step(-1)}><CaretUpIcon /></Button>
-                <Button look="quiet" size="small" icon aria-label="Next change" title="Next change" disabled={!changes.length} onClick={() => step(1)}><CaretDownIcon /></Button>
+              <div role="group" aria-label={tr('Changes')} className="flex items-center gap-0.5">
+                <span className="px-1.5 text-[0.8125rem] whitespace-nowrap text-ink-2">{at >= 0 ? tr('{at} of {words}', { at: at + 1, words }) : words}</span>
+                <Button look="quiet" size="small" icon aria-label={tr('Previous change')} title={tr('Previous change')} disabled={!changes.length} onClick={() => step(-1)}><CaretUpIcon /></Button>
+                <Button look="quiet" size="small" icon aria-label={tr('Next change')} title={tr('Next change')} disabled={!changes.length} onClick={() => step(1)}><CaretDownIcon /></Button>
                 {me.can === 'edit' && !locked && (
-                  <Menu align="end" trigger={<Button look="quiet" size="small" disabled={!changes.length}><ChecksIcon aria-hidden />All<CaretDownIcon aria-hidden className="size-3! text-ink-3" /></Button>} entries={[{ label: 'Accept all changes', icon: <CheckIcon />, run: () => decide(true) }, { label: 'Reject all changes', icon: <XIcon />, danger: true, run: () => decide(false) }]} />
+                  <Menu align="end" trigger={<Button look="quiet" size="small" disabled={!changes.length}><ChecksIcon aria-hidden />{tr('All')}<CaretDownIcon aria-hidden className="size-3! text-ink-3" /></Button>} entries={[{ label: tr('Accept all changes'), icon: <CheckIcon />, run: () => decide(true) }, { label: tr('Reject all changes'), icon: <XIcon />, danger: true, run: () => decide(false) }]} />
                 )}
               </div>
             )}
-            <Button look="quiet" size="small" onClick={() => setVersions(true)}><ClockCounterClockwiseIcon aria-hidden />Versions</Button>
-            {look === 'all' && <Button look="quiet" size="small" className="@4xl:hidden" onClick={() => setSheet(true)}><ChatCenteredTextIcon aria-hidden />Notes{saved > 0 && ` (${saved})`}</Button>}
+            <Button look="quiet" size="small" onClick={() => setVersions(true)}><ClockCounterClockwiseIcon aria-hidden />{tr('Versions')}</Button>
+            {look === 'all' && <Button look="quiet" size="small" className="@4xl:hidden" onClick={() => setSheet(true)}><ChatCenteredTextIcon aria-hidden />{tr('Notes')}{saved > 0 && ` (${saved})`}</Button>}
           </div>
           {mode !== 'view' && look === 'all' && <div className="border-t border-line p-1.5"><Tools editor={editor} onComment={comment} finding={finding} onFind={() => setFinding(!finding)} /></div>}
           {finding && look === 'all' && <FindBar editor={editor} canChange={mode !== 'view'} onClose={() => setFinding(false)} />}
@@ -242,18 +243,18 @@ export function ReviewEditor({ label, value, onChange, people, me, start = 'sugg
           >
             <EditorContent editor={editor} />
             {!empty && !draft && !locked && (
-              <div className="pointer-events-none sticky bottom-4 z-10 flex justify-center pb-4 @4xl:hidden"><Button className="pointer-events-auto shadow-pop" onClick={comment}><ChatCenteredTextIcon aria-hidden />Comment on this</Button></div>
+              <div className="pointer-events-none sticky bottom-4 z-10 flex justify-center pb-4 @4xl:hidden"><Button className="pointer-events-auto shadow-pop" onClick={comment}><ChatCenteredTextIcon aria-hidden />{tr('Comment on this')}</Button></div>
             )}
           </div>
           {look !== 'all' && <div className="px-5 py-6 sm:px-8 sm:py-8"><ReviewText key={`${look}${doc.content.size}`} label={looks[look]} content={(settled(doc, look === 'accepted') as Node).toJSON() as object} /></div>}
           {look === 'all' && (
-            <aside ref={column} aria-label="Notes" className="hidden rounded-ee-xl border-s border-line bg-side p-3 @4xl:block">
+            <aside ref={column} aria-label={tr('Notes')} className="hidden rounded-ee-xl border-s border-line bg-side p-3 @4xl:block">
               <Side editor={editor} items={items} active={active} onActive={(id) => show(id, items.find((i) => i.id === id)?.pos)} />
-              {!items.length && <p className="p-2 text-ink-2">No open notes. Select some words to comment on them.</p>}
+              {!items.length && <p className="p-2 text-ink-2">{tr('No open notes. Select some words to comment on them.')}</p>}
               {settledOnes.length > 0 && (
                 <div className="mt-4">
-                  <Button look="quiet" size="small" aria-expanded={done} onClick={() => setDone(!done)}>{done ? 'Hide' : 'Show'} {settledOnes.length} resolved</Button>
-                  {done && <div className="mt-2 grid gap-2.5">{settledOnes.map((t) => <Note key={t.id} item={{ id: t.id, name: `Resolved comment by ${t.who}`, note: <CommentNote thread={t} active={false} acts={acts} /> }} active={false} onActive={() => {}} />)}</div>}
+                  <Button look="quiet" size="small" aria-expanded={done} onClick={() => setDone(!done)}>{tr('{x} {n} resolved', { x: done ? tr('Hide') : tr('Show'), n: settledOnes.length })}</Button>
+                  {done && <div className="mt-2 grid gap-2.5">{settledOnes.map((t) => <Note key={t.id} item={{ id: t.id, name: tr('Resolved comment by {who}', { who: t.who }), note: <CommentNote thread={t} active={false} acts={acts} /> }} active={false} onActive={() => {}} />)}</div>}
                 </div>
               )}
             </aside>
@@ -262,23 +263,23 @@ export function ReviewEditor({ label, value, onChange, people, me, start = 'sugg
       </div>
 
       {/* On a small screen the notes come up from the bottom. */}
-      <Offcanvas side="bottom" title="Notes" open={sheet} onOpenChange={(o) => { setSheet(o); if (!o && draft) dropDraft() }}>
+      <Offcanvas side="bottom" title={tr('Notes')} open={sheet} onOpenChange={(o) => { setSheet(o); if (!o && draft) dropDraft() }}>
         <div className="grid gap-2.5">
           {(draft ? items.filter((i) => i.id === draft.id) : items).map((i) => <Note key={i.id} item={i} active={i.id === active} onActive={(id) => show(id, i.pos)} />)}
-          {!items.length && <p className="text-ink-2">No open notes.</p>}
-          {!draft && settledOnes.map((t) => <Note key={t.id} item={{ id: t.id, name: `Resolved comment by ${t.who}`, note: <CommentNote thread={t} active={false} acts={acts} /> }} active={false} onActive={() => {}} />)}
+          {!items.length && <p className="text-ink-2">{tr('No open notes.')}</p>}
+          {!draft && settledOnes.map((t) => <Note key={t.id} item={{ id: t.id, name: tr('Resolved comment by {who}', { who: t.who }), note: <CommentNote thread={t} active={false} acts={acts} /> }} active={false} onActive={() => {}} />)}
         </div>
       </Offcanvas>
       {versions && (
         <Versions
           doc={doc} versions={value.versions} now={now} canChange={me.can === 'edit' && !locked} onClose={() => setVersions(false)}
-          onSave={(name) => { save({ versions: [...live.current.value.versions, saveVersion(name)] }); toast(`${name} saved`) }}
+          onSave={(name) => { save({ versions: [...live.current.value.versions, saveVersion(name)] }); toast(tr('{name} saved', { name })) }}
           onBack={(v) => {
-            save({ versions: [...live.current.value.versions, saveVersion(`Before going back to ${v.name}`)] })
+            save({ versions: [...live.current.value.versions, saveVersion(tr('Before going back to {name}', { name: v.name }))] })
             const back = readDocument(v.content, editor.schema)
             apply((tr) => { tr.replaceWith(0, tr.doc.content.size, back.content); tr.setSelection(TextSelection.atStart(tr.doc)) })
             setVersions(false)
-            toast(`${v.name} is back`, { detail: 'The text you had is saved as a version too.' })
+            toast(tr('{name} is back', { name: v.name }), { detail: tr('The text you had is saved as a version too.') })
           }}
         />
       )}

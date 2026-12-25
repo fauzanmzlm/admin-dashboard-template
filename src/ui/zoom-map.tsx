@@ -1,6 +1,7 @@
 import { CornersInIcon, MinusIcon, PlusIcon } from '@phosphor-icons/react'
 import { type KeyboardEvent, type PointerEvent, type ReactNode, useEffect, useLayoutEffect, useRef, useState } from 'react'
 import { cx } from '@/lib/cx'
+import { tr } from '@/lib/i18n'
 import type { Spot } from '@/lib/place'
 import { useSettings } from '@/lib/settings'
 import { Button } from './button'
@@ -126,7 +127,7 @@ export function ZoomMap({ map, label, fit, target, colour, lines, children, clas
     <div
       ref={box}
       role="group"
-      aria-label={`${label}. Arrow keys move the map, plus and minus zoom.`}
+      aria-label={tr('{label}. Arrow keys move the map, plus and minus zoom.', { label })}
       tabIndex={0}
       dir="ltr"
       onPointerDown={down}
@@ -153,9 +154,9 @@ export function ZoomMap({ map, label, fit, target, colour, lines, children, clas
         </>
       )}
       <div dir={dir} className="absolute end-3 bottom-3 grid gap-1">
-        <Button look="secondary" icon aria-label="Zoom in" disabled={now.zoom >= MOST} onClick={() => zoomAt(1.6)}><PlusIcon aria-hidden /></Button>
-        <Button look="secondary" icon aria-label="Zoom out" disabled={now.zoom <= least} onClick={() => zoomAt(1 / 1.6)}><MinusIcon aria-hidden /></Button>
-        <Button look="secondary" icon aria-label="Show everything" onClick={() => setView(undefined)}><CornersInIcon aria-hidden /></Button>
+        <Button look="secondary" icon aria-label={tr('Zoom in')} disabled={now.zoom >= MOST} onClick={() => zoomAt(1.6)}><PlusIcon aria-hidden /></Button>
+        <Button look="secondary" icon aria-label={tr('Zoom out')} disabled={now.zoom <= least} onClick={() => zoomAt(1 / 1.6)}><MinusIcon aria-hidden /></Button>
+        <Button look="secondary" icon aria-label={tr('Show everything')} onClick={() => setView(undefined)}><CornersInIcon aria-hidden /></Button>
       </div>
     </div>
   )

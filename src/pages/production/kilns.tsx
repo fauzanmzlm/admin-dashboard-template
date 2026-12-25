@@ -3,6 +3,7 @@ import { type Firing, now } from '@/demo/data'
 import { Tile, tiles } from '@/demo/tiles'
 import { cx } from '@/lib/cx'
 import { clock } from '@/lib/format'
+import { tr } from '@/lib/i18n'
 import { Button } from '@/ui/button'
 import { CLOSES, kilns, OPENS } from './schedule'
 
@@ -15,11 +16,11 @@ function Load({ firing: f, cancel }: { firing: Firing; cancel: (f: Firing) => vo
   const planned = f.start > now
   const done = f.end <= now
   const elapsed = planned ? 0 : done ? 0 : ((now - f.start) / (f.end - f.start)) * 100
-  const state = planned ? `Starts at ${clock(f.start)}` : done ? `Finished at ${clock(f.end)}` : `Firing, ready at ${clock(f.end)}`
+  const state = planned ? tr('Starts at {start}', { start: clock(f.start) }) : done ? tr('Finished at {end}', { end: clock(f.end) }) : tr('Firing, ready at {end}', { end: clock(f.end) })
   return (
     <Popover.Root>
       <Popover.Trigger
-        aria-label={`${tile.name} ${tile.heat} °C, kiln ${f.kiln}, ${clock(f.start)} to ${clock(f.end)}. ${state}`}
+        aria-label={tr('{name} {heat} °C, kiln {kiln}, {start} to {end}. {state}', { name: tile.name, heat: tile.heat, kiln: f.kiln, start: clock(f.start), end: clock(f.end), state })}
         style={{ insetInlineStart: at(f.start), width: `calc(${at(f.end - f.start + OPENS)} - 2px)`, ['--tile' as string]: tile.ink }}
         className={cx(
           'absolute inset-y-0 overflow-hidden rounded-md text-start',
@@ -55,13 +56,13 @@ function Load({ firing: f, cancel }: { firing: Firing; cancel: (f: Firing) => vo
               </div>
             </div>
             <dl className="mt-3 grid grid-cols-[1fr_auto] gap-y-1 text-[0.8125rem]">
-              <dt className="text-ink-2">Kiln</dt><dd className="text-end">{f.kiln}</dd>
-              <dt className="text-ink-2">Time</dt><dd className="text-end">{clock(f.start)} to {clock(f.end)}</dd>
-              <dt className="text-ink-2">Peak heat</dt><dd className="text-end">{tile.heat} °C</dd>
+              <dt className="text-ink-2">{tr('Kiln')}</dt><dd className="text-end">{f.kiln}</dd>
+              <dt className="text-ink-2">{tr('Time')}</dt><dd className="text-end">{tr('{start} to {end}', { start: clock(f.start), end: clock(f.end) })}</dd>
+              <dt className="text-ink-2">{tr('Peak heat')}</dt><dd className="text-end">{tile.heat} °C</dd>
             </dl>
             {planned && (
               <Popover.Close render={<Button look="danger" size="small" className="mt-4 w-full" />} onClick={() => cancel(f)}>
-                Cancel firing
+                {tr('Cancel firing')}
               </Popover.Close>
             )}
           </Popover.Popup>
@@ -94,15 +95,15 @@ export function Kilns({ firings, cancel }: { firings: Firing[]; cancel: (f: Firi
         </div>
         {kilns.map((kiln) => (
           <div key={kiln} className="contents">
-            <div className="sticky start-0 z-10 flex items-center bg-bg font-[560] max-xl:ps-4 sm:max-xl:ps-6 lg:max-xl:ps-10">Kiln {kiln}</div>
-            <div role="group" aria-label={`Kiln ${kiln}`} className="relative h-11 rounded-md bg-fill">
+            <div className="sticky start-0 z-10 flex items-center bg-bg font-[560] max-xl:ps-4 sm:max-xl:ps-6 lg:max-xl:ps-10">{tr('Kiln {kiln}', { kiln })}</div>
+            <div role="group" aria-label={tr('Kiln {kiln}', { kiln })} className="relative h-11 rounded-md bg-fill">
               {firings.filter((f) => f.kiln === kiln).sort((a, b) => a.start - b.start).map((f) => <Load key={f.id} firing={f} cancel={cancel} />)}
             </div>
           </div>
         ))}
         <div className="pointer-events-none absolute inset-y-0 start-22 end-4 xl:start-24 xl:end-0" aria-hidden>
           <div style={{ insetInlineStart: at(now) }} className="absolute inset-y-0 w-px bg-ink">
-            <span className="absolute top-0 start-1/2 -translate-x-1/2 rounded-[5px] bg-ink px-1.5 py-px text-xs font-[560] text-bg rtl:translate-x-1/2">{clock(now)}</span>
+            <span className="absolute top-0 start-1/2 -translate-x-1/2 rounded-[5px] bg-ink px-1.5 py-px text-xs whitespace-nowrap font-[560] text-bg rtl:translate-x-1/2">{clock(now)}</span>
           </div>
         </div>
       </div>

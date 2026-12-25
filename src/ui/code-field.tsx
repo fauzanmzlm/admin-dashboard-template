@@ -1,5 +1,6 @@
 import { OTPField as Base } from '@base-ui/react/otp-field'
 import { cx } from '@/lib/cx'
+import { tr } from '@/lib/i18n'
 import { FieldFrame, type FieldLook } from './field'
 
 type Props = Omit<FieldLook, 'size'> & {
@@ -24,7 +25,7 @@ export function CodeField({ value, onChange, onDone, length = 6, ...frame }: Pro
         {Array.from({ length }, (_, i) => (
           <Base.Input
             key={i}
-            aria-label={i ? `Digit ${i + 1} of ${length}` : undefined}
+            aria-label={i ? tr('Digit {i} of {length}', { i: i + 1, length }) : undefined}
             className={cx('h-12 w-full max-w-11 min-w-0 rounded-lg bg-panel text-center text-lg font-[560] ring-inset outline-none focus:ring-2 disabled:opacity-60', frame.error ? 'ring-1 ring-bad' : frame.good ? 'ring-1 ring-good' : 'ring-1 ring-edge/70 focus:ring-ink')}
           />
         ))}

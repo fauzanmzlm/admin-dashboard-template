@@ -1,6 +1,7 @@
 import type { Node } from '@tiptap/pm/model'
 import { type FormEvent, useMemo, useState } from 'react'
 import { cx } from '@/lib/cx'
+import { tr } from '@/lib/i18n'
 import { compare } from '@/lib/review/compare'
 import { listChanges } from '@/lib/review/list'
 import { readDocument } from '@/lib/review/read'
@@ -34,11 +35,11 @@ export function Versions({ doc, versions, now, canChange, onSave, onBack, onClos
     setName('')
   }
   return (
-    <Offcanvas open onOpenChange={(open) => !open && onClose()} wide title="Versions" intro="Save the document as it is now, and go back to it whenever you need." actions={version && canChange && <Button look="secondary" onClick={() => onBack(version)}>Bring back “{version.name}”</Button>}>
+    <Offcanvas open onOpenChange={(open) => !open && onClose()} wide title={tr('Versions')} intro={tr('Save the document as it is now, and go back to it whenever you need.')} actions={version && canChange && <Button look="secondary" onClick={() => onBack(version)}>{tr('Bring back “{name}”', { name: version.name })}</Button>}>
       {canChange && (
         <form onSubmit={save} className="flex items-end gap-2">
-          <TextField label="Name this version" placeholder="Before the meeting" className="flex-1" value={name} onValueChange={setName} />
-          <Button type="submit" className="h-10!" disabled={!name.trim()}>Save</Button>
+          <TextField label={tr('Name this version')} placeholder={tr('Before the meeting')} className="flex-1" value={name} onValueChange={setName} />
+          <Button type="submit" className="h-10!" disabled={!name.trim()}>{tr('Save')}</Button>
         </form>
       )}
       {list.length ? (
@@ -52,12 +53,12 @@ export function Versions({ doc, versions, now, canChange, onSave, onBack, onClos
             </li>
           ))}
         </ul>
-      ) : <Empty title="No versions yet" className="py-10">Save one before you send the document on.</Empty>}
+      ) : <Empty title={tr('No versions yet')} className="py-10">{tr('Save one before you send the document on.')}</Empty>}
       {version && difference && (
-        <section aria-label={`What changed since ${version.name}`} className="mt-6 border-t border-line pt-5">
-          <h3 className="font-[560]">{difference.same ? 'Nothing changed since this version' : 'What changed since this version'}</h3>
-          {!difference.same && <p className="mt-0.5 mb-4 text-[0.8125rem] text-ink-2">As if every open change were accepted.</p>}
-          {!difference.same && <ReviewText key={`${version.id}${doc.content.size}`} label={`Changes since ${version.name}`} content={difference.json} />}
+        <section aria-label={tr('What changed since {name}', { name: version.name })} className="mt-6 border-t border-line pt-5">
+          <h3 className="font-[560]">{difference.same ? tr('Nothing changed since this version') : tr('What changed since this version')}</h3>
+          {!difference.same && <p className="mt-0.5 mb-4 text-[0.8125rem] text-ink-2">{tr('As if every open change were accepted.')}</p>}
+          {!difference.same && <ReviewText key={`${version.id}${doc.content.size}`} label={tr('Changes since {name}', { name: version.name })} content={difference.json} />}
         </section>
       )}
     </Offcanvas>

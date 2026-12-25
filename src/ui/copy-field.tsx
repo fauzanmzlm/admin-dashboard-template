@@ -1,5 +1,6 @@
 import { CheckIcon, CopyIcon, EyeIcon, EyeSlashIcon } from '@phosphor-icons/react'
 import { useRef, useState } from 'react'
+import { tr } from '@/lib/i18n'
 import { Button } from './button'
 import { type FieldLook, TextField } from './field'
 import { toast } from './toast'
@@ -19,7 +20,7 @@ export function CopyField({ label, value, secret, ...rest }: Props) {
     } catch {
       setShown(true)
       input.current?.select()
-      toast('The browser blocked copying', { detail: 'It is selected, so you can copy it by hand.', bad: true })
+      toast(tr('The browser blocked copying'), { detail: tr('It is selected, so you can copy it by hand.'), bad: true })
     }
   }
   return (
@@ -33,8 +34,8 @@ export function CopyField({ label, value, secret, ...rest }: Props) {
       onFocus={(e) => shown && e.currentTarget.select()}
       after={
         <span className="-me-2 flex">
-          {secret && <Button look="quiet" size="small" icon aria-label={`${shown ? 'Hide' : 'Show'} ${label}`} onClick={() => setShown(!shown)}>{shown ? <EyeSlashIcon aria-hidden /> : <EyeIcon aria-hidden />}</Button>}
-          <Button look="quiet" size="small" icon aria-label={copied ? 'Copied' : `Copy ${label}`} onClick={() => void copy()}>{copied ? <CheckIcon aria-hidden /> : <CopyIcon aria-hidden />}</Button>
+          {secret && <Button look="quiet" size="small" icon aria-label={`${shown ? tr('Hide') : tr('Show')} ${label}`} onClick={() => setShown(!shown)}>{shown ? <EyeSlashIcon aria-hidden /> : <EyeIcon aria-hidden />}</Button>}
+          <Button look="quiet" size="small" icon aria-label={copied ? tr('Copied') : tr('Copy {label}', { label })} onClick={() => void copy()}>{copied ? <CheckIcon aria-hidden /> : <CopyIcon aria-hidden />}</Button>
         </span>
       }
     />

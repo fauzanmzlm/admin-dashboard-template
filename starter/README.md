@@ -14,9 +14,10 @@ Any email and an 8-character password will sign you in until you connect your ow
 1. **Name and logo:** `src/brand.tsx`, and the title and icon in `index.html`.
 2. **Colours, font and corners:** open Theme maker in the menu, then paste what it gives you into `src/theme.ts`.
 3. **Menu:** `src/shell/nav.ts`.
-4. **Pages:** add a file in `src/pages`, then a line in `src/routes.tsx` and one in the menu. `src/pages/people.tsx` is a full list to copy from.
-5. **Real data:** set `VITE_API_URL` in `.env.local`. The paths and the shape of each answer are in `src/demo/api.ts`.
-6. **Sign in:** swap each `wait()` in `src/pages/auth/screens.tsx` for your own service, and `src/lib/session.ts` for its answer.
+4. **Language and country:** what people start with is the last line of `src/countries.ts`. Put every text in `tr()`, and its translations in `src/languages`.
+5. **Pages:** add a file in `src/pages`, then a line in `src/routes.tsx` and one in the menu. `src/pages/people.tsx` is a full list to copy from.
+6. **Real data:** set `VITE_API_URL` in `.env.local`. The paths and the shape of each answer are in `src/demo/api.ts`.
+7. **Sign in:** swap each `wait()` in `src/pages/auth/screens.tsx` for your own service, and `src/lib/session.ts` for its answer.
 
 The full version shows every component with code to copy, and its Guide explains each step.
 

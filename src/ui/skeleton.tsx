@@ -1,11 +1,12 @@
 import type { ReactNode } from 'react'
 import { cx } from '@/lib/cx'
+import { tr } from '@/lib/i18n'
 
 /** Wrap placeholder shapes in this, so they pulse together and are announced once. */
 export function Loading({ what, children, className }: { what: string; children: ReactNode; className?: string }) {
   return (
     <div role="status" className={cx('w-full animate-pulse', className)}>
-      <span className="sr-only">Loading {what}</span>
+      <span className="sr-only">{tr('Loading {what}', { what })}</span>
       {children}
     </div>
   )

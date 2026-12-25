@@ -43,6 +43,8 @@ test('blocks: add, move by dragging, preview, and find what is missing', async (
   await page.mouse.move(to.x + 10, to.y + 14, { steps: 8 })
   await page.mouse.up()
   await expect(box.getByRole('listitem').nth(2)).toContainText('The tile from the kitchen')
+  // For 50 ms after a drop, the page ignores clicks, so that letting go never presses something.
+  await page.waitForTimeout(100)
   await box.getByRole('radio', { name: 'Preview' }).click()
   await expect(box.getByRole('heading', { name: 'The tile from the kitchen in Alfama' })).toBeVisible()
   await expect(box.locator('strong')).toHaveText('four layers')

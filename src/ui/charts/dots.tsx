@@ -1,4 +1,5 @@
 import { CartesianGrid, ResponsiveContainer, Scatter, ScatterChart, Tooltip, XAxis, YAxis, ZAxis } from 'recharts'
+import { tr } from '@/lib/i18n'
 import { useSettings } from '@/lib/settings'
 import { ChartFrame, palette, tick, Tip } from './frame'
 
@@ -11,7 +12,7 @@ export function Dots({ label, groups, x, y, size }: { label: string; groups: { n
   const rtl = dir === 'rtl'
   const write = (axis: Axis, n: number) => axis.format?.(n) ?? String(n)
   return (
-    <ChartFrame label={label} legend={groups.map((g, i) => ({ name: g.name, colour: palette[i] ?? '' }))} numbers={{ head: ['Name', x.name, y.name, ...(size ? [size.name] : [])], rows: groups.flatMap((g) => g.dots.map((d) => [d.name, write(x, d.x), write(y, d.y), ...(size ? [write(size, d.size ?? 0)] : [])])) }}>
+    <ChartFrame label={label} legend={groups.map((g, i) => ({ name: g.name, colour: palette[i] ?? '' }))} numbers={{ head: [tr('Name'), x.name, y.name, ...(size ? [size.name] : [])], rows: groups.flatMap((g) => g.dots.map((d) => [d.name, write(x, d.x), write(y, d.y), ...(size ? [write(size, d.size ?? 0)] : [])])) }}>
       <div dir="ltr" className="h-72">
         <ResponsiveContainer>
           <ScatterChart margin={{ top: 8, right: 12, bottom: 18, left: rtl ? 12 : 8 }} accessibilityLayer title={label}>

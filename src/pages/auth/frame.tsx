@@ -2,6 +2,7 @@ import type { ReactNode } from 'react'
 import { Link, useLocation } from 'react-router'
 import { cx } from '@/lib/cx'
 import { Brand } from '@/shell/shell'
+import { LanguageLinks } from '@/ui/place-fields'
 import { authScreens, type AuthSlug } from './list'
 import { Side } from './side'
 
@@ -34,7 +35,7 @@ export function AuthFrame({ title, intro, art, children, footer }: Props) {
   return (
     <main className={cx('min-h-dvh', split ? 'grid grid-rows-[auto_1fr] lg:grid-cols-[minmax(0,1fr)_minmax(0,1.15fr)] lg:grid-rows-1' : 'grid place-items-center')}>
       <div className={cx('flex w-full flex-col p-6 sm:p-10', split ? 'max-lg:row-start-2' : 'max-w-md gap-10')}>
-        <div className="flex"><Brand /></div>
+        <div className="flex flex-wrap items-center justify-between gap-3"><Brand /><LanguageLinks /></div>
         <div className={cx('w-full', split && 'my-auto max-w-sm self-center py-8')}>
           {art && <div className="mb-6">{art}</div>}
           <h1>{title}</h1>

@@ -2,6 +2,7 @@ import { CheckIcon, MinusIcon } from '@phosphor-icons/react'
 import { Fragment, type ReactNode, useState } from 'react'
 import { cx } from '@/lib/cx'
 import { count } from '@/lib/format'
+import { tr } from '@/lib/i18n'
 import { Badge } from './badge'
 import { Switch } from './switch'
 
@@ -38,14 +39,14 @@ export function CompareTable<T>({ label, items, getId, head, groups, chosen, dif
   const draw = (row: CompareRow<T>, item: T) => {
     const v = row.value(item)
     if (row.show) return row.show(item)
-    if (v === true) return <><CheckIcon aria-hidden weight="bold" size={16} className="inline" /><span className="sr-only">Yes</span></>
-    if (v === false || v === undefined) return <><MinusIcon aria-hidden size={16} className="inline text-ink-3" /><span className="sr-only">No</span></>
+    if (v === true) return <><CheckIcon aria-hidden weight="bold" size={16} className="inline" /><span className="sr-only">{tr('Yes')}</span></>
+    if (v === false || v === undefined) return <><MinusIcon aria-hidden size={16} className="inline text-ink-3" /><span className="sr-only">{tr('No')}</span></>
     return typeof v === 'number' ? count(v) : v
   }
   return (
     <div className="w-full min-w-0">
-      {differences && <div className="flex pb-4"><Switch checked={only} onCheckedChange={setOnly}>Only show differences</Switch></div>}
-      <div role="region" aria-label={`${label}, scrolls sideways`} tabIndex={0} className="relative overflow-x-auto -outline-offset-2">
+      {differences && <div className="flex pb-4"><Switch checked={only} onCheckedChange={setOnly}>{tr('Only show differences')}</Switch></div>}
+      <div role="region" aria-label={tr('{label}, scrolls sideways', { label })} tabIndex={0} className="relative overflow-x-auto -outline-offset-2">
         <table className="w-full table-fixed border-separate border-spacing-0" style={{ minWidth: 130 + items.length * 150 }}>
           <caption className="sr-only">{label}</caption>
           <colgroup><col className="w-32.5 sm:w-48" />{items.map((i) => <col key={getId(i)} />)}</colgroup>
@@ -75,7 +76,7 @@ export function CompareTable<T>({ label, items, getId, head, groups, chosen, dif
                         const wins = top !== undefined && row.value(i) === top
                         return (
                           <td key={getId(i)} className={cx('border-b px-4 py-2.5 align-top', side(i), getId(i) === chosen && row === last ? 'rounded-b-xl border-b-act' : 'border-b-line', wins && 'font-[560]')}>
-                            <span className="flex flex-wrap items-center gap-2">{draw(row, i)}{wins && <Badge>Best</Badge>}</span>
+                            <span className="flex flex-wrap items-center gap-2">{draw(row, i)}{wins && <Badge>{tr('Best')}</Badge>}</span>
                           </td>
                         )
                       })}
@@ -87,7 +88,7 @@ export function CompareTable<T>({ label, items, getId, head, groups, chosen, dif
           </tbody>
         </table>
       </div>
-      {!shown.length && <p className="py-6 text-ink-2">They are the same in everything listed here.</p>}
+      {!shown.length && <p className="py-6 text-ink-2">{tr('They are the same in everything listed here.')}</p>}
     </div>
   )
 }

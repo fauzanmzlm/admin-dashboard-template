@@ -1,17 +1,18 @@
 import { useState } from 'react'
+import { locale, tr } from '@/lib/i18n'
 import { AvatarGroup } from '@/ui/avatar'
 import { Pagination } from '@/ui/bits'
 import { Fetched } from '@/ui/fetched'
 import { Panel } from '@/ui/panel'
 
-const part = (iso: string, options: Intl.DateTimeFormatOptions) => new Date(`${iso}T12:00:00`).toLocaleDateString('en-GB', options)
+const part = (iso: string, options: Intl.DateTimeFormatOptions) => new Date(`${iso}T12:00:00`).toLocaleDateString(locale, options)
 const perPage = 4
 
 export function Upcoming() {
   const [page, setPage] = useState(1)
   return (
-    <Panel title="Coming up" className="flex h-full flex-col">
-      <Fetched path="/upcoming" what="The calendar" empty="Visits and deliveries show up here." className="h-80">
+    <Panel title={tr('Coming up')} className="flex h-full flex-col">
+      <Fetched path="/upcoming" what={tr('The calendar')} empty={tr('Visits and deliveries show up here.')} className="h-80">
         {(visits) => (
           <>
             <ul className="flex-1 divide-y divide-line">
@@ -30,7 +31,7 @@ export function Upcoming() {
               ))}
             </ul>
             <div className="mt-3 flex flex-wrap items-center justify-between gap-2">
-              <p className="text-ink-2">{visits.length} planned</p>
+              <p className="text-ink-2">{tr('{n} planned', { n: visits.length })}</p>
               <Pagination page={page} pages={Math.ceil(visits.length / perPage)} onChange={setPage} />
             </div>
           </>

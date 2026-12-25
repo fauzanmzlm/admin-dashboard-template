@@ -5,6 +5,7 @@ import { now, today } from '@/demo/data'
 import { cx } from '@/lib/cx'
 import { addDays, dayName, longDate } from '@/lib/dates'
 import { clock, day as dayAndMonth } from '@/lib/format'
+import { tr } from '@/lib/i18n'
 import { swallowClick } from '@/lib/swallow-click'
 import type { Happening } from './events'
 import { Dot } from './form'
@@ -65,9 +66,9 @@ export function ReadyMades({ area, onDrop, onPick }: { area?: RefObject<HTMLElem
   }
 
   return (
-    <section aria-label="Ready-made events">
-      <h2 className="text-sm font-[560]">Ready-made</h2>
-      <p className="mt-0.5 mb-2.5 text-[0.8125rem] text-ink-2">{onDrop ? 'Drag one onto a day, or press it.' : 'Press one to add it.'}</p>
+    <section aria-label={tr('Ready-made events')}>
+      <h2 className="text-sm font-[560]">{tr('Ready-made')}</h2>
+      <p className="mt-0.5 mb-2.5 text-[0.8125rem] text-ink-2">{onDrop ? tr('Drag one onto a day, or press it.') : tr('Press one to add it.')}</p>
       <ul className="flex flex-wrap gap-1.5">
         {readyMade.map((r) => (
           <li key={r.title}>
@@ -91,12 +92,12 @@ export function ReadyMades({ area, onDrop, onPick }: { area?: RefObject<HTMLElem
 export function ComingUp({ list, open }: { list: Happening[]; open: (h: Happening) => void }) {
   const next = list.filter((h) => (h.allDay ? (h.last ?? h.day) >= today : h.day > today || h.to > now)).slice(0, 4)
   const when = (h: Happening) => {
-    const day = h.day <= today ? 'Today' : h.day === addDays(today, 1) ? 'Tomorrow' : `${dayName(h.day).slice(0, 3)} ${dayAndMonth(h.day)}`
-    return `${day}, ${h.last && h.last !== h.day ? `until ${dayAndMonth(h.last)}` : h.allDay ? 'all day' : clock(h.from)}`
+    const day = h.day <= today ? tr('Today') : h.day === addDays(today, 1) ? tr('Tomorrow') : `${dayName(h.day).slice(0, 3)} ${dayAndMonth(h.day)}`
+    return `${day}, ${h.last && h.last !== h.day ? tr('until {last}', { last: dayAndMonth(h.last) }) : h.allDay ? tr('all day') : clock(h.from)}`
   }
   return (
-    <section aria-label="Coming up">
-      <h2 className="mb-1 text-sm font-[560]">Coming up</h2>
+    <section aria-label={tr('Coming up')}>
+      <h2 className="mb-1 text-sm font-[560]">{tr('Coming up')}</h2>
       {next.length ? (
         <ul className="-mx-2">
           {next.map((h) => (
@@ -107,7 +108,7 @@ export function ComingUp({ list, open }: { list: Happening[]; open: (h: Happenin
             </li>
           ))}
         </ul>
-      ) : <p className="text-ink-2">Nothing in the next two months.</p>}
+      ) : <p className="text-ink-2">{tr('Nothing in the next two months.')}</p>}
     </section>
   )
 }

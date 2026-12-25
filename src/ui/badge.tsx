@@ -1,6 +1,7 @@
 import { XIcon } from '@phosphor-icons/react'
 import type { ReactNode } from 'react'
 import { cx } from '@/lib/cx'
+import { tr } from '@/lib/i18n'
 
 const dots = { plain: 'bg-edge', good: 'bg-good', warn: 'bg-warn', bad: 'bg-bad' }
 
@@ -29,7 +30,7 @@ export function Badge({ children, tone = 'plain', dot, icon, outline, onRemove, 
       {icon}
       {children}
       {onRemove && (
-        <button type="button" aria-label={`Remove ${name ?? children}`} onClick={onRemove} className="-me-1 grid size-5 place-items-center rounded text-ink-2 hover:bg-fill-strong hover:text-ink">
+        <button type="button" aria-label={tr('Remove {name}', { name: name ?? (typeof children === 'string' ? children : '') })} onClick={onRemove} className="-me-1 grid size-5 place-items-center rounded text-ink-2 hover:bg-fill-strong hover:text-ink">
           <XIcon size={12} weight="bold" aria-hidden />
         </button>
       )}

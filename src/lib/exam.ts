@@ -1,3 +1,5 @@
+import { tr } from '@/lib/i18n'
+
 type Choice = { id: string; text: string }
 type Base = {
   id: string
@@ -28,14 +30,14 @@ export type Reply = string | string[] | boolean | Record<string, string>
 export type Replies = Record<string, Reply | undefined>
 
 export const kinds: Record<Kind, { name: string; group: string }> = {
-  one: { name: 'One right answer', group: 'Choose' },
-  many: { name: 'Several right answers', group: 'Choose' },
-  truth: { name: 'True or false', group: 'Choose' },
-  short: { name: 'A word or two', group: 'Write' },
-  number: { name: 'A number', group: 'Write' },
-  long: { name: 'A written answer', group: 'Write' },
-  order: { name: 'Put in order', group: 'Arrange' },
-  match: { name: 'Match pairs', group: 'Arrange' },
+  one: { name: tr('One right answer'), group: tr('Choose') },
+  many: { name: tr('Several right answers'), group: tr('Choose') },
+  truth: { name: tr('True or false'), group: tr('Choose') },
+  short: { name: tr('A word or two'), group: tr('Write') },
+  number: { name: tr('A number'), group: tr('Write') },
+  long: { name: tr('A written answer'), group: tr('Write') },
+  order: { name: tr('Put in order'), group: tr('Arrange') },
+  match: { name: tr('Match pairs'), group: tr('Arrange') },
 }
 
 const list = (r?: Reply) => (Array.isArray(r) ? r : [])
@@ -116,17 +118,17 @@ export function muddled<T>(items: T[], seed: string) {
 /** What stops a question from being used. */
 export function problems(q: Question): string[] {
   const found: string[] = []
-  if (!q.text.trim()) found.push('Write the question')
+  if (!q.text.trim()) found.push(tr('Write the question'))
   if (q.kind === 'one' || q.kind === 'many' || q.kind === 'order') {
-    if (q.choices.filter((c) => c.text.trim()).length < 2) found.push('Write at least two choices')
-    else if (q.choices.some((c) => !c.text.trim())) found.push('Fill in or remove the empty choice')
-    else if (new Set(q.choices.map((c) => plain(c.text))).size < q.choices.length) found.push('Two choices are the same')
+    if (q.choices.filter((c) => c.text.trim()).length < 2) found.push(tr('Write at least two choices'))
+    else if (q.choices.some((c) => !c.text.trim())) found.push(tr('Fill in or remove the empty choice'))
+    else if (new Set(q.choices.map((c) => plain(c.text))).size < q.choices.length) found.push(tr('Two choices are the same'))
   }
-  if (q.kind === 'one' && !q.choices.some((c) => c.id === q.right)) found.push('Mark the right answer')
-  if (q.kind === 'many' && !q.choices.some((c) => q.right.includes(c.id))) found.push('Mark at least one right answer')
-  if (q.kind === 'short' && !q.right.length) found.push('Add an answer that counts')
-  if (q.kind === 'number' && Number.isNaN(q.right)) found.push('Type the right number')
-  if (q.kind === 'match' && (q.pairs.length < 2 || q.pairs.some((p) => !p.left.trim() || !p.right.trim()))) found.push('Fill in both sides of at least two pairs')
+  if (q.kind === 'one' && !q.choices.some((c) => c.id === q.right)) found.push(tr('Mark the right answer'))
+  if (q.kind === 'many' && !q.choices.some((c) => q.right.includes(c.id))) found.push(tr('Mark at least one right answer'))
+  if (q.kind === 'short' && !q.right.length) found.push(tr('Add an answer that counts'))
+  if (q.kind === 'number' && Number.isNaN(q.right)) found.push(tr('Type the right number'))
+  if (q.kind === 'match' && (q.pairs.length < 2 || q.pairs.some((p) => !p.left.trim() || !p.right.trim()))) found.push(tr('Fill in both sides of at least two pairs'))
   return found
 }
 

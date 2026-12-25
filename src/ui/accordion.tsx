@@ -3,6 +3,7 @@ import { Collapsible } from '@base-ui/react/collapsible'
 import { CaretDownIcon } from '@phosphor-icons/react'
 import { type ReactNode, useState } from 'react'
 import { cx } from '@/lib/cx'
+import { tr } from '@/lib/i18n'
 
 type Props = {
   items: { title: string; body: ReactNode; icon?: ReactNode; disabled?: boolean }[]
@@ -35,7 +36,7 @@ export function Accordion({ items, many, boxed, open }: Props) {
 }
 
 /** Keeps extra detail out of the way until someone asks for it. */
-export function ShowMore({ more = 'Show more', less = 'Show less', children }: { more?: string; less?: string; children: ReactNode }) {
+export function ShowMore({ more = tr('Show more'), less = tr('Show less'), children }: { more?: string; less?: string; children: ReactNode }) {
   const [open, setOpen] = useState(false)
   return (
     <Collapsible.Root open={open} onOpenChange={setOpen}>

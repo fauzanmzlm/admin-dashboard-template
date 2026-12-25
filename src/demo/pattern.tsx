@@ -1,11 +1,12 @@
+import { tr } from '@/lib/i18n'
 import type { ReactNode } from 'react'
 import { turnAt } from './floor'
 import type { TileId } from './tiles'
 
 /** The colours a tile can have. The first is the white of the tin glaze. */
 export const colours = [
-  { value: '#F6F5EF', label: 'Tin white' }, { value: '#1F3FB5', label: 'Cobalt' }, { value: '#A9BFEA', label: 'Sky' },
-  { value: '#86B59C', label: 'Celadon' }, { value: '#E3A72F', label: 'Ochre' }, { value: '#8A3B22', label: 'Iron' },
+  { value: '#F6F5EF', label: tr('Tin white') }, { value: '#1F3FB5', label: tr('Cobalt') }, { value: '#A9BFEA', label: tr('Sky') },
+  { value: '#86B59C', label: tr('Celadon') }, { value: '#E3A72F', label: tr('Ochre') }, { value: '#8A3B22', label: tr('Iron') },
 ]
 
 const shapes: Record<TileId, (ink: string) => ReactNode> = {

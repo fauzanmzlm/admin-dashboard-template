@@ -1,6 +1,7 @@
 import { TableIcon, XIcon } from '@phosphor-icons/react'
 import { type ReactNode, useRef, useState } from 'react'
 import { cx } from '@/lib/cx'
+import { tr } from '@/lib/i18n'
 import { Button } from './button'
 import { type Column, DataTable } from './data-table'
 import { Dialog } from './dialog'
@@ -30,7 +31,7 @@ type Props<T> = FieldLook & {
 }
 
 /** Choose from a full table in a window, for when a name alone isn't enough to tell things apart. */
-export function TablePick<T extends object>({ label, one, rows, columns, getId, nameOf, value, onChange, many, art, search = 'Search', filters, className, ...look }: Props<T>) {
+export function TablePick<T extends object>({ label, one, rows, columns, getId, nameOf, value, onChange, many, art, search = tr('Search'), filters, className, ...look }: Props<T>) {
   const [open, setOpen] = useState(false)
   const button = useRef<HTMLButtonElement>(null)
   const chosen = value.flatMap((id) => rows.find((r) => getId(r) === id) ?? [])
@@ -40,8 +41,8 @@ export function TablePick<T extends object>({ label, one, rows, columns, getId, 
     setOpen(false)
   }
   const choose: Column<T> = {
-    id: 'choose', header: 'Choose', width: 92, buttons: true, value: () => '',
-    cell: (r) => <Button look="secondary" size="small" aria-label={`Choose ${nameOf(r)}`} onClick={() => done([getId(r)])}>Choose</Button>,
+    id: 'choose', header: tr('Choose'), width: 92, buttons: true, value: () => '',
+    cell: (r) => <Button look="secondary" size="small" aria-label={tr('Choose {r}', { r: nameOf(r) })} onClick={() => done([getId(r)])}>{tr('Choose')}</Button>,
   }
   return (
     <>
@@ -52,24 +53,24 @@ export function TablePick<T extends object>({ label, one, rows, columns, getId, 
             <li key={getId(r)} className="flex h-[calc(var(--field)-0.5rem)] max-w-full items-center gap-1.5 rounded-md bg-fill ps-2">
               {art?.(r)}
               <span className="truncate">{nameOf(r)}</span>
-              <button type="button" disabled={disabled} aria-label={`Remove ${nameOf(r)}`} onClick={() => { onChange(value.filter((id) => id !== getId(r))); button.current?.focus() }} className="grid size-7 place-items-center rounded-md hover:bg-fill-strong"><XIcon size={12} aria-hidden /></button>
+              <button type="button" disabled={disabled} aria-label={tr('Remove {r}', { r: nameOf(r) })} onClick={() => { onChange(value.filter((id) => id !== getId(r))); button.current?.focus() }} className="grid size-7 place-items-center rounded-md hover:bg-fill-strong"><XIcon size={12} aria-hidden /></button>
             </li>
           ))}
-          {!chosen.length && <li className="px-2 text-ink-3">{many ? 'None yet' : `No ${one} yet`}</li>}
+          {!chosen.length && <li className="px-2 text-ink-3">{many ? tr('None yet') : tr('No {one} yet', { one })}</li>}
         </ul>
-        <Button ref={button} look="quiet" size="small" disabled={disabled} aria-invalid={error ? true : undefined} aria-label={`${chosen.length && !many ? 'Change' : 'Choose'} ${one}`} onClick={() => setOpen(true)} className="h-[calc(var(--field)-0.5rem)]! self-start"><TableIcon aria-hidden />{chosen.length && !many ? 'Change' : 'Choose'}</Button>
+        <Button ref={button} look="quiet" size="small" disabled={disabled} aria-invalid={error ? true : undefined} aria-label={`${chosen.length && !many ? tr('Change') : tr('Choose')} ${one}`} onClick={() => setOpen(true)} className="h-[calc(var(--field)-0.5rem)]! self-start"><TableIcon aria-hidden />{chosen.length && !many ? tr('Change') : tr('Choose')}</Button>
       </div>
     </FieldFrame>
     {/* Outside the field, or its label would name everything in the window. */}
-      <Dialog size="large" open={open} onOpenChange={setOpen} title={many ? `Add to ${label.charAt(0).toLowerCase()}${label.slice(1)}` : `Choose ${/^[aeiou]/i.test(one) ? 'an' : 'a'} ${one}`}>
+      <Dialog size="large" open={open} onOpenChange={setOpen} title={many ? tr('Add to {label}{label2}', { label: label.charAt(0).toLowerCase(), label2: label.slice(1) }) : tr('Choose {x} {one}', { x: /^[aeiou]/i.test(one) ? tr('an') : 'a', one })}>
         <div className="min-h-80">
           <DataTable<T>
             label={label}
             rows={many ? rows.filter((r) => !value.includes(getId(r))) : rows}
             columns={many ? columns : [...columns, choose]}
             getId={getId} nameRow={nameOf} search={search} filters={filters} pageSize={6} height="compact"
-            actions={many ? (picked) => <Button size="small" onClick={() => done([...value, ...picked.map(getId)])}>Add {picked.length}</Button> : undefined}
-            empty="Nothing left to choose."
+            actions={many ? (picked) => <Button size="small" onClick={() => done([...value, ...picked.map(getId)])}>{tr('Add {n}', { n: picked.length })}</Button> : undefined}
+            empty={tr('Nothing left to choose.')}
           />
         </div>
       </Dialog>

@@ -1,6 +1,7 @@
 import { PlayIcon } from '@phosphor-icons/react'
 import { type ReactNode, useState } from 'react'
 import { cx } from '@/lib/cx'
+import { tr } from '@/lib/i18n'
 
 const ratios = { wide: 'aspect-video', square: 'aspect-square', tall: 'aspect-9/16' }
 
@@ -22,7 +23,7 @@ export function EmbedVideo({ title, id, from, cover, ratio = 'wide' }: EmbedProp
       {on ? (
         <iframe src={src} title={title} allow="autoplay; fullscreen; picture-in-picture" allowFullScreen className="absolute inset-0 size-full border-0" />
       ) : (
-        <button type="button" aria-label={`Play ${title}`} onClick={() => setOn(true)} className="group absolute inset-0 size-full -outline-offset-4">
+        <button type="button" aria-label={tr('Play {title}', { title })} onClick={() => setOn(true)} className="group absolute inset-0 size-full -outline-offset-4">
           <span aria-hidden className="absolute inset-0 overflow-hidden">{cover}</span>
           <span aria-hidden className="absolute start-1/2 top-1/2 grid size-16 -translate-1/2 place-items-center rounded-full bg-act text-on-act shadow-pop transition-transform duration-150 group-hover:scale-105 rtl:translate-x-1/2">
             <PlayIcon size={26} weight="fill" />
@@ -40,7 +41,7 @@ export function Video({ title, src, poster, captions, ratio = 'wide' }: VideoPro
   return (
     <video controls playsInline preload="metadata" aria-label={title} poster={poster} className={cx('w-full rounded-xl bg-black object-cover', ratios[ratio])}>
       <source src={src} type="video/mp4" />
-      {captions && <track kind="captions" src={captions} srcLang="en" label="English" default />}
+      {captions && <track kind="captions" src={captions} srcLang="en" label={tr('English')} default />}
     </video>
   )
 }

@@ -2,6 +2,7 @@ import { Field } from '@base-ui/react/field'
 import { CodeIcon, EyeIcon, LinkIcon, ListBulletsIcon, ListChecksIcon, ListNumbersIcon, QuotesIcon, TextBIcon, TextHIcon, TextItalicIcon } from '@phosphor-icons/react'
 import { type KeyboardEvent, type ReactNode, useRef, useState } from 'react'
 import { cx } from '@/lib/cx'
+import { tr } from '@/lib/i18n'
 import { linesAround, typeIn } from '@/lib/typing'
 import { Button } from './button'
 import { FieldFrame, type FieldLook, fieldBox } from './field'
@@ -54,16 +55,16 @@ export function MarkdownField({ label, value, onChange, placeholder, rows = 6, .
     f.setSelectionRange(lines.length > 1 ? a : a + next.length, a + next.length)
   }
   const tools: ([name: string, icon: ReactNode, act: () => void] | null)[] = [
-    ['Heading', <TextHIcon aria-hidden />, () => start(() => '## ', /^#{1,6} /)],
-    ['Bold', <TextBIcon aria-hidden />, () => wrap('**')],
-    ['Italic', <TextItalicIcon aria-hidden />, () => wrap('_')],
-    ['Code', <CodeIcon aria-hidden />, () => wrap('`')],
-    ['Link', <LinkIcon aria-hidden />, () => wrap('[', '](https://)', 'link')],
+    [tr('Heading'), <TextHIcon aria-hidden />, () => start(() => '## ', /^#{1,6} /)],
+    [tr('Bold'), <TextBIcon aria-hidden />, () => wrap('**')],
+    [tr('Italic'), <TextItalicIcon aria-hidden />, () => wrap('_')],
+    [tr('Code'), <CodeIcon aria-hidden />, () => wrap('`')],
+    [tr('Link'), <LinkIcon aria-hidden />, () => wrap('[', '](https://)', 'link')],
     null,
-    ['Bullet list', <ListBulletsIcon aria-hidden />, () => start(() => '- ', /^\s*[-*+] (?!\[)/)],
-    ['Numbered list', <ListNumbersIcon aria-hidden />, () => start((n) => `${n}. `, /^\s*\d+[.)] /)],
-    ['Checklist', <ListChecksIcon aria-hidden />, () => start(() => '- [ ] ', /^\s*[-*+] \[[ xX]\] /)],
-    ['Quote', <QuotesIcon aria-hidden />, () => start(() => '> ', /^> /)],
+    [tr('Bullet list'), <ListBulletsIcon aria-hidden />, () => start(() => '- ', /^\s*[-*+] (?!\[)/)],
+    [tr('Numbered list'), <ListNumbersIcon aria-hidden />, () => start((n) => `${n}. `, /^\s*\d+[.)] /)],
+    [tr('Checklist'), <ListChecksIcon aria-hidden />, () => start(() => '- [ ] ', /^\s*[-*+] \[[ xX]\] /)],
+    [tr('Quote'), <QuotesIcon aria-hidden />, () => start(() => '> ', /^> /)],
   ]
   const keys = (e: KeyboardEvent<HTMLTextAreaElement>) => {
     const f = e.currentTarget
@@ -86,10 +87,10 @@ export function MarkdownField({ label, value, onChange, placeholder, rows = 6, .
     <FieldFrame label={label} {...frame}>
       <div className={cx('min-w-0 overflow-clip', fieldBox(error, disabled, good ? 'good' : undefined))}>
         <div className="m-px flex flex-wrap items-center gap-0.5 border-b border-line p-1.5">
-          <div role="group" aria-label="Formatting" className={cx('flex flex-wrap items-center gap-0.5', preview && 'invisible')}>
+          <div role="group" aria-label={tr('Formatting')} className={cx('flex flex-wrap items-center gap-0.5', preview && 'invisible')}>
             {tools.map((t, i) => (t ? <Button key={t[0]} look="quiet" size="small" icon aria-label={t[0]} title={t[0]} disabled={disabled} onClick={t[2]}>{t[1]}</Button> : <i key={i} aria-hidden className="mx-1 h-5 w-px bg-line" />))}
           </div>
-          <Button look="quiet" size="small" aria-pressed={preview} onClick={() => setPreview(!preview)} className="ms-auto aria-pressed:bg-fill-strong"><EyeIcon aria-hidden />Preview</Button>
+          <Button look="quiet" size="small" aria-pressed={preview} onClick={() => setPreview(!preview)} className="ms-auto aria-pressed:bg-fill-strong"><EyeIcon aria-hidden />{tr('Preview')}</Button>
         </div>
         <Field.Control
           value={value}
@@ -98,7 +99,7 @@ export function MarkdownField({ label, value, onChange, placeholder, rows = 6, .
           className="block field-sizing-content max-h-120 w-full resize-none bg-transparent px-3.5 py-3 leading-relaxed outline-none placeholder:text-ink-3 [&[hidden]]:hidden"
           style={{ minHeight: `calc(${rows} * 1lh + 1.5rem)` }}
         />
-        {preview && <div role="region" aria-label={`Preview of ${label}`} tabIndex={0} className="max-h-120 min-h-40 overflow-y-auto px-3.5 py-3 -outline-offset-2">{value.trim() ? <Markdown top={3}>{value}</Markdown> : <p className="text-ink-2">Nothing written yet.</p>}</div>}
+        {preview && <div role="region" aria-label={tr('Preview of {label}', { label })} tabIndex={0} className="max-h-120 min-h-40 overflow-y-auto px-3.5 py-3 -outline-offset-2">{value.trim() ? <Markdown top={3}>{value}</Markdown> : <p className="text-ink-2">{tr('Nothing written yet.')}</p>}</div>}
       </div>
     </FieldFrame>
   )

@@ -2,6 +2,7 @@ import { Dialog } from '@base-ui/react/dialog'
 import { MagnifyingGlassIcon } from '@phosphor-icons/react'
 import { type KeyboardEvent, type ReactNode, useId, useRef, useState } from 'react'
 import { cx } from '@/lib/cx'
+import { tr } from '@/lib/i18n'
 
 export type Command = {
   label: string
@@ -32,7 +33,7 @@ export function findCommands(commands: Command[], typed: string) {
 type Props = { open: boolean; onOpenChange: (open: boolean) => void; commands: Command[]; label?: string; placeholder?: string }
 
 /** Search for anything and press Enter. */
-export function CommandPalette({ open, onOpenChange, commands, label = 'Search', placeholder = 'Search for a page or an action' }: Props) {
+export function CommandPalette({ open, onOpenChange, commands, label = tr('Search'), placeholder = tr('Search for a page or an action') }: Props) {
   return (
     <Dialog.Root open={open} onOpenChange={onOpenChange}>
       <Dialog.Portal>
@@ -80,7 +81,7 @@ function Finder({ commands, label, placeholder, done }: { commands: Command[]; l
         <input role="combobox" aria-expanded aria-controls={id} aria-label={label} aria-activedescendant={order[at] && `${id}-${at}`} autoComplete="off" spellCheck={false} placeholder={placeholder} value={typed} onChange={(e) => { setTyped(e.target.value); setAt(0) }} onKeyDown={press} className="h-13 min-w-0 flex-1 bg-transparent text-[0.9375rem] outline-none placeholder:text-ink-3 max-sm:text-base" />
         <kbd className="rounded-md px-1.5 py-0.5 text-xs text-ink-2 ring-1 ring-line">Esc</kbd>
       </div>
-      <div ref={list} id={id} role="listbox" aria-label="Results" className="max-h-[min(24rem,56vh)] scroll-py-2 overflow-y-auto p-2">
+      <div ref={list} id={id} role="listbox" aria-label={tr('Results')} className="max-h-[min(24rem,56vh)] scroll-py-2 overflow-y-auto p-2">
         {groups.map(([group, items]) => (
           <div key={group} role="group" aria-label={group}>
             <p aria-hidden className="px-2.5 pt-2 pb-1 text-[0.8125rem] text-ink-3">{group}</p>
@@ -97,7 +98,7 @@ function Finder({ commands, label, placeholder, done }: { commands: Command[]; l
           </div>
         ))}
       </div>
-      <p role="status" className={order.length ? 'sr-only' : 'px-6 pt-2 pb-8 text-center text-ink-2'}>{order.length ? `${order.length} results` : `Nothing matches “${typed}”. Try fewer letters.`}</p>
+      <p role="status" className={order.length ? 'sr-only' : 'px-6 pt-2 pb-8 text-center text-ink-2'}>{order.length ? tr('{n} results', { n: order.length }) : tr('Nothing matches “{typed}”. Try fewer letters.', { typed })}</p>
     </>
   )
 }

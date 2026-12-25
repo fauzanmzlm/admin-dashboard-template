@@ -10,11 +10,12 @@ export const page: Page = {
   examples: [
     { show: 'Search', title: 'Find it, or type it', note: 'Type “flores” to see it fill in the rest.', wide: true },
     { show: 'TwoAddresses', title: 'The same address twice', note: 'Most people send the invoice to the same place, so ask only when they do not.', wide: true },
+    { show: 'Malaysian', title: 'In Malaysia', note: 'Type a postcode, such as 30000, and the state fills in by itself.', wide: true },
     { show: 'Problems', title: 'When something is missing' },
   ],
   keys: search,
   options: [
-    ['value, onChange', 'Street, postcode, city and country.'],
+    ['value, onChange', 'Street, postcode, city and country, and the state in Malaysia.'],
     ['find', 'Gets the letters and returns the places. Ask your service here.', 'people type it all'],
     ['countries', 'The countries you deliver to.'],
     ['errors', 'What is wrong, for each part.'],
@@ -39,6 +40,11 @@ export function TwoAddresses() {
       {!same && <fieldset><legend className="mb-3 text-base font-[560]">Send the invoice to</legend><AddressFields countries={addressCountries} value={invoice} onChange={setInvoice} /></fieldset>}
     </div>
   )
+}
+
+export function Malaysian() {
+  const [address, setAddress] = useState<Address>({ ...empty, country: 'MY' })
+  return <AddressFields className="mx-auto max-w-lg" countries={addressCountries} value={address} onChange={setAddress} />
 }
 
 export function Problems() {

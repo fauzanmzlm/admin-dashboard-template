@@ -6,6 +6,7 @@ import { brand, Mark } from '@/brand'
 import { change as changeNotices, rightNow, useNotices } from '@/lib/notices'
 import { cx } from '@/lib/cx'
 import { canFill, toggleFullScreen, useFullScreen } from '@/lib/full-screen'
+import { tr } from '@/lib/i18n'
 import { useSettings } from '@/lib/settings'
 import { Button } from '@/ui/button'
 import { NoticeBell } from '@/ui/notices'
@@ -24,7 +25,7 @@ const across = (nav: NavGroup[]) => nav.flatMap((g): NavItem[] => (g.label ? [{ 
 
 export function Brand({ short }: { short?: boolean }) {
   return (
-    <Link to="/" aria-label={`${brand.name}, go to the dashboard`} className="flex h-9 min-w-0 items-center gap-2.5 rounded-lg px-1.5 text-[1.0625rem] font-[620]">
+    <Link to="/" aria-label={tr('{name}, go to the dashboard', { name: brand.name })} className="flex h-9 min-w-0 items-center gap-2.5 rounded-lg px-1.5 text-[1.0625rem] font-[620]">
       <Mark />
       {!short && <span className="truncate">{brand.name}</span>}
     </Link>
@@ -37,7 +38,7 @@ function Side({ icons }: { icons: boolean }) {
   return (
     <div className={cx('sticky top-0 h-dvh shrink-0 overflow-hidden bg-side transition-[width] duration-200 ease-out', icons ? 'w-16' : 'w-58')}>
       {icons ? (
-        <nav aria-label="Main" className="flex h-full w-16 flex-col items-center overflow-y-auto py-3 [scrollbar-width:none]">
+        <nav aria-label={tr('Main')} className="flex h-full w-16 flex-col items-center overflow-y-auto py-3 [scrollbar-width:none]">
           <Brand short />
           <div className="mt-3 grid justify-items-center gap-1">
             <CompanyMenu short />
@@ -50,7 +51,7 @@ function Side({ icons }: { icons: boolean }) {
           </div>
         </nav>
       ) : (
-        <nav aria-label="Main" className="h-full w-58 overflow-y-auto p-3">
+        <nav aria-label={tr('Main')} className="h-full w-58 overflow-y-auto p-3">
           <Brand />
           <div className="mt-3">
             <CompanyMenu />
@@ -77,9 +78,9 @@ function MenuButton({ icons, onChange }: { icons: boolean; onChange: (icons: boo
     addEventListener('keydown', press)
     return () => removeEventListener('keydown', press)
   }, [icons, onChange])
-  const name = icons ? 'Show menu names' : 'Show icons only'
+  const name = icons ? tr('Show menu names') : tr('Show icons only')
   return (
-    <Tooltip side="bottom" text={`${name} (${mac ? '⌘ B' : 'Ctrl B'})`}>
+    <Tooltip side="bottom" text={`${name} (${mac ? '⌘ B' : tr('Ctrl B')})`}>
       <Button look="quiet" icon className="-ms-2 me-1 text-ink-2 max-lg:hidden" aria-label={name} aria-keyshortcuts={mac ? 'Meta+B' : 'Control+B'} onClick={() => onChange(!icons)}>
         <SidebarSimpleIcon aria-hidden className="rtl:-scale-x-100" />
       </Button>
@@ -98,7 +99,7 @@ function Columns() {
   const chosen = all.find((i) => i.label === name) ?? all[0]
   return (
     <div className="sticky top-0 flex h-dvh shrink-0 bg-side">
-      <nav aria-label="Sections" className="flex w-16 flex-col items-center gap-1 overflow-y-auto border-e border-line py-3.5 [scrollbar-width:none]">
+      <nav aria-label={tr('Sections')} className="flex w-16 flex-col items-center gap-1 overflow-y-auto border-e border-line py-3.5 [scrollbar-width:none]">
         <Brand short />
         <div className="mt-3 grid gap-1">
           {all.map((item) => {
@@ -112,7 +113,7 @@ function Columns() {
           })}
         </div>
       </nav>
-      <nav aria-label="Main" className="w-52 overflow-y-auto p-3">
+      <nav aria-label={tr('Main')} className="w-52 overflow-y-auto p-3">
         <p className="flex h-9 items-center px-2.5 font-[560]">{chosen?.label}</p>
         {chosen && <NavTree key={chosen.label} groups={[{ items: chosen.children ?? [chosen] }]} />}
       </nav>
@@ -127,21 +128,21 @@ function MobileNav() {
   useEffect(() => setOpen(false), [pathname])
   return (
     <Dialog.Root open={open} onOpenChange={setOpen}>
-      <Dialog.Trigger render={<Button look="quiet" icon aria-label="Open menu" className="-ms-2 size-11 lg:hidden" />}>
+      <Dialog.Trigger render={<Button look="quiet" icon aria-label={tr('Open menu')} className="-ms-2 size-11 lg:hidden" />}>
         <ListIcon />
       </Dialog.Trigger>
       <Dialog.Portal>
         <Dialog.Backdrop className="fixed inset-0 z-40 bg-black/35 transition-opacity data-ending-style:opacity-0 data-starting-style:opacity-0" />
         <Dialog.Popup className="fixed inset-y-0 start-0 z-40 w-72 max-w-[85vw] overflow-y-auto bg-side p-3 outline-none transition-transform duration-200 ease-out data-ending-style:-translate-x-full data-starting-style:-translate-x-full rtl:data-ending-style:translate-x-full rtl:data-starting-style:translate-x-full">
-          <Dialog.Title className="sr-only">Menu</Dialog.Title>
+          <Dialog.Title className="sr-only">{tr('Menu')}</Dialog.Title>
           <div className="mb-3 flex items-center justify-between">
             <Brand />
-            <Dialog.Close render={<Button look="quiet" icon aria-label="Close menu" className="size-11" />}>
+            <Dialog.Close render={<Button look="quiet" icon aria-label={tr('Close menu')} className="size-11" />}>
               <XIcon />
             </Dialog.Close>
           </div>
           <CompanyMenu />
-          <nav aria-label="Main">
+          <nav aria-label={tr('Main')}>
             <NavTree groups={nav} />
           </nav>
         </Dialog.Popup>
@@ -153,7 +154,7 @@ function MobileNav() {
 /** Left out where the bar has no room for it. Search still offers it there. */
 function FullScreenButton({ tight }: { tight: boolean }) {
   const on = useFullScreen()
-  const name = on ? 'Leave full screen' : 'Full screen'
+  const name = on ? tr('Leave full screen') : tr('Full screen')
   if (!canFill()) return null
   return (
     <Tooltip side="bottom" text={name}>
@@ -172,10 +173,10 @@ function Tools({ tight }: { tight: boolean }) {
     <div className="ms-auto flex items-center gap-1">
       <NoticeBell notices={useNotices()} today={rightNow().day} onChange={changeNotices} all="/notifications" />
       <FullScreenButton tight={tight} />
-      <Button look="quiet" icon className="max-[24rem]:hidden" aria-label={dark ? 'Use light theme' : 'Use dark theme'} onClick={() => set({ theme: dark ? 'light' : 'dark' })}>
+      <Button look="quiet" icon className="max-[24rem]:hidden" aria-label={dark ? tr('Use light theme') : tr('Use dark theme')} onClick={() => set({ theme: dark ? 'light' : 'dark' })}>
         {dark ? <SunIcon /> : <MoonIcon />}
       </Button>
-      <Button look="quiet" icon className="max-[26rem]:hidden" aria-label="Layout and preview settings" onClick={() => setOpen(true)}>
+      <Button look="quiet" icon className="max-[26rem]:hidden" aria-label={tr('Layout and preview settings')} onClick={() => setOpen(true)}>
         <GearSixIcon />
       </Button>
       <AccountMenu onLayout={() => setOpen(true)} />
@@ -205,7 +206,7 @@ function TopBar({ icons }: { icons: boolean }) {
           <Brand />
         </div>
         {top && (
-          <nav aria-label="Main" className="ms-2 hidden gap-0.5 lg:flex">
+          <nav aria-label={tr('Main')} className="ms-2 hidden gap-0.5 lg:flex">
             {across(nav).map((item) => <NavTop key={item.label} item={item} />)}
           </nav>
         )}
@@ -228,7 +229,7 @@ export function Shell() {
   return (
     <div className="flex min-h-dvh">
       <a href="#main" onClick={(e) => { e.preventDefault(); document.getElementById('main')?.focus() }} className="fixed start-3 top-3 z-50 -translate-y-20 rounded-lg bg-act px-4 py-2 text-on-act focus:translate-y-0">
-        Skip to content
+        {tr('Skip to content')}
       </a>
       <div className="hidden lg:contents print:hidden">
         {(layout === 'side' || icons) && <Side icons={icons} />}

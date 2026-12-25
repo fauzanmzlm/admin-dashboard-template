@@ -11,20 +11,21 @@ import { cx } from '@/lib/cx'
 import { addDays, daysBetween, shortDate } from '@/lib/dates'
 import { count, price } from '@/lib/format'
 import { saveFile, toCsv } from '@/lib/csv'
+import { country, time, tr } from '@/lib/i18n'
 import { Empty } from '@/ui/bits'
 import { Video } from '@/ui/video'
 
 export const kinds: Record<Kind, { name: string; Icon: Icon }> = {
-  folder: { name: 'Folder', Icon: FolderIcon }, picture: { name: 'Picture', Icon: ImageIcon }, drawing: { name: 'Drawing', Icon: RulerIcon }, sheet: { name: 'Spreadsheet', Icon: TableIcon },
-  text: { name: 'Text', Icon: FileTextIcon }, pdf: { name: 'PDF', Icon: FilePdfIcon }, video: { name: 'Video', Icon: FilmStripIcon }, zip: { name: 'Zip', Icon: FileZipIcon }, other: { name: 'File', Icon: FileIcon },
+  folder: { name: tr('Folder'), Icon: FolderIcon }, picture: { name: tr('Picture'), Icon: ImageIcon }, drawing: { name: tr('Drawing'), Icon: RulerIcon }, sheet: { name: tr('Spreadsheet'), Icon: TableIcon },
+  text: { name: tr('Text'), Icon: FileTextIcon }, pdf: { name: 'PDF', Icon: FilePdfIcon }, video: { name: tr('Video'), Icon: FilmStripIcon }, zip: { name: 'Zip', Icon: FileZipIcon }, other: { name: tr('File'), Icon: FileIcon },
 }
-export const bytes = (n: number) => (n < 1000 ? `${n} bytes` : n < 1e6 ? `${Math.round(n / 1e3)} kB` : `${(n / 1e6).toFixed(n < 1e7 ? 1 : 0)} MB`)
-const dayWord = (day: string) => (day === today ? 'Today' : day === addDays(today, -1) ? 'Yesterday' : shortDate(day))
-export const when = (stamp: string) => (daysBetween(stamp.slice(0, 10), today) < 2 ? `${dayWord(stamp.slice(0, 10))}, ${stamp.slice(11)}` : dayWord(stamp.slice(0, 10)))
+export const bytes = (n: number) => (n < 1000 ? tr('{n} bytes', { n }) : n < 1e6 ? `${Math.round(n / 1e3)} kB` : `${(n / 1e6).toFixed(n < 1e7 ? 1 : 0)} MB`)
+const dayWord = (day: string) => (day === today ? tr('Today') : day === addDays(today, -1) ? tr('Yesterday') : shortDate(day))
+export const when = (stamp: string) => (daysBetween(stamp.slice(0, 10), today) < 2 ? `${dayWord(stamp.slice(0, 10))}, ${time(stamp.slice(11))}` : dayWord(stamp.slice(0, 10)))
 export const dayGroup = (stamp: string) => {
   const day = stamp.slice(0, 10)
   const ago = daysBetween(day, today)
-  return ago < 2 ? dayWord(day) : ago < 7 ? 'Earlier this week' : ago < 31 ? 'In the last month' : 'Older'
+  return ago < 2 ? dayWord(day) : ago < 7 ? tr('Earlier this week') : ago < 31 ? tr('In the last month') : tr('Older')
 }
 
 const walls = { alfama: '#D9D3C4', belem: '#C9D3E8', tejo: '#D5DED6', rossio: '#E4DDD0', forno: '#E9DCC4', plain: '#5C5A55' }
@@ -37,7 +38,7 @@ function Scene({ e }: { e: Entry }) {
       <svg viewBox="0 0 160 120" aria-hidden className="size-full bg-side text-ink-2">
         <g stroke="currentColor" strokeWidth="0.6" fill="none"><path d="M50 14v8M110 14v8M50 18h60M126 30h8M126 90h8M130 30v60" /><path d="M50 26v68M110 26v68M46 30h68M46 90h68" strokeDasharray="2 2" opacity="0.6" /></g>
         <svg x="50" y="30" width="60" height="60" viewBox="0 0 40 40"><rect width="40" height="40" fill={tiles[tile].ground} />{tiles[tile].art}</svg>
-        <g fill="currentColor" fontSize="6" textAnchor="middle"><text x="80" y="13">14 cm</text><text x="144" y="62">14 cm</text></g>
+        <g fill="currentColor" fontSize="6" textAnchor="middle"><text x="80" y="13">{tr('14 cm')}</text><text x="144" y="62">{tr('14 cm')}</text></g>
       </svg>
     )
   if (e.scene === 'wall') return <Floor tile={tile} cols={8} rows={6} className="size-full" />
@@ -67,15 +68,15 @@ const paper = 'mx-auto w-full max-w-2xl bg-white p-8 text-[#18202f] shadow-pop s
 function Paper({ id }: { id: string }) {
   const o = orders.find((x) => x.id === id)
   if (!o) return null
-  const vat = o.total * 0.23
+  const vat = o.total * (country.tax.usual / 100)
   return (
     <div className={paper}>
-      <div className="flex justify-between gap-4"><div className="flex items-center gap-3"><Tile id="alfama" size={36} className="rounded-md" /><div><p className="font-[620]">Metadata</p><p className="text-[0.8125rem]">Rua do Forno 18, 4000 Porto</p></div></div><p className="text-end">Invoice {o.id}<br />{shortDate(o.placed)}</p></div>
+      <div className="flex justify-between gap-4"><div className="flex items-center gap-3"><Tile id="alfama" size={36} className="rounded-md" /><div><p className="font-[620]">Metadata</p><p className="text-[0.8125rem]">{tr('Rua do Forno 18, 4000 Porto')}</p></div></div><p className="text-end">{tr('Invoice {id}', { id: o.id })}<br />{shortDate(o.placed)}</p></div>
       <p className="mt-10 font-[560]">{o.customer}</p><p>{o.city}</p>
       <dl className="mt-10 grid grid-cols-[1fr_auto] gap-y-3 border-t border-[#18202f] pt-4 [&_dd]:text-end">
-        <dt>{count(o.pieces)} {tiles[o.tile].name}</dt><dd>{price(o.total)}</dd><dt>VAT, 23%</dt><dd>{price(vat)}</dd><dt className="font-[620]">To pay</dt><dd className="font-[620]">{price(o.total + vat)}</dd>
+        <dt>{count(o.pieces)} {tiles[o.tile].name}</dt><dd>{price(o.total)}</dd><dt>{tr('VAT, {vat}%', { vat: country.tax.usual })}</dt><dd>{price(vat)}</dd><dt className="font-[620]">{tr('To pay')}</dt><dd className="font-[620]">{price(o.total + vat)}</dd>
       </dl>
-      <p className="mt-12 text-[0.8125rem]">Please pay within 30 days and mention the invoice number.</p>
+      <p className="mt-12 text-[0.8125rem]">{tr('Please pay within 30 days and mention the invoice number.')}</p>
     </div>
   )
 }
@@ -104,7 +105,7 @@ export function previewOf(e: Entry): { show: ReactNode; live?: boolean } {
     }
   }
   const { Icon } = kinds[e.kind]
-  return { live: true, show: <Empty className="pt-[20vh]" art={<Icon size={48} weight="light" />} title="No preview for this kind of file">Download it to open it on your computer.</Empty> }
+  return { live: true, show: <Empty className="pt-[20vh]" art={<Icon size={48} weight="light" />} title={tr('No preview for this kind of file')}>{tr('Download it to open it on your computer.')}</Empty> }
 }
 
 /** Saves what the demo really has. Returns false when there is only a drawing or a page to look at. */

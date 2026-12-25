@@ -1,12 +1,13 @@
 import { CaretLeftIcon, CaretRightIcon, CircleNotchIcon } from '@phosphor-icons/react'
 import type { ReactNode } from 'react'
 import { cx } from '@/lib/cx'
+import { tr } from '@/lib/i18n'
 import { Button } from './button'
 import { TextLink } from './text-link'
 
 export function Breadcrumb({ items }: { items: { label: string; to?: string }[] }) {
   return (
-    <nav aria-label="Breadcrumb">
+    <nav aria-label={tr('Breadcrumb')}>
       <ol className="flex flex-wrap items-center gap-1.5">
         {items.map((item, i) => (
           <li key={item.label} className="flex items-center gap-1.5">
@@ -28,18 +29,18 @@ export function pageList(page: number, pages: number): (number | null)[] {
   return list.flatMap((n, i) => (i && n - (list[i - 1] ?? 0) > 1 ? [null, n] : [n]))
 }
 
-export function Pagination({ page, pages, onChange, label = 'Pages' }: { page: number; pages: number; onChange: (page: number) => void; label?: string }) {
+export function Pagination({ page, pages, onChange, label = tr('Pages') }: { page: number; pages: number; onChange: (page: number) => void; label?: string }) {
   return (
     <nav aria-label={label} className="flex flex-wrap items-center gap-1">
-      <Button look="quiet" icon aria-label="Previous page" disabled={page === 1} onClick={() => onChange(page - 1)}><CaretLeftIcon className="rtl:-scale-x-100" /></Button>
+      <Button look="quiet" icon aria-label={tr('Previous page')} disabled={page === 1} onClick={() => onChange(page - 1)}><CaretLeftIcon className="rtl:-scale-x-100" /></Button>
       {pageList(page, pages).map((n, i) =>
         n === null ? (
           <span key={`gap${i}`} aria-hidden className="w-6 text-center text-ink-3">…</span>
         ) : (
-          <Button key={n} look={n === page ? 'primary' : 'quiet'} icon aria-label={`Page ${n}`} aria-current={n === page ? 'page' : undefined} onClick={() => onChange(n)}>{n}</Button>
+          <Button key={n} look={n === page ? 'primary' : 'quiet'} icon aria-label={tr('Page {n}', { n })} aria-current={n === page ? 'page' : undefined} onClick={() => onChange(n)}>{n}</Button>
         ),
       )}
-      <Button look="quiet" icon aria-label="Next page" disabled={page === pages} onClick={() => onChange(page + 1)}><CaretRightIcon className="rtl:-scale-x-100" /></Button>
+      <Button look="quiet" icon aria-label={tr('Next page')} disabled={page === pages} onClick={() => onChange(page + 1)}><CaretRightIcon className="rtl:-scale-x-100" /></Button>
     </nav>
   )
 }

@@ -1,6 +1,7 @@
 import { ArrowCounterClockwiseIcon, TrashIcon } from '@phosphor-icons/react'
 import { daysBetween } from '@/lib/dates'
 import { count, day } from '@/lib/format'
+import { tr } from '@/lib/i18n'
 import { Empty } from './bits'
 import { Button } from './button'
 import { ask } from './center-alert'
@@ -26,19 +27,19 @@ type Props<T> = {
 export function Bin<T extends object>({ names, rows, getId, nameOf, columns, keep, today, onBack, onErase }: Props<T>) {
   const some = (list: Binned<T>[]) => (list.length === 1 && list[0] ? nameOf(list[0]) : `${count(list.length)} ${names[1]}`)
   const erase = async (list: Binned<T>[]) => {
-    if (await ask(`Delete ${some(list)} for good?`, { detail: "This can't be undone.", yes: 'Delete for good', danger: true })) onErase(list)
+    if (await ask(tr('Delete {list} for good?', { list: some(list) }), { detail: tr('This can\'t be undone.'), yes: tr('Delete for good'), danger: true })) onErase(list)
   }
   const left = (r: Binned<T>) => Math.max(0, keep - daysBetween(r.binned, today))
   const all: Column<Binned<T>>[] = [
     ...columns,
-    { id: 'binned', header: 'Deleted', width: 120, value: (r) => r.binned, cell: (r) => day(r.binned) },
-    { id: 'left', header: 'Stays for', width: 120, value: left, cell: (r) => <span className={left(r) <= 3 ? 'text-bad' : undefined}>{left(r)} {left(r) === 1 ? 'day' : 'days'}</span> },
+    { id: 'binned', header: tr('Deleted'), width: 120, value: (r) => r.binned, cell: (r) => day(r.binned) },
+    { id: 'left', header: tr('Stays for'), width: 120, value: left, cell: (r) => <span className={left(r) <= 3 ? 'text-bad' : undefined}>{left(r)} {left(r) === 1 ? tr('day') : tr('days')}</span> },
     {
-      id: 'do', header: 'Actions', width: 180, buttons: true, value: () => '',
+      id: 'do', header: tr('Actions'), width: 180, buttons: true, value: () => '',
       cell: (r) => (
         <span className="flex justify-end gap-1">
-          <Button look="secondary" size="small" aria-label={`Put back ${nameOf(r)}`} onClick={() => onBack([r])}>Put back</Button>
-          <Button look="quiet" size="small" icon aria-label={`Delete ${nameOf(r)} for good`} title="Delete for good" onClick={() => void erase([r])}><TrashIcon aria-hidden /></Button>
+          <Button look="secondary" size="small" aria-label={tr('Put back {r}', { r: nameOf(r) })} onClick={() => onBack([r])}>{tr('Put back')}</Button>
+          <Button look="quiet" size="small" icon aria-label={tr('Delete {r} for good', { r: nameOf(r) })} title={tr('Delete for good')} onClick={() => void erase([r])}><TrashIcon aria-hidden /></Button>
         </span>
       ),
     },
@@ -47,16 +48,16 @@ export function Bin<T extends object>({ names, rows, getId, nameOf, columns, kee
     <>
       {rows.length ? (
         <DataTable
-          label={`Deleted ${names[1]}`} rows={rows} columns={all} getId={getId} nameRow={nameOf} sort={{ id: 'binned', desc: true }}
-          filters={<Button look="quiet" onClick={() => void erase(rows)}>Empty the bin</Button>}
+          label={tr('Deleted {names}', { names: names[1] })} rows={rows} columns={all} getId={getId} nameRow={nameOf} sort={{ id: 'binned', desc: true }}
+          filters={<Button look="quiet" onClick={() => void erase(rows)}>{tr('Empty the bin')}</Button>}
           actions={(picked, done) => (
             <>
-              <Button look="secondary" onClick={() => { onBack(picked); done() }}><ArrowCounterClockwiseIcon aria-hidden />Put back</Button>
-              <Button look="danger" onClick={() => void erase(picked)}>Delete for good</Button>
+              <Button look="secondary" onClick={() => { onBack(picked); done() }}><ArrowCounterClockwiseIcon aria-hidden />{tr('Put back')}</Button>
+              <Button look="danger" onClick={() => void erase(picked)}>{tr('Delete for good')}</Button>
             </>
           )}
         />
-      ) : <Empty title="The bin is empty">Deleted {names[1]} stay here for {keep} days.</Empty>}
+      ) : <Empty title={tr('The bin is empty')}>{tr('Deleted {names} stay here for {keep} days.', { names: names[1], keep })}</Empty>}
     </>
   )
 }

@@ -1,6 +1,7 @@
 import { Field } from '@base-ui/react/field'
 import type { KeyboardEvent } from 'react'
 import { cx } from '@/lib/cx'
+import { tr } from '@/lib/i18n'
 import { linesAround, typeIn } from '@/lib/typing'
 import { Highlighted } from './code-block'
 import { CopyCode } from './copy-code'
@@ -33,7 +34,7 @@ export function checkJson(code: string): CodeProblem | undefined {
     const words = String(e)
     const at = /position (\d+)/.exec(words)?.[1]
     const line = Number(/line (\d+)/.exec(words)?.[1]) || (at ? code.slice(0, Number(at)).split('\n').length : /end of/i.test(words) ? code.trimEnd().split('\n').length : undefined)
-    return { line, say: line ? `This isn't complete JSON yet. Look at line ${line}, or the end of the line before it.` : "This isn't complete JSON yet. Look for a missing comma, quote or bracket." }
+    return { line, say: line ? tr('This isn\'t complete JSON yet. Look at line {line}, or the end of the line before it.', { line }) : tr('This isn\'t complete JSON yet. Look for a missing comma, quote or bracket.') }
   }
 }
 

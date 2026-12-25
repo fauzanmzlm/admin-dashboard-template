@@ -249,6 +249,38 @@ function Licences() {
   )
 }
 
+const Languages = () => (
+  <>
+    <Part title="Choose what people start with">
+      <p>Language and country are separate, so someone can read English and pay in ringgit. People change both in <TextLink to="/settings/you">Settings</TextLink>, and the language also in the account menu and on the sign-in screens. The last line of <File>src/countries.ts</File> decides what they see first.</p>
+      <CodeBlock name="src/countries.ts" code={"export const first = { language: 'ms', country: 'MY', state: 'selangor' }"} />
+    </Part>
+    <Part title="Write text that can be translated">
+      <p>Put it in <File>tr</File>. The English is the key, so a text without a translation still reads well. Keep whole sentences together, because other languages use another word order.</p>
+      <CodeBlock name="In a page" code={"import { tr } from '@/lib/i18n'\n\n<h1>{tr('Orders')}</h1>\n<p>{tr('{n} orders are late', { n: late.length })}</p>"} />
+    </Part>
+    <Part title="Add a language">
+      <p>Add it to <File>languages</File> in <File>src/countries.ts</File>, then make a file with the same name in <File>src/languages</File>. Copy <File>ms.ts</File> and change the right side. Each language downloads only for the people who choose it.</p>
+      <CodeBlock name="src/languages/fr.ts" code={"export default {\n  'Orders': 'Commandes',\n  '{n} orders are late': '{n} commandes en retard',\n}"} />
+      <p>Example pages under Building blocks and this guide are for developers, so they stay in English.</p>
+      <Alert title="Ask a native speaker to read the Malay" tone="warn">The Bahasa Melayu was written with care, but a native speaker has not checked it yet.</Alert>
+    </Part>
+    <Part title="Add a country">
+      <p>Money, times, weekends, tax rates and states come from its entry in <File>src/countries.ts</File>. Tax rates change, so check them before you go live.</p>
+      <CodeBlock name="src/countries.ts" code={"SG: {\n  name: 'Singapore', currency: 'SGD', dial: '65', weekend: [5, 6], twelveHours: true,\n  tax: { name: 'GST', number: 'GST number', usual: 9, rates: [{ rate: 9, name: '9%, normal' }, { rate: 0, name: '0%' }] },\n},"} />
+      <p>Amounts are not converted. The demo shows the same number in another currency, so your server should send each amount with the currency it was made in.</p>
+    </Part>
+    <Part title="Malaysia">
+      <Places head={['File', 'What it does']} rows={[
+        ['src/lib/malaysia.ts', 'Postcodes, MyKad numbers and public holidays for 2027. Holidays that follow the moon can still move, and replacement days are not in the list.'],
+        ['src/ui/mykad-field.tsx', <>An identity card number that finds the birthday. See <TextLink to="/forms/mykad">MyKad</TextLink>.</>],
+        ['src/ui/malaysian-pay.tsx', <>FPX, DuitNow QR and e-wallets. It is a design, so connect your payment provider. See <TextLink to="/forms/malaysian-payments">Malaysian payments</TextLink>.</>],
+        ['src/pages/invoices/e-invoice.tsx', 'The MyInvois status, tax numbers and QR code on an invoice. Your server has to send the real one to the tax office (LHDN).'],
+      ]} />
+    </Part>
+  </>
+)
+
 const RolesGuide = () => (
   <>
     <Part title="Name the parts of your app">
@@ -288,7 +320,7 @@ const AssistantGuide = () => (
   </>
 )
 
-const pages: Record<GuideSlug, ComponentType> = { start: Start, 'make-it-yours': MakeItYours, pages: Pages, server: Server, 'sign-in': SignIn, roles: RolesGuide, assistant: AssistantGuide, starter: Starter, 'go-live': GoLive, licences: Licences }
+const pages: Record<GuideSlug, ComponentType> = { start: Start, 'make-it-yours': MakeItYours, pages: Pages, server: Server, 'sign-in': SignIn, languages: Languages, roles: RolesGuide, assistant: AssistantGuide, starter: Starter, 'go-live': GoLive, licences: Licences }
 
 export function Guide() {
   const { slug } = useParams()

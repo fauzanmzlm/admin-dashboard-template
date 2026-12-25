@@ -1,4 +1,5 @@
 import { useEffect, useRef, useState } from 'react'
+import { locale, tr } from '@/lib/i18n'
 
 /** A file that is on your server already. */
 export type SavedFile = { id: string; name: string; size?: number; picture?: string }
@@ -23,13 +24,13 @@ export type UploadRules = {
 }
 
 export const fileSize = (bytes: number) => (bytes < 1e6 ? `${Math.max(1, Math.round(bytes / 1e3))} KB` : `${(bytes / 1e6).toFixed(1)} MB`)
-const either = new Intl.ListFormat('en-GB', { type: 'disjunction' })
+const either = new Intl.ListFormat(locale, { type: 'disjunction' })
 export const said = (types: string[]) => either.format(types)
 
 /** Says what is wrong with a file, or nothing when it is fine. */
 export function refuse(file: Pick<File, 'name' | 'size'>, { types, limit }: Pick<UploadRules, 'types' | 'limit'>) {
-  if (!types.some((t) => file.name.toLowerCase().endsWith(t))) return `Choose a ${said(types)} file`
-  if (file.size > limit * 1e6) return `This is ${fileSize(file.size)}. The most is ${limit} MB.`
+  if (!types.some((t) => file.name.toLowerCase().endsWith(t))) return tr('Choose a {types} file', { types: said(types) })
+  if (file.size > limit * 1e6) return tr('This is {size}. The most is {limit} MB.', { size: fileSize(file.size), limit })
 }
 
 /** Splits new files into those to take and what to say about the rest. Knows a file by its name and size. */
@@ -40,8 +41,8 @@ export function sift<F extends Pick<File, 'name' | 'size'>>(files: F[], have: { 
   const room = rules.many ? (rules.most ?? Number.POSITIVE_INFINITY) - have.length : 1
   const over = Math.max(0, fresh.length - Math.max(0, room))
   const notes = [
-    twice.length === 1 ? `${twice[0]?.name} is here already.` : twice.length ? `${twice.length} files are here already.` : '',
-    over ? (rules.many ? `${rules.most} files is the most, so ${over} ${over === 1 ? 'was' : 'were'} left out.` : 'Only one file fits here, so the first was taken.') : '',
+    twice.length === 1 ? tr('{name} is here already.', { name: twice[0]?.name }) : twice.length ? tr('{n} files are here already.', { n: twice.length }) : '',
+    over ? (rules.many ? tr('{most} files is the most, so {over} {x} left out.', { most: rules.most, over, x: over === 1 ? tr('was') : tr('were') }) : tr('Only one file fits here, so the first was taken.')) : '',
   ].filter(Boolean)
   return { fresh: fresh.slice(0, fresh.length - over), notes }
 }
@@ -85,7 +86,7 @@ export function useUploads(rules: UploadRules, rows = false) {
       await send(file, (done) => change(id, { done }), stop.signal)
       change(id, { state: 'done', done: 100 })
     } catch {
-      if (!stop.signal.aborted) change(id, { state: 'failed', error: "It didn't upload. Check your connection." })
+      if (!stop.signal.aborted) change(id, { state: 'failed', error: tr('It didn\'t upload. Check your connection.') })
     } finally {
       stops.current.delete(id)
     }
@@ -103,7 +104,7 @@ export function useUploads(rules: UploadRules, rows = false) {
       return { id: crypto.randomUUID(), name: file.name, size: file.size, file, done: 0, error, state: error ? 'wrong' : 'waiting', picture: !error && file.type.startsWith('image/') ? URL.createObjectURL(file) : undefined }
     })
     const good = next.filter((i) => rows || i.state !== 'wrong')
-    for (const i of next) if (!rows && i.error) notes.push(`${i.name} wasn't added. ${i.error}${i.error.endsWith('.') ? '' : '.'}`)
+    for (const i of next) if (!rows && i.error) notes.push(tr('{name} wasn\'t added. {error}{x}', { name: i.name, error: i.error, x: i.error.endsWith('.') ? '' : '.' }))
     setNote(notes.join(' ') || undefined)
     if (!good.length) return
     if (!many) items.forEach(letGo)

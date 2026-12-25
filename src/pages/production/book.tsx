@@ -2,7 +2,8 @@ import { FireIcon } from '@phosphor-icons/react'
 import { useState } from 'react'
 import { type Firing, now } from '@/demo/data'
 import { Tile, type TileId, tileIds, tiles } from '@/demo/tiles'
-import { clock } from '@/lib/format'
+import { clock, hhmm } from '@/lib/format'
+import { tr } from '@/lib/i18n'
 import { Button } from '@/ui/button'
 import { Dialog, DialogClose } from '@/ui/dialog'
 import { Select } from '@/ui/select'
@@ -28,31 +29,31 @@ export function BookFiring({ firings, add, disabled }: { firings: Firing[]; add:
     <Dialog
       open={open}
       onOpenChange={setOpen}
-      trigger={<Button disabled={disabled}><FireIcon aria-hidden /> Schedule firing</Button>}
-      title="Schedule firing"
-      intro="Pick a tile and a kiln. Only times that fit before midnight are offered."
+      trigger={<Button disabled={disabled}><FireIcon aria-hidden /> {tr('Schedule firing')}</Button>}
+      title={tr('Schedule firing')}
+      intro={tr('Pick a tile and a kiln. Only times that fit before midnight are offered.')}
       actions={
         <>
-          <DialogClose render={<Button look="secondary" />}>Keep as is</DialogClose>
-          <Button disabled={start === undefined} onClick={save}>Schedule firing</Button>
+          <DialogClose render={<Button look="secondary" />}>{tr('Keep as is')}</DialogClose>
+          <Button disabled={start === undefined} onClick={save}>{tr('Schedule firing')}</Button>
         </>
       }
     >
       <div className="grid grid-cols-2 gap-4">
-        <Select className="col-span-2" label="Tile" value={tile} onChange={setTile} options={tileIds.map((id) => ({ value: id, label: tiles[id].name, art: <Tile id={id} size={18} className="rounded-xs" /> }))} />
-        <Select label="Kiln" value={kiln} onChange={setKiln} options={kilns.map((k) => ({ value: String(k), label: `Kiln ${k}` }))} />
+        <Select className="col-span-2" label={tr('Tile')} value={tile} onChange={setTile} options={tileIds.map((id) => ({ value: id, label: tiles[id].name, art: <Tile id={id} size={18} className="rounded-xs" /> }))} />
+        <Select label={tr('Kiln')} value={kiln} onChange={setKiln} options={kilns.map((k) => ({ value: String(k), label: tr('Kiln {k}', { k }) }))} />
         <Select
-          label="Start"
+          label={tr('Start')}
           value={start === undefined ? 'none' : String(start)}
           onChange={setWanted}
           disabled={!starts.length}
-          options={starts.length ? starts.map((s) => ({ value: String(s), label: clock(s) })) : [{ value: 'none', label: 'No time left' }]}
+          options={starts.length ? starts.map((s) => ({ value: String(s), label: clock(s) })) : [{ value: 'none', label: tr('No time left') }]}
         />
       </div>
       <p className="mt-4 text-ink-2" aria-live="polite">
         {start === undefined
-          ? `${tiles[tile].name} needs ${clock(hours)} hours, and kiln ${kiln} has no gap that long today.`
-          : `Ready at ${clock(start + hours)}, after peaking at ${tiles[tile].heat} °C.`}
+          ? tr('{name} needs {hours} hours, and kiln {kiln} has no gap that long today.', { name: tiles[tile].name, hours: hhmm(hours), kiln })
+          : tr('Ready at {start}, after peaking at {heat} °C.', { start: clock(start + hours), heat: tiles[tile].heat })}
       </p>
     </Dialog>
   )

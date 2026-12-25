@@ -1,4 +1,5 @@
 import type { ComponentProps } from 'react'
+import { locale, tr } from '@/lib/i18n'
 import { amount } from '@/lib/masks'
 import { type FieldLook, MaskedField } from './field'
 import { type Inside, PickInside } from './pick-inside'
@@ -12,10 +13,10 @@ type Props = FieldLook & Pick<ComponentProps<typeof MaskedField>, 'label' | 'hin
   currencies?: string[]
 }
 
-const names = new Intl.DisplayNames('en', { type: 'currency' })
-const sign = (code: string) => new Intl.NumberFormat('en', { style: 'currency', currency: code, currencyDisplay: 'narrowSymbol' }).formatToParts(0).find((p) => p.type === 'currency')?.value ?? code
+const names = new Intl.DisplayNames(locale, { type: 'currency' })
+const sign = (code: string) => new Intl.NumberFormat(locale, { style: 'currency', currency: code, currencyDisplay: 'narrowSymbol' }).formatToParts(0).find((p) => p.type === 'currency')?.value ?? code
 /** Yen have no cents, and Kuwaiti dinars have three places. */
-const places = (code: string) => new Intl.NumberFormat('en', { style: 'currency', currency: code }).resolvedOptions().maximumFractionDigits ?? 2
+const places = (code: string) => new Intl.NumberFormat(locale, { style: 'currency', currency: code }).resolvedOptions().maximumFractionDigits ?? 2
 
 export const readMoney = (value: Money) => (value.amount ? Number(value.amount.replaceAll(',', '')) : undefined)
 
@@ -31,7 +32,7 @@ export function MoneyField({ value, onChange, currencies = ['EUR', 'GBP', 'USD',
       tidy={(typed) => amount(typed, places(value.currency))}
       value={value.amount}
       onChange={(text) => onChange({ ...value, amount: text })}
-      before={<PickInside label={`Currency for ${rest.label}`} options={options} value={value.currency} disabled={rest.disabled} onChange={(currency) => onChange({ currency, amount: amount(value.amount, places(currency)) })} />}
+      before={<PickInside label={tr('Currency for {label}', { label: rest.label })} options={options} value={value.currency} disabled={rest.disabled} onChange={(currency) => onChange({ currency, amount: amount(value.amount, places(currency)) })} />}
     />
   )
 }

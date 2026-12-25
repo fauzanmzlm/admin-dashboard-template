@@ -1,5 +1,6 @@
 import { useId, useRef, useState } from 'react'
 import { cx } from '@/lib/cx'
+import { tr } from '@/lib/i18n'
 import { Button } from './button'
 import { fieldBox, TextField } from './field'
 
@@ -10,7 +11,7 @@ export const isSigned = (s: Signed) => ('name' in s ? s.name.trim().length > 1 :
 type Props = { label: string; value: Signed; onChange: (value: Signed) => void; hint?: string; error?: string }
 
 /** Sign with a mouse, a finger or a pen, or type a name instead. */
-export function Signature({ label, value, onChange, hint = 'Draw with your finger, a pen or the mouse', error }: Props) {
+export function Signature({ label, value, onChange, hint = tr('Draw with your finger, a pen or the mouse'), error }: Props) {
   const id = useId()
   const box = useRef<SVGSVGElement>(null)
   const [now, setNow] = useState('')
@@ -31,11 +32,11 @@ export function Signature({ label, value, onChange, hint = 'Draw with your finge
     <div role="group" aria-labelledby={id} className="grid w-full max-w-md gap-1.5">
       <div className="flex min-h-8 items-center justify-between gap-2">
         <span id={id} className="font-[560]">{label}</span>
-        <Button look="quiet" size="small" onClick={() => { setPressed(true); onChange(typing ? { lines: [] } : { name: '' }) }}>{typing ? 'Draw it' : 'Type it instead'}</Button>
+        <Button look="quiet" size="small" onClick={() => { setPressed(true); onChange(typing ? { lines: [] } : { name: '' }) }}>{typing ? tr('Draw it') : tr('Type it instead')}</Button>
       </div>
       {typing ? (
         <>
-          <TextField hideLabel autoFocus={pressed} label="Your full name" placeholder="Your full name" autoComplete="name" value={value.name} onValueChange={(name) => onChange({ name })} error={error} />
+          <TextField hideLabel autoFocus={pressed} label={tr('Your full name')} placeholder={tr('Your full name')} autoComplete="name" value={value.name} onValueChange={(name) => onChange({ name })} error={error} />
           <p aria-hidden className="flex min-h-20 items-center overflow-hidden rounded-lg bg-side px-4 font-serif text-3xl text-nowrap italic">{value.name}</p>
         </>
       ) : (
@@ -45,7 +46,7 @@ export function Signature({ label, value, onChange, hint = 'Draw with your finge
               ref={box}
               viewBox="0 0 480 160"
               role="img"
-              aria-label={lines.length ? 'Your signature' : 'Empty, sign here'}
+              aria-label={lines.length ? tr('Your signature') : tr('Empty, sign here')}
               className="block w-full cursor-crosshair touch-none"
               onPointerDown={(e) => {
                 if (e.button) return
@@ -68,8 +69,8 @@ export function Signature({ label, value, onChange, hint = 'Draw with your finge
             </svg>
             {lines.length > 0 && (
               <div className="absolute end-2 top-2 flex gap-1">
-                <Button look="secondary" size="small" onClick={() => onChange({ lines: lines.slice(0, -1) })}>Undo</Button>
-                <Button look="secondary" size="small" onClick={() => onChange({ lines: [] })}>Clear</Button>
+                <Button look="secondary" size="small" onClick={() => onChange({ lines: lines.slice(0, -1) })}>{tr('Undo')}</Button>
+                <Button look="secondary" size="small" onClick={() => onChange({ lines: [] })}>{tr('Clear')}</Button>
               </div>
             )}
           </div>

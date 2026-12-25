@@ -1,10 +1,11 @@
+import { tr } from '@/lib/i18n'
 import { createStore } from './store'
 
 export type Presence = 'available' | 'busy' | 'away'
 export const presences: { id: Presence; name: string; dot: string }[] = [
-  { id: 'available', name: 'Available', dot: 'bg-good' },
-  { id: 'busy', name: 'Busy', dot: 'bg-bad' },
-  { id: 'away', name: 'Away', dot: 'bg-panel ring-2 ring-inset ring-ink-3' },
+  { id: 'available', name: tr('Available'), dot: 'bg-good' },
+  { id: 'busy', name: tr('Busy'), dot: 'bg-bad' },
+  { id: 'away', name: tr('Away'), dot: 'bg-panel ring-2 ring-inset ring-ink-3' },
 ]
 
 const key = 'presence'

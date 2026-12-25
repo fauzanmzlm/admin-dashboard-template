@@ -1,6 +1,7 @@
 import { DotsThreeIcon } from '@phosphor-icons/react'
 import { type FormEvent, useState } from 'react'
 import type { Filters } from '@/lib/filters'
+import { tr } from '@/lib/i18n'
 import type { RuleGroup } from '@/lib/rules'
 import { Button } from './button'
 import { Dialog, DialogClose } from './dialog'
@@ -44,7 +45,7 @@ export function TableViews({ label, views, at, changed, countOf, onOpen, onSave,
   const [tried, setTried] = useState(false)
   const current = views.find((v) => v.name === at)
   const taken = views.some((v) => v.name.toLowerCase() === name.trim().toLowerCase() && !(naming === 'rename' && v === current))
-  const error = !name.trim() ? 'Type a name.' : taken ? 'There is already a view with this name.' : undefined
+  const error = !name.trim() ? tr('Type a name.') : taken ? tr('There is already a view with this name.') : undefined
   const ask = (what: 'new' | 'rename') => {
     setName(what === 'rename' ? at : '')
     setTried(false)
@@ -61,7 +62,7 @@ export function TableViews({ label, views, at, changed, countOf, onOpen, onSave,
   const own = onSave && current && !current.fixed
   return (
     <div className="flex flex-wrap items-center gap-1 pb-4">
-      <div role="group" aria-label={`Views of ${label.toLowerCase()}`} className="contents">
+      <div role="group" aria-label={tr('Views of {label}', { label: label.toLowerCase() })} className="contents">
         {views.map((v) => (
           <Button key={v.name} look="quiet" aria-pressed={v === current} className="px-3! font-[450]! text-ink-2! aria-pressed:bg-fill-strong aria-pressed:font-[560]! aria-pressed:text-ink!" onClick={() => onOpen(v)}>
             {v.name} <span className="font-[450]">{countOf(v)}</span>
@@ -70,20 +71,20 @@ export function TableViews({ label, views, at, changed, countOf, onOpen, onSave,
       </div>
       {own && (
         <Menu
-          trigger={<Button look="quiet" icon aria-label={`Options for the view ${at}`}><DotsThreeIcon weight="bold" aria-hidden /></Button>}
+          trigger={<Button look="quiet" icon aria-label={tr('Options for the view {at}', { at })}><DotsThreeIcon weight="bold" aria-hidden /></Button>}
           entries={[
-            { label: 'Save changes to it', disabled: !changed, run: () => { const view = { ...now, name: at }; onSave(views.map((v) => (v === current ? view : v)), view) } },
-            { label: 'Rename', run: () => ask('rename') },
+            { label: tr('Save changes to it'), disabled: !changed, run: () => { const view = { ...now, name: at }; onSave(views.map((v) => (v === current ? view : v)), view) } },
+            { label: tr('Rename'), run: () => ask('rename') },
             'line',
             { label: 'Delete', danger: true, run: () => onSave(views.filter((v) => v !== current), views.find((v) => v !== current)) },
           ]}
         />
       )}
-      {changed && onSave && <Button look="secondary" className="ms-1" onClick={() => ask('new')}>Save as a view</Button>}
-      <Dialog open={!!naming} onOpenChange={(open) => !open && setNaming(undefined)} title={naming === 'rename' ? 'Rename view' : 'Save as a view'} intro={naming === 'rename' ? undefined : 'It keeps the search, the filters, the sorting and the columns.'}>
+      {changed && onSave && <Button look="secondary" className="ms-1" onClick={() => ask('new')}>{tr('Save as a view')}</Button>}
+      <Dialog open={!!naming} onOpenChange={(open) => !open && setNaming(undefined)} title={naming === 'rename' ? tr('Rename view') : tr('Save as a view')} intro={naming === 'rename' ? undefined : tr('It keeps the search, the filters, the sorting and the columns.')}>
         <form noValidate onSubmit={save}>
-          <TextField label="Name" value={name} onValueChange={setName} error={tried ? error : undefined} autoComplete="off" />
-          <div className="mt-6 flex justify-end gap-2"><DialogClose render={<Button look="secondary" />}>Cancel</DialogClose><Button type="submit">Save</Button></div>
+          <TextField label={tr('Name')} value={name} onValueChange={setName} error={tried ? error : undefined} autoComplete="off" />
+          <div className="mt-6 flex justify-end gap-2"><DialogClose render={<Button look="secondary" />}>{tr('Cancel')}</DialogClose><Button type="submit">{tr('Save')}</Button></div>
         </form>
       </Dialog>
     </div>

@@ -3,6 +3,7 @@ import { Placeholder } from '@tiptap/extensions'
 import { EditorContent, useEditor, useEditorState } from '@tiptap/react'
 import { StarterKit } from '@tiptap/starter-kit'
 import { type FormEvent, type ReactNode, useState } from 'react'
+import { tr } from '@/lib/i18n'
 import { Button } from './button'
 import { Dialog, DialogClose } from './dialog'
 import { TextField } from './field'
@@ -20,7 +21,7 @@ type Props = {
 }
 
 /** Writing with headings, lists, links and quotes. Typing # or - at the start of a line works too. */
-export function Editor({ label, start = '', placeholder = 'Write something', onChange, most, actions }: Props) {
+export function Editor({ label, start = '', placeholder = tr('Write something'), onChange, most, actions }: Props) {
   const [linking, setLinking] = useState<string>()
   const editor = useEditor({
     extensions: [StarterKit.configure({ heading: { levels: [2, 3] }, link: { openOnClick: false, defaultProtocol: 'https' } }), Placeholder.configure({ placeholder })],
@@ -38,19 +39,19 @@ export function Editor({ label, start = '', placeholder = 'Write something', onC
   })
   const run = () => editor.chain().focus()
   const tools: ([name: string, icon: ReactNode, active: boolean | undefined, act: () => void, off?: boolean] | null)[] = [
-    ['Bold', <TextBIcon aria-hidden />, on.bold, () => run().toggleBold().run()],
-    ['Italic', <TextItalicIcon aria-hidden />, on.italic, () => run().toggleItalic().run()],
-    ['Strike through', <TextStrikethroughIcon aria-hidden />, on.strike, () => run().toggleStrike().run()],
-    ['Code', <CodeIcon aria-hidden />, on.code, () => run().toggleCode().run()],
+    [tr('Bold'), <TextBIcon aria-hidden />, on.bold, () => run().toggleBold().run()],
+    [tr('Italic'), <TextItalicIcon aria-hidden />, on.italic, () => run().toggleItalic().run()],
+    [tr('Strike through'), <TextStrikethroughIcon aria-hidden />, on.strike, () => run().toggleStrike().run()],
+    [tr('Code'), <CodeIcon aria-hidden />, on.code, () => run().toggleCode().run()],
     null,
-    ['Heading', <TextHTwoIcon aria-hidden />, on.heading, () => run().toggleHeading({ level: 2 }).run()],
-    ['Bullet list', <ListBulletsIcon aria-hidden />, on.bullets, () => run().toggleBulletList().run()],
-    ['Numbered list', <ListNumbersIcon aria-hidden />, on.numbers, () => run().toggleOrderedList().run()],
-    ['Quote', <QuotesIcon aria-hidden />, on.quote, () => run().toggleBlockquote().run()],
-    ['Link', <LinkIcon aria-hidden />, on.link, () => setLinking(String(editor.getAttributes('link').href ?? ''))],
+    [tr('Heading'), <TextHTwoIcon aria-hidden />, on.heading, () => run().toggleHeading({ level: 2 }).run()],
+    [tr('Bullet list'), <ListBulletsIcon aria-hidden />, on.bullets, () => run().toggleBulletList().run()],
+    [tr('Numbered list'), <ListNumbersIcon aria-hidden />, on.numbers, () => run().toggleOrderedList().run()],
+    [tr('Quote'), <QuotesIcon aria-hidden />, on.quote, () => run().toggleBlockquote().run()],
+    [tr('Link'), <LinkIcon aria-hidden />, on.link, () => setLinking(String(editor.getAttributes('link').href ?? ''))],
     null,
-    ['Undo', <ArrowUUpLeftIcon aria-hidden />, undefined, () => run().undo().run(), !on.undo],
-    ['Redo', <ArrowUUpRightIcon aria-hidden />, undefined, () => run().redo().run(), !on.redo],
+    [tr('Undo'), <ArrowUUpLeftIcon aria-hidden />, undefined, () => run().undo().run(), !on.undo],
+    [tr('Redo'), <ArrowUUpRightIcon aria-hidden />, undefined, () => run().redo().run(), !on.redo],
   ]
   const over = most !== undefined && on.length > most
   const saveLink = (e: FormEvent) => {
@@ -66,21 +67,21 @@ export function Editor({ label, start = '', placeholder = 'Write something', onC
   }
   return (
     <div className="w-full min-w-0 rounded-xl bg-panel ring-1 ring-edge/70 focus-within:ring-ink">
-      <div role="group" aria-label="Formatting" className="flex flex-wrap items-center gap-0.5 border-b border-line p-1.5">
+      <div role="group" aria-label={tr('Formatting')} className="flex flex-wrap items-center gap-0.5 border-b border-line p-1.5">
         {tools.map((t, i) => t ? <Button key={t[0]} look="quiet" size="small" icon aria-label={t[0]} title={t[0]} aria-pressed={t[2]} disabled={t[4]} onClick={t[3]} className="aria-pressed:bg-fill-strong">{t[1]}</Button> : <i key={i} aria-hidden className="mx-1 h-5 w-px bg-line" />)}
       </div>
       <EditorContent editor={editor} />
       <div className="flex min-h-11 flex-wrap items-center gap-2 border-t border-line p-2 ps-5">
-        <p className={over ? 'flex-1 text-[0.8125rem] text-bad' : 'flex-1 text-[0.8125rem] text-ink-2'}>{over ? `${on.length - (most ?? 0)} characters too long` : `${on.words} ${on.words === 1 ? 'word' : 'words'}`}</p>
+        <p className={over ? 'flex-1 text-[0.8125rem] text-bad' : 'flex-1 text-[0.8125rem] text-ink-2'}>{over ? tr('{n} characters too long', { n: on.length - (most ?? 0) }) : `${on.words === 1 ? tr('1 word') : tr('{n} words', { n: on.words })}`}</p>
         {actions}
       </div>
-      <Dialog open={linking !== undefined} onOpenChange={(open) => !open && setLinking(undefined)} title="Link">
+      <Dialog open={linking !== undefined} onOpenChange={(open) => !open && setLinking(undefined)} title={tr('Link')}>
         <form onSubmit={saveLink} className="grid gap-4 pb-1">
-          <TextField label="Address" placeholder="example.com/page" autoComplete="off" value={linking ?? ''} onValueChange={setLinking} />
+          <TextField label={tr('Address')} placeholder={tr('example.com/page')} autoComplete="off" value={linking ?? ''} onValueChange={setLinking} />
           <div className="flex justify-end gap-2">
-            {on.link && <Button look="quiet" onClick={() => { run().extendMarkRange('link').unsetLink().run(); setLinking(undefined) }}><LinkBreakIcon aria-hidden />Remove</Button>}
-            <DialogClose render={<Button look="secondary" />}>Cancel</DialogClose>
-            <Button type="submit" disabled={!linking?.trim()}>Save</Button>
+            {on.link && <Button look="quiet" onClick={() => { run().extendMarkRange('link').unsetLink().run(); setLinking(undefined) }}><LinkBreakIcon aria-hidden />{tr('Remove')}</Button>}
+            <DialogClose render={<Button look="secondary" />}>{tr('Cancel')}</DialogClose>
+            <Button type="submit" disabled={!linking?.trim()}>{tr('Save')}</Button>
           </div>
         </form>
       </Dialog>

@@ -2,6 +2,7 @@ import { Dialog as Base } from '@base-ui/react/dialog'
 import { XIcon } from '@phosphor-icons/react'
 import type { ReactElement, ReactNode } from 'react'
 import { cx } from '@/lib/cx'
+import { tr } from '@/lib/i18n'
 import { Button } from './button'
 
 const sizes = { small: 'sm:max-w-md', medium: 'sm:max-w-xl', large: 'sm:max-w-3xl', wide: 'sm:max-w-5xl', full: 'h-full sm:max-w-none' }
@@ -38,7 +39,7 @@ export function Dialog({ title, intro, children, actions, trigger, size = 'small
             {children && <div {...(long && { tabIndex: 0, role: 'region', 'aria-label': title })} className={cx('min-h-0 flex-1 overflow-y-auto px-5 py-1 -outline-offset-2 sm:px-6', !actions && 'pb-6')}>{children}</div>}
             <div className={cx('flex flex-col-reverse gap-2 px-5 pt-4 pb-5 sm:flex-row sm:justify-end sm:px-6 sm:pb-6', !actions && 'pb-0! empty:hidden')}>{actions}</div>
             {/* Last, so a form's first field gets the focus when it opens. */}
-            <Base.Close render={<Button look="quiet" size="small" icon aria-label="Close" className="absolute end-3.5 top-4 sm:end-4.5 sm:top-5" />}>
+            <Base.Close render={<Button look="quiet" size="small" icon aria-label={tr('Close')} className="absolute end-3.5 top-4 sm:end-4.5 sm:top-5" />}>
               <XIcon />
             </Base.Close>
           </Base.Popup>

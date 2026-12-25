@@ -2,6 +2,7 @@ import { type PointerEvent as Press, useEffect, useRef, useState } from 'react'
 import { cx } from '@/lib/cx'
 import { addDays, addMonths, dayName, daysBetween, longDate, monthOf, shortDate, weekday } from '@/lib/dates'
 import { clock } from '@/lib/format'
+import { tr } from '@/lib/i18n'
 import { daysFrom, layDays } from '@/lib/spans'
 import { swallowClick } from '@/lib/swallow-click'
 import { type Plan, tint } from './week'
@@ -97,11 +98,11 @@ export function Month<T extends Plan>({ label, plans, day, today, onDay, onOpen,
                 return (
                   <div key={d} className="contents">
                     <div data-day={d} onClick={() => onAdd?.(d)} style={{ gridColumn: i + 1, gridRow: '1 / -1' }} className={cx('border-line max-sm:hidden', i > 0 && 'border-s', onAdd && 'cursor-copy', drag?.over === d ? 'bg-fill-strong' : outside && 'bg-side')} />
-                    <button type="button" onClick={() => onDay(d)} aria-label={`${longDate(d)}, ${on(i).length ? `${on(i).length} planned` : 'nothing planned'}`} aria-current={d === today ? 'date' : undefined} style={{ gridColumn: i + 1, gridRow: 1 }} className={cx('m-1 grid h-6 min-w-6 place-items-center justify-self-start rounded-full px-1 text-[0.8125rem] max-sm:row-span-2! max-sm:m-0.5 max-sm:h-12 max-sm:w-[calc(100%-4px)] max-sm:content-center max-sm:rounded-lg max-sm:text-sm', d === today ? 'font-[620] sm:bg-act sm:text-on-act' : outside ? 'text-ink-3 hover:bg-fill' : 'font-[560] hover:bg-fill', d === day && 'max-sm:bg-fill-strong')}>
+                    <button type="button" onClick={() => onDay(d)} aria-label={`${longDate(d)}, ${on(i).length ? tr('{n} planned', { n: on(i).length }) : tr('nothing planned')}`} aria-current={d === today ? 'date' : undefined} style={{ gridColumn: i + 1, gridRow: 1 }} className={cx('m-1 grid h-6 min-w-6 place-items-center justify-self-start rounded-full px-1 text-[0.8125rem] max-sm:row-span-2! max-sm:m-0.5 max-sm:h-12 max-sm:w-[calc(100%-4px)] max-sm:content-center max-sm:rounded-lg max-sm:text-sm', d === today ? 'font-[620] sm:bg-act sm:text-on-act' : outside ? 'text-ink-3 hover:bg-fill' : 'font-[560] hover:bg-fill', d === day && 'max-sm:bg-fill-strong')}>
                       {Number(d.slice(8))}
                       <span aria-hidden className="flex h-1.5 gap-0.5 sm:hidden">{on(i).slice(0, 3).map((l) => <i key={l.item.id} className="size-1.5 rounded-full" style={{ background: l.item.colour ?? 'var(--chart-1)' }} />)}</span>
                     </button>
-                    {rest > 0 && <button type="button" onClick={() => onDay(d)} style={{ gridColumn: i + 1, gridRow: room + 1 }} className="mx-1 truncate rounded px-1.5 text-start text-xs text-ink-2 hover:bg-fill max-sm:hidden" aria-label={`${rest} more on ${longDate(d)}`}>{rest} more</button>}
+                    {rest > 0 && <button type="button" onClick={() => onDay(d)} style={{ gridColumn: i + 1, gridRow: room + 1 }} className="mx-1 truncate rounded px-1.5 text-start text-xs text-ink-2 hover:bg-fill max-sm:hidden" aria-label={tr('{rest} more on {d}', { rest, d: longDate(d) })}>{tr('{rest} more', { rest })}</button>}
                   </div>
                 )
               })}
@@ -111,7 +112,7 @@ export function Month<T extends Plan>({ label, plans, day, today, onDay, onOpen,
                   type="button"
                   onPointerDown={(e) => grab(e, item)}
                   onClick={() => onOpen?.(item)}
-                  aria-label={`${item.title}, ${item.last && item.last !== item.day ? `${shortDate(item.day)} to ${shortDate(item.last)}` : `${longDate(item.day)}, ${item.allDay ? 'all day' : `${clock(item.from)} to ${clock(item.to)}`}`}`}
+                  aria-label={`${item.title}, ${item.last && item.last !== item.day ? tr('{day} to {last}', { day: shortDate(item.day), last: shortDate(item.last) }) : `${longDate(item.day)}, ${item.allDay ? tr('all day') : tr('{from} to {to}', { from: clock(item.from), to: clock(item.to) })}`}`}
                   style={{ gridColumn: `${start + 1} / span ${span}`, gridRow: lane + 2, ...(item.allDay && { background: tint(item.colour), borderColor: item.colour ?? 'var(--chart-1)' }) }}
                   className={cx('mb-0.5 flex min-w-0 items-center gap-1.5 px-1.5 text-start text-xs select-none max-sm:hidden', item.allDay ? cx('font-[560]', before ? 'rounded-s-none' : 'ms-1 rounded-s-md border-s-3', after ? 'rounded-e-none' : 'me-1 rounded-e-md') : 'mx-1 rounded-md hover:bg-fill', drag?.id === item.id && 'opacity-45')}
                 >

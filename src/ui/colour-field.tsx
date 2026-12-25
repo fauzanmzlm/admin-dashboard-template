@@ -1,5 +1,6 @@
 import { useRef, useState } from 'react'
 import { type Hsv, hsvToHex, isHex, toHsv } from '@/lib/colour'
+import { tr } from '@/lib/i18n'
 import { type FieldLook, TextField } from './field'
 import { PopBox } from './popover'
 
@@ -47,22 +48,22 @@ export function ColourField({ value, onChange, ready, error, ...rest }: Props) {
       }}
       before={
         <PopBox
-          label={`${rest.label}, choose`}
+          label={tr('{label}, choose', { label: rest.label })}
           open={open}
           onOpenChange={(next) => {
             setOpen(next)
             if (next && isHex(value) && hsvToHex(mix) !== value) setMix(toHsv(value))
           }}
-          trigger={<button type="button" disabled={rest.disabled} aria-label={`Choose ${rest.label.toLowerCase()}`} className="-ms-1 size-6 shrink-0 rounded-md ring-1 ring-ink/15 ring-inset" style={{ background: value }} />}
+          trigger={<button type="button" disabled={rest.disabled} aria-label={tr('Choose {label}', { label: rest.label.toLowerCase() })} className="-ms-1 size-6 shrink-0 rounded-md ring-1 ring-ink/15 ring-inset" style={{ background: value }} />}
         >
           <div className="grid w-60 gap-4">
             <Square mix={mix} onChange={apply} />
             <input
-              type="range" aria-label="Hue" min={0} max={359} value={Math.round(mix[0])} onChange={(e) => apply([Number(e.target.value), mix[1], mix[2]])} dir="ltr"
+              type="range" aria-label={tr('Hue')} min={0} max={359} value={Math.round(mix[0])} onChange={(e) => apply([Number(e.target.value), mix[1], mix[2]])} dir="ltr"
               className="h-3 w-full cursor-pointer appearance-none rounded-full bg-[linear-gradient(to_right,#f00,#ff0,#0f0,#0ff,#00f,#f0f,#f00)] [&::-moz-range-thumb]:size-5 [&::-moz-range-thumb]:rounded-full [&::-moz-range-thumb]:border-2 [&::-moz-range-thumb]:border-white [&::-moz-range-thumb]:bg-transparent [&::-moz-range-thumb]:shadow-[0_0_0_1px_#0006] [&::-webkit-slider-thumb]:size-5 [&::-webkit-slider-thumb]:appearance-none [&::-webkit-slider-thumb]:rounded-full [&::-webkit-slider-thumb]:border-2 [&::-webkit-slider-thumb]:border-white [&::-webkit-slider-thumb]:shadow-[0_0_0_1px_#0006]"
             />
             {ready && (
-              <ul aria-label="Ready colours" className="flex flex-wrap gap-2">
+              <ul aria-label={tr('Ready colours')} className="flex flex-wrap gap-2">
                 {ready.map((r) => <li key={r.value}><button type="button" aria-label={r.name} title={r.name} aria-pressed={r.value === value} onClick={() => choose(r.value)} style={{ background: r.value }} className="block size-7 rounded-full ring-1 ring-ink/15 ring-inset outline-offset-3 aria-pressed:shadow-[0_0_0_2px_var(--pop),0_0_0_4px_var(--act)]" /></li>)}
               </ul>
             )}
@@ -87,11 +88,11 @@ function Square({ mix: [hue, strength, brightness], onChange }: { mix: Hsv; onCh
       ref={box}
       role="slider"
       tabIndex={0}
-      aria-label="Strength and brightness"
+      aria-label={tr('Strength and brightness')}
       aria-valuemin={0}
       aria-valuemax={100}
       aria-valuenow={Math.round(strength * 100)}
-      aria-valuetext={`Strength ${Math.round(strength * 100)}, brightness ${Math.round(brightness * 100)}`}
+      aria-valuetext={tr('Strength {Math}, brightness {Math2}', { Math: Math.round(strength * 100), Math2: Math.round(brightness * 100) })}
       onPointerDown={(e) => {
         e.currentTarget.setPointerCapture(e.pointerId)
         from(e)

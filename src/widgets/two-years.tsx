@@ -2,6 +2,7 @@ import { useState } from 'react'
 import { Bar, BarChart, CartesianGrid, ResponsiveContainer, Tooltip, XAxis, YAxis } from 'recharts'
 import type { shipped } from '@/demo/data'
 import { count } from '@/lib/format'
+import { tr } from '@/lib/i18n'
 import { useSettings } from '@/lib/settings'
 import { Button, ButtonGroup } from '@/ui/button'
 import { Fetched } from '@/ui/fetched'
@@ -29,7 +30,7 @@ function Years({ months }: { months: Month[] }) {
   const facts = [
     ['2026', count(sum('tiles')), 'var(--chart-1)'],
     ['2025', count(sum('before')), 'var(--edge)'],
-    ['Best month', best.month, undefined],
+    [tr('Best month'), best.month, undefined],
   ] as const
   return (
     <>
@@ -44,7 +45,7 @@ function Years({ months }: { months: Month[] }) {
       <div className="relative mt-5 min-h-64 flex-1" dir="ltr">
         <div className="absolute inset-0">
         <ResponsiveContainer>
-          <BarChart data={months} margin={{ top: 4, right: 0, bottom: 0, left: 0 }} barGap={2} accessibilityLayer title="Tiles shipped each month, 2026 beside 2025">
+          <BarChart data={months} margin={{ top: 4, right: 0, bottom: 0, left: 0 }} barGap={2} accessibilityLayer title={tr('Tiles shipped each month, 2026 beside 2025')}>
             <CartesianGrid vertical={false} syncWithTicks stroke="var(--line)" />
             <XAxis dataKey="month" reversed={rtl} tickLine={false} axisLine={{ stroke: 'var(--edge)' }} tick={{ fill: 'var(--ink-3)', fontSize: 12 }} interval="equidistantPreserveStart" minTickGap={6} />
             <YAxis orientation={rtl ? 'right' : 'left'} width={36} tickLine={false} axisLine={false} tick={{ fill: 'var(--ink-3)', fontSize: 12 }} ticks={[0, 20000, 40000, 60000]} domain={[0, 65000]} tickFormatter={(v: number) => (v ? `${v / 1000}k` : '0')} />
@@ -63,17 +64,17 @@ export function TwoYears() {
   const [length, setLength] = useState(12)
   return (
     <Panel
-      title="Tiles shipped, this year and last"
+      title={tr('Tiles shipped, this year and last')}
       className="flex h-full flex-col"
       aside={
-        <ButtonGroup label="Months shown">
-          {([[6, '6 months'], [12, 'Year']] as const).map(([value, name]) => (
+        <ButtonGroup label={tr('Months shown')}>
+          {([[6, tr('6 months')], [12, tr('Year')]] as const).map(([value, name]) => (
             <Button key={value} look="secondary" size="small" aria-pressed={length === value} className="aria-pressed:bg-fill-strong" onClick={() => setLength(value)}>{name}</Button>
           ))}
         </ButtonGroup>
       }
     >
-      <Fetched path="/shipped" what="The yearly chart" empty="Months show up here once tiles ship." className="h-80">
+      <Fetched path="/shipped" what={tr('The yearly chart')} empty={tr('Months show up here once tiles ship.')} className="h-80">
         {(months) => <Years months={months.slice(-length)} />}
       </Fetched>
     </Panel>

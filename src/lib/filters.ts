@@ -1,3 +1,4 @@
+import { locale, tr } from '@/lib/i18n'
 import { shortDate } from './dates'
 import { count } from './format'
 
@@ -29,7 +30,7 @@ export function passes(value: Value, f: Filter) {
 /** Says a filter in words, such as "Amount: from €100 to €500". */
 export function sayFilter(name: string, f: Filter, write: (v: Value) => string = (v) => (f.kind === 'date' ? shortDate(String(v)) : typeof v === 'number' ? count(v) : v)) {
   if (f.kind === 'words') return `${name}: ${f.words.trim()}`
-  if (f.kind === 'choice') return `${name}: ${f.any.length > 2 ? `${f.any.length} chosen` : f.any.map(write).join(' or ')}`
+  if (f.kind === 'choice') return `${name}: ${f.any.length > 2 ? tr('{n} chosen', { n: f.any.length }) : new Intl.ListFormat(locale, { type: 'disjunction' }).format(f.any.map((v) => tr(write(v))))}`
   const { from, to } = f
-  return `${name}: ${from !== undefined && to !== undefined ? `${write(from)} to ${write(to)}` : from !== undefined ? `from ${write(from)}` : `up to ${write(to ?? '')}`}`
+  return `${name}: ${from !== undefined && to !== undefined ? tr('{from} to {to}', { from: write(from), to: write(to) }) : from !== undefined ? tr('from {from}', { from: write(from) }) : tr('up to {to}', { to: write(to ?? '') })}`
 }

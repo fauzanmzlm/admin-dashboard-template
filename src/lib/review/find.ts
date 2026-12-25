@@ -2,6 +2,7 @@ import { Extension } from '@tiptap/core'
 import type { Node } from '@tiptap/pm/model'
 import { type EditorState, Plugin, PluginKey } from '@tiptap/pm/state'
 import { Decoration, DecorationSet } from '@tiptap/pm/view'
+import { tr } from '@/lib/i18n'
 
 export type Match = { from: number; to: number }
 type Finding = { query: string; at: number; matches: Match[] }
@@ -33,7 +34,7 @@ export const finding = (state: EditorState) => key.getState(state) ?? { query: '
 export const lookFor = (next: { query?: string; at?: number }) => [key, next] as const
 
 export const Find = Extension.create({
-  name: 'find',
+  name: tr('find'),
   addProseMirrorPlugins: () => [
     new Plugin<Finding>({
       key,

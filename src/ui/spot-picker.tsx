@@ -1,13 +1,14 @@
 import { Radio } from '@base-ui/react/radio'
 import { RadioGroup } from '@base-ui/react/radio-group'
 import { cx } from '@/lib/cx'
+import { tr } from '@/lib/i18n'
 import { useSettings } from '@/lib/settings'
 import { type Spot, spots } from './toast'
 
 /** "Top left" where people read from left to right, and "Top right" for the same spot where they don't. */
 export function spotName(spot: Spot, dir: 'ltr' | 'rtl') {
   const [edge, side] = spot.split('-')
-  return `${edge === 'top' ? 'Top' : 'Bottom'} ${!side ? 'middle' : (side === 'start') === (dir === 'ltr') ? 'left' : 'right'}`
+  return `${edge === 'top' ? tr('Top') : tr('Bottom')} ${!side ? 'middle' : (side === 'start') === (dir === 'ltr') ? 'left' : 'right'}`
 }
 
 /** A small screen to choose where messages appear. */

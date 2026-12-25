@@ -1,5 +1,6 @@
 import { cx } from '@/lib/cx'
 import { highlight, type Piece } from '@/lib/highlight'
+import { tr } from '@/lib/i18n'
 import { CopyCode } from './copy-code'
 
 const colours: Record<NonNullable<Piece['kind']>, string> = { word: 'text-chart-1', tag: 'text-chart-1', text: 'text-good', number: 'text-warn', note: 'text-ink-3 italic' }
@@ -24,7 +25,7 @@ export function CodeBlock({ code, name, numbers, mark = [] }: Props) {
         <p className="truncate text-[0.8125rem] font-[560]">{name}</p>
         <CopyCode code={code} name={name} />
       </div>
-      <pre tabIndex={0} dir="ltr" aria-label={`Code in ${name}`} className="overflow-auto py-3 font-mono text-[0.8125rem] leading-relaxed -outline-offset-2">
+      <pre tabIndex={0} dir="ltr" aria-label={tr('Code in {name}', { name })} className="overflow-auto py-3 font-mono text-[0.8125rem] leading-relaxed -outline-offset-2">
         {numbers || mark.length ? (
           <code className="block w-max min-w-full">
             {lines.map((line, i) => (

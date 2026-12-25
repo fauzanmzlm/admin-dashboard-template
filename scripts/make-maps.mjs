@@ -1,5 +1,5 @@
 /**
- * Draws the three maps in src/demo/maps. You only need this to change their shape or detail.
+ * Draws the maps in src/demo/maps. You only need this to change their shape or detail.
  * Outlines come from Natural Earth, which is in the public domain.
  *
  *   npm install --no-save world-atlas topojson-client d3-geo
@@ -23,7 +23,7 @@ function draw(name, detail, projection, [width, height], keep, digits) {
   const shapes = {}
   for (const f of features.filter(keep)) {
     const d = path(f)
-    if (!d) continue
+    if (!d || path.centroid(f).some(Number.isNaN)) continue
     // Dots go in the middle of the largest piece, so France's sits in Europe.
     const pieces = f.geometry.type === 'MultiPolygon' ? f.geometry.coordinates.map((coordinates) => ({ type: 'Polygon', coordinates })) : [f.geometry]
     const main = pieces.sort((a, b) => geo.geoArea(b) - geo.geoArea(a))[0]
@@ -37,5 +37,6 @@ function draw(name, detail, projection, [width, height], keep, digits) {
 const everywhere = (f) => f.properties.name !== 'Antarctica'
 draw('world', '110m', geo.geoNaturalEarth1().scale(152).translate([385, 232]), [800, 400], everywhere, 1)
 draw('europe', '50m', geo.geoConicConformal().parallels([40, 60]).rotate([-8, 0]).center([0, 52.5]).scale(870).translate([270, 290]), [560, 560], everywhere, 0)
+draw('asia', '50m', geo.geoMercator().center([116, 12]).scale(640).translate([280, 280]), [560, 560], everywhere, 0)
 // The map people can move around. Its numbers must match the ones in src/lib/place.ts.
 draw('europe-wide', '50m', geo.geoConicConformal().parallels([40, 60]).rotate([-8, 0]).center([0, 52.5]).scale(870).translate([520, 310]), [1100, 660], everywhere, 1)

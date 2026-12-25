@@ -2,6 +2,7 @@ import { FunnelIcon } from '@phosphor-icons/react'
 import { useState } from 'react'
 import { cx } from '@/lib/cx'
 import { type Filter, type Filters, sayFilter, tidy } from '@/lib/filters'
+import { tr } from '@/lib/i18n'
 import { Badge } from './badge'
 import { Button } from './button'
 import { Checkbox } from './checkbox'
@@ -26,10 +27,10 @@ export function ColumnFilter({ column, value, onChange, choices, named }: Props)
   const { header, filter: kind } = column
   if (!kind) return null
   const ask = (f: Filter) => onChange(tidy(f))
-  const label = value ? `Filter ${header}, on` : `Filter ${header}`
+  const label = value ? tr('Filter {header}, on', { header }) : tr('Filter {header}', { header })
   return (
     <PopBox
-      label={`Filter ${header}`}
+      label={tr('Filter {header}', { header })}
       align={named ? 'start' : 'end'}
       open={open}
       onOpenChange={setOpen}
@@ -40,12 +41,12 @@ export function ColumnFilter({ column, value, onChange, choices, named }: Props)
       }
     >
       <div className="grid w-60 gap-3">
-        {kind === 'words' && <TextField autoFocus label={`${header} has`} autoComplete="off" value={value?.kind === 'words' ? value.words : ''} onValueChange={(words) => ask({ kind, words })} onKeyDown={(e) => e.key === 'Enter' && setOpen(false)} />}
+        {kind === 'words' && <TextField autoFocus label={tr('{header} has', { header })} autoComplete="off" value={value?.kind === 'words' ? value.words : ''} onValueChange={(words) => ask({ kind, words })} onKeyDown={(e) => e.key === 'Enter' && setOpen(false)} />}
         {kind === 'number' && <Numbers header={header} value={value?.kind === 'number' ? value : { kind }} onChange={ask} />}
         {kind === 'date' && (
           <>
-            <DateField label="From" value={value?.kind === 'date' ? value.from : undefined} onChange={(from) => ask({ kind, to: value?.kind === 'date' ? value.to : undefined, from })} />
-            <DateField label="To" value={value?.kind === 'date' ? value.to : undefined} onChange={(to) => ask({ kind, from: value?.kind === 'date' ? value.from : undefined, to })} />
+            <DateField label={tr('From')} value={value?.kind === 'date' ? value.from : undefined} onChange={(from) => ask({ kind, to: value?.kind === 'date' ? value.to : undefined, from })} />
+            <DateField label={tr('To')} value={value?.kind === 'date' ? value.to : undefined} onChange={(to) => ask({ kind, from: value?.kind === 'date' ? value.from : undefined, to })} />
           </>
         )}
         {kind === 'choice' && (
@@ -55,7 +56,7 @@ export function ColumnFilter({ column, value, onChange, choices, named }: Props)
               const any = value?.kind === 'choice' ? value.any : []
               return (
                 <Checkbox key={choice} checked={any.includes(choice)} onCheckedChange={(on) => ask({ kind, any: on ? [...any, choice] : any.filter((a) => a !== choice) })}>
-                  <span className="flex-1 py-1.5">{column.write?.(choice) ?? choice}</span>
+                  <span className="flex-1 py-1.5">{column.write?.(choice) ?? tr(choice)}</span>
                   <span className="text-ink-2">{rows}</span>
                 </Checkbox>
               )
@@ -63,8 +64,8 @@ export function ColumnFilter({ column, value, onChange, choices, named }: Props)
           </fieldset>
         )}
         <div className="flex justify-between">
-          <Button look="quiet" size="small" className="-ms-2.5" disabled={!value} onClick={() => { onChange(); setOpen(false) }}>Clear</Button>
-          <Button look="secondary" size="small" onClick={() => setOpen(false)}>Done</Button>
+          <Button look="quiet" size="small" className="-ms-2.5" disabled={!value} onClick={() => { onChange(); setOpen(false) }}>{tr('Clear')}</Button>
+          <Button look="secondary" size="small" onClick={() => setOpen(false)}>{tr('Done')}</Button>
         </div>
       </div>
     </PopBox>
@@ -73,9 +74,9 @@ export function ColumnFilter({ column, value, onChange, choices, named }: Props)
 
 function Numbers({ header, value, onChange }: { header: string; value: Extract<Filter, { kind: 'number' }>; onChange: (f: Filter) => void }) {
   const [typed, setTyped] = useState({ from: value.from?.toString() ?? '', to: value.to?.toString() ?? '' })
-  const read = (text: string) => (text.trim() ? Number(text.replace(/[\s,€%]/g, '')) : undefined)
+  const read = (text: string) => (text.trim() ? Number(text.replace(/[\s,%€]|RM/gi, '')) : undefined)
   const [from, to] = [read(typed.from), read(typed.to)]
-  const wrong = [from, to].some(Number.isNaN) ? 'Type numbers only.' : from !== undefined && to !== undefined && from > to ? 'The first number should be the smaller one.' : undefined
+  const wrong = [from, to].some(Number.isNaN) ? tr('Type numbers only.') : from !== undefined && to !== undefined && from > to ? tr('The first number should be the smaller one.') : undefined
   const change = (part: Partial<typeof typed>) => {
     const next = { ...typed, ...part }
     setTyped(next)
@@ -86,8 +87,8 @@ function Numbers({ header, value, onChange }: { header: string; value: Extract<F
     <fieldset>
       <legend className="mb-1.5 font-[560]">{header}</legend>
       <div className="grid grid-cols-2 gap-2">
-        <TextField autoFocus hideLabel label="From" placeholder="From" inputMode="decimal" autoComplete="off" value={typed.from} onValueChange={(v) => change({ from: v })} />
-        <TextField hideLabel label="To" placeholder="To" inputMode="decimal" autoComplete="off" value={typed.to} onValueChange={(v) => change({ to: v })} />
+        <TextField autoFocus hideLabel label={tr('From')} placeholder={tr('From')} inputMode="decimal" autoComplete="off" value={typed.from} onValueChange={(v) => change({ from: v })} />
+        <TextField hideLabel label={tr('To')} placeholder={tr('To')} inputMode="decimal" autoComplete="off" value={typed.to} onValueChange={(v) => change({ to: v })} />
       </div>
       {wrong && <p role="alert" className="mt-1.5 text-[0.8125rem] text-bad">{wrong}</p>}
     </fieldset>
@@ -99,11 +100,11 @@ export function FilterTags({ columns, filters, onChange }: { columns: FilterColu
   const on = columns.flatMap((c) => (filters[c.id] ? [{ c, words: sayFilter(c.header, filters[c.id] as Filter, c.write) }] : []))
   if (!on.length) return null
   return (
-    <ul aria-label="Filters that are on" className="flex flex-wrap items-center gap-2 pb-4">
+    <ul aria-label={tr('Filters that are on')} className="flex flex-wrap items-center gap-2 pb-4">
       {on.map(({ c, words }) => (
-        <li key={c.id}><Badge name={`the filter ${words}`} onRemove={() => onChange(Object.fromEntries(Object.entries(filters).filter(([id]) => id !== c.id)))}>{words}</Badge></li>
+        <li key={c.id}><Badge name={tr('the filter {words}', { words })} onRemove={() => onChange(Object.fromEntries(Object.entries(filters).filter(([id]) => id !== c.id)))}>{words}</Badge></li>
       ))}
-      {on.length > 1 && <li><Button look="quiet" size="small" onClick={() => onChange({})}>Clear all</Button></li>}
+      {on.length > 1 && <li><Button look="quiet" size="small" onClick={() => onChange({})}>{tr('Clear all')}</Button></li>}
     </ul>
   )
 }

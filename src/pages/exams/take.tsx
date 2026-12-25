@@ -7,6 +7,7 @@ import { draftName, type Exam, exams, isOpen, tries } from '@/demo/exams'
 import { cx } from '@/lib/cx'
 import { useDraft } from '@/lib/draft'
 import { answered, type Replies, shuffle } from '@/lib/exam'
+import { tr } from '@/lib/i18n'
 import { Button, LinkButton } from '@/ui/button'
 import { Dialog, DialogClose } from '@/ui/dialog'
 import { Offcanvas } from '@/ui/offcanvas'
@@ -33,10 +34,10 @@ function Clock({ ends, onEnd }: { ends: number; onEnd: () => void }) {
   const left = Math.max(0, Math.ceil((ends - now) / 1000))
   const time = `${Math.floor(left / 60)}:${String(left % 60).padStart(2, '0')}`
   // Screen readers hear only two warnings, not every second.
-  const warn = left <= 60 ? 'One minute left' : left <= 300 ? 'Five minutes left' : ''
+  const warn = left <= 60 ? tr('One minute left') : left <= 300 ? tr('Five minutes left') : ''
   return (
     <>
-      <span role="timer" aria-label={`Time left ${time}`} className={cx('flex items-center gap-1.5 rounded-lg px-2.5 py-1.5 font-[560] tabular-nums', left <= 60 ? 'bg-bad-fill text-bad' : left <= 300 && 'bg-fill')}><TimerIcon aria-hidden size={18} />{time}</span>
+      <span role="timer" aria-label={tr('Time left {time}', { time })} className={cx('flex items-center gap-1.5 rounded-lg px-2.5 py-1.5 font-[560] tabular-nums', left <= 60 ? 'bg-bad-fill text-bad' : left <= 300 && 'bg-fill')}><TimerIcon aria-hidden size={18} />{time}</span>
       <span role="status" className="sr-only">{warn}</span>
     </>
   )
@@ -73,18 +74,18 @@ function Paper({ exam }: { exam: Exam }) {
     const minutes = Math.max(1, Math.round((Date.now() - s.began) / 60000))
     tries.set((all) => [...all, { id, exam: exam.id, person: me.name, day: today, minutes: exam.minutes ? Math.min(minutes, exam.minutes) : minutes, replies: s.replies, given: {}, notes: {} }])
     clear()
-    if (late) toast('Time is up', { detail: 'We handed in everything you had.' })
+    if (late) toast(tr('Time is up'), { detail: tr('We handed in everything you had.') })
     void go(`/exams/mine/results/${id}`, { replace: true })
   }
 
   const numbers = (
-    <nav aria-label="Questions">
+    <nav aria-label={tr('Questions')}>
       <ol className="grid grid-cols-[repeat(auto-fill,2.5rem)] gap-2">
         {questions.map((x, i) => {
           const [has, flag] = [answered(x, s.replies[x.id]), s.flags.includes(x.id)]
           return (
             <li key={x.id}>
-              <button type="button" aria-current={i === at ? 'step' : undefined} aria-label={`Question ${i + 1}, ${has ? 'answered' : 'not answered'}${flag ? ', flagged' : ''}`} onClick={() => move(i)} className={cx('relative grid size-10 place-items-center rounded-lg font-[560] ring-inset', has ? 'bg-act text-on-act hover:bg-act-hover' : 'ring-1 ring-edge hover:bg-fill', i === at && 'outline-2 outline-offset-2 outline-ink')}>
+              <button type="button" aria-current={i === at ? 'step' : undefined} aria-label={tr('Question {i}, {x}{x2}', { i: i + 1, x: has ? tr('answered') : tr('not answered'), x2: flag ? tr(', flagged') : '' })} onClick={() => move(i)} className={cx('relative grid size-10 place-items-center rounded-lg font-[560] ring-inset', has ? 'bg-act text-on-act hover:bg-act-hover' : 'ring-1 ring-edge hover:bg-fill', i === at && 'outline-2 outline-offset-2 outline-ink')}>
                 {i + 1}
                 {flag && <FlagIcon aria-hidden weight="fill" size={14} className="absolute -end-1.5 -top-1.5 rounded-full bg-bg p-px text-warn" />}
               </button>
@@ -92,7 +93,7 @@ function Paper({ exam }: { exam: Exam }) {
           )
         })}
       </ol>
-      <p className="mt-4 text-ink-2">{questions.length - open.length} of {questions.length} answered</p>
+      <p className="mt-4 text-ink-2">{tr('{n} of {n2} answered', { n: questions.length - open.length, n2: questions.length })}</p>
     </nav>
   )
   const jump = (list: typeof questions) => <span className="inline-flex flex-wrap gap-x-2">{list.map((x) => <button key={x.id} type="button" onClick={() => move(questions.indexOf(x))} className="rounded font-[560] underline underline-offset-4">{questions.indexOf(x) + 1}</button>)}</span>
@@ -106,13 +107,13 @@ function Paper({ exam }: { exam: Exam }) {
           <span className="max-sm:hidden"><Logo /></span>
           <h1 className="me-auto truncate text-base font-[560] tracking-normal">{exam.title}</h1>
           {exam.minutes > 0 && s.began > 0 && <Clock ends={s.began + exam.minutes * 60000} onEnd={() => handIn(true)} />}
-          <Offcanvas title="Questions" side="bottom" open={listing} onOpenChange={setListing} trigger={<Button look="secondary" icon aria-label="All questions" className="lg:hidden"><ListNumbersIcon /></Button>}>{numbers}</Offcanvas>
-          <Button look="secondary" onClick={() => setAsking(true)}>Hand in</Button>
+          <Offcanvas title={tr('Questions')} side="bottom" open={listing} onOpenChange={setListing} trigger={<Button look="secondary" icon aria-label={tr('All questions')} className="lg:hidden"><ListNumbersIcon /></Button>}>{numbers}</Offcanvas>
+          <Button look="secondary" onClick={() => setAsking(true)}>{tr('Hand in')}</Button>
         </div>
       </header>
       <div className="mx-auto grid w-full max-w-6xl flex-1 gap-x-16 px-4 pt-8 pb-28 sm:px-8 sm:pt-12 lg:grid-cols-[minmax(0,1fr)_14rem]">
         <main className="w-full max-w-2xl min-w-0">
-          <p className="flex justify-between gap-4 text-ink-2"><span>Question {at + 1} of {questions.length}</span><span>{pointsWord(q.points)}</span></p>
+          <p className="flex justify-between gap-4 text-ink-2"><span>{tr('Question {at} of {n}', { at: at + 1, n: questions.length })}</span><span>{pointsWord(q.points)}</span></p>
           <h2 ref={heading} tabIndex={-1} className="mt-2 text-xl leading-snug font-[540] tracking-tight text-balance outline-none sm:text-2xl">{q.text}</h2>
           {hints[q.kind] && <p className="mt-2 text-ink-2">{hints[q.kind]}</p>}
           <div className="mt-6 grid gap-6">
@@ -120,21 +121,21 @@ function Paper({ exam }: { exam: Exam }) {
             <div key={q.id}><Ask q={q} seed={seed} mix={exam.shuffle} reply={s.replies[q.id]} onReply={(r) => set({ replies: { ...s.replies, [q.id]: r } })} /></div>
           </div>
         </main>
-        <aside aria-label="Overview" className="max-lg:hidden"><div className="sticky top-28">{numbers}{state === 'failed' && <p className="mt-3 text-warn">This browser won't keep your answers after a reload.</p>}</div></aside>
+        <aside aria-label={tr('Overview')} className="max-lg:hidden"><div className="sticky top-28">{numbers}{state === 'failed' && <p className="mt-3 text-warn">{tr('This browser won\'t keep your answers after a reload.')}</p>}</div></aside>
       </div>
       <div className="fixed inset-x-0 bottom-0 z-10 border-t border-line bg-bg">
         <div className="mx-auto max-w-6xl px-4 sm:px-8">
           <div className="flex max-w-2xl items-center gap-2 py-3">
-            <Button look="secondary" disabled={at === 0} onClick={() => move(at - 1)}><ArrowLeftIcon aria-hidden className="rtl:-scale-x-100" />Back</Button>
-            <Button look="quiet" aria-pressed={flag} onClick={() => set({ flags: flag ? s.flags.filter((x) => x !== q.id) : [...s.flags, q.id] })}><FlagIcon aria-hidden weight={flag ? 'fill' : 'regular'} className={flag ? 'text-warn' : undefined} />{flag ? 'Flagged' : 'Flag'}</Button>
-            {at < questions.length - 1 ? <Button className="ms-auto" onClick={() => move(at + 1)}>Next<ArrowRightIcon aria-hidden className="rtl:-scale-x-100" /></Button> : <Button className="ms-auto" onClick={() => setAsking(true)}>Finish</Button>}
+            <Button look="secondary" disabled={at === 0} onClick={() => move(at - 1)}><ArrowLeftIcon aria-hidden className="rtl:-scale-x-100" />{tr('Back')}</Button>
+            <Button look="quiet" aria-pressed={flag} onClick={() => set({ flags: flag ? s.flags.filter((x) => x !== q.id) : [...s.flags, q.id] })}><FlagIcon aria-hidden weight={flag ? 'fill' : 'regular'} className={flag ? 'text-warn' : undefined} />{flag ? tr('Flagged') : tr('Flag')}</Button>
+            {at < questions.length - 1 ? <Button className="ms-auto" onClick={() => move(at + 1)}>{tr('Next')}<ArrowRightIcon aria-hidden className="rtl:-scale-x-100" /></Button> : <Button className="ms-auto" onClick={() => setAsking(true)}>{tr('Finish')}</Button>}
           </div>
         </div>
       </div>
-      <Dialog open={asking} onOpenChange={setAsking} title="Hand in your answers?" intro="You can't change them afterwards." actions={<><DialogClose render={<Button look="secondary">Keep going</Button>} /><Button onClick={() => handIn(false)}>Hand in</Button></>}>
+      <Dialog open={asking} onOpenChange={setAsking} title={tr('Hand in your answers?')} intro={tr('You can\'t change them afterwards.')} actions={<><DialogClose render={<Button look="secondary">{tr('Keep going')}</Button>} /><Button onClick={() => handIn(false)}>{tr('Hand in')}</Button></>}>
         <dl className="grid gap-2 pb-1">
-          <div className="flex flex-wrap gap-x-3"><dt>{open.length ? `Not answered: ${open.length}` : 'Every question has an answer.'}</dt><dd>{jump(open)}</dd></div>
-          {flagged.length > 0 && <div className="flex flex-wrap gap-x-3"><dt>Flagged: {flagged.length}</dt><dd>{jump(flagged)}</dd></div>}
+          <div className="flex flex-wrap gap-x-3"><dt>{open.length ? tr('Not answered: {n}', { n: open.length }) : tr('Every question has an answer.')}</dt><dd>{jump(open)}</dd></div>
+          {flagged.length > 0 && <div className="flex flex-wrap gap-x-3"><dt>{tr('Flagged: {n}', { n: flagged.length })}</dt><dd>{jump(flagged)}</dd></div>}
         </dl>
       </Dialog>
     </div>
@@ -149,10 +150,10 @@ export function TakeExam() {
   if (exam && allowed) return <Paper exam={exam} />
   return (
     <main className="grid min-h-dvh place-content-center justify-items-center gap-3 p-6 text-center">
-      <Link to="/" aria-label="Go to the dashboard"><Logo size={36} /></Link>
-      <h1 className="mt-2">You can't take this exam</h1>
-      <p className="max-w-sm text-ink-2">It is closed, you have used every try, or the link is wrong.</p>
-      <LinkButton look="secondary" className="mt-2" to="/exams/mine">Go to my exams</LinkButton>
+      <Link to="/" aria-label={tr('Go to the dashboard')}><Logo size={36} /></Link>
+      <h1 className="mt-2">{tr('You can\'t take this exam')}</h1>
+      <p className="max-w-sm text-ink-2">{tr('It is closed, you have used every try, or the link is wrong.')}</p>
+      <LinkButton look="secondary" className="mt-2" to="/exams/mine">{tr('Go to my exams')}</LinkButton>
     </main>
   )
 }

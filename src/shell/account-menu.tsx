@@ -1,9 +1,11 @@
 import { Menu as Base } from '@base-ui/react/menu'
-import { CaretRightIcon, DesktopIcon, MoonIcon, PaletteIcon, SignOutIcon, SmileyIcon, SunIcon } from '@phosphor-icons/react'
+import { CaretRightIcon, DesktopIcon, MoonIcon, PaletteIcon, SignOutIcon, SmileyIcon, SunIcon, TranslateIcon } from '@phosphor-icons/react'
 import { Link } from 'react-router'
 import { me } from '@/brand'
 import { roles, useAccess } from '@/lib/access'
 import { cx } from '@/lib/cx'
+import { languages } from '@/countries'
+import { changePlace, here, tr } from '@/lib/i18n'
 import { presence, presences, setPresence } from '@/lib/presence'
 import { type Settings, useSettings } from '@/lib/settings'
 import { initials } from '@/ui/avatar'
@@ -14,9 +16,9 @@ import { account } from './nav'
 import type { AccountLink } from './nav-match'
 
 const themes: { value: Settings['theme']; name: string; icon: React.ReactNode }[] = [
-  { value: 'light', name: 'Light', icon: <SunIcon aria-hidden /> },
-  { value: 'dark', name: 'Dark', icon: <MoonIcon aria-hidden /> },
-  { value: 'system', name: 'Device', icon: <DesktopIcon aria-hidden /> },
+  { value: 'light', name: tr('Light'), icon: <SunIcon aria-hidden /> },
+  { value: 'dark', name: tr('Dark'), icon: <MoonIcon aria-hidden /> },
+  { value: 'system', name: tr('Device'), icon: <DesktopIcon aria-hidden /> },
 ]
 
 function Picture({ dot, large }: { dot: string; large?: boolean }) {
@@ -40,7 +42,7 @@ export function AccountMenu({ onLayout }: { onLayout: () => void }) {
   const links = (list: AccountLink[]) => list.filter((l) => opens(l.to)).map((l): MenuEntry => ({ label: l.label, icon: <l.icon />, to: l.to }))
   return (
     <Base.Root>
-      <Base.Trigger render={<button type="button" aria-label={`${initials(me.name)}, account menu for ${me.name}, ${now.name.toLowerCase()}`} className="ms-1 rounded-full"><Picture dot={now.dot} /></button>} />
+      <Base.Trigger render={<button type="button" aria-label={tr('{name}, account menu for {name2}, {name3}', { name: initials(me.name), name2: me.name, name3: now.name.toLowerCase() })} className="ms-1 rounded-full"><Picture dot={now.dot} /></button>} />
       <Base.Portal>
         <Base.Positioner align="end" sideOffset={6} className="z-50 outline-none">
           <Base.Popup className={cx(menuPopup, 'w-72 max-w-[calc(100vw-1.5rem)]')}>
@@ -52,21 +54,21 @@ export function AccountMenu({ onLayout }: { onLayout: () => void }) {
                   {!preview && own && <Badge>{own.name}</Badge>}
                 </span>
                 <span className="block truncate text-[0.8125rem] text-ink-2">{me.email}</span>
-                {preview && <span className="block truncate text-[0.8125rem] text-ink-2">Seeing the app as {role?.name}</span>}
-                <span className="sr-only">, your profile</span>
+                {preview && <span className="block truncate text-[0.8125rem] text-ink-2">{tr('Seeing the app as')} {role?.name}</span>}
+                <span className="sr-only">{tr(', your profile')}</span>
               </span>
               <CaretRightIcon aria-hidden size={16} className="shrink-0 text-ink-3 rtl:-scale-x-100" />
             </Base.LinkItem>
             <MenuEntries
               entries={[
-                { label: 'Status', after: now.name, icon: <SmileyIcon />, children: presences.map((p) => ({ label: p.name, icon: <i aria-hidden className={cx('mx-0.5 size-2.5 rounded-full', p.dot)} />, checked: p === now, run: () => setPresence(p.id) })) },
+                { label: tr('Status'), after: now.name, icon: <SmileyIcon />, children: presences.map((p) => ({ label: p.name, icon: <i aria-hidden className={cx('mx-0.5 size-2.5 rounded-full', p.dot)} />, checked: p === now, run: () => setPresence(p.id) })) },
                 ...(settings.layout === 'top' || settings.layout === 'columns' ? companyEntries(company) : []),
                 'line',
                 ...links(account.mine),
                 'line',
               ]}
             />
-            <Base.RadioGroup aria-label="Theme" value={settings.theme} onValueChange={(theme: Settings['theme']) => set({ theme })} className="mx-1.5 my-1 flex rounded-lg bg-fill p-0.5">
+            <Base.RadioGroup aria-label={tr('Theme')} value={settings.theme} onValueChange={(theme: Settings['theme']) => set({ theme })} className="mx-1.5 my-1 flex rounded-lg bg-fill p-0.5">
               {themes.map((t) => (
                 <Base.RadioItem key={t.value} value={t.value} closeOnClick={false} className="flex h-8 flex-1 cursor-default items-center justify-center gap-1.5 rounded-md text-[0.8125rem] text-ink-2 outline-none data-checked:bg-panel data-checked:font-[560] data-checked:text-ink data-checked:shadow-[0_1px_2px_rgb(0_0_0/0.14)] data-highlighted:text-ink data-highlighted:ring-2 data-highlighted:ring-focus data-highlighted:ring-inset dark:data-checked:bg-fill-strong [&_svg]:size-4">
                   {t.icon}{t.name}
@@ -75,10 +77,11 @@ export function AccountMenu({ onLayout }: { onLayout: () => void }) {
             </Base.RadioGroup>
             <MenuEntries
               entries={[
-                { label: 'Layout and preview', icon: <PaletteIcon />, run: onLayout },
+                { label: tr('Language'), after: languages.find((l) => l.id === here.language)?.name, icon: <TranslateIcon />, children: languages.map((l) => ({ label: l.name, checked: l.id === here.language, run: () => l.id !== here.language && changePlace({ language: l.id }) })) },
+                { label: tr('Layout and preview'), icon: <PaletteIcon />, run: onLayout },
                 ...links(account.help),
                 'line',
-                { label: 'Sign out', icon: <SignOutIcon className="rtl:-scale-x-100" />, to: '/signed-out' },
+                { label: tr('Sign out'), icon: <SignOutIcon className="rtl:-scale-x-100" />, to: '/signed-out' },
               ]}
             />
           </Base.Popup>

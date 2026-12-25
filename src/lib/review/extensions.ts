@@ -6,6 +6,7 @@ import { TextAlign } from '@tiptap/extension-text-align'
 import { type Fragment, Slice } from '@tiptap/pm/model'
 import { Plugin, TextSelection } from '@tiptap/pm/state'
 import { StarterKit } from '@tiptap/starter-kit'
+import { tr } from '@/lib/i18n'
 import { changesOf, readId } from './marks'
 import { clean, suggest } from './track'
 
@@ -48,7 +49,7 @@ export const reviewExtensions = ({ people = [], author, now = () => new Date() }
   reviewMark('restyled', 'u-restyled', people, { was: { default: [] } }),
   reviewMark('comment', 'u-comment', people),
   Extension.create({
-    name: 'review',
+    name: tr('review'),
     addGlobalAttributes: () => [
       {
         types: blocks,

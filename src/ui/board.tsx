@@ -3,6 +3,7 @@ import { arrayMove, SortableContext, useSortable, verticalListSortingStrategy } 
 import { CSS } from '@dnd-kit/utilities'
 import { type ReactNode, useId, useState } from 'react'
 import { cx } from '@/lib/cx'
+import { tr } from '@/lib/i18n'
 import { howTo, useDragging } from './sortable'
 
 export type BoardCard = { id: string; name: string; column: string }
@@ -49,10 +50,10 @@ export function Board<T extends BoardCard>({ label, columns, cards, onChange, ch
     onChange(arrayMove(cards.map((c) => (c.id === card.id ? { ...c, column } : c)), from, place))
   }
   const say: Announcements = {
-    onDragStart: ({ active }) => `Picked up ${find(active.id)?.name} from ${nameOf(active.id)}.`,
-    onDragOver: ({ active, over: to }) => (to ? `${find(active.id)?.name} is over ${nameOf(to.id)}.` : undefined),
-    onDragEnd: ({ active }) => `Dropped ${find(active.id)?.name} in ${nameOf(active.id)}.`,
-    onDragCancel: ({ active }) => `${find(active.id)?.name} is back where it was.`,
+    onDragStart: ({ active }) => tr('Picked up {name} from {id}.', { name: find(active.id)?.name, id: nameOf(active.id) }),
+    onDragOver: ({ active, over: to }) => (to ? tr('{name} is over {id}.', { name: find(active.id)?.name, id: nameOf(to.id) }) : undefined),
+    onDragEnd: ({ active }) => tr('Dropped {name} in {id}.', { name: find(active.id)?.name, id: nameOf(active.id) }),
+    onDragCancel: ({ active }) => tr('{name} is back where it was.', { name: find(active.id)?.name }),
   }
   const card = find(held?.id)
   const end = () => {
@@ -61,7 +62,7 @@ export function Board<T extends BoardCard>({ label, columns, cards, onChange, ch
     setHeld(undefined)
   }
   return (
-    <DndContext id={id} sensors={useDragging(!!onOpen)} collisionDetection={closestCorners} accessibility={{ announcements: say, screenReaderInstructions: onOpen ? { draggable: `Press enter to open it. ${howTo.draggable}` } : howTo }} onDragStart={({ active }) => setHeld({ id: String(active.id), before: cards })} onDragOver={over} onDragEnd={end} onDragCancel={() => { if (held) onChange(held.before); setHeld(undefined) }}>
+    <DndContext id={id} sensors={useDragging(!!onOpen)} collisionDetection={closestCorners} accessibility={{ announcements: say, screenReaderInstructions: onOpen ? { draggable: tr('Press enter to open it. {draggable}', { draggable: howTo.draggable }) } : howTo }} onDragStart={({ active }) => setHeld({ id: String(active.id), before: cards })} onDragOver={over} onDragEnd={end} onDragCancel={() => { if (held) onChange(held.before); setHeld(undefined) }}>
       <div role="region" aria-label={label} tabIndex={0} className="relative flex w-full snap-x gap-4 overflow-x-auto pb-2 -outline-offset-2">
         {columns.map((column) => <Lane key={column.id} column={column} cards={cards.filter((c) => c.column === column.id)} aside={aside?.(column)} held={held?.id} onOpen={onOpen} still={still}>{children}</Lane>)}
       </div>
@@ -77,7 +78,7 @@ function Lane<T extends BoardCard>({ column, cards, aside, held, onOpen, still, 
     <section aria-label={column.name} className="flex w-68 shrink-0 snap-start flex-col rounded-xl bg-side p-2 lg:w-auto lg:min-w-56 lg:flex-1">
       <div className="flex h-9 items-center gap-2 px-2">
         <h3 className="font-[560]">{column.name}</h3>
-        <span className={cx('flex-1 text-[0.8125rem]', full ? 'text-bad' : 'text-ink-2')}>{column.most ? `${cards.length} of ${column.most}` : cards.length}{full && ', too many'}</span>
+        <span className={cx('flex-1 text-[0.8125rem]', full ? 'text-bad' : 'text-ink-2')}>{column.most ? tr('{n} of {most}', { n: cards.length, most: column.most }) : cards.length}{full && tr(', too many')}</span>
         {aside}
       </div>
       <SortableContext items={cards} strategy={verticalListSortingStrategy}>

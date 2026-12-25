@@ -2,6 +2,7 @@ import { CaretDownIcon, CaretLeftIcon, CaretRightIcon } from '@phosphor-icons/re
 import { useEffect, useId, useRef, useState, useSyncExternalStore } from 'react'
 import { cx } from '@/lib/cx'
 import { addDays, addMonths, dayName, longDate, monthName, monthOf, startOf, todayIso, weekday, weekNumber, weeks } from '@/lib/dates'
+import { tr } from '@/lib/i18n'
 import { Button } from './button'
 import { PeriodGrid } from './period-grid'
 
@@ -111,21 +112,21 @@ export function Calendar({ label, value, onPick, today = todayIso(), min, max, c
           setJump(undefined)
         }}
       >
-        <PeriodGrid unit="month" label="Choose a month" value={startWith && !value.from ? {} : { from: addMonths(first, jump) }} onPick={land} today={today} min={min} max={max} startWith={startWith} autoFocus={autoFocus || !startWith} />
+        <PeriodGrid unit="month" label={tr('Choose a month')} value={startWith && !value.from ? {} : { from: addMonths(first, jump) }} onPick={land} today={today} min={min} max={max} startWith={startWith} autoFocus={autoFocus || !startWith} />
       </div>
     )
 
   return (
     <div ref={box} role="group" aria-label={label} className="relative w-fit" onPointerLeave={() => setOver(undefined)}>
       <div className="pointer-events-none absolute inset-x-0 top-0 flex justify-between *:pointer-events-auto">
-        <Button look="quiet" size="small" icon aria-label="Previous month" disabled={!!min && first <= monthOf(min)} onClick={() => turn(-1)}><CaretLeftIcon aria-hidden className="rtl:-scale-x-100" /></Button>
-        <Button look="quiet" size="small" icon aria-label="Next month" disabled={!!max && last > max} onClick={() => turn(1)}><CaretRightIcon aria-hidden className="rtl:-scale-x-100" /></Button>
+        <Button look="quiet" size="small" icon aria-label={tr('Previous month')} disabled={!!min && first <= monthOf(min)} onClick={() => turn(-1)}><CaretLeftIcon aria-hidden className="rtl:-scale-x-100" /></Button>
+        <Button look="quiet" size="small" icon aria-label={tr('Next month')} disabled={!!max && last > max} onClick={() => turn(1)}><CaretRightIcon aria-hidden className="rtl:-scale-x-100" /></Button>
       </div>
       <div className="flex gap-6">
         {Array.from({ length: months }, (_, i) => addMonths(first, i)).map((month, i) => (
           <div key={month}>
             <div aria-live="polite" className="grid h-8 place-items-center">
-              <button type="button" aria-label={`${monthName(month)}, change month`} onClick={() => setJump(i)} className="flex h-8 items-center gap-1 rounded-lg px-2 font-[560] hover:bg-fill">
+              <button type="button" aria-label={tr('{month}, change month', { month: monthName(month) })} onClick={() => setJump(i)} className="flex h-8 items-center gap-1 rounded-lg px-2 font-[560] hover:bg-fill">
                 <span id={`${id}${i}`}>{monthName(month)}</span>
                 <CaretDownIcon aria-hidden className="size-3 text-ink-3" />
               </button>
@@ -133,7 +134,7 @@ export function Calendar({ label, value, onPick, today = todayIso(), min, max, c
             <table role="grid" aria-labelledby={`${id}${i}`} className="mt-2">
               <thead>
                 <tr>
-                  {weekNumbers && <th scope="col" className="w-9 text-[0.8125rem] font-[450] text-ink-3"><span aria-hidden>No.</span><span className="sr-only">Week number</span></th>}
+                  {weekNumbers && <th scope="col" className="w-9 text-[0.8125rem] font-[450] text-ink-3"><span aria-hidden>{tr('No.')}</span><span className="sr-only">{tr('Week number')}</span></th>}
                   {Array.from({ length: 7 }, (_, n) => dayName(addDays('2026-12-21', n))).map((name) => (
                     <th key={name} scope="col" className="h-8 text-[0.8125rem] font-[450] text-ink-3"><span aria-hidden>{name.slice(0, 2)}</span><span className="sr-only">{name}</span></th>
                   ))}

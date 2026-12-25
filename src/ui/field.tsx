@@ -2,6 +2,7 @@ import { Field } from '@base-ui/react/field'
 import { CheckCircleIcon, WarningCircleIcon, XIcon } from '@phosphor-icons/react'
 import { type ComponentProps, type ReactNode, useLayoutEffect, useReducer, useRef } from 'react'
 import { cx } from '@/lib/cx'
+import { tr } from '@/lib/i18n'
 import { retype } from '@/lib/masks'
 
 /** What every field shares, whatever is inside it. */
@@ -52,7 +53,7 @@ export function FieldFrame({ label, hint, error, good, mark, size = 'medium', di
     <Field.Root invalid={!!error} disabled={disabled} className={cx('grid grid-cols-[minmax(0,1fr)] content-start gap-1.5', fieldSizes[size], className)}>
       <div className={hideLabel ? 'contents' : 'flex items-baseline justify-between gap-3'}>
         {labelled ? labelled(look) : <Field.Label className={look}>{label}</Field.Label>}
-        {mark && <Field.Description render={<span />} className={hideLabel ? 'sr-only' : 'text-[0.8125rem] text-ink-3 first-letter:uppercase'}>{mark}</Field.Description>}
+        {mark && <Field.Description render={<span />} className={hideLabel ? 'sr-only' : 'text-[0.8125rem] text-ink-3 first-letter:uppercase'}>{tr(mark)}</Field.Description>}
       </div>
       {children}
       <FieldNotes {...{ hint, error, good }} />
@@ -77,7 +78,7 @@ export function TextField({ label, hint, error, good, mark, size, before, after,
         {onClear && rest.value && !disabled && (
           <button
             type="button"
-            aria-label={`Clear ${label}`}
+            aria-label={tr('Clear {label}', { label })}
             onClick={(e) => {
               e.currentTarget.parentElement?.querySelector('input')?.focus()
               onClear()
@@ -130,9 +131,9 @@ type AreaProps = Omit<ComponentProps<'textarea'>, 'className' | 'value' | 'onCha
 export function TextArea({ label, hint, error, good, mark, size, hideLabel, className, disabled, value, onChange, limit, rows = 3, ...rest }: AreaProps) {
   const left = limit === undefined ? undefined : limit - value.length
   const over = left !== undefined && left < 0
-  const words = left === undefined ? undefined : over ? `${-left} too many` : `${left} left`
+  const words = left === undefined ? undefined : over ? tr('{x} too many', { x: -left }) : tr('{left} left', { left })
   return (
-    <FieldFrame {...{ label, hint, good, mark, size, hideLabel, className, disabled }} error={error ?? (over ? `Take out ${-left} ${left === -1 ? 'character' : 'characters'}` : undefined)}>
+    <FieldFrame {...{ label, hint, good, mark, size, hideLabel, className, disabled }} error={error ?? (over ? tr('Take out {x} {x2}', { x: -left, x2: left === -1 ? tr('character') : tr('characters') }) : undefined)}>
       <div className={cx('grid', fieldBox(error ?? (over ? 'over' : undefined), disabled, rest.readOnly ? 'fixed' : good ? 'good' : undefined))}>
         <Field.Control
           value={value}

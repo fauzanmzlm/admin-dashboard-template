@@ -1,5 +1,6 @@
 import { useId, useRef, useState } from 'react'
 import { cx } from '@/lib/cx'
+import { tr } from '@/lib/i18n'
 import { Avatar } from './avatar'
 import { TextArea } from './field'
 
@@ -11,7 +12,7 @@ export const mentioned = (text: string, people: Person[]) => people.filter((p) =
 const plain = (text: string) => text.normalize('NFD').replace(/\p{M}/gu, '').toLowerCase()
 
 /** Type @ and a few letters to name someone. */
-export function MentionField({ label, people, value, onChange, hint = 'Type @ to name someone', className, ...rest }: Props) {
+export function MentionField({ label, people, value, onChange, hint = tr('Type @ to name someone'), className, ...rest }: Props) {
   const id = useId()
   const box = useRef<HTMLDivElement>(null)
   const [cursor, setCursor] = useState(0)
@@ -63,9 +64,9 @@ export function MentionField({ label, people, value, onChange, hint = 'Type @ to
           e.preventDefault()
         }}
       />
-      <span role="status" className="sr-only">{found.length ? `${found.length} ${found.length === 1 ? 'person' : 'people'}, use the arrow keys` : ''}</span>
+      <span role="status" className="sr-only">{found.length ? tr('{n} {x}, use the arrow keys', { n: found.length, x: found.length === 1 ? tr('person') : tr('people') }) : ''}</span>
       {found.length > 0 && (
-        <ul id={id} role="listbox" aria-label="People" className="absolute inset-x-0 top-full z-20 mt-1 max-w-72 rounded-xl bg-pop p-1 shadow-pop">
+        <ul id={id} role="listbox" aria-label={tr('People')} className="absolute inset-x-0 top-full z-20 mt-1 max-w-72 rounded-xl bg-pop p-1 shadow-pop">
           {found.map((p, i) => (
             <li key={p.name} id={`${id}-${i}`} role="option" aria-selected={i === near} onPointerEnter={() => setAt(i)} onPointerDown={(e) => e.preventDefault()} onClick={() => choose(p)} className={cx('flex min-h-11 cursor-default items-center gap-2.5 rounded-lg px-2.5', i === near && 'bg-fill')}>
               <Avatar name={p.name} size="small" decorative />

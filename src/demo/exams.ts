@@ -1,3 +1,4 @@
+import { tr } from '@/lib/i18n'
 import { me } from '@/brand'
 import { mark, type Question, type Replies, score, shuffle } from '@/lib/exam'
 import { createStore } from '@/lib/store'
@@ -74,11 +75,11 @@ export const exams = createStore<Exam[]>([
 ])
 
 /* Demo tries. Each person knows a fixed share, and some questions are harder than others. */
-const trainees = ['Ana Pires', 'Tiago Moura', 'Clara Reis', 'Duarte Pinto', 'Helena Vaz', 'Miguel Rocha', 'Sara Antunes', 'Pedro Leal', 'Lucía Romero', 'Hugo Matias', 'Carla Neves', 'Iris de Boer']
+const trainees = [tr('Ana Pires'), 'Tiago Moura', tr('Clara Reis'), 'Duarte Pinto', 'Helena Vaz', 'Miguel Rocha', 'Sara Antunes', 'Pedro Leal', 'Lucía Romero', 'Hugo Matias', 'Carla Neves', 'Iris de Boer']
 const written = [
   'I ask them to step back behind the line right away, because the kiln is hot. Then I show them the window where they can take a good photo.',
   'I tell them it is dangerous and they have to move.',
-  'Step back please! Then I tell Inês.',
+  tr('Step back please! Then I tell Inês.'),
   'I would say: please stay behind the yellow line, the kiln is at 1,000 degrees. I can take the photo for you.',
 ]
 const luck = (seed: string) => (shuffle(Array.from({ length: 100 }, (_, i) => i), seed)[0] ?? 0) / 100
@@ -129,5 +130,5 @@ export function shareRight(q: Question, all: Try[]) {
   return got.length ? Math.round((got.reduce((a, b) => a + b, 0) / (got.length * q.points)) * 100) : undefined
 }
 export const isOpen = (e: Exam) => e.state === 'Open' && (!e.until || e.until >= today)
-export const minutesOf = (e: Exam) => (e.minutes ? `${e.minutes} minutes` : 'No time limit')
+export const minutesOf = (e: Exam) => (e.minutes ? tr('{n} minutes', { n: e.minutes }) : tr('No time limit'))
 export const draftName = (id: string) => `exam-${id}`

@@ -4,6 +4,7 @@ import { Floor } from '@/demo/floor'
 import { Tile, type TileId, tiles } from '@/demo/tiles'
 import { cx } from '@/lib/cx'
 import { count, price as euros } from '@/lib/format'
+import { tr } from '@/lib/i18n'
 import { Accordion } from '@/ui/accordion'
 import { Button, LinkButton } from '@/ui/button'
 import { Rolling } from '@/ui/figures'
@@ -23,15 +24,15 @@ const DELIVERY = 18
 
 type Shade = 'blue' | 'yellow' | 'green' | 'white'
 const products: { id: TileId; shade: Shade; sold: number; good: string }[] = [
-  { id: 'alfama', shade: 'blue', sold: 18, good: 'Floors and walls, inside and out' },
-  { id: 'rossio', shade: 'blue', sold: 14, good: 'Floors with a lot of feet' },
-  { id: 'tejo', shade: 'green', sold: 12, good: 'Bathrooms and pools' },
-  { id: 'belem', shade: 'yellow', sold: 9, good: 'Kitchens and counters' },
-  { id: 'forno', shade: 'yellow', sold: 6, good: 'Fireplaces and warm rooms' },
-  { id: 'plain', shade: 'white', sold: 4, good: 'Rest between patterns' },
+  { id: 'alfama', shade: 'blue', sold: 18, good: tr('Floors and walls, inside and out') },
+  { id: 'rossio', shade: 'blue', sold: 14, good: tr('Floors with a lot of feet') },
+  { id: 'tejo', shade: 'green', sold: 12, good: tr('Bathrooms and pools') },
+  { id: 'belem', shade: 'yellow', sold: 9, good: tr('Kitchens and counters') },
+  { id: 'forno', shade: 'yellow', sold: 6, good: tr('Fireplaces and warm rooms') },
+  { id: 'plain', shade: 'white', sold: 4, good: tr('Rest between patterns') },
 ]
 const boxPrice = (id: TileId) => tiles[id].price * PER_BOX
-const boxes = (n: number) => `${count(n)} ${n === 1 ? 'box' : 'boxes'}`
+const boxes = (n: number) => (n === 1 ? tr('1 box') : tr('{n} boxes', { n: count(n) }))
 
 type Basket = Partial<Record<TileId, number>>
 
@@ -42,11 +43,11 @@ function BasketPanel({ basket, change, open, setOpen }: { basket: Basket; change
   const free = total >= FREE_FROM
   return (
     <Offcanvas
-      title="Your basket"
+      title={tr('Your basket')}
       open={open}
       onOpenChange={setOpen}
-      trigger={<Button look="secondary"><BasketIcon aria-hidden />Basket<Rolling value={number} className="min-w-[1ch]" /></Button>}
-      actions={lines.length ? <LinkButton to="/widgets/payment" size="large" className="w-full">Pay <Rolling value={total + (free ? 0 : DELIVERY)} format={euros} /></LinkButton> : undefined}
+      trigger={<Button look="secondary"><BasketIcon aria-hidden />{tr('Basket')}<Rolling value={number} className="min-w-[1ch]" /></Button>}
+      actions={lines.length ? <LinkButton to="/widgets/payment" size="large" className="w-full">{tr('Pay')} <Rolling value={total + (free ? 0 : DELIVERY)} format={euros} /></LinkButton> : undefined}
     >
       {lines.length ? (
         <>
@@ -54,21 +55,21 @@ function BasketPanel({ basket, change, open, setOpen }: { basket: Basket; change
             {lines.map(([id, n]) => (
               <li key={id} className="grid grid-cols-[auto_minmax(0,1fr)_auto] gap-x-4 gap-y-3 py-4">
                 <Tile id={id} size={64} className="row-span-2 rounded-lg" />
-                <p><span className="font-[560]">{tiles[id].name}</span><br /><span className="text-ink-2">{count(n * PER_BOX)} tiles</span></p>
+                <p><span className="font-[560]">{tiles[id].name}</span><br /><span className="text-ink-2">{tr('{n} tiles', { n: count(n * PER_BOX) })}</span></p>
                 <p><Rolling value={n * boxPrice(id)} format={euros} /></p>
-                <Stepper hideLabel label={`Boxes of ${tiles[id].name}`} value={n} max={400} onChange={(v) => change(id, v)} />
-                <Button look="quiet" icon aria-label={`Take out ${tiles[id].name}`} onClick={() => { change(id, 0); toast(`${tiles[id].name} taken out`, { undo: () => change(id, n) }) }}><TrashIcon /></Button>
+                <Stepper hideLabel label={tr('Boxes of {name}', { name: tiles[id].name })} value={n} max={400} onChange={(v) => change(id, v)} />
+                <Button look="quiet" icon aria-label={tr('Take out {name}', { name: tiles[id].name })} onClick={() => { change(id, 0); toast(tr('{name} taken out', { name: tiles[id].name }), { undo: () => change(id, n) }) }}><TrashIcon /></Button>
               </li>
             ))}
           </ul>
           <dl className="grid grid-cols-[1fr_auto] gap-y-2 border-t border-line pt-4">
-            <dt>Tiles</dt><dd><Rolling value={total} format={euros} /></dd>
-            <dt>Delivery</dt><dd>{free ? 'Free' : euros(DELIVERY)}</dd>
+            <dt>{tr('Tiles')}</dt><dd><Rolling value={total} format={euros} /></dd>
+            <dt>{tr('Delivery')}</dt><dd>{free ? tr('Free') : euros(DELIVERY)}</dd>
           </dl>
-          {!free && <p className="mt-3 text-ink-2">Add {euros(FREE_FROM - total)} more for free delivery.</p>}
+          {!free && <p className="mt-3 text-ink-2">{tr('Add {FREE_FROM} more for free delivery.', { FREE_FROM: euros(FREE_FROM - total) })}</p>}
         </>
       ) : (
-        <p className="py-10 text-center text-ink-2">Nothing here yet. Work out how much you need, or add a box from the shelf.</p>
+        <p className="py-10 text-center text-ink-2">{tr('Nothing here yet. Work out how much you need, or add a box from the shelf.')}</p>
       )}
     </Offcanvas>
   )
@@ -88,7 +89,7 @@ function RoomSizer({ add }: { add: (id: TileId, n: number) => void }) {
   return (
     <div className="grid overflow-hidden rounded-2xl ring-1 ring-line lg:grid-cols-[minmax(0,1.35fr)_minmax(0,1fr)]">
       <div className="grid place-items-center bg-side p-6 sm:p-10">
-        <svg viewBox={`${130 - seen * 21.6} ${100 - seen * 15.5} ${seen * 43.2} ${seen * 31}`} role="img" aria-label={`${metres(width)} by ${metres(length)}, laid with ${tiles[tile].name}`} className="w-full">
+        <svg viewBox={`${130 - seen * 21.6} ${100 - seen * 15.5} ${seen * 43.2} ${seen * 31}`} role="img" aria-label={tr('{width} by {length}, laid with {name}', { width: metres(width), length: metres(length), name: tiles[tile].name })} className="w-full">
           <defs>
             <pattern id="room" width="14.4" height="14.4" patternUnits="userSpaceOnUse" x={130 - width * 21.6} y={100 - length * 21.6}>
               <rect width="14.4" height="14.4" fill={tiles[tile].ground} />
@@ -103,16 +104,16 @@ function RoomSizer({ add }: { add: (id: TileId, n: number) => void }) {
         </svg>
       </div>
       <div className="flex flex-col gap-6 p-6 sm:p-8">
-        <h2 className="text-2xl font-[520] tracking-[-0.02em]">How much do you need?</h2>
-        <Select label="Tile" value={tile} onChange={setTile} options={products.map((p) => ({ value: p.id, label: tiles[p.id].name, art: <Tile id={p.id} size={20} className="rounded-xs" /> }))} />
+        <h2 className="text-2xl font-[520] tracking-[-0.02em]">{tr('How much do you need?')}</h2>
+        <Select label={tr('Tile')} value={tile} onChange={setTile} options={products.map((p) => ({ value: p.id, label: tiles[p.id].name, art: <Tile id={p.id} size={20} className="rounded-xs" /> }))} />
         <div className="grid gap-2">
-          <Slider label="Width" value={width} onChange={setWidth} min={1} max={6} step={0.1} format={metres} />
-          <Slider label="Length" value={length} onChange={setLength} min={1} max={4.6} step={0.1} format={metres} />
+          <Slider label={tr('Width')} value={width} onChange={setWidth} min={1} max={6} step={0.1} format={metres} />
+          <Slider label={tr('Length')} value={length} onChange={setLength} min={1} max={4.6} step={0.1} format={metres} />
         </div>
         <div className="mt-auto">
           <p className="text-3xl font-[520] tracking-tight"><output>{boxes(n)}, {euros(n * boxPrice(tile))}</output></p>
-          <p className="mt-1 text-ink-2">{count(need)} tiles for {area.toFixed(1)} m², with 10% extra for cutting.</p>
-          <Button size="large" className="mt-5 w-full" onClick={() => add(tile, n)}>Add {boxes(n)}</Button>
+          <p className="mt-1 text-ink-2">{tr('{need} tiles for {area} m², with 10% extra for cutting.', { need: count(need), area: area.toFixed(1) })}</p>
+          <Button size="large" className="mt-5 w-full" onClick={() => add(tile, n)}>{tr('Add {n}', { n: boxes(n) })}</Button>
         </div>
       </div>
     </div>
@@ -120,10 +121,10 @@ function RoomSizer({ add }: { add: (id: TileId, n: number) => void }) {
 }
 
 const questions = [
-  { title: 'When will my tiles arrive?', body: 'Boxes on the shelf leave within two workdays and take three to five days in Europe. We book a time with you for more than ten boxes.' },
-  { title: 'Will every tile look the same?', body: 'No. They are glazed by hand, so the colour moves a little from tile to tile. Mix tiles from different boxes as you lay them.' },
-  { title: 'Can I send some back?', body: 'Yes, full boxes within 60 days. Keep a few spare tiles for repairs later.' },
-  { title: 'Can they go outside?', body: 'All of them can take frost. For steps and wet floors, choose Rossio ring or Tejo leaf.' },
+  { title: tr('When will my tiles arrive?'), body: tr('Boxes on the shelf leave within two workdays and take three to five days in Europe. We book a time with you for more than ten boxes.') },
+  { title: tr('Will every tile look the same?'), body: tr('No. They are glazed by hand, so the colour moves a little from tile to tile. Mix tiles from different boxes as you lay them.') },
+  { title: tr('Can I send some back?'), body: tr('Yes, full boxes within 60 days. Keep a few spare tiles for repairs later.') },
+  { title: tr('Can they go outside?'), body: tr('All of them can take frost. For steps and wet floors, choose Rossio ring or Tejo leaf.') },
 ]
 
 export function ShopLanding() {
@@ -135,18 +136,18 @@ export function ShopLanding() {
   const add = (id: TileId, n: number) => {
     const had = basket[id] ?? 0
     change(id, had + n)
-    toast(`${boxes(n)} of ${tiles[id].name} added`, { undo: () => change(id, had) })
+    toast(tr('{n} of {name} added', { n: boxes(n), name: tiles[id].name }), { undo: () => change(id, had) })
   }
   const shown = products.filter((p) => shade === 'all' || p.shade === shade).sort((a, b) => (sort === 'sold' ? b.sold - a.sold : (tiles[a.id].price - tiles[b.id].price) * (sort === 'low' ? 1 : -1)))
 
   return (
-    <LandingFrame page="shop" links={[{ id: 'tiles', label: 'Tiles' }, { id: 'size', label: 'How much you need' }, { id: 'questions', label: 'Questions' }]} actions={<BasketPanel basket={basket} change={change} open={open} setOpen={setOpen} />}>
+    <LandingFrame page="shop" links={[{ id: 'tiles', label: tr('Tiles') }, { id: 'size', label: tr('How much you need') }, { id: 'questions', label: tr('Questions') }]} actions={<BasketPanel basket={basket} change={change} open={open} setOpen={setOpen} />}>
       <section id="tiles" className={cx(wide, 'scroll-mt-16 pt-8 pb-16 sm:pt-14')}>
-        <h1 className="max-w-3xl text-[2.25rem] leading-[1.06] font-[520] tracking-[-0.035em] sm:text-6xl">Six tiles, thousands of floors</h1>
-        <p className="mt-4 text-lg text-ink-2">Sold in boxes of {PER_BOX}. Delivery is free from {euros(FREE_FROM).replace('.00', '')}.</p>
+        <h1 className="max-w-3xl text-[2.25rem] leading-[1.06] font-[520] tracking-[-0.035em] sm:text-6xl">{tr('Six tiles, thousands of floors')}</h1>
+        <p className="mt-4 text-lg text-ink-2">{tr('Sold in boxes of {PER_BOX}. Delivery is free from {FREE_FROM}.', { PER_BOX, FREE_FROM: euros(FREE_FROM).replace('.00', '') })}</p>
         <div className="mt-10 mb-6 flex flex-wrap items-end justify-between gap-4">
-          <RadioPick label="Colour" hideLabel look="chips" value={shade} onChange={setShade} options={[{ value: 'all', label: 'All' }, { value: 'blue', label: 'Blue' }, { value: 'yellow', label: 'Yellow' }, { value: 'green', label: 'Green' }, { value: 'white', label: 'White' }]} />
-          <Select hideLabel label="Order" className="w-48" value={sort} onChange={setSort} options={[{ value: 'sold', label: 'Most bought' }, { value: 'low', label: 'Lowest price' }, { value: 'high', label: 'Highest price' }]} />
+          <RadioPick label={tr('Colour')} hideLabel look="chips" value={shade} onChange={setShade} options={[{ value: 'all', label: tr('All') }, { value: 'blue', label: tr('Blue') }, { value: 'yellow', label: tr('Yellow') }, { value: 'green', label: tr('Green') }, { value: 'white', label: tr('White') }]} />
+          <Select hideLabel label={tr('Order')} className="w-48" value={sort} onChange={setSort} options={[{ value: 'sold', label: tr('Most bought') }, { value: 'low', label: tr('Lowest price') }, { value: 'high', label: tr('Highest price') }]} />
         </div>
         <ul className="grid gap-x-5 gap-y-10 sm:grid-cols-2 lg:grid-cols-3">
           {shown.map(({ id, good }) => (
@@ -160,9 +161,9 @@ export function ShopLanding() {
                 <div>
                   <h2 className="text-lg">{tiles[id].name}</h2>
                   <p className="text-ink-2">{good}</p>
-                  <p className="mt-1">{euros(boxPrice(id))} a box, {euros(tiles[id].price)} each</p>
+                  <p className="mt-1">{tr('{id} a box, {price} each', { id: euros(boxPrice(id)), price: euros(tiles[id].price) })}</p>
                 </div>
-                <Button look="secondary" aria-label={`Add a box of ${tiles[id].name}`} onClick={() => add(id, 1)}>Add</Button>
+                <Button look="secondary" aria-label={tr('Add a box of {name}', { name: tiles[id].name })} onClick={() => add(id, 1)}>{tr('Add')}</Button>
               </div>
             </li>
           ))}
@@ -170,7 +171,7 @@ export function ShopLanding() {
       </section>
       <section id="size" className={cx(wide, 'scroll-mt-20 py-16')}><RoomSizer add={add} /></section>
       <section id="questions" className={cx(wide, 'grid scroll-mt-16 gap-8 py-16 sm:py-24 lg:grid-cols-[minmax(0,1fr)_minmax(0,1.4fr)]')}>
-        <h2 className={big}>Before you buy</h2>
+        <h2 className={big}>{tr('Before you buy')}</h2>
         <Accordion items={questions} />
       </section>
     </LandingFrame>

@@ -1,6 +1,7 @@
 import { FireIcon, PackageIcon, WarningCircleIcon } from '@phosphor-icons/react'
 import { Tile } from '@/demo/tiles'
 import type { Happening } from '@/demo/widgets'
+import { tr } from '@/lib/i18n'
 import { Avatar } from '@/ui/avatar'
 import { Fetched } from '@/ui/fetched'
 import { Panel } from '@/ui/panel'
@@ -19,8 +20,8 @@ function Mark({ item }: { item: Happening }) {
 
 export function ActivityFeed() {
   return (
-    <Panel title="Recent activity" className="h-full">
-      <Fetched path="/happenings" what="Recent activity" empty="Orders, firings and payments show up here." className="h-80">
+    <Panel title={tr('Recent activity')} className="h-full">
+      <Fetched path="/happenings" what={tr('Recent activity')} empty={tr('Orders, firings and payments show up here.')} className="h-80">
         {(items) => (
           <ol>
             {items.map((item) => (

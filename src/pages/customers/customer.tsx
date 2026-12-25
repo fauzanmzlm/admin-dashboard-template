@@ -12,6 +12,7 @@ import { Tile, tiles } from '@/demo/tiles'
 import { useAccess } from '@/lib/access'
 import { shortDate } from '@/lib/dates'
 import { count, day, money } from '@/lib/format'
+import { tr } from '@/lib/i18n'
 import { useInLink } from '@/lib/kept'
 import { Avatar } from '@/ui/avatar'
 import { Breadcrumb, Empty } from '@/ui/bits'
@@ -28,23 +29,23 @@ import { InvoiceMark } from '../invoices/parts'
 import { Picture, StockMark } from '../products/parts'
 
 const columns: Column<Order>[] = [
-  { id: 'order', header: 'Order', width: 90, value: (o) => o.id, cell: (o) => <TextLink alone to={`/invoices/${invoiceFor(o.id)}`}>{o.id}</TextLink> },
-  { id: 'tile', header: 'Tile', width: 160, value: (o) => tiles[o.tile].name, cell: (o) => <span className="flex items-center gap-2.5"><Tile id={o.tile} size={24} className="rounded-sm" />{tiles[o.tile].name}</span> },
-  { id: 'placed', header: 'Placed', width: 90, value: (o) => o.placed, cell: (o) => day(o.placed) },
-  { id: 'pieces', header: 'Pieces', width: 90, number: true, value: (o) => o.pieces, cell: (o) => count(o.pieces) },
-  { id: 'total', header: 'Total', width: 100, number: true, value: (o) => o.total, cell: (o) => money(o.total) },
-  { id: 'status', header: 'Status', width: 140, value: (o) => o.status, cell: (o) => <StatusMark status={o.status} /> },
+  { id: 'order', header: tr('Order'), width: 90, value: (o) => o.id, cell: (o) => <TextLink alone to={`/invoices/${invoiceFor(o.id)}`}>{o.id}</TextLink> },
+  { id: 'tile', header: tr('Tile'), width: 160, value: (o) => tiles[o.tile].name, cell: (o) => <span className="flex items-center gap-2.5"><Tile id={o.tile} size={24} className="rounded-sm" />{tiles[o.tile].name}</span> },
+  { id: 'placed', header: tr('Placed'), width: 90, value: (o) => o.placed, cell: (o) => day(o.placed) },
+  { id: 'pieces', header: tr('Pieces'), width: 90, number: true, value: (o) => o.pieces, cell: (o) => count(o.pieces) },
+  { id: 'total', header: tr('Total'), width: 100, number: true, value: (o) => o.total, cell: (o) => money(o.total) },
+  { id: 'status', header: tr('Status'), width: 140, value: (o) => o.status, cell: (o) => <StatusMark status={o.status} /> },
 ]
 const bills: Column<Invoice>[] = [
-  { id: 'number', header: 'Invoice', width: 110, value: (i) => (i.state === 'Draft' ? 'Draft' : i.id), cell: (i) => <TextLink alone to={`/invoices/${i.id}`}>{i.state === 'Draft' ? 'Draft' : i.id}</TextLink> },
-  { id: 'day', header: 'Date', width: 90, value: (i) => i.day, cell: (i) => day(i.day) },
-  { id: 'state', header: 'Status', width: 150, value: dueOn, cell: (i) => <InvoiceMark invoice={i} /> },
-  { id: 'total', header: 'Amount', width: 110, number: true, value: (i) => sums(i).total, cell: (i) => money(sums(i).total) },
+  { id: 'number', header: tr('Invoice'), width: 110, value: (i) => (i.state === 'Draft' ? tr('Draft') : i.id), cell: (i) => <TextLink alone to={`/invoices/${i.id}`}>{i.state === 'Draft' ? tr('Draft') : i.id}</TextLink> },
+  { id: 'day', header: tr('Date'), width: 90, value: (i) => i.day, cell: (i) => day(i.day) },
+  { id: 'state', header: tr('Status'), width: 150, value: dueOn, cell: (i) => <InvoiceMark invoice={i} /> },
+  { id: 'total', header: tr('Amount'), width: 110, number: true, value: (i) => sums(i).total, cell: (i) => money(sums(i).total) },
 ]
 const samples: Column<Product>[] = [
-  { id: 'name', header: 'Tile', width: 220, value: (p) => p.name, cell: (p) => <span className="flex items-center gap-3"><Picture product={p} across={1} className="size-9 shrink-0 rounded-md ring-1 ring-line" /><TextLink alone to={`/products/${p.id}`} className="truncate">{p.name}</TextLink></span> },
-  { id: 'stock', header: 'Pieces', width: 90, number: true, value: stockOf },
-  { id: 'level', header: 'Stock', width: 130, value: stockOf, cell: (p) => <StockMark product={p} /> },
+  { id: 'name', header: tr('Tile'), width: 220, value: (p) => p.name, cell: (p) => <span className="flex items-center gap-3"><Picture product={p} across={1} className="size-9 shrink-0 rounded-md ring-1 ring-line" /><TextLink alone to={`/products/${p.id}`} className="truncate">{p.name}</TextLink></span> },
+  { id: 'stock', header: tr('Pieces'), width: 90, number: true, value: stockOf },
+  { id: 'level', header: tr('Stock'), width: 130, value: stockOf, cell: (p) => <StockMark product={p} /> },
 ]
 const views = ['orders', 'invoices', 'samples'] as const
 
@@ -53,24 +54,24 @@ function Notes({ id, notes }: { id: string; notes: Note[] }) {
   const [text, setText] = useState('')
   const change = (next: (notes: Note[]) => Note[]) => customers.set((all) => all.map((c) => (c.id === id ? { ...c, notes: next(c.notes) } : c)))
   return (
-    <Section title="Notes">
+    <Section title={tr('Notes')}>
       {mayWrite && <form
         onSubmit={(e) => {
           e.preventDefault()
           if (!text.trim()) return
-          change((all) => [{ id: `n${Date.now()}`, who: 'Inês Matos', when: 'Just now', text: text.trim() }, ...all])
+          change((all) => [{ id: `n${Date.now()}`, who: tr('Inês Matos'), when: tr('Just now'), text: text.trim() }, ...all])
           setText('')
         }}
       >
-        <TextArea hideLabel label="New note" placeholder="Something the team should know" rows={2} value={text} onChange={setText} />
-        {text.trim() && <Button type="submit" size="small" className="mt-2">Save note</Button>}
+        <TextArea hideLabel label={tr('New note')} placeholder={tr('Something the team should know')} rows={2} value={text} onChange={setText} />
+        {text.trim() && <Button type="submit" size="small" className="mt-2">{tr('Save note')}</Button>}
       </form>}
       <ul className="grid gap-5 not-first:mt-5">
         {notes.map((n) => (
           <li key={n.id} className="group grid grid-cols-[auto_minmax(0,1fr)_auto] gap-x-3">
             <Avatar name={n.who} size="small" decorative />
             <div><p className="text-[0.8125rem] text-ink-2">{n.who}, {n.when.toLowerCase().replace(/^(\d+ )(\w)/, (_, d: string, m: string) => d + m.toUpperCase())}</p><p className="mt-0.5 [overflow-wrap:anywhere] whitespace-pre-wrap">{n.text}</p></div>
-            {mayWrite && <Button look="quiet" size="small" icon aria-label={`Delete the note by ${n.who}`} onClick={() => { change((all) => all.filter((x) => x.id !== n.id)); toast('Note deleted', { undo: () => change(() => notes) }) }}><TrashIcon /></Button>}
+            {mayWrite && <Button look="quiet" size="small" icon aria-label={tr('Delete the note by {who}', { who: n.who })} onClick={() => { change((all) => all.filter((x) => x.id !== n.id)); toast(tr('Note deleted'), { undo: () => change(() => notes) }) }}><TrashIcon /></Button>}
           </li>
         ))}
       </ul>
@@ -86,24 +87,24 @@ export function CustomerPage() {
   const everyBill = invoices.use()
   const { can } = useAccess()
   const everyTile = products.use()
-  if (!c) return <><h1>Customer not found</h1><Empty title="Nobody lives at this address" action={<LinkButton to="/customers" look="secondary">See all customers</LinkButton>}>They may have been removed, or the link is wrong.</Empty></>
+  if (!c) return <><h1>{tr('Customer not found')}</h1><Empty title={tr('Nobody lives at this address')} action={<LinkButton to="/customers" look="secondary">{tr('See all customers')}</LinkButton>}>{tr('They may have been removed, or the link is wrong.')}</Empty></>
   const s = standing(c.name)
   const theirOrders = ordersOf(c.name)
   const theirBills = everyBill.filter((i) => i.customer === c.name)
   const theirSamples = (c.samples ?? []).flatMap((p) => everyTile.find((x) => x.id === p) ?? [])
-  const figures: [string, string][] = [['Spent', money(s.spent)], ['Orders', String(s.orders)], ['Usual order', s.orders ? money(s.spent / s.orders) : 'None yet'], ['Late', s.late ? money(s.late) : 'Nothing']]
+  const figures: [string, string][] = [[tr('Spent'), money(s.spent)], [tr('Orders'), String(s.orders)], [tr('Usual order'), s.orders ? money(s.spent / s.orders) : tr('None yet')], [tr('Late'), s.late ? money(s.late) : tr('Nothing')]]
   return (
     <>
-      <Breadcrumb items={[{ label: 'Customers', to: '/customers' }, { label: c.name }]} />
+      <Breadcrumb items={[{ label: tr('Customers'), to: '/customers' }, { label: c.name }]} />
       <div className="mt-4 flex flex-wrap items-center gap-x-5 gap-y-4">
         {s.favourite && <Floor tile={s.favourite} cols={4} rows={4} className="size-20 shrink-0 rounded-xl" />}
         <div className="me-auto">
           <h1>{c.name}</h1>
-          <p className="mt-1 text-ink-2">{c.kind} in {c.city}{s.favourite && `, buys ${tiles[s.favourite].name} most`}</p>
+          <p className="mt-1 text-ink-2">{tr('{kind} in {city}', { kind: tr(c.kind), city: c.city })}{s.favourite && tr(', buys {name} most', { name: tiles[s.favourite].name })}</p>
         </div>
         <div className="flex gap-2">
-          {chat && <LinkButton look="secondary" to={`/chat/${chat.id}`}><ChatCircleIcon aria-hidden />Chat</LinkButton>}
-          <LinkButton to={`/mail/drafts?to=${encodeURIComponent(c.email)}`}><EnvelopeSimpleIcon aria-hidden />Write email</LinkButton>
+          {chat && <LinkButton look="secondary" to={`/chat/${chat.id}`}><ChatCircleIcon aria-hidden />{tr('Chat')}</LinkButton>}
+          <LinkButton to={`/mail/drafts?to=${encodeURIComponent(c.email)}`}><EnvelopeSimpleIcon aria-hidden />{tr('Write email')}</LinkButton>
         </div>
       </div>
       <dl className="mt-8 grid grid-cols-2 gap-y-5 border-y border-line py-5 sm:grid-cols-4">
@@ -112,18 +113,18 @@ export function CustomerPage() {
       <div className="mt-8 grid items-start gap-10 xl:grid-cols-[minmax(0,1fr)_21rem]">
         <div className="min-w-0">
           <Tabs
-            label={`About ${c.name}`} value={view} onChange={(v) => setView(v as typeof view)}
+            label={tr('About {name}', { name: c.name })} value={view} onChange={(v) => setView(v as typeof view)}
             tabs={[
-              { value: 'orders', label: 'Orders', count: theirOrders.length, panel: <DataTable label="Orders" rows={theirOrders} columns={columns} getId={(o) => o.id} sort={{ id: 'order', desc: true }} pageSize={8} empty="No orders yet. The first one shows up here." /> },
-              ...(can('invoices') ? [{ value: 'invoices', label: 'Invoices', count: theirBills.length, panel: <DataTable label="Invoices" rows={theirBills} columns={bills} getId={(i) => i.id} sort={{ id: 'day', desc: true }} pageSize={8} empty="No invoices yet." /> }] : []),
+              { value: 'orders', label: tr('Orders'), count: theirOrders.length, panel: <DataTable label={tr('Orders')} rows={theirOrders} columns={columns} getId={(o) => o.id} sort={{ id: 'order', desc: true }} pageSize={8} empty={tr('No orders yet. The first one shows up here.')} /> },
+              ...(can('invoices') ? [{ value: 'invoices', label: tr('Invoices'), count: theirBills.length, panel: <DataTable label={tr('Invoices')} rows={theirBills} columns={bills} getId={(i) => i.id} sort={{ id: 'day', desc: true }} pageSize={8} empty={tr('No invoices yet.')} /> }] : []),
               ...(can('customers', 'change') ? [{
-                value: 'samples', label: 'Samples', count: theirSamples.length,
+                value: 'samples', label: tr('Samples'), count: theirSamples.length,
                 panel: (
                   <RelatedList
-                    look="plain" title="Samples they have" words="So nobody sends the same tile twice." one="sample" rows={theirSamples} all={everyTile} columns={samples} getId={(p) => p.id} nameOf={(p) => p.name}
+                    look="plain" title={tr('Samples they have')} words={tr('So nobody sends the same tile twice.')} one={tr('sample')} rows={theirSamples} all={everyTile} columns={samples} getId={(p) => p.id} nameOf={(p) => p.name}
                     art={(p) => <Picture product={p} across={1} className="size-7 shrink-0 rounded-md ring-1 ring-line" />}
                     onChange={(next) => customers.set((all) => all.map((x) => (x.id === c.id ? { ...x, samples: next.map((p) => p.id) } : x)))}
-                    empty="No samples yet. Add the ones you send."
+                    empty={tr('No samples yet. Add the ones you send.')}
                   />
                 ),
               }] : []),
@@ -131,14 +132,14 @@ export function CustomerPage() {
           />
         </div>
         <div className="grid gap-6">
-          <Section title="Details">
+          <Section title={tr('Details')}>
             <Details
               items={[
-                { name: 'Contact', value: c.contact },
-                { name: 'Email', value: c.email, copy: c.email },
-                { name: 'Place', value: [c.city, c.country].filter(Boolean).join(', ') },
-                { name: 'Customer since', value: shortDate(c.since) },
-                { name: 'Looked after by', value: c.owner },
+                { name: tr('Contact'), value: c.contact },
+                { name: tr('Email'), value: c.email, copy: c.email },
+                { name: tr('Place'), value: [c.city, c.country].filter(Boolean).join(', ') },
+                { name: tr('Customer since'), value: shortDate(c.since) },
+                { name: tr('Looked after by'), value: c.owner },
               ]}
             />
           </Section>

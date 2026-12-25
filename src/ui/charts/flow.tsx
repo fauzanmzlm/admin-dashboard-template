@@ -1,6 +1,7 @@
 import { useState } from 'react'
 import { cx } from '@/lib/cx'
 import { count } from '@/lib/format'
+import { tr } from '@/lib/i18n'
 import { useSettings } from '@/lib/settings'
 import { ChartFrame } from './frame'
 
@@ -40,16 +41,16 @@ export function Flow({ label, nodes, links, format = count, height = 320 }: { la
     b.in += h
     const [x1, x2] = [a.x + bar, b.x]
     const mid = (x1 + x2) / 2
-    return [{ ...l, id: `${l.from}-${l.to}`, h, d: `M${x1} ${y1}C${mid} ${y1} ${mid} ${y2} ${x2} ${y2}`, colour: a.node.colour ?? 'var(--chart-1)', words: `${a.node.name} to ${b.node.name}` }]
+    return [{ ...l, id: `${l.from}-${l.to}`, h, d: `M${x1} ${y1}C${mid} ${y1} ${mid} ${y2} ${x2} ${y2}`, colour: a.node.colour ?? 'var(--chart-1)', words: tr('{name} to {name2}', { name: a.node.name, name2: b.node.name }) }]
   })
   const lit = (l: FlowLink & { id: string }) => !focus || focus === l.id || focus === l.from || focus === l.to
   const told = bands.find((b) => b.id === focus)
   const box = focus ? boxes.get(focus) : undefined
 
   return (
-    <ChartFrame label={label} numbers={{ head: ['From and to', 'Amount'], rows: bands.map((b) => [b.words, format(b.value)]) }}>
-      <p className="mb-3 min-h-6 text-ink-2">{told ? `${told.words}: ${format(told.value)}` : box ? `${box.node.name}: ${format(size(box.node.id))}` : 'Point at a band to follow it.'}</p>
-      <div role="region" aria-label={`${label}, scrolls sideways`} tabIndex={0} className="overflow-x-auto -outline-offset-2">
+    <ChartFrame label={label} numbers={{ head: [tr('From and to'), tr('Amount')], rows: bands.map((b) => [b.words, format(b.value)]) }}>
+      <p className="mb-3 min-h-6 text-ink-2">{told ? `${told.words}: ${format(told.value)}` : box ? `${box.node.name}: ${format(size(box.node.id))}` : tr('Point at a band to follow it.')}</p>
+      <div role="region" aria-label={tr('{label}, scrolls sideways', { label })} tabIndex={0} className="overflow-x-auto -outline-offset-2">
         <svg viewBox={`0 0 ${wide} ${height}`} aria-hidden className="w-full min-w-170 overflow-visible" onPointerLeave={() => setFocus(undefined)}>
           <g transform={dir === 'rtl' ? `translate(${wide} 0) scale(-1 1)` : undefined}>
             {bands.map((b) => <path key={b.id} d={b.d} fill="none" stroke={b.colour} strokeWidth={Math.max(1, b.h)} onPointerEnter={() => setFocus(b.id)} className={cx('transition-[stroke-opacity] duration-150', lit(b) ? (focus ? '[stroke-opacity:0.5]' : '[stroke-opacity:0.26]') : '[stroke-opacity:0.06]')} />)}

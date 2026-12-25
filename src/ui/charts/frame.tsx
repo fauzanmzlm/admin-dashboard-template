@@ -1,6 +1,7 @@
 import { type ReactNode, useId, useState } from 'react'
 import { cx } from '@/lib/cx'
 import { count } from '@/lib/format'
+import { locale, tr } from '@/lib/i18n'
 import { Button } from '../button'
 
 export type Series = {
@@ -22,7 +23,7 @@ export const colourOf = (s: Series, i: number) => s.colour ?? palette[i % palett
 export const tick = { fill: 'var(--ink-3)', fontSize: 12 }
 export const xAxis = { tickLine: false, axisLine: { stroke: 'var(--edge)' }, tick, interval: 'equidistantPreserveStart', minTickGap: 6 } as const
 export const yAxis = { width: 44, tickLine: false, axisLine: false, tick } as const
-export const short = (n: number) => (Math.abs(n) >= 1000 ? `${(n / 1000).toLocaleString('en-GB', { maximumFractionDigits: 1 })}k` : count(n))
+export const short = (n: number) => (Math.abs(n) >= 1000 ? `${(n / 1000).toLocaleString(locale, { maximumFractionDigits: 1 })}k` : count(n))
 
 export function Legend({ items, line }: { items: { name: string; colour: string; dashed?: boolean }[]; line?: boolean }) {
   return (
@@ -62,9 +63,9 @@ export function ChartFrame({ label, legend, line, numbers, children, className }
       {legend && legend.length > 1 && <Legend items={legend} line={line} />}
       {children}
       <div className="mt-2 flex justify-end">
-        <Button look="quiet" size="small" aria-expanded={open} aria-controls={id} onClick={() => setOpen(!open)}>{open ? 'Hide the numbers' : 'Show the numbers'}</Button>
+        <Button look="quiet" size="small" aria-expanded={open} aria-controls={id} onClick={() => setOpen(!open)}>{open ? tr('Hide the numbers') : tr('Show the numbers')}</Button>
       </div>
-      <div id={id} role="region" aria-label={`${label}, numbers`} tabIndex={open ? 0 : undefined} className={open ? 'mt-2 max-h-64 overflow-auto rounded-lg ring-1 ring-line' : 'sr-only'}>
+      <div id={id} role="region" aria-label={tr('{label}, numbers', { label })} tabIndex={open ? 0 : undefined} className={open ? 'mt-2 max-h-64 overflow-auto rounded-lg ring-1 ring-line' : 'sr-only'}>
         <table className="w-full text-[0.8125rem]">
           <caption className="sr-only">{label}</caption>
           <thead><tr>{numbers.head.map((h, i) => <th key={h} scope="col" className={cx('sticky top-0 bg-side px-3 py-1.5 font-[450] text-ink-2', i ? 'text-end' : 'text-start')}>{h}</th>)}</tr></thead>

@@ -6,6 +6,7 @@ import { Tile } from '@/demo/tiles'
 import { regions } from '@/demo/widgets'
 import { daysBetween } from '@/lib/dates'
 import { money } from '@/lib/format'
+import { tr } from '@/lib/i18n'
 import { Avatar } from '@/ui/avatar'
 import { Empty } from '@/ui/bits'
 import { Button, LinkButton } from '@/ui/button'
@@ -16,31 +17,31 @@ import { Select } from '@/ui/select'
 import { TextLink } from '@/ui/text-link'
 import { toast } from '@/ui/toast'
 
-const ago = (days: number) => (days === 0 ? 'today' : days === 1 ? 'yesterday' : `${days} days ago`)
+const ago = (days: number) => (days === 0 ? 'today' : days === 1 ? 'yesterday' : tr('{days} days ago', { days }))
 
 function Quotes({ open, close }: { open: Quote[]; close: (q: Quote, won: boolean) => void }) {
   const [who, setWho] = useState('everyone')
   const shown = open.filter((q) => who === 'everyone' || q.who === who)
   const likely = shown.reduce((sum, q) => sum + (q.value * q.chance) / 100, 0)
   return (
-    <Panel title="Open quotes" aside={<Select hideLabel label="Whose quotes" className="w-40" value={who} onChange={setWho} options={[{ value: 'everyone', label: 'Everyone' }, ...sellers.map((s) => ({ value: s.name, label: s.name }))]} />}>
-      <p className="mb-5 text-ink-2">Worth {money(shown.reduce((sum, q) => sum + q.value, 0))} together. About {money(likely)} is likely to come in.</p>
-      {!shown.length && <Empty title="No open quotes">New ones show up here as soon as they are sent.</Empty>}
+    <Panel title={tr('Open quotes')} aside={<Select hideLabel label={tr('Whose quotes')} className="w-40" value={who} onChange={setWho} options={[{ value: 'everyone', label: tr('Everyone') }, ...sellers.map((s) => ({ value: s.name, label: s.name }))]} />}>
+      <p className="mb-5 text-ink-2">{tr('Worth {shown} together. About {likely} is likely to come in.', { shown: money(shown.reduce((sum, q) => sum + q.value, 0)), likely: money(likely) })}</p>
+      {!shown.length && <Empty title={tr('No open quotes')}>{tr('New ones show up here as soon as they are sent.')}</Empty>}
       <div className="grid gap-6">
         {stages.toReversed().map((stage) => {
           const list = shown.filter((q) => q.stage === stage).sort((a, b) => b.value - a.value)
           return list.length > 0 && (
-            <section key={stage} aria-label={stage}>
-              <h3 className="flex justify-between border-b border-line pb-2 text-[0.8125rem] text-ink-2"><span>{stage}</span><span>{money(list.reduce((sum, q) => sum + q.value, 0))}</span></h3>
+            <section key={stage} aria-label={tr(stage)}>
+              <h3 className="flex justify-between border-b border-line pb-2 text-[0.8125rem] text-ink-2"><span>{tr(stage)}</span><span>{money(list.reduce((sum, q) => sum + q.value, 0))}</span></h3>
               <ul className="divide-y divide-line">
                 {list.map((q) => (
                   <li key={q.id} className="grid grid-cols-[auto_minmax(0,1fr)_auto] items-center gap-x-3 gap-y-2 py-3">
                     <Tile id={q.tile} size={40} className="rounded-md" />
-                    <div className="min-w-0"><p className="truncate font-[560]">{q.customer}</p><p className="truncate text-[0.8125rem] text-ink-2">{q.what}, sent {ago(daysBetween(q.sent, today))}</p></div>
-                    <div className="text-end"><p>{money(q.value)}</p><p className="text-[0.8125rem] text-ink-2">{q.chance}% likely</p></div>
+                    <div className="min-w-0"><p className="truncate font-[560]">{q.customer}</p><p className="truncate text-[0.8125rem] text-ink-2">{tr('{what}, sent {sent}', { what: q.what, sent: ago(daysBetween(q.sent, today)) })}</p></div>
+                    <div className="text-end"><p>{money(q.value)}</p><p className="text-[0.8125rem] text-ink-2">{tr('{chance}% likely', { chance: q.chance })}</p></div>
                     <div className="col-start-2 col-end-4 flex gap-2">
-                      <Button look="secondary" size="small" aria-label={`Won, ${q.customer}`} onClick={() => close(q, true)}>Won</Button>
-                      <Button look="quiet" size="small" aria-label={`Lost, ${q.customer}`} onClick={() => close(q, false)}>Lost</Button>
+                      <Button look="secondary" size="small" aria-label={tr('Won, {customer}', { customer: q.customer })} onClick={() => close(q, true)}>{tr('Won')}</Button>
+                      <Button look="quiet" size="small" aria-label={tr('Lost, {customer}', { customer: q.customer })} onClick={() => close(q, false)}>{tr('Lost')}</Button>
                     </div>
                   </li>
                 ))}
@@ -67,7 +68,7 @@ export function Sales() {
   const close = (q: Quote, win: boolean) => {
     setOpen((all) => all.filter((x) => x.id !== q.id))
     if (win) setWon((all) => [...all, q])
-    toast(win ? `${q.customer} won, ${money(q.value)} added` : `${q.customer} marked as lost`, {
+    toast(win ? tr('{customer} won, {value} added', { customer: q.customer, value: money(q.value) }) : tr('{customer} marked as lost', { customer: q.customer }), {
       undo: () => {
         setOpen((all) => [...all, q])
         setWon((all) => all.filter((x) => x.id !== q.id))
@@ -78,29 +79,29 @@ export function Sales() {
   return (
     <>
       <div className="mb-6">
-        <h1>{sold >= SALES_GOAL ? 'December has reached its goal' : 'December has passed November'}</h1>
-        <p className="mt-1 text-ink-2">{money(sold)} so far, {money(sold - SALES_BEFORE)} more than all of November. {left > 0 ? `${money(left)} to go for the goal.` : `${money(-left)} above the goal.`}</p>
+        <h1>{sold >= SALES_GOAL ? tr('December has reached its goal') : tr('December has passed November')}</h1>
+        <p className="mt-1 text-ink-2">{tr('{sold} so far, {sold2} more than all of November. {x}', { sold: money(sold), sold2: money(sold - SALES_BEFORE), x: left > 0 ? tr('{left} to go for the goal.', { left: money(left) }) : tr('{x} above the goal.', { x: money(-left) }) })}</p>
       </div>
       <div className="grid items-start gap-5 xl:grid-cols-[minmax(0,1fr)_25rem]">
         <div className="grid min-w-0 gap-5">
-          <Panel title="Sales, added up day by day">
-            <AxisChart label="Sales, added up day by day" data={line} x="day" height={300} format={money} range={[0, Math.max(400_000, sold)]} goal={{ value: SALES_GOAL, name: 'Goal' }} lines={[{ key: 'now', name: 'December' }, { key: 'before', name: 'November', colour: 'var(--ink-3)', dashed: true }]} />
+          <Panel title={tr('Sales, added up day by day')}>
+            <AxisChart label={tr('Sales, added up day by day')} data={line} x="day" height={300} format={money} range={[0, Math.max(400_000, sold)]} goal={{ value: SALES_GOAL, name: tr('Goal') }} lines={[{ key: 'now', name: tr('December') }, { key: 'before', name: tr('November'), colour: 'var(--ink-3)', dashed: true }]} />
           </Panel>
           <div className="grid gap-5 md:grid-cols-2">
-            <Panel title="Who sold it">
+            <Panel title={tr('Who sold it')}>
               <ul className="grid gap-5">
                 {sellers.map((s) => {
                   const total = s.sold + won.filter((q) => q.who === s.name).reduce((sum, q) => sum + q.value, 0)
                   return (
                     <li key={s.name} className="flex items-center gap-3">
                       <Avatar name={s.name} decorative />
-                      <div className="flex-1"><Progress label={s.name} detail={money(total)} value={Math.min(100, (total / s.goal) * 100)} /><p className="mt-1.5 text-[0.8125rem] text-ink-2">{total >= s.goal ? `${money(total - s.goal)} over the goal` : `${money(s.goal - total)} to go`}</p></div>
+                      <div className="flex-1"><Progress label={s.name} detail={money(total)} value={Math.min(100, (total / s.goal) * 100)} /><p className="mt-1.5 text-[0.8125rem] text-ink-2">{total >= s.goal ? tr('{total} over the goal', { total: money(total - s.goal) }) : tr('{goal} to go', { goal: money(s.goal - total) })}</p></div>
                     </li>
                   )
                 })}
               </ul>
             </Panel>
-            <Panel title="Where it went">
+            <Panel title={tr('Where it went')}>
               <dl className="grid gap-4">
                 {regions.map((r) => (
                   <div key={r.name} className="grid grid-cols-[1fr_auto] gap-x-3 gap-y-1.5">
@@ -111,12 +112,12 @@ export function Sales() {
               </dl>
             </Panel>
           </div>
-          <Panel title="Best customers" aside={<TextLink alone to="/customers">See all customers</TextLink>}>
+          <Panel title={tr('Best customers')} aside={<TextLink alone to="/customers">{tr('See all customers')}</TextLink>}>
             <ol className="-mb-2 divide-y divide-line">
               {best.map((c) => (
                 <li key={c.id} className="flex items-center gap-3 py-2.5">
                   {c.favourite && <Tile id={c.favourite} size={36} className="shrink-0 rounded-md" />}
-                  <div className="min-w-0 flex-1"><TextLink alone to={`/customers/${c.id}`} className="block truncate">{c.name}</TextLink><p className="truncate text-[0.8125rem] text-ink-2">{c.city}, {c.orders} orders since November</p></div>
+                  <div className="min-w-0 flex-1"><TextLink alone to={`/customers/${c.id}`} className="block truncate">{c.name}</TextLink><p className="truncate text-[0.8125rem] text-ink-2">{tr('{city}, {orders} orders since November', { city: c.city, orders: c.orders })}</p></div>
                   <span>{money(c.spent)}</span>
                 </li>
               ))}
@@ -125,7 +126,7 @@ export function Sales() {
         </div>
         <div className="grid gap-5">
           <Quotes open={open} close={close} />
-          <LinkButton look="secondary" to="/mail/drafts?to=">Write a new quote</LinkButton>
+          <LinkButton look="secondary" to="/mail/drafts?to=">{tr('Write a new quote')}</LinkButton>
         </div>
       </div>
     </>

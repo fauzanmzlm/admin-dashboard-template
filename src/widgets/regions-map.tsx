@@ -1,8 +1,10 @@
 import { useState } from 'react'
+import asia from '@/demo/maps/asia.json'
 import europe from '@/demo/maps/europe.json'
 import type { Region } from '@/demo/widgets'
 import { cx } from '@/lib/cx'
 import { money } from '@/lib/format'
+import { here, tr } from '@/lib/i18n'
 import { Fetched } from '@/ui/fetched'
 import { CountryMap } from '@/ui/map'
 import { Panel } from '@/ui/panel'
@@ -16,8 +18,8 @@ function Regions({ regions }: { regions: Region[] }) {
   return (
     <div className="grid items-center gap-6 sm:grid-cols-2">
       <CountryMap
-        map={europe}
-        label="Map of Europe, darker where sales are higher"
+        map={here.country === 'MY' ? asia : europe}
+        label={here.country === 'MY' ? tr('Map of Southeast Asia, darker where sales are higher') : tr('Map of Europe, darker where sales are higher')}
         onPoint={(country) => setFocus(find(country)?.name)}
         colour={(country) => {
           const region = find(country)
@@ -44,8 +46,8 @@ function Regions({ regions }: { regions: Region[] }) {
 
 export function RegionsMap() {
   return (
-    <Panel title="Sales by region" className="h-full">
-      <Fetched path="/regions" what="The region map" empty="Regions show up here after the first sale." className="h-96">
+    <Panel title={tr('Sales by region')} className="h-full">
+      <Fetched path="/regions" what={tr('The region map')} empty={tr('Regions show up here after the first sale.')} className="h-96">
         {(regions) => <Regions regions={regions} />}
       </Fetched>
     </Panel>

@@ -1,9 +1,10 @@
+import { locale } from '@/lib/i18n'
 import { useEffect, useRef, useState } from 'react'
 import { calm } from '@/lib/motion'
 import { cx } from '@/lib/cx'
 
 type Props = { value: number; format?: (n: number) => string; className?: string }
-const plain = (n: number) => n.toLocaleString('en-GB')
+const plain = (n: number) => n.toLocaleString(locale)
 
 /** Counts to a new value. Screen readers only hear the real one. */
 export function CountUp({ value, from = 0, format = plain, duration = 900, className }: Props & { from?: number; duration?: number }) {

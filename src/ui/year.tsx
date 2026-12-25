@@ -2,6 +2,7 @@ import { Popover } from '@base-ui/react/popover'
 import { type KeyboardEvent, type ReactNode, useEffect, useMemo, useRef, useState } from 'react'
 import { cx } from '@/lib/cx'
 import { addDays, addMonths, dayName, longDate, monthName, monthOf, weekday, weeks } from '@/lib/dates'
+import { tr } from '@/lib/i18n'
 
 type Dated = { id: string; day: string; last?: string; colour?: string }
 type Props<T extends Dated> = {
@@ -64,7 +65,7 @@ export function Year<T extends Dated>({ label, plans, day, today, onMonth, child
           const name = monthName(month)
           return (
             <section key={month} data-month={month} aria-label={name}>
-              <h2 className="text-sm"><button type="button" aria-label={`Open ${name}`} onClick={() => onMonth(month)} className={cx('-mx-1 rounded-md px-2 py-1 font-[560] hover:bg-fill', month === monthOf(today) && 'underline decoration-2 underline-offset-4')}>{name.split(' ')[0]}</button></h2>
+              <h2 className="text-sm"><button type="button" aria-label={tr('Open {name}', { name })} onClick={() => onMonth(month)} className={cx('-mx-1 rounded-md px-2 py-1 font-[560] hover:bg-fill', month === monthOf(today) && 'underline decoration-2 underline-offset-4')}>{name.split(' ')[0]}</button></h2>
               <table role="grid" aria-label={name} className="mt-1 w-full table-fixed">
                 <thead><tr>{initials.map((n) => <th key={n} scope="col" className="h-7 text-xs font-[450] text-ink-3"><span aria-hidden>{n[0]}</span><span className="sr-only">{n}</span></th>)}</tr></thead>
                 <tbody>
@@ -80,7 +81,7 @@ export function Year<T extends Dated>({ label, plans, day, today, onMonth, child
                               type="button"
                               data-date={d}
                               tabIndex={d === here ? 0 : -1}
-                              aria-label={`${longDate(d)}, ${list.length ? `${list.length} planned` : 'nothing planned'}`}
+                              aria-label={`${longDate(d)}, ${list.length ? tr('{n} planned', { n: list.length }) : tr('nothing planned')}`}
                               aria-current={d === today ? 'date' : undefined}
                               aria-haspopup="dialog"
                               aria-expanded={open === d}

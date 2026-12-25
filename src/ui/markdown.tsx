@@ -1,5 +1,6 @@
 import { Fragment, type ReactNode } from 'react'
 import { Link } from 'react-router'
+import { tr } from '@/lib/i18n'
 import { type Block, type Inline, readMarkdown } from '@/lib/markdown'
 import { Highlighted } from './code-block'
 
@@ -19,12 +20,12 @@ const draw = (blocks: Block[], top: number): ReactNode =>
       return <Tag key={i}>{words(b.inside)}</Tag>
     }
     if (b.kind === 'text') return <p key={i}>{b.lines.map((l, n) => <Fragment key={n}>{n > 0 && <br />}{words(l)}</Fragment>)}</p>
-    if (b.kind === 'code') return <pre key={i} tabIndex={0} aria-label="Code" dir="ltr"><code><Highlighted code={b.text} /></code></pre>
+    if (b.kind === 'code') return <pre key={i} tabIndex={0} aria-label={tr('Code')} dir="ltr"><code><Highlighted code={b.text} /></code></pre>
     if (b.kind === 'quote') return <blockquote key={i}>{draw(b.blocks, top)}</blockquote>
     if (b.kind === 'line') return <hr key={i} />
     const items = b.items.map((item, n) => (
       <li key={n} className={item.done === undefined ? undefined : 'list-none -ms-[1.4em]'}>
-        {item.done !== undefined && <input type="checkbox" checked={item.done} disabled aria-label={item.done ? 'Done' : 'Not done'} className="me-2 align-[-0.1em] accent-ink" />}
+        {item.done !== undefined && <input type="checkbox" checked={item.done} disabled aria-label={item.done ? tr('Done') : tr('Not done')} className="me-2 align-[-0.1em] accent-ink" />}
         {words(item.inside)}
         {draw(item.more, top)}
       </li>

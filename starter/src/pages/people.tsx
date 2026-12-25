@@ -3,6 +3,7 @@ import { UserPlusIcon } from '@phosphor-icons/react'
 import { useEffect, useState } from 'react'
 import { useForm } from 'react-hook-form'
 import { z } from 'zod'
+import { tr } from '@/lib/i18n'
 import { type Person, teams } from '@/demo/people'
 import { useAccess } from '@/lib/access'
 import { send, useData } from '@/lib/api'
@@ -17,13 +18,13 @@ import { Select } from '@/ui/select'
 import { toast } from '@/ui/toast'
 
 const columns: Column<Person>[] = [
-  { id: 'name', header: 'Name', width: 240, value: (p) => p.name, cell: (p) => <span className="flex items-center gap-3"><Avatar name={p.name} size="small" decorative />{p.name}</span> },
-  { id: 'email', header: 'Email', width: 240, value: (p) => p.email },
-  { id: 'team', header: 'Team', width: 120, value: (p) => p.team },
-  { id: 'joined', header: 'Joined', width: 130, value: (p) => p.joined, cell: (p) => shortDate(p.joined) },
+  { id: 'name', header: tr('Name'), width: 240, value: (p) => p.name, cell: (p) => <span className="flex items-center gap-3"><Avatar name={p.name} size="small" decorative />{p.name}</span> },
+  { id: 'email', header: tr('Email'), width: 240, value: (p) => p.email },
+  { id: 'team', header: tr('Team'), width: 120, value: (p) => p.team },
+  { id: 'joined', header: tr('Joined'), width: 130, value: (p) => p.joined, cell: (p) => shortDate(p.joined) },
 ]
 
-const answers = z.object({ name: z.string().trim().min(2, 'Enter a name'), email: z.email('Enter an email address, like ana@example.com') })
+const answers = z.object({ name: z.string().trim().min(2, tr('Enter a name')), email: z.email(tr('Enter an email address, like ana@example.com')) })
 
 function AddPerson({ onAdd, disabled }: { onAdd: (person: Person) => void; disabled: boolean }) {
   const [open, setOpen] = useState(false)
@@ -34,12 +35,12 @@ function AddPerson({ onAdd, disabled }: { onAdd: (person: Person) => void; disab
     setOpen(false)
   })
   return (
-    <Dialog open={open} onOpenChange={(o) => { setOpen(o); if (o) reset() }} trigger={<Button disabled={disabled}><UserPlusIcon aria-hidden />Add person</Button>} title="Add person">
+    <Dialog open={open} onOpenChange={(o) => { setOpen(o); if (o) reset() }} trigger={<Button disabled={disabled}><UserPlusIcon aria-hidden />{tr('Add person')}</Button>} title={tr('Add person')}>
       <form noValidate onSubmit={save} className="grid gap-4 pb-1">
-        <TextField label="Name" autoComplete="off" error={errors.name?.message} {...register('name')} />
-        <TextField label="Email" type="email" autoComplete="off" error={errors.email?.message} {...register('email')} />
-        <Select label="Team" value={team} onChange={setTeam} options={teams.map((t) => ({ value: t, label: t }))} />
-        <div className="mt-2 flex justify-end gap-2"><DialogClose render={<Button look="secondary" />}>Cancel</DialogClose><Button type="submit">Add person</Button></div>
+        <TextField label={tr('Name')} autoComplete="off" error={errors.name?.message} {...register('name')} />
+        <TextField label={tr('Email')} type="email" autoComplete="off" error={errors.email?.message} {...register('email')} />
+        <Select label={tr('Team')} value={team} onChange={setTeam} options={teams.map((t) => ({ value: t, label: t }))} />
+        <div className="mt-2 flex justify-end gap-2"><DialogClose render={<Button look="secondary" />}>{tr('Cancel')}</DialogClose><Button type="submit">{tr('Add person')}</Button></div>
       </form>
     </Dialog>
   )
@@ -57,39 +58,39 @@ export function People() {
     setPeople((all) => [person, ...all])
     try {
       await send('POST', '/people', person)
-      toast(`${person.name} added`)
+      toast(tr('{name} added', { name: person.name }))
     } catch {
       setPeople((all) => all.filter((p) => p !== person))
-      toast(`${person.name} was not added`, { detail: 'Try again in a moment.', bad: true })
+      toast(tr('{name} was not added', { name: person.name }), { detail: tr('Try again in a moment.'), bad: true })
     }
   }
   const remove = async (gone: Person[]) => {
-    const names = gone.length === 1 ? gone[0]?.name : `${gone.length} people`
+    const names = gone.length === 1 ? gone[0]?.name : tr('{n} people', { n: gone.length })
     const back = () => setPeople((all) => [...gone, ...all])
     setPeople((all) => all.filter((p) => !gone.includes(p)))
     try {
       await Promise.all(gone.map((p) => send('DELETE', `/people/${p.id}`)))
-      toast(`${names} removed`, { undo: () => { back(); for (const p of gone) void send('POST', '/people', p) } })
+      toast(tr('{names} removed', { names }), { undo: () => { back(); for (const p of gone) void send('POST', '/people', p) } })
     } catch {
       back()
-      toast(`${names} could not be removed`, { detail: 'Try again in a moment.', bad: true })
+      toast(tr('{names} could not be removed', { names }), { detail: tr('Try again in a moment.'), bad: true })
     }
   }
   return (
     <>
-      <div className="mb-6 flex flex-wrap items-center justify-between gap-4"><h1>People</h1>{can('list', 'add') && <AddPerson onAdd={(p) => void add(p)} disabled={!data} />}</div>
-      {failed ? <Failed what="The people list" retry={reload} /> : !data ? <Waiting what="the people list" className="h-96" /> : (
+      <div className="mb-6 flex flex-wrap items-center justify-between gap-4"><h1>{tr('People')}</h1>{can('list', 'add') && <AddPerson onAdd={(p) => void add(p)} disabled={!data} />}</div>
+      {failed ? <Failed what={tr('The people list')} retry={reload} /> : !data ? <Waiting what={tr('the people list')} className="h-96" /> : (
         <DataTable
-          label="People"
+          label={tr('People')}
           rows={people}
           columns={columns}
           getId={(p) => p.id}
           nameRow={(p) => p.name}
           sort={{ id: 'joined', desc: true }}
-          search="Name, email or team"
+          search={tr('Name, email or team')}
           file="people"
-          empty="Nobody here yet. Add the first person."
-          actions={can('list', 'delete') ? (picked, clear) => <Button look="danger" onClick={() => { void remove(picked); clear() }}>Remove</Button> : undefined}
+          empty={tr('Nobody here yet. Add the first person.')}
+          actions={can('list', 'delete') ? (picked, clear) => <Button look="danger" onClick={() => { void remove(picked); clear() }}>{tr('Remove')}</Button> : undefined}
         />
       )}
     </>

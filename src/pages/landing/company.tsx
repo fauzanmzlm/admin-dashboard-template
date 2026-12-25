@@ -2,6 +2,7 @@ import { useState } from 'react'
 import { Floor, turnAt } from '@/demo/floor'
 import { Tile, type TileId, tileIds, tiles } from '@/demo/tiles'
 import { cx } from '@/lib/cx'
+import { tr } from '@/lib/i18n'
 import { Button, LinkButton } from '@/ui/button'
 import { TextArea, TextField } from '@/ui/field'
 import { RadioPick } from '@/ui/radio'
@@ -29,21 +30,21 @@ function OpeningFloor() {
       </div>
       <div className={cx(wide, 'grid gap-8 pt-8 pb-20 sm:pt-12 lg:grid-cols-[minmax(0,1fr)_20rem] lg:items-end')}>
         <div>
-          <h1 className="text-[2.5rem] leading-[1.04] font-[520] tracking-[-0.035em] sm:text-6xl lg:text-7xl">Tiles made by hand in Porto since 1987</h1>
+          <h1 className="text-[2.5rem] leading-[1.04] font-[520] tracking-[-0.035em] sm:text-6xl lg:text-7xl">{tr('Tiles made by hand in Porto since 1987')}</h1>
           <div className="mt-8 flex flex-wrap gap-3">
-            <a href="#samples" className="inline-flex h-11 items-center rounded-lg bg-act px-5 font-[560] text-on-act hover:bg-act-hover">Ask for free samples</a>
-            <LinkButton to="/landing/shop" look="secondary" size="large">Go to the shop</LinkButton>
+            <a href="#samples" className="inline-flex h-11 items-center rounded-lg bg-act px-5 font-[560] text-on-act hover:bg-act-hover">{tr('Ask for free samples')}</a>
+            <LinkButton to="/landing/shop" look="secondary" size="large">{tr('Go to the shop')}</LinkButton>
           </div>
         </div>
         <div>
           <RadioPick
-            label="Lay another floor"
+            label={tr('Lay another floor')}
             look="chips"
             value={tile}
             onChange={(t) => { setTile(t); setTurns({}) }}
             options={tileIds.filter((t) => t !== 'plain').map((id) => ({ value: id, label: tiles[id].name }))}
           />
-          <p className="mt-3 text-ink-2">{tiles[tile].turns ? 'Press any tile to turn it.' : 'This one looks the same whichever way it lies.'}</p>
+          <p className="mt-3 text-ink-2">{tiles[tile].turns ? tr('Press any tile to turn it.') : tr('This one looks the same whichever way it lies.')}</p>
         </div>
       </div>
     </>
@@ -55,8 +56,8 @@ function Samples() {
   const [email, setEmail] = useState('')
   const [address, setAddress] = useState('')
   const [tried, setTried] = useState(false)
-  const emailError = tried && !/^\S+@\S+\.\S+$/.test(email) ? 'Type an email address, like ana@example.com.' : undefined
-  const addressError = tried && address.trim().length < 8 ? 'Type the street, postcode and town.' : undefined
+  const emailError = tried && !/^\S+@\S+\.\S+$/.test(email) ? tr('Type an email address, like ana@example.com.') : undefined
+  const addressError = tried && address.trim().length < 8 ? tr('Type the street, postcode and town.') : undefined
   const flip = (id: TileId) => setPicked((all) => (all.includes(id) ? all.filter((t) => t !== id) : [...all, id]))
   return (
     <form
@@ -65,7 +66,7 @@ function Samples() {
         e.preventDefault()
         setTried(true)
         if (!picked.length || !/^\S+@\S+\.\S+$/.test(email) || address.trim().length < 8) return
-        toast(`${picked.length} ${picked.length === 1 ? 'sample is' : 'samples are'} on the way`)
+        toast(tr('{n} {x} on the way', { n: picked.length, x: picked.length === 1 ? tr('sample is') : tr('samples are') }))
         setTried(false)
         setAddress('')
         setEmail('')
@@ -73,7 +74,7 @@ function Samples() {
       className="grid gap-5"
     >
       <fieldset>
-        <legend className="mb-2 font-[560]">Choose up to three</legend>
+        <legend className="mb-2 font-[560]">{tr('Choose up to three')}</legend>
         <div className="grid grid-cols-3 gap-3 sm:grid-cols-6 lg:grid-cols-3">
           {tileIds.map((id) => {
             const on = picked.includes(id)
@@ -85,34 +86,34 @@ function Samples() {
             )
           })}
         </div>
-        {tried && !picked.length && <p role="alert" className="mt-2 text-bad">Choose at least one tile.</p>}
+        {tried && !picked.length && <p role="alert" className="mt-2 text-bad">{tr('Choose at least one tile.')}</p>}
       </fieldset>
-      <TextField label="Email" type="email" autoComplete="email" value={email} onValueChange={setEmail} error={emailError} />
-      <TextArea label="Where should we send them?" autoComplete="street-address" value={address} onChange={setAddress} error={addressError} />
-      <Button type="submit" size="large" className="justify-self-start">Send my samples</Button>
+      <TextField label={tr('Email')} type="email" autoComplete="email" value={email} onValueChange={setEmail} error={emailError} />
+      <TextArea label={tr('Where should we send them?')} autoComplete="street-address" value={address} onChange={setAddress} error={addressError} />
+      <Button type="submit" size="large" className="justify-self-start">{tr('Send my samples')}</Button>
     </form>
   )
 }
 
 const places = [
-  { room: 'lobby', name: 'Hotel Brisa, Porto', words: '2,900 Rossio rings across the lobby and up the stairs.' },
-  { room: 'bakery', name: 'Nordhavn Bakery, Aarhus', words: 'Belem stars behind the counter, easy to wipe down.' },
-  { room: 'pool', name: 'Lagoa pool house, Braga', words: 'Tejo leaf under water, fired hot enough to stay there.' },
+  { room: 'lobby', name: tr('Hotel Brisa, Porto'), words: tr('2,900 Rossio rings across the lobby and up the stairs.') },
+  { room: 'bakery', name: tr('Nordhavn Bakery, Aarhus'), words: tr('Belem stars behind the counter, easy to wipe down.') },
+  { room: 'pool', name: tr('Lagoa pool house, Braga'), words: tr('Tejo leaf under water, fired hot enough to stay there.') },
 ] as const
 
 export function CompanyLanding() {
   return (
-    <LandingFrame page="company" links={[{ id: 'kiln', label: 'In the kiln' }, { id: 'places', label: 'Places' }, { id: 'visit', label: 'Visit' }]} actions={<LinkButton to="/landing/shop">Shop</LinkButton>}>
+    <LandingFrame page="company" links={[{ id: 'kiln', label: tr('In the kiln') }, { id: 'places', label: tr('Places') }, { id: 'visit', label: tr('Visit') }]} actions={<LinkButton to="/landing/shop">{tr('Shop')}</LinkButton>}>
       <OpeningFloor />
 
       <section id="kiln" className={cx(wide, 'scroll-mt-16 py-16 sm:py-24')}>
-        <h2 className={big}>Nobody knows the colour until the kiln opens</h2>
-        <p className="mt-3 mb-12 max-w-xl text-lg leading-snug text-ink-2">Glaze is dull when it goes in. Drag through a firing to see what happens behind the door.</p>
+        <h2 className={big}>{tr('Nobody knows the colour until the kiln opens')}</h2>
+        <p className="mt-3 mb-12 max-w-xl text-lg leading-snug text-ink-2">{tr('Glaze is dull when it goes in. Drag through a firing to see what happens behind the door.')}</p>
         <KilnDay />
       </section>
 
       <section id="places" className={cx(wide, 'scroll-mt-16 py-16 sm:py-24')}>
-        <h2 className={big}>Under feet, behind ovens, below water</h2>
+        <h2 className={big}>{tr('Under feet, behind ovens, below water')}</h2>
         <ul className="mt-10 grid gap-x-6 gap-y-10 md:grid-cols-2">
           {places.map((p, i) => (
             <li key={p.name} className={i === 0 ? 'md:col-span-2' : ''}>
@@ -126,18 +127,18 @@ export function CompanyLanding() {
 
       <section id="visit" className={cx(wide, 'grid scroll-mt-16 gap-14 py-16 sm:py-24 lg:grid-cols-2 lg:gap-20')}>
         <div>
-          <h2 className={big}>Come and see it made</h2>
-          <p className="mt-3 max-w-md text-lg leading-snug text-ink-2">Teresa shows the workshop every Saturday at 11:00. It takes an hour, costs nothing, and you glaze a tile to keep.</p>
+          <h2 className={big}>{tr('Come and see it made')}</h2>
+          <p className="mt-3 max-w-md text-lg leading-snug text-ink-2">{tr('Teresa shows the workshop every Saturday at 11:00. It takes an hour, costs nothing, and you glaze a tile to keep.')}</p>
           <dl className="mt-8 grid max-w-md grid-cols-[auto_1fr] gap-x-8 gap-y-3 border-t border-line pt-6">
-            <dt className="text-ink-2">Monday to Friday</dt><dd>09:00 to 17:00</dd>
-            <dt className="text-ink-2">Saturday</dt><dd>10:00 to 13:00</dd>
-            <dt className="text-ink-2">Where</dt><dd>Rua do Forno 18, 4000 Porto</dd>
+            <dt className="text-ink-2">{tr('Monday to Friday')}</dt><dd>{tr('09:00 to 17:00')}</dd>
+            <dt className="text-ink-2">{tr('Saturday')}</dt><dd>{tr('10:00 to 13:00')}</dd>
+            <dt className="text-ink-2">{tr('Where')}</dt><dd>{tr('Rua do Forno 18, 4000 Porto')}</dd>
           </dl>
           <Floor tile="tejo" cols={8} rows={3} className="mt-10 w-full rounded-2xl max-lg:hidden" />
         </div>
         <div id="samples" className="scroll-mt-24 rounded-2xl p-6 ring-1 ring-line sm:p-8">
-          <h2 className="text-2xl font-[520] tracking-[-0.02em]">Hold one first</h2>
-          <p className="mt-1 mb-6 text-ink-2">Samples are free, and arrive in about three days.</p>
+          <h2 className="text-2xl font-[520] tracking-[-0.02em]">{tr('Hold one first')}</h2>
+          <p className="mt-1 mb-6 text-ink-2">{tr('Samples are free, and arrive in about three days.')}</p>
           <Samples />
         </div>
       </section>

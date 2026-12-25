@@ -2,6 +2,7 @@ import { CheckIcon } from '@phosphor-icons/react'
 import { type KeyboardEvent, type MouseEvent, type PointerEvent as Press, type ReactNode, useEffect, useLayoutEffect, useRef, useState } from 'react'
 import { createPortal } from 'react-dom'
 import { cx } from '@/lib/cx'
+import { tr } from '@/lib/i18n'
 import { useSettings } from '@/lib/settings'
 import { swallowClick } from '@/lib/swallow-click'
 import { type MenuEntry, RightClickMenu } from './menu'
@@ -202,7 +203,7 @@ export function FileGrid<T extends Item>({ label, groups, view, show, picked, on
     window.addEventListener('keydown', (k) => k.key === 'Escape' && finish(), on)
   }
 
-  const name = drag && (drag.ids.length === 1 ? items.find((i) => i.id === drag.ids[0])?.name : `${drag.ids.length} items`)
+  const name = drag && (drag.ids.length === 1 ? items.find((i) => i.id === drag.ids[0])?.name : tr('{n} items', { n: drag.ids.length }))
   return (
     <RightClickMenu
       entries={entries}

@@ -2,6 +2,7 @@ import { Combobox as Base } from '@base-ui/react/combobox'
 import { CaretDownIcon, CheckIcon, CircleNotchIcon, MagnifyingGlassIcon, PlusIcon, XIcon } from '@phosphor-icons/react'
 import { type ReactNode, useEffect, useRef, useState } from 'react'
 import { cx } from '@/lib/cx'
+import { tr } from '@/lib/i18n'
 import { Dialog } from './dialog'
 import { FieldFrame, fieldBox, type FieldLook } from './field'
 
@@ -49,7 +50,7 @@ const plain = (text: string) => text.normalize('NFD').replace(/\p{M}/gu, '').toL
 const same = (a: Pick2, b: Pick2) => a.value === b.value
 
 /** Finds the choices for what someone typed, here or on a server. */
-function useChoices({ options, load, least = 0, create, form, none = 'Nothing matches. Try fewer letters.' }: Common, words: string, open: boolean) {
+function useChoices({ options, load, least = 0, create, form, none = tr('Nothing matches. Try fewer letters.') }: Common, words: string, open: boolean) {
   const typed = words.trim()
   const [found, setFound] = useState<Found & { for?: string }>({ options: [] })
   const [page, setPage] = useState(1)
@@ -91,11 +92,11 @@ function useChoices({ options, load, least = 0, create, form, none = 'Nothing ma
   const waiting = remote && !short && (state === 'busy' || (state === 'ready' && open && found.for !== typed))
   const exists = [...list, ...(options ?? [])].some((o) => plain(o.label) === plain(typed))
   const groups: Group[] = [...Map.groupBy(list, (o) => o.group ?? '')].map(([value, items]) => ({ value, items }))
-  if (form) groups.push({ value: NEW, items: [{ value: NEW, label: form.label, note: typed && !exists ? `Starts with “${typed}”` : undefined }] })
+  if (form) groups.push({ value: NEW, items: [{ value: NEW, label: form.label, note: typed && !exists ? tr('Starts with “{typed}”', { typed }) : undefined }] })
   else if (create && typed && !exists && !waiting) groups.push({ value: NEW, items: [{ value: NEW, label: typed }] })
 
   const missing = least - typed.length
-  const status = short ? `Type ${missing} more ${missing === 1 ? 'letter' : 'letters'}` : waiting && page === 1 ? 'Searching' : failed && page === 1 ? 'The search did not work.' : !list.length && (form || !groups.length) ? none : undefined
+  const status = short ? tr('Type {missing} more {x}', { missing, x: missing === 1 ? tr('letter') : tr('letters') }) : waiting && page === 1 ? tr('Searching') : failed && page === 1 ? tr('The search did not work.') : !list.length && (form || !groups.length) ? none : undefined
   return {
     groups, status, waiting,
     retry: failed ? () => setAttempt((n) => n + 1) : undefined,
@@ -132,7 +133,7 @@ function List({ choices, limit, full, form }: { form?: boolean; choices: ReturnT
                 <Base.Item key={o.value} value={o} disabled={o.disabled || full?.(o)} className="flex min-h-9 cursor-default items-center gap-2.5 rounded-lg px-2.5 py-1.5 outline-none data-disabled:opacity-45 data-highlighted:bg-fill">
                   {o.value === NEW ? <PlusIcon aria-hidden /> : o.art}
                   <span className="min-w-0 flex-1">
-                    <span className="block truncate">{o.value === NEW && !form ? `Add “${o.label}”` : o.label}</span>
+                    <span className="block truncate">{o.value === NEW && !form ? tr('Add “{label}”', { label: o.label }) : o.label}</span>
                     {o.note && <span className="block truncate text-[0.8125rem] text-ink-2">{o.note}</span>}
                   </span>
                   <Base.ItemIndicator><CheckIcon weight="bold" aria-hidden /></Base.ItemIndicator>
@@ -142,9 +143,9 @@ function List({ choices, limit, full, form }: { form?: boolean; choices: ReturnT
           </Base.Group>
         )}
       </Base.List>
-      {moreFailed && <p role="alert" className="px-2.5 pt-2 pb-1 text-ink-2">The rest did not load.</p>}
-      {retry && <button type="button" onClick={retry} className="mx-2.5 mb-2 rounded font-[560] underline underline-offset-4">Try again</button>}
-      {loadingMore && <p className="flex min-h-9 items-center gap-2 px-2.5 text-ink-2"><CircleNotchIcon aria-hidden className="animate-spin" />Loading more</p>}
+      {moreFailed && <p role="alert" className="px-2.5 pt-2 pb-1 text-ink-2">{tr('The rest did not load.')}</p>}
+      {retry && <button type="button" onClick={retry} className="mx-2.5 mb-2 rounded font-[560] underline underline-offset-4">{tr('Try again')}</button>}
+      {loadingMore && <p className="flex min-h-9 items-center gap-2 px-2.5 text-ink-2"><CircleNotchIcon aria-hidden className="animate-spin" />{tr('Loading more')}</p>}
     </div>
   )
 }
@@ -152,7 +153,7 @@ function List({ choices, limit, full, form }: { form?: boolean; choices: ReturnT
 const popup = 'pop-motion flex max-h-[min(var(--available-height),22rem)] w-(--anchor-width) min-w-56 flex-col overflow-hidden rounded-xl bg-pop shadow-pop outline-none'
 
 /** Shows what is chosen. Opening it gives a search box above the list. */
-export function Select2({ value, onChange, placeholder = 'Choose one', name, ...rest }: Common & { value?: Pick2; onChange: (value?: Pick2) => void }) {
+export function Select2({ value, onChange, placeholder = tr('Choose one'), name, ...rest }: Common & { value?: Pick2; onChange: (value?: Pick2) => void }) {
   const [words, setWords] = useState('')
   const [open, setOpen] = useState(false)
   const [making, setMaking] = useState<string>()
@@ -190,7 +191,7 @@ export function Select2({ value, onChange, placeholder = 'Choose one', name, ...
             <span className={cx('truncate', !value && 'text-ink-3')}>{value?.label ?? placeholder}</span>
             <CaretDownIcon aria-hidden className={cx('absolute end-3 text-ink-3 transition-transform duration-150', open && 'rotate-180')} />
           </Base.Trigger>
-          {value && !disabled && <button type="button" aria-label={`Clear ${label}`} onClick={() => onChange(undefined)} className="absolute end-9 grid size-8 place-items-center rounded-md hover:bg-fill"><XIcon aria-hidden /></button>}
+          {value && !disabled && <button type="button" aria-label={tr('Clear {label}', { label })} onClick={() => onChange(undefined)} className="absolute end-9 grid size-8 place-items-center rounded-md hover:bg-fill"><XIcon aria-hidden /></button>}
         </div>
       </FieldFrame>
       <Base.Portal>
@@ -198,7 +199,7 @@ export function Select2({ value, onChange, placeholder = 'Choose one', name, ...
           <Base.Popup aria-label={label} className={popup}>
             <div className="flex h-11 shrink-0 items-center gap-2 border-b border-line px-3.5">
               <MagnifyingGlassIcon aria-hidden className="shrink-0 text-ink-3" />
-              <Base.Input aria-label={`Search ${label}`} placeholder="Search" className="h-full min-w-0 flex-1 bg-transparent outline-none placeholder:text-ink-3" />
+              <Base.Input aria-label={tr('Search {label}', { label })} placeholder={tr('Search')} className="h-full min-w-0 flex-1 bg-transparent outline-none placeholder:text-ink-3" />
             </div>
             <List choices={choices} form={!!form} />
           </Base.Popup>
@@ -244,23 +245,23 @@ export function Select2Many({ value, onChange, most, placeholder, name, ...rest 
     >
       <FieldFrame {...{ label, hint, error, good, mark, size, disabled, hideLabel, className }}>
         <Base.InputGroup className={cx('min-h-(--field) cursor-text p-1', fieldBox(error, disabled, good ? 'good' : undefined))}>
-          <Base.Chips aria-label={value.length ? `Chosen for ${label}` : undefined} className="flex flex-wrap items-center gap-1">
+          <Base.Chips aria-label={value.length ? tr('Chosen for {label}', { label }) : undefined} className="flex flex-wrap items-center gap-1">
             {value.map((o) => (
               <Base.Chip key={o.value} aria-label={o.label} className="flex h-[calc(var(--field)-0.5rem)] max-w-full items-center gap-1.5 rounded-md bg-fill ps-2 outline-none focus-within:bg-fill-strong data-highlighted:bg-fill-strong">
                 {o.art}
                 <span className="truncate">{o.label}</span>
-                <Base.ChipRemove aria-label={`Remove ${o.label}`} className="grid size-8 place-items-center rounded-md hover:bg-fill-strong"><XIcon size={12} aria-hidden /></Base.ChipRemove>
+                <Base.ChipRemove aria-label={tr('Remove {label}', { label: o.label })} className="grid size-8 place-items-center rounded-md hover:bg-fill-strong"><XIcon size={12} aria-hidden /></Base.ChipRemove>
               </Base.Chip>
             ))}
             <Base.Input placeholder={value.length ? undefined : placeholder} className="h-[calc(var(--field)-0.5rem)] min-w-24 flex-1 bg-transparent px-2 outline-none placeholder:text-ink-3" />
-            {value.length > 1 && !disabled && <button type="button" aria-label={`Clear ${label}`} onClick={() => onChange([])} className="grid size-8 place-items-center rounded-md hover:bg-fill"><XIcon aria-hidden /></button>}
+            {value.length > 1 && !disabled && <button type="button" aria-label={tr('Clear {label}', { label })} onClick={() => onChange([])} className="grid size-8 place-items-center rounded-md hover:bg-fill"><XIcon aria-hidden /></button>}
           </Base.Chips>
         </Base.InputGroup>
       </FieldFrame>
       <Base.Portal>
         <Base.Positioner sideOffset={6} className="z-50 outline-none">
           <Base.Popup aria-label={label} className={popup}>
-            <List choices={choices} limit={full ? `${most} is the most. Take one away to change it.` : undefined} full={full ? (o) => !value.some((v) => same(v, o)) : undefined} />
+            <List choices={choices} limit={full ? tr('{most} is the most. Take one away to change it.', { most }) : undefined} full={full ? (o) => !value.some((v) => same(v, o)) : undefined} />
           </Base.Popup>
         </Base.Positioner>
       </Base.Portal>

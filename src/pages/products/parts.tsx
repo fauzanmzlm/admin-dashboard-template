@@ -5,6 +5,7 @@ import { Pattern } from '@/demo/pattern'
 import { change, type Level, levelOf, type Product, products, sizeFacts, type State } from '@/demo/products'
 import type { useAccess } from '@/lib/access'
 import { cx } from '@/lib/cx'
+import { tr } from '@/lib/i18n'
 import type { MenuEntry } from '@/ui/menu'
 import type { Binned } from '@/ui/bin'
 import { toast } from '@/ui/toast'
@@ -21,14 +22,14 @@ export function Picture({ product: p, across, className, label }: { product: Pic
 const dots: Record<Level, string> = { 'In stock': 'bg-good', 'Running low': 'bg-warn', 'Sold out': 'bg-bad' }
 export function StockMark({ product, count }: { product: Product; count?: string }) {
   const level = levelOf(product)
-  return <span className={cx('inline-flex items-center gap-1.5 whitespace-nowrap', level === 'Sold out' && 'text-bad')}><i aria-hidden className={cx('size-2 rounded-full', dots[level])} />{level === 'In stock' && count ? count : level}</span>
+  return <span className={cx('inline-flex items-center gap-1.5 whitespace-nowrap', level === 'Sold out' && 'text-bad')}><i aria-hidden className={cx('size-2 rounded-full', dots[level])} />{level === 'In stock' && count ? count : tr(level)}</span>
 }
 
-const these = (list: Product[]) => (list.length === 1 ? (list[0]?.name ?? '') : `${list.length} products`)
+const these = (list: Product[]) => (list.length === 1 ? (list[0]?.name ?? '') : tr('{n} products', { n: list.length }))
 export function setState(list: Product[], state: State) {
   const ids = new Set(list.map((p) => p.id))
   const undo = change((all) => all.map((p) => (ids.has(p.id) ? { ...p, state } : p)))
-  toast(`${these(list)} ${list.length === 1 ? 'is' : 'are'} now ${state === 'Draft' ? 'a draft' : state.toLowerCase()}`, { undo })
+  toast(tr('{list} {x} now {x2}', { list: these(list), x: list.length === 1 ? tr('is') : tr('are'), x2: state === 'Draft' ? tr('a draft') : tr(state).toLowerCase() }), { undo })
 }
 /** Deleted products wait here, so nothing is lost by a slip. */
 export const KEEP = 30
@@ -37,7 +38,7 @@ export function remove(list: Product[]) {
   const ids = new Set(list.map((p) => p.id))
   const undo = change((all) => all.filter((p) => !ids.has(p.id)))
   bin.set((all) => [...list.map((p) => ({ ...p, binned: today })), ...all])
-  toast(`${these(list)} moved to the bin`, { undo: () => { undo(); erase(list) } })
+  toast(tr('{list} moved to the bin', { list: these(list) }), { undo: () => { undo(); erase(list) } })
 }
 export function erase(list: Product[]) {
   const ids = new Set(list.map((p) => p.id))
@@ -46,7 +47,7 @@ export function erase(list: Product[]) {
 export function putBack(list: Binned<Product>[]) {
   change((all) => [...list, ...all])
   erase(list)
-  toast(`${these(list)} ${list.length === 1 ? 'is' : 'are'} back`)
+  toast(tr('{list} {x} back', { list: these(list), x: list.length === 1 ? tr('is') : tr('are') }))
 }
 /** The first free address: "alfama-cobalt-2" when "alfama-cobalt" is taken. */
 export function freeId(wanted: string) {
@@ -57,20 +58,20 @@ export function freeId(wanted: string) {
 }
 
 export function entriesFor(p: Product, go: NavigateFunction, can: ReturnType<typeof useAccess>['can'], gone?: () => void): MenuEntry[] {
-  const erase: MenuEntry = { label: 'Move to the bin', icon: <TrashIcon />, danger: true, run: () => { gone?.(); remove([p]) } }
+  const erase: MenuEntry = { label: tr('Move to the bin'), icon: <TrashIcon />, danger: true, run: () => { gone?.(); remove([p]) } }
   const copy: MenuEntry = {
-    label: 'Make a copy', icon: <CopySimpleIcon />,
+    label: tr('Make a copy'), icon: <CopySimpleIcon />,
     run: () => {
       const id = freeId(`${p.id}-copy`)
-      change((all) => [{ ...p, id, name: `${p.name}, copy`, state: 'Draft', added: today, sizes: p.sizes.map((s) => ({ ...s, code: `${s.code}-2`, stock: 0 })) }, ...all])
+      change((all) => [{ ...p, id, name: tr('{name}, copy', { name: p.name }), state: 'Draft', added: today, sizes: p.sizes.map((s) => ({ ...s, code: `${s.code}-2`, stock: 0 })) }, ...all])
       void go(can('products', 'change') ? `/products/${id}/edit` : `/products/${id}`)
     },
   }
   const [changes, add, del] = [can('products', 'change'), can('products', 'add'), can('products', 'delete')]
   return [
-    ...(changes ? [{ label: 'Change', icon: <PencilSimpleIcon />, run: () => void go(`/products/${p.id}/edit`) }] : []),
+    ...(changes ? [{ label: tr('Change'), icon: <PencilSimpleIcon />, run: () => void go(`/products/${p.id}/edit`) }] : []),
     ...(add ? [copy] : []),
-    ...(changes ? [p.state === 'On sale' ? { label: 'Hide from the shop', icon: <EyeSlashIcon />, run: () => setState([p], 'Hidden') } : { label: 'Put on sale', icon: <EyeIcon />, run: () => setState([p], 'On sale') }] : []),
+    ...(changes ? [p.state === 'On sale' ? { label: tr('Hide from the shop'), icon: <EyeSlashIcon />, run: () => setState([p], 'Hidden') } : { label: tr('Put on sale'), icon: <EyeIcon />, run: () => setState([p], 'On sale') }] : []),
     ...(del ? (changes || add ? ['line' as const, erase] : [erase]) : []),
   ]
 }

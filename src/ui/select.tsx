@@ -2,6 +2,7 @@ import { Select as Base } from '@base-ui/react/select'
 import { CaretUpDownIcon, CheckIcon } from '@phosphor-icons/react'
 import type { ReactNode } from 'react'
 import { cx } from '@/lib/cx'
+import { tr } from '@/lib/i18n'
 import { FieldFrame, fieldBox, type FieldLook } from './field'
 
 export type Option<T extends string> = { value: T; label: string; art?: ReactNode; disabled?: boolean; /** Choices with the same group sit under one heading. */ group?: string }
@@ -21,7 +22,7 @@ type Props<T extends string> = FieldLook & {
   className?: string
 }
 
-export function Select<T extends string>({ label, options, value, onChange, placeholder = 'Choose one', ...frame }: Props<T>) {
+export function Select<T extends string>({ label, options, value, onChange, placeholder = tr('Choose one'), ...frame }: Props<T>) {
   const chosen = options.find((o) => o.value === value)
   const item = (o: Option<T>) => (
     <Base.Item

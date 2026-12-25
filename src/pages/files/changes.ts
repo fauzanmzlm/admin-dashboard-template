@@ -1,6 +1,7 @@
 import { type Entry, files as demo, type Can, kindOf } from '@/demo/files'
 import { now, today } from '@/demo/data'
-import { clock } from '@/lib/format'
+import { hhmm } from '@/lib/format'
+import { tr } from '@/lib/i18n'
 import { createStore } from '@/lib/store'
 
 /**
@@ -8,9 +9,9 @@ import { createStore } from '@/lib/store'
  * `edit`, `add` and `erase` do the work. Each change that can be taken back returns a way to undo it.
  */
 export const files = createStore<Entry[]>(demo)
-export const me = 'Inês Matos'
+export const me = tr('Inês Matos')
 export const KEEP = 30
-const rightNow = () => `${today}T${clock(now)}`
+const rightNow = () => `${today}T${hhmm(now)}`
 let count = 0
 const newId = () => `new${++count}`
 
@@ -53,9 +54,9 @@ export function freeName(at: string, e: { name: string; kind?: string }) {
   return `${base} ${i}${end}`
 }
 
-export const rename = (id: string, name: string) => edit([id], () => ({ name }), 'Renamed it')
+export const rename = (id: string, name: string) => edit([id], () => ({ name }), tr('Renamed it'))
 export const star = (ids: string[], on: boolean) => edit(ids, () => ({ star: on }))
-export const bin = (ids: string[]) => edit(ids, () => ({ binned: today }), 'Moved it to the bin')
+export const bin = (ids: string[]) => edit(ids, () => ({ binned: today }), tr('Moved it to the bin'))
 /** Goes back where it was, or to the top when that folder is gone. */
 export const putBack = (ids: string[]) =>
   edit(ids, (e) => {
@@ -63,7 +64,7 @@ export const putBack = (ids: string[]) =>
     const home = above(all, e)
     const at = e.in === 'all' || (all.some((x) => x.id === e.in) && !home.some((x) => x.binned)) ? e.in : 'all'
     return { binned: undefined, in: at, name: freeName(at, e) }
-  }, 'Took it out of the bin')
+  }, tr('Took it out of the bin'))
 export function erase(ids: string[]) {
   const gone = new Set(ids.flatMap((id) => [id, ...below(files.get(), id).map((e) => e.id)]))
   for (const e of files.get()) if (gone.has(e.id) && e.url) URL.revokeObjectURL(e.url)
@@ -71,8 +72,8 @@ export function erase(ids: string[]) {
 }
 export function newFolder(at: string) {
   const id = newId()
-  const name = freeName(at, { name: 'New folder', kind: 'folder' })
-  add([{ id, name, kind: 'folder', in: at, size: 0, changed: rightNow(), by: me, people: [], log: [{ who: me, what: 'Made it', when: rightNow() }] }])
+  const name = freeName(at, { name: tr('New folder'), kind: 'folder' })
+  add([{ id, name, kind: 'folder', in: at, size: 0, changed: rightNow(), by: me, people: [], log: [{ who: me, what: tr('Made it'), when: rightNow() }] }])
   return id
 }
 export function copy(ids: string[], to?: string) {
@@ -80,7 +81,7 @@ export function copy(ids: string[], to?: string) {
   const fresh: Entry[] = []
   const twin = (e: Entry, at: string, name = e.name) => {
     const id = newId()
-    fresh.push({ ...e, id, in: at, name, by: me, changed: rightNow(), star: false, people: [], link: false, from: undefined, log: [{ who: me, what: 'Made this copy', when: rightNow() }] })
+    fresh.push({ ...e, id, in: at, name, by: me, changed: rightNow(), star: false, people: [], link: false, from: undefined, log: [{ who: me, what: tr('Made this copy'), when: rightNow() }] })
     for (const x of all) if (x.in === e.id && !x.binned) twin(x, id)
   }
   for (const e of all) if (ids.includes(e.id)) twin(e, to ?? e.in, freeName(to ?? e.in, e))
@@ -91,7 +92,7 @@ export const share = (id: string, people: { who: string; can: Can }[], link: boo
 /** Puts one thing in a folder. `over` is the one it replaces. */
 export function move(id: string, to: string, name: string, over?: string) {
   const undoOver = over && bin([over])
-  const undo = edit([id], () => ({ in: to, name }), 'Moved it')
+  const undo = edit([id], () => ({ in: to, name }), tr('Moved it'))
   return () => {
     undo()
     if (undoOver) undoOver()
@@ -107,7 +108,7 @@ const set = (id: string, next: Partial<Upload>) => uploads.set((all) => all.map(
 export function upload(file: File, to: string, name: string, over?: string) {
   const id = newId()
   const big = file.size > LIMIT * 1e6
-  uploads.set((all) => [...all, { id, file, to, name, over, done: 0, state: big ? 'failed' : 'going', error: big ? `Over ${LIMIT} MB, which is the most` : undefined }])
+  uploads.set((all) => [...all, { id, file, to, name, over, done: 0, state: big ? 'failed' : 'going', error: big ? tr('Over {LIMIT} MB, which is the most', { LIMIT }) : undefined }])
   if (!big) send(id)
 }
 /** Pretends to send. Swap the timer for a request to your server, and call `arrive` when it answers. */
@@ -118,7 +119,7 @@ export function send(id: string) {
     if (!u) return stop(id)
     if (!navigator.onLine) {
       clearInterval(timers.get(id))
-      return set(id, { state: 'failed', error: 'No connection' })
+      return set(id, { state: 'failed', error: tr('No connection') })
     }
     if (u.done < 100) return set(id, { done: Math.min(100, u.done + 12) })
     clearInterval(timers.get(id))
@@ -134,7 +135,7 @@ async function arrive(u: Upload) {
   const kind = kindOf(u.name)
   const words = kind === 'text' ? await u.file.text() : undefined
   const made: Partial<Entry> = { size: u.file.size, changed: rightNow(), by: me, kind: kind === 'drawing' ? 'picture' : kind, url: URL.createObjectURL(u.file), words, rows: undefined, tile: undefined, invoice: undefined }
-  if (u.over && files.get().some((e) => e.id === u.over)) edit([u.over], () => made, 'Uploaded a new version')
-  else add([{ id: newId(), name: freeName(u.to, { name: u.name }), in: files.get().some((e) => e.id === u.to) ? u.to : 'all', people: [], log: [{ who: me, what: 'Uploaded it', when: rightNow() }], ...made } as Entry])
+  if (u.over && files.get().some((e) => e.id === u.over)) edit([u.over], () => made, tr('Uploaded a new version'))
+  else add([{ id: newId(), name: freeName(u.to, { name: u.name }), in: files.get().some((e) => e.id === u.to) ? u.to : 'all', people: [], log: [{ who: me, what: tr('Uploaded it'), when: rightNow() }], ...made } as Entry])
   set(u.id, { state: 'done', done: 100 })
 }

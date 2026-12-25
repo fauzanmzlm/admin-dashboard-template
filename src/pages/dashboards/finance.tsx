@@ -4,6 +4,7 @@ import { slug } from '@/demo/customers'
 import { type Age, ages, cash, costs, type Owed, owed, SALES, toPay } from '@/demo/money'
 import { cx } from '@/lib/cx'
 import { day, money } from '@/lib/format'
+import { tr } from '@/lib/i18n'
 import { Badge } from '@/ui/badge'
 import { Button } from '@/ui/button'
 import { AxisChart } from '@/ui/charts/axes'
@@ -19,13 +20,13 @@ const profit = SALES - spent
 function Leftover() {
   let left = SALES
   const rows = [
-    { name: 'Sales', from: 0, size: SALES, colour: 'var(--chart-1)', note: undefined as string | undefined },
+    { name: tr('Sales'), from: 0, size: SALES, colour: 'var(--chart-1)', note: undefined as string | undefined },
     ...costs.map((c) => {
       left -= c.spent
       const over = c.spent - c.plan
-      return { name: c.name, from: left, size: c.spent, colour: over > 1000 ? 'var(--chart-4)' : 'var(--edge)', note: over > 1000 ? `${money(over)} over plan` : undefined }
+      return { name: c.name, from: left, size: c.spent, colour: over > 1000 ? 'var(--chart-4)' : 'var(--edge)', note: over > 1000 ? tr('{over} over plan', { over: money(over) }) : undefined }
     }),
-    { name: 'Left over', from: 0, size: profit, colour: 'var(--chart-3)', note: `${((profit / SALES) * 100).toFixed(0)}% of sales` },
+    { name: tr('Left over'), from: 0, size: profit, colour: 'var(--chart-3)', note: tr('{profit}% of sales', { profit: ((profit / SALES) * 100).toFixed(0) }) },
   ]
   return (
     <dl className="grid gap-y-4">
@@ -55,25 +56,25 @@ function MoneyOwed() {
   const remind = (rows: Owed[], clear: () => void) => {
     const late = rows.filter((r) => r.days > 0).map((r) => r.id)
     clear()
-    if (!late.length) return toast('Nobody to remind', { detail: 'The ones you ticked are still on time.' })
+    if (!late.length) return toast(tr('Nobody to remind'), { detail: tr('The ones you ticked are still on time.') })
     setAsked((all) => [...new Set([...all, ...late])])
-    toast(late.length === 1 ? 'Reminder sent' : `${late.length} reminders sent`)
+    toast(late.length === 1 ? tr('Reminder sent') : tr('{n} reminders sent', { n: late.length }))
   }
   const columns: Column<Owed>[] = [
-    { id: 'customer', header: 'Customer', width: 210, value: (o) => o.customer, cell: (o) => <TextLink alone to={`/customers/${slug(o.customer)}`}>{o.customer}</TextLink> },
-    { id: 'order', header: 'Order', width: 80, value: (o) => o.id },
-    { id: 'placed', header: 'Placed', width: 90, value: (o) => o.placed, cell: (o) => day(o.placed) },
-    { id: 'days', header: 'Late', width: 170, value: (o) => o.days, cell: (o) => (o.days ? <span className="inline-flex items-center gap-2"><span className="text-bad">{o.days} {o.days === 1 ? 'day' : 'days'}</span>{asked.includes(o.id) && <Badge>Reminded</Badge>}</span> : <span className="text-ink-2">On time</span>) },
-    { id: 'total', header: 'Amount', width: 100, number: true, value: (o) => o.total, cell: (o) => money(o.total) },
+    { id: 'customer', header: tr('Customer'), width: 210, value: (o) => o.customer, cell: (o) => <TextLink alone to={`/customers/${slug(o.customer)}`}>{o.customer}</TextLink> },
+    { id: 'order', header: tr('Order'), width: 80, value: (o) => o.id },
+    { id: 'placed', header: tr('Placed'), width: 90, value: (o) => o.placed, cell: (o) => day(o.placed) },
+    { id: 'days', header: tr('Late'), width: 170, value: (o) => o.days, cell: (o) => (o.days ? <span className="inline-flex items-center gap-2"><span className="text-bad">{o.days} {o.days === 1 ? tr('day') : tr('days')}</span>{asked.includes(o.id) && <Badge>{tr('Reminded')}</Badge>}</span> : <span className="text-ink-2">{tr('On time')}</span>) },
+    { id: 'total', header: tr('Amount'), width: 100, number: true, value: (o) => o.total, cell: (o) => money(o.total) },
   ]
   return (
-    <Panel title="Money people owe you" aside={<span className="text-ink-2">Before VAT, {money(groups.reduce((s, g) => s + g.sum, 0))}</span>}>
-      <div role="group" aria-label="How late" className="mb-6">
+    <Panel title={tr('Money people owe you')} aside={<span className="text-ink-2">{tr('Before VAT, {groups}', { groups: money(groups.reduce((s, g) => s + g.sum, 0)) })}</span>}>
+      <div role="group" aria-label={tr('How late')} className="mb-6">
         <div aria-hidden className="flex h-4 gap-0.5">{groups.filter((g) => g.sum).map((g) => <i key={g.age} className={cx('rounded-[3px] transition-opacity', age && age !== g.age && 'opacity-30')} style={{ flexGrow: g.sum, background: shades[g.age] }} />)}</div>
         <div className="mt-3 grid grid-cols-2 gap-2 sm:grid-cols-4">
           {groups.map((g) => (
             <button key={g.age} type="button" aria-pressed={age === g.age} disabled={!g.list.length} onClick={() => setAge(age === g.age ? undefined : g.age)} className="rounded-lg p-2.5 text-start ring-1 ring-line ring-inset hover:bg-fill aria-pressed:ring-2 aria-pressed:ring-act disabled:opacity-45">
-              <span className="flex items-center gap-1.5 text-[0.8125rem] text-ink-2"><i aria-hidden className="size-2.5 shrink-0 rounded-xs" style={{ background: shades[g.age] }} />{g.age}</span>
+              <span className="flex items-center gap-1.5 text-[0.8125rem] text-ink-2"><i aria-hidden className="size-2.5 shrink-0 rounded-xs" style={{ background: shades[g.age] }} />{tr(g.age)}</span>
               <span className="mt-0.5 block font-[560]">{money(g.sum)}</span>
             </button>
           ))}
@@ -81,16 +82,16 @@ function MoneyOwed() {
       </div>
       <DataTable
         key={age ?? 'all'}
-        label="Money people owe you"
+        label={tr('Money people owe you')}
         rows={age ? owed.filter((o) => o.age === age) : owed}
         columns={columns}
         getId={(o) => o.id}
-        nameRow={(o) => `order ${o.id}`}
+        nameRow={(o) => tr('order {id}', { id: o.id })}
         sort={{ id: 'days', desc: true }}
         pageSize={8}
-        search="Customer or order"
+        search={tr('Customer or order')}
         file="money-owed"
-        actions={(rows, clear) => <Button look="secondary" onClick={() => remind(rows, clear)}><PaperPlaneTiltIcon aria-hidden />Send reminder</Button>}
+        actions={(rows, clear) => <Button look="secondary" onClick={() => remind(rows, clear)}><PaperPlaneTiltIcon aria-hidden />{tr('Send reminder')}</Button>}
       />
     </Panel>
   )
@@ -99,22 +100,22 @@ function MoneyOwed() {
 export function Finance() {
   const now = cash.filter((c) => !c.expected).at(-1)
   const lowest = cash.filter((c) => c.expected).sort((a, b) => a.bank - b.bank)[0]
-  const names: Record<string, string> = { 'Jan 27': 'January', 'Feb 27': 'February', 'Mar 27': 'March' }
+  const names: Record<string, string> = { 'Jan 27': tr('January'), 'Feb 27': tr('February'), 'Mar 27': tr('March') }
   return (
     <>
       <div className="mb-6">
-        <h1>{money(now?.bank ?? 0)} in the bank</h1>
-        {lowest && <p className="mt-1 text-ink-2">It will dip to about {money(lowest.bank)} in {names[lowest.month]}, when less is sold and the winter gas bill comes.</p>}
+        <h1>{tr('{bank} in the bank', { bank: money(now?.bank ?? 0) })}</h1>
+        {lowest && <p className="mt-1 text-ink-2">{tr('It will dip to about {bank} in', { bank: money(lowest.bank) })} {names[lowest.month]}{tr(', when less is sold and the winter gas bill comes.')}</p>}
       </div>
       <div className="grid items-start gap-5 xl:grid-cols-[minmax(0,1fr)_23rem]">
         <div className="grid min-w-0 gap-5">
-          <Panel title="Money in, money out" aside={<span className="text-[0.8125rem] text-ink-2">2027 is expected</span>}>
-            <AxisChart label="Money in, money out" data={cash.slice(-9).map(({ month, came, went, bank }) => ({ month, came, went, bank }))} x="month" height={290} format={money} bars={[{ key: 'came', name: 'Came in' }, { key: 'went', name: 'Went out', colour: 'var(--edge)' }]} lines={[{ key: 'bank', name: 'In the bank', colour: 'var(--chart-3)' }]} />
+          <Panel title={tr('Money in, money out')} aside={<span className="text-[0.8125rem] text-ink-2">{tr('2027 is expected')}</span>}>
+            <AxisChart label={tr('Money in, money out')} data={cash.slice(-9).map(({ month, came, went, bank }) => ({ month, came, went, bank }))} x="month" height={290} format={money} bars={[{ key: 'came', name: tr('Came in') }, { key: 'went', name: tr('Went out'), colour: 'var(--edge)' }]} lines={[{ key: 'bank', name: tr('In the bank'), colour: 'var(--chart-3)' }]} />
           </Panel>
           <MoneyOwed />
         </div>
         <div className="grid gap-5 max-xl:md:grid-cols-2">
-          <Panel title="To pay soon">
+          <Panel title={tr('To pay soon')}>
             <ul className="-my-2 divide-y divide-line">
               {toPay.map((p) => (
                 <li key={p.what} className="flex items-baseline gap-3 py-3">
@@ -123,9 +124,9 @@ export function Finance() {
                 </li>
               ))}
             </ul>
-            <p className="mt-4 flex justify-between border-t border-line pt-4 font-[560]"><span>Together</span><span>{money(toPay.reduce((s, p) => s + p.amount, 0))}</span></p>
+            <p className="mt-4 flex justify-between border-t border-line pt-4 font-[560]"><span>{tr('Together')}</span><span>{money(toPay.reduce((s, p) => s + p.amount, 0))}</span></p>
           </Panel>
-          <Panel title="What December leaves you"><Leftover /></Panel>
+          <Panel title={tr('What December leaves you')}><Leftover /></Panel>
         </div>
       </div>
     </>

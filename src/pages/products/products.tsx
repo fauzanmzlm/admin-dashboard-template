@@ -5,6 +5,7 @@ import { cheapest, type Level, levelOf, levels, type Product, products, type Sta
 import { Tile, type TileId, tileIds, tiles } from '@/demo/tiles'
 import { useAccess } from '@/lib/access'
 import { count, price } from '@/lib/format'
+import { tr } from '@/lib/i18n'
 import { createStore } from '@/lib/store'
 import { Badge } from '@/ui/badge'
 import { Empty } from '@/ui/bits'
@@ -24,24 +25,24 @@ const look = createStore(start)
 const sorts: Record<Order, (a: Product, b: Product) => number> = {
   new: (a, b) => b.added.localeCompare(a.added), name: (a, b) => a.name.localeCompare(b.name), price: (a, b) => cheapest(a) - cheapest(b), stock: (a, b) => stockOf(a) - stockOf(b),
 }
-const from = (p: Product) => (p.sizes.length > 1 ? `from ${price(cheapest(p))}` : price(cheapest(p)))
+const from = (p: Product) => (p.sizes.length > 1 ? tr('from {p}', { p: price(cheapest(p)) }) : price(cheapest(p)))
 
 function ShopCell({ product: p }: { product: Product }) {
   const { can } = useAccess()
-  return can('products', 'change') ? <SelectCell name={`Shop, ${p.name}`} value={p.state} options={states} onChange={(state) => setState([p], state)} /> : p.state
+  return can('products', 'change') ? <SelectCell name={tr('Shop, {name}', { name: p.name })} value={p.state} options={states} onChange={(state) => setState([p], state)} /> : p.state
 }
 
 const columns: Column<Product>[] = [
   {
-    id: 'name', header: 'Product', width: 260, value: (p) => p.name,
+    id: 'name', header: tr('Product'), width: 260, value: (p) => p.name,
     cell: (p) => <span className="flex items-center gap-3"><Picture product={p} across={1} className="size-9 shrink-0 rounded-md ring-1 ring-line" /><TextLink alone to={`/products/${p.id}`} className="truncate">{p.name}</TextLink></span>,
   },
-  { id: 'sizes', header: 'Sizes', width: 130, value: (p) => p.sizes.map((s) => s.name.slice(0, 2)).join(', '), cell: (p) => `${p.sizes.map((s) => s.name.slice(0, 2)).join(', ')} cm` },
-  { id: 'codes', header: 'Codes', width: 240, value: (p) => p.sizes.map((s) => s.code).join(' '), hidden: true },
-  { id: 'price', header: 'Price', width: 110, number: true, value: cheapest, cell: from },
-  { id: 'stock', header: 'Pieces', width: 90, number: true, value: stockOf },
-  { id: 'level', header: 'Stock', width: 130, value: levelOf, cell: (p) => <StockMark product={p} /> },
-  { id: 'state', header: 'Shop', width: 140, value: (p) => p.state, cell: (p) => <ShopCell product={p} /> },
+  { id: 'sizes', header: tr('Sizes'), width: 130, value: (p) => p.sizes.map((s) => s.name.slice(0, 2)).join(', '), cell: (p) => `${p.sizes.map((s) => s.name.slice(0, 2)).join(', ')} cm` },
+  { id: 'codes', header: tr('Codes'), width: 240, value: (p) => p.sizes.map((s) => s.code).join(' '), hidden: true },
+  { id: 'price', header: tr('Price'), width: 110, number: true, value: cheapest, cell: from },
+  { id: 'stock', header: tr('Pieces'), width: 90, number: true, value: stockOf },
+  { id: 'level', header: tr('Stock'), width: 130, value: levelOf, cell: (p) => <StockMark product={p} /> },
+  { id: 'state', header: tr('Shop'), width: 140, value: (p) => p.state, cell: (p) => <ShopCell product={p} /> },
 ]
 
 export function Products() {
@@ -64,38 +65,38 @@ export function Products() {
   const filtered = at.words || at.shape !== 'any' || at.level !== 'any' || at.state !== 'any'
 
   const empty = all.length
-    ? <Empty title="Nothing matches" action={<Button look="secondary" size="small" onClick={clear}>Clear filters</Button>} />
-    : <Empty title="No products yet" action={can('products', 'add') && <LinkButton to="/products/new">Add product</LinkButton>}>Add the first one, and it shows up here and in the shop.</Empty>
+    ? <Empty title={tr('Nothing matches')} action={<Button look="secondary" size="small" onClick={clear}>{tr('Clear filters')}</Button>} />
+    : <Empty title={tr('No products yet')} action={can('products', 'add') && <LinkButton to="/products/new">{tr('Add product')}</LinkButton>}>{tr('Add the first one, and it shows up here and in the shop.')}</Empty>
 
   return (
     <>
       <div className="mb-6 flex flex-wrap items-end justify-between gap-4">
         <div>
-          <h1>Products</h1>
-          <p className="mt-1 text-ink-2">{all.length} tiles. {[low && `${low} ${low === 1 ? 'is' : 'are'} running low`, out && `${out} ${out === 1 ? 'is' : 'are'} sold out`].filter(Boolean).join(', and ') || 'All are in stock'}.</p>
+          <h1>{tr('Products')}</h1>
+          <p className="mt-1 text-ink-2">{tr('{n} tiles. {x}.', { n: all.length, x: [low && tr('{low} {x} running low', { low, x: low === 1 ? tr('is') : tr('are') }), out && tr('{out} {x} sold out', { out, x: out === 1 ? tr('is') : tr('are') })].filter(Boolean).join(tr(', and ')) || tr('All are in stock') })}</p>
         </div>
         <div className="flex gap-2">
-          {can('products', 'delete') && <LinkButton look="secondary" to="/products/bin"><TrashIcon aria-hidden />Bin{binned > 0 && <span className="text-ink-2">{binned}</span>}</LinkButton>}
-          {can('products', 'add') && <LinkButton to="/products/new"><PlusIcon aria-hidden />Add product</LinkButton>}
+          {can('products', 'delete') && <LinkButton look="secondary" to="/products/bin"><TrashIcon aria-hidden />{tr('Bin')}{binned > 0 && <span className="text-ink-2">{binned}</span>}</LinkButton>}
+          {can('products', 'add') && <LinkButton to="/products/new"><PlusIcon aria-hidden />{tr('Add product')}</LinkButton>}
         </div>
       </div>
       <div className="mb-6 flex flex-wrap items-center gap-2">
-        <TextField hideLabel label="Search products" placeholder="Name or code" className="min-w-44 flex-1 max-sm:basis-full sm:max-w-64" before={<MagnifyingGlassIcon aria-hidden />} value={at.words} onValueChange={(words) => set({ words })} />
-        <Select hideLabel label="Pattern" className="w-40 max-sm:min-w-28 max-sm:flex-1" value={at.shape} onChange={(shape) => set({ shape })} options={[{ value: 'any', label: 'All patterns' }, ...tileIds.map((id) => ({ value: id, label: tiles[id].name, art: <Tile id={id} size={18} className="rounded-xs" /> }))]} />
-        <Select hideLabel label="Stock" className="w-36 max-sm:min-w-28 max-sm:flex-1" value={at.level} onChange={(level) => set({ level })} options={[{ value: 'any', label: 'Any stock' }, ...levels.map((l) => ({ value: l, label: l }))]} />
-        <Select hideLabel label="Shop" className="w-36 max-sm:min-w-28 max-sm:flex-1" value={at.state} onChange={(state) => set({ state })} options={[{ value: 'any', label: 'Everything' }, ...states.map((s) => ({ value: s, label: s }))]} />
-        {filtered && <Button look="quiet" onClick={clear}>Clear</Button>}
+        <TextField hideLabel label={tr('Search products')} placeholder={tr('Name or code')} className="min-w-44 flex-1 max-sm:basis-full sm:max-w-64" before={<MagnifyingGlassIcon aria-hidden />} value={at.words} onValueChange={(words) => set({ words })} />
+        <Select hideLabel label={tr('Pattern')} className="w-40 max-sm:min-w-28 max-sm:flex-1" value={at.shape} onChange={(shape) => set({ shape })} options={[{ value: 'any', label: tr('All patterns') }, ...tileIds.map((id) => ({ value: id, label: tiles[id].name, art: <Tile id={id} size={18} className="rounded-xs" /> }))]} />
+        <Select hideLabel label={tr('Stock')} className="w-36 max-sm:min-w-28 max-sm:flex-1" value={at.level} onChange={(level) => set({ level })} options={[{ value: 'any', label: tr('Any stock') }, ...levels.map((l) => ({ value: l, label: tr(l) }))]} />
+        <Select hideLabel label={tr('Shop')} className="w-36 max-sm:min-w-28 max-sm:flex-1" value={at.state} onChange={(state) => set({ state })} options={[{ value: 'any', label: tr('Everything') }, ...states.map((s) => ({ value: s, label: tr(s) }))]} />
+        {filtered && <Button look="quiet" onClick={clear}>{tr('Clear')}</Button>}
         <span className="ms-auto flex gap-2">
-          {at.view === 'grid' && <Select hideLabel label="Sort by" className="w-36" value={at.order} onChange={(order) => set({ order })} options={[{ value: 'name', label: 'By name' }, { value: 'new', label: 'Newest' }, { value: 'price', label: 'Cheapest' }, { value: 'stock', label: 'Least stock' }]} />}
-          <ButtonGroup label="View">
-            <Button look="secondary" icon className="h-10 aria-pressed:bg-fill-strong" aria-label="Grid" aria-pressed={at.view === 'grid'} onClick={() => set({ view: 'grid' })}><SquaresFourIcon aria-hidden /></Button>
-            <Button look="secondary" icon className="h-10 aria-pressed:bg-fill-strong" aria-label="List" aria-pressed={at.view === 'list'} onClick={() => set({ view: 'list' })}><ListIcon aria-hidden /></Button>
+          {at.view === 'grid' && <Select hideLabel label={tr('Sort by')} className="w-36" value={at.order} onChange={(order) => set({ order })} options={[{ value: 'name', label: tr('By name') }, { value: 'new', label: tr('Newest') }, { value: 'price', label: tr('Cheapest') }, { value: 'stock', label: tr('Least stock') }]} />}
+          <ButtonGroup label={tr('View')}>
+            <Button look="secondary" icon className="h-10 aria-pressed:bg-fill-strong" aria-label={tr('Grid')} aria-pressed={at.view === 'grid'} onClick={() => set({ view: 'grid' })}><SquaresFourIcon aria-hidden /></Button>
+            <Button look="secondary" icon className="h-10 aria-pressed:bg-fill-strong" aria-label={tr('List')} aria-pressed={at.view === 'list'} onClick={() => set({ view: 'list' })}><ListIcon aria-hidden /></Button>
           </ButtonGroup>
         </span>
       </div>
-      <p role="status" className="sr-only">{rows.length} products shown</p>
+      <p role="status" className="sr-only">{tr('{n} products shown', { n: rows.length })}</p>
       {!rows.length ? empty : at.view === 'grid' ? (
-        <ul aria-label="Products" className="grid grid-cols-2 gap-x-4 gap-y-7 sm:grid-cols-3 lg:grid-cols-4 2xl:grid-cols-6">
+        <ul aria-label={tr('Products')} className="grid grid-cols-2 gap-x-4 gap-y-7 sm:grid-cols-3 lg:grid-cols-4 2xl:grid-cols-6">
           {rows.map((p) => (
             <li key={p.id} className="group relative">
               <div className="overflow-hidden rounded-xl ring-1 ring-line group-hover:ring-2 group-hover:ring-act">
@@ -106,23 +107,23 @@ export function Products() {
                   {/* The link covers the whole tile, and the menu sits above it. */}
                   <TextLink alone to={`/products/${p.id}`} className="block truncate after:absolute after:inset-0">{p.name}</TextLink>
                   <p className="text-ink-2">{from(p)}</p>
-                  <p className="mt-1 flex flex-wrap items-center gap-x-2 gap-y-1 text-[0.8125rem] text-ink-2"><StockMark product={p} count={count(stockOf(p))} />{p.state !== 'On sale' && <Badge>{p.state}</Badge>}</p>
+                  <p className="mt-1 flex flex-wrap items-center gap-x-2 gap-y-1 text-[0.8125rem] text-ink-2"><StockMark product={p} count={count(stockOf(p))} />{p.state !== 'On sale' && <Badge>{tr(p.state)}</Badge>}</p>
                 </div>
-                {entriesFor(p, go, can).length > 0 && <span className="relative z-1 -me-1.5"><Menu align="end" trigger={<Button look="quiet" size="small" icon aria-label={`Actions for ${p.name}`}><DotsThreeIcon weight="bold" /></Button>} entries={entriesFor(p, go, can)} /></span>}
+                {entriesFor(p, go, can).length > 0 && <span className="relative z-1 -me-1.5"><Menu align="end" trigger={<Button look="quiet" size="small" icon aria-label={tr('Actions for {name}', { name: p.name })}><DotsThreeIcon weight="bold" /></Button>} entries={entriesFor(p, go, can)} /></span>}
               </div>
             </li>
           ))}
         </ul>
       ) : (
         <DataTable
-          label="Products" rows={rows} columns={columns} getId={(p) => p.id} nameRow={(p) => p.name} pageSize={12} sizes={[12, 25, 50]} sort={{ id: 'name' }} choose file="products" tint={(p) => (levelOf(p) === 'Sold out' ? 'bad' : undefined)}
+          label={tr('Products')} rows={rows} columns={columns} getId={(p) => p.id} nameRow={(p) => p.name} pageSize={12} sizes={[12, 25, 50]} sort={{ id: 'name' }} choose file="products" tint={(p) => (levelOf(p) === 'Sold out' ? 'bad' : undefined)}
           actions={can('products', 'change') || can('products', 'delete') ? (picked, done) => (
             <>
               {can('products', 'change') && <>
-              <Button look="secondary" onClick={() => { setState(picked, 'On sale'); done() }}>Put on sale</Button>
-              <Button look="secondary" onClick={() => { setState(picked, 'Hidden'); done() }}>Hide</Button>
+              <Button look="secondary" onClick={() => { setState(picked, 'On sale'); done() }}>{tr('Put on sale')}</Button>
+              <Button look="secondary" onClick={() => { setState(picked, 'Hidden'); done() }}>{tr('Hide')}</Button>
               </>}
-              {can('products', 'delete') && <Button look="danger" onClick={() => { remove(picked); done() }}>Move to the bin</Button>}
+              {can('products', 'delete') && <Button look="danger" onClick={() => { remove(picked); done() }}>{tr('Move to the bin')}</Button>}
             </>
           ) : undefined}
         />

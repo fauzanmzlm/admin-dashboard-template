@@ -1,5 +1,6 @@
 import { useState } from 'react'
 import { type TileId, Tile, tiles } from '@/demo/tiles'
+import { tr } from '@/lib/i18n'
 import { Button } from '@/ui/button'
 
 const patterns: { tile: TileId; turn: (row: number, col: number) => number }[] = [
@@ -31,7 +32,7 @@ export function Side({ start = 0 }: { start?: number }) {
           setWhich(which + 1)
         }}
       >
-        Change pattern
+        {tr('Change pattern')}
       </Button>
     </div>
   )

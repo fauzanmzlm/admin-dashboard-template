@@ -24,6 +24,7 @@ import { cx } from '@/lib/cx'
 import { todayIso } from '@/lib/dates'
 import { type Filter, type Filters, passes } from '@/lib/filters'
 import { count } from '@/lib/format'
+import { locale, tr } from '@/lib/i18n'
 import { useMoves } from '@/lib/motion'
 import { countRules, meets, newGroup, newRule, type RuleGroup } from '@/lib/rules'
 import { useSettings } from '@/lib/settings'
@@ -131,7 +132,7 @@ const features = tableFeatures({
   sortedRowModel: createSortedRowModel(),
   paginatedRowModel: createPaginatedRowModel(),
 })
-const compare = new Intl.Collator('en', { numeric: true, sensitivity: 'base' }).compare
+const compare = new Intl.Collator(locale, { numeric: true, sensitivity: 'base' }).compare
 
 const heights = { compact: 'px-3 py-1', normal: 'px-3 py-2.5', roomy: 'px-3 py-4' }
 const looks = {
@@ -164,7 +165,7 @@ const watch = (tell: () => void) => {
   return () => query.removeEventListener('change', tell)
 }
 
-export function DataTable<T extends object>({ label, rows, columns, getId, nameRow = getId, search, pageSize = 10, sizes, sort, actions, choose, adjust, file, filters: extra, empty = 'Nothing here yet.', look = 'lines', height = 'normal', heading = 'plain', frame = 'open', tint, views, onViews, card, line, rules, groups, onArrange, askExport, waiting, retry }: Props<T>) {
+export function DataTable<T extends object>({ label, rows, columns, getId, nameRow = getId, search, pageSize = 10, sizes, sort, actions, choose, adjust, file, filters: extra, empty = tr('Nothing here yet.'), look = 'lines', height = 'normal', heading = 'plain', frame = 'open', tint, views, onViews, card, line, rules, groups, onArrange, askExport, waiting, retry }: Props<T>) {
   const [{ dir }] = useSettings()
   // A view leaves out what it doesn't mind, and the table's own settings fill it in.
   const settle = (v: Omit<TableView, 'name'>) => ({
@@ -294,7 +295,7 @@ export function DataTable<T extends object>({ label, rows, columns, getId, nameR
 
   // Groups show every row they hold, so there are no pages while they are on.
   const by = group && as === 'table' ? byId.get(group) : undefined
-  const groupOf = (r: T) => (by ? (by.groupBy?.(r) ?? by.write?.(by.value(r)) ?? String(by.value(r))) : '')
+  const groupOf = (r: T) => (by ? (by.groupBy?.(r) ?? by.write?.(by.value(r)) ?? tr(String(by.value(r)))) : '')
   const gathered = by && [...Map.groupBy(sorted, (r) => groupOf(r.original))].sort(([, a], [, b]) => {
     if (sorting[0]?.id === by.id || !a[0] || !b[0]) return 0
     const [x, y] = [by.value(a[0].original), by.value(b[0].original)]
@@ -304,7 +305,7 @@ export function DataTable<T extends object>({ label, rows, columns, getId, nameR
   const sumOf = (c: Column<T>, list: T[]) => {
     const all = list.reduce((n, r) => n + Number(c.value(r)), 0)
     const n = c.sum === 'average' ? all / (list.length || 1) : all
-    return `${c.sum === 'average' ? 'avg. ' : ''}${c.write?.(n) ?? count(Math.round(n * 100) / 100)}`
+    return `${c.sum === 'average' ? tr('avg. ') : ''}${c.write?.(n) ?? count(Math.round(n * 100) / 100)}`
   }
   const arranging = !!onArrange && !sorting.length && !by && found.length === rows.length
   const visible = columns.filter((c) => shown[c.id]).length
@@ -320,7 +321,7 @@ export function DataTable<T extends object>({ label, rows, columns, getId, nameR
     rest.splice(rest.indexOf(to) + (after ? 1 : 0), 0, id)
     setOrder(rest)
     const seen = rest.filter((o) => free.includes(o))
-    setSaid(`${byId.get(id)?.header} is now column ${seen.indexOf(id) + 1} of ${seen.length}.`)
+    setSaid(tr('{header} is now column {seen} of {n}.', { header: byId.get(id)?.header, seen: seen.indexOf(id) + 1, n: seen.length }))
   }
   const pickUp = (id: string) => (e: ReactPointerEvent<HTMLElement>) => {
     if (!adjust || e.button || e.pointerType === 'touch' || !free.includes(id)) return
@@ -373,7 +374,7 @@ export function DataTable<T extends object>({ label, rows, columns, getId, nameR
   const blank = retry ? <Failed what={label} retry={retry} />
     : waiting ? <Loading what={label.toLowerCase()} className="grid gap-5 py-4">{Array.from({ length: Math.min(size, 8) }, (_, i) => <Bone key={i} className={cx('h-4', ['w-11/12', 'w-4/5', 'w-full'][i % 3])} />)}</Loading>
     : body.length ? undefined
-    : rows.length ? <Empty title="Nothing matches" action={asking && <Button look="secondary" size="small" onClick={clearAll}>{ruled || Object.keys(asked).length ? 'Clear search and filters' : 'Clear search'}</Button>} />
+    : rows.length ? <Empty title={tr('Nothing matches')} action={asking && <Button look="secondary" size="small" onClick={clearAll}>{ruled || Object.keys(asked).length ? tr('Clear search and filters') : tr('Clear search')}</Button>} />
     : <Empty title={empty} />
   const pad = heights[height]
   const boxed = frame === 'card' && as === 'table'
@@ -391,7 +392,7 @@ export function DataTable<T extends object>({ label, rows, columns, getId, nameR
         {held && <td className={cx('ps-2', cell)}>{held.handle}</td>}
         {actions && (
           <td className={cx(pad, cell, pins.start.length > 0 && cx('sticky start-0 z-1', solid))}>
-            <Checkbox aria-label={`Select ${nameRow(row.original)}`} checked={on} onCheckedChange={(next) => row.toggleSelected(next)} />
+            <Checkbox aria-label={tr('Select {original}', { original: nameRow(row.original) })} checked={on} onCheckedChange={(next) => row.toggleSelected(next)} />
           </td>
         )}
         {row.getVisibleCells().map((c) => (
@@ -417,11 +418,11 @@ export function DataTable<T extends object>({ label, rows, columns, getId, nameR
       {(search || extra || choose || file || actions || card || line || rules || groups) && (
         <div className="flex min-h-10 flex-wrap items-center gap-2 pb-4">
           {actions && chosen.length ? (
-            <div role="group" aria-label="Actions for ticked rows" className="flex flex-1 flex-wrap items-center gap-2">
-              <span role="status" className="me-2 font-[560]">{chosen.length} selected</span>
+            <div role="group" aria-label={tr('Actions for ticked rows')} className="flex flex-1 flex-wrap items-center gap-2">
+              <span role="status" className="me-2 font-[560]">{tr('{n} selected', { n: chosen.length })}</span>
               {actions(chosen, clear)}
-              {file && askExport && <Button look="secondary" onClick={() => setExporting(true)}><DownloadSimpleIcon aria-hidden />Export</Button>}
-              <Button look="quiet" onClick={clear}>Clear</Button>
+              {file && askExport && <Button look="secondary" onClick={() => setExporting(true)}><DownloadSimpleIcon aria-hidden />{tr('Export')}</Button>}
+              <Button look="quiet" onClick={clear}>{tr('Clear')}</Button>
             </div>
           ) : (
             <>
@@ -429,7 +430,7 @@ export function DataTable<T extends object>({ label, rows, columns, getId, nameR
                 <TextField
                   hideLabel
                   className="min-w-40 flex-1 sm:max-w-72"
-                  label={`Search ${label.toLowerCase()}`}
+                  label={tr('Search {label}', { label: label.toLowerCase() })}
                   placeholder={search}
                   before={<MagnifyingGlassIcon aria-hidden />}
                   value={words}
@@ -449,30 +450,30 @@ export function DataTable<T extends object>({ label, rows, columns, getId, nameR
                     setWriting(!writing)
                   }}
                 >
-                  <FunnelSimpleIcon aria-hidden weight="bold" />Rules{ruled > 0 && <span className="grid h-5 min-w-5 place-items-center rounded-full bg-act px-1.5 text-[0.75rem] text-on-act">{ruled}</span>}{ruled > 0 && <span className="sr-only">on</span>}
+                  <FunnelSimpleIcon aria-hidden weight="bold" />{tr('Rules')}{ruled > 0 && <span className="grid h-5 min-w-5 place-items-center rounded-full bg-act px-1.5 text-[0.75rem] text-on-act">{ruled}</span>}{ruled > 0 && <span className="sr-only">{tr('on')}</span>}
                 </Button>
               )}
-              {groups && as === 'table' && <Select hideLabel label="Group by" className="w-44" value={group ?? 'none'} onChange={(id) => { setGroup(id === 'none' ? undefined : id); setTurned([]) }} options={[{ value: 'none', label: 'Not grouped' }, ...groups.map((id) => ({ value: id, label: `Group: ${byId.get(id)?.header}` }))]} />}
+              {groups && as === 'table' && <Select hideLabel label={tr('Group by')} className="w-44" value={group ?? 'none'} onChange={(id) => { setGroup(id === 'none' ? undefined : id); setTurned([]) }} options={[{ value: 'none', label: tr('Not grouped') }, ...groups.map((id) => ({ value: id, label: `Group: ${byId.get(id)?.header}` }))]} />}
               {as !== 'table' && columns.filter((c) => c.filter).map((c) => filterFor(c, true))}
               <span className="ms-auto flex flex-wrap gap-2">
                 {as !== 'table' && (
                   <Menu
                     align="end"
-                    trigger={<Button look="secondary" className="h-10"><ArrowsDownUpIcon aria-hidden /> Sort</Button>}
+                    trigger={<Button look="secondary" className="h-10"><ArrowsDownUpIcon aria-hidden /> {tr('Sort')}</Button>}
                     entries={[
                       ...columns.filter((c) => !c.buttons).map((c): MenuEntry => ({ label: c.header, checked: sorting[0]?.id === c.id, run: () => setSorting([{ id: c.id, desc: !!c.number }]) })),
                       'line',
-                      { label: 'Going up', checked: !!sorting[0] && !sorting[0].desc, run: () => setSorting(([s]) => (s ? [{ ...s, desc: false }] : [])) },
-                      { label: 'Going down', checked: !!sorting[0]?.desc, run: () => setSorting(([s]) => (s ? [{ ...s, desc: true }] : [])) },
+                      { label: tr('Going up'), checked: !!sorting[0] && !sorting[0].desc, run: () => setSorting(([s]) => (s ? [{ ...s, desc: false }] : [])) },
+                      { label: tr('Going down'), checked: !!sorting[0]?.desc, run: () => setSorting(([s]) => (s ? [{ ...s, desc: true }] : [])) },
                     ]}
                   />
                 )}
-                {choose && as === 'table' && <Menu align="end" trigger={<Button look="secondary" className="h-10"><ColumnsIcon aria-hidden /> Columns</Button>} entries={columns.map((c): MenuEntry => ({ label: c.header, checked: !!shown[c.id], disabled: !!shown[c.id] && visible === 1, run: () => setShown((s) => ({ ...s, [c.id]: !s[c.id] })) }))} />}
-                {file && <Button look="secondary" className="h-10" onClick={() => (askExport ? setExporting(true) : save())}><DownloadSimpleIcon aria-hidden /> Export</Button>}
+                {choose && as === 'table' && <Menu align="end" trigger={<Button look="secondary" className="h-10"><ColumnsIcon aria-hidden /> {tr('Columns')}</Button>} entries={columns.map((c): MenuEntry => ({ label: c.header, checked: !!shown[c.id], disabled: !!shown[c.id] && visible === 1, run: () => setShown((s) => ({ ...s, [c.id]: !s[c.id] })) }))} />}
+                {file && <Button look="secondary" className="h-10" onClick={() => (askExport ? setExporting(true) : save())}><DownloadSimpleIcon aria-hidden /> {tr('Export')}</Button>}
                 {(card || line) && (
                   <Segments
-                    icons label="Show as" value={as} onChange={setAs}
-                    options={[{ value: 'table', label: 'Table', icon: <TableIcon /> }, ...(card ? [{ value: 'cards' as const, label: 'Cards', icon: <SquaresFourIcon /> }] : []), ...(line ? [{ value: 'list' as const, label: 'List', icon: <ListIcon /> }] : [])]}
+                    icons label={tr('Show as')} value={as} onChange={setAs}
+                    options={[{ value: 'table', label: tr('Table'), icon: <TableIcon /> }, ...(card ? [{ value: 'cards' as const, label: tr('Cards'), icon: <SquaresFourIcon /> }] : []), ...(line ? [{ value: 'list' as const, label: tr('List'), icon: <ListIcon /> }] : [])]}
                   />
                 )}
               </span>
@@ -485,13 +486,13 @@ export function DataTable<T extends object>({ label, rows, columns, getId, nameR
         <div className="mb-4 rounded-xl bg-side p-4 ring-1 ring-line">
           <RuleBuilder columns={columns} today={today} value={asRules ?? newGroup()} onChange={(next) => { setAsRules(next); setPage(0) }} choices={(id) => { const c = byId.get(id); return c ? [...new Set(rows.map((r) => String((c.filterBy ?? c.value)(r))))].sort(compare) : [] }} />
           <div className="mt-4 flex items-center justify-between gap-3 border-t border-line pt-3">
-            <p role="status" className="text-ink-2">{count(found.length)} of {count(rows.length)} match</p>
-            <div className="flex gap-2"><Button look="quiet" size="small" disabled={!asRules?.rules.length} onClick={() => { setAsRules(newGroup()); setPage(0) }}>Clear</Button><Button look="secondary" size="small" onClick={() => setWriting(false)}>Done</Button></div>
+            <p role="status" className="text-ink-2">{tr('{n} of {n2} match', { n: count(found.length), n2: count(rows.length) })}</p>
+            <div className="flex gap-2"><Button look="quiet" size="small" disabled={!asRules?.rules.length} onClick={() => { setAsRules(newGroup()); setPage(0) }}>{tr('Clear')}</Button><Button look="secondary" size="small" onClick={() => setWriting(false)}>{tr('Done')}</Button></div>
           </div>
         </div>
       )}
       {onArrange && (sorting.length > 0 || by || found.length < rows.length) && (
-        <p className="flex flex-wrap items-center gap-x-3 gap-y-1 pb-3 text-ink-2">Rows can be moved again in their own order.<Button look="secondary" size="small" onClick={() => { setSorting([]); setGroup(undefined); clearAll() }}>Show my order</Button></p>
+        <p className="flex flex-wrap items-center gap-x-3 gap-y-1 pb-3 text-ink-2">{tr('Rows can be moved again in their own order.')}<Button look="secondary" size="small" onClick={() => { setSorting([]); setGroup(undefined); clearAll() }}>{tr('Show my order')}</Button></p>
       )}
       <FilterTags columns={columns} filters={asked} onChange={ask} />
       {as !== 'table' ? (
@@ -501,7 +502,7 @@ export function DataTable<T extends object>({ label, rows, columns, getId, nameR
               const colour = tint?.(row.original)
               return (
               <li key={row.id} className={cx('flex min-w-0 items-start gap-3 p-4', as === 'cards' ? 'rounded-xl ring-1 ring-line' : 'first:rounded-t-xl last:rounded-b-xl', picked[row.id] ? 'bg-fill' : colour ? tints[colour] : 'bg-panel')}>
-                {actions && <Checkbox aria-label={`Select ${nameRow(row.original)}`} checked={!!picked[row.id]} onCheckedChange={(next) => row.toggleSelected(next)} />}
+                {actions && <Checkbox aria-label={tr('Select {original}', { original: nameRow(row.original) })} checked={!!picked[row.id]} onCheckedChange={(next) => row.toggleSelected(next)} />}
                 <div className="min-w-0 flex-1">{as === 'cards' && card ? card(row.original) : line?.(row.original)}</div>
               </li>
               )
@@ -509,7 +510,7 @@ export function DataTable<T extends object>({ label, rows, columns, getId, nameR
           </ul>
         )
       ) : (
-      <div role="region" aria-label={`${label}, scrolls sideways`} tabIndex={0} className={cx('relative overflow-x-auto -outline-offset-2', boxed && 'rounded-xl bg-panel ring-1 ring-line')}>
+      <div role="region" aria-label={tr('{label}, scrolls sideways', { label })} tabIndex={0} className={cx('relative overflow-x-auto -outline-offset-2', boxed && 'rounded-xl bg-panel ring-1 ring-line')}>
         <table className={cx('table-fixed', looks[look], boxed ? '[&_tbody_tr:last-child]:border-b-0 [&_tbody_tr:last-child_td]:border-b-0' : look === 'grid' && 'border-s border-t border-line')} style={adjust ? { width: '100%', minWidth: table.getTotalSize() + tick } : { width: '100%', minWidth: Math.min(table.getTotalSize() + tick, 1200) }}>
           <caption className="sr-only">{label}</caption>
           <colgroup>
@@ -521,10 +522,10 @@ export function DataTable<T extends object>({ label, rows, columns, getId, nameR
           </colgroup>
           <thead style={headings[heading][0] as CSSProperties}>
             <tr style={headings[heading][1] as CSSProperties} className={cx('text-[0.8125rem] text-ink-2', heading === 'plain' ? look !== 'plain' && look !== 'cards' && 'border-b border-line' : cx('[&>*]:bg-panel', !boxed && look !== 'grid' && '[&>*:first-child]:rounded-s-lg [&>*:last-child]:rounded-e-lg'))}>
-              {onArrange && <th scope="col" className="relative"><span className="sr-only">Move</span></th>}
+              {onArrange && <th scope="col" className="relative"><span className="sr-only">{tr('Move')}</span></th>}
               {actions && (
                 <th className={cx('px-3 py-2 text-start', pins.start.length > 0 && 'sticky start-0 z-2 bg-panel')}>
-                  <Checkbox aria-label="Select this page" checked={body.length > 0 && table.getIsAllPageRowsSelected()} indeterminate={!table.getIsAllPageRowsSelected() && body.some((r) => picked[r.id])} onCheckedChange={(on) => table.toggleAllPageRowsSelected(on)} />
+                  <Checkbox aria-label={tr('Select this page')} checked={body.length > 0 && table.getIsAllPageRowsSelected()} indeterminate={!table.getIsAllPageRowsSelected() && body.some((r) => picked[r.id])} onCheckedChange={(on) => table.toggleAllPageRowsSelected(on)} />
                 </th>
               )}
               {heads.map((h) => {
@@ -544,18 +545,18 @@ export function DataTable<T extends object>({ label, rows, columns, getId, nameR
                         <span className={cx('shrink-0', !c?.number && !c?.filter && 'ms-auto')}>
                           <Menu
                             align="end"
-                            trigger={<Button look="quiet" size="small" icon className="-my-1" aria-label={`Options for ${c?.header}`}><DotsThreeVerticalIcon weight="bold" aria-hidden /></Button>}
+                            trigger={<Button look="quiet" size="small" icon className="-my-1" aria-label={tr('Options for {header}', { header: c?.header })}><DotsThreeVerticalIcon weight="bold" aria-hidden /></Button>}
                             entries={[
-                              { label: 'Sort up', icon: <ArrowUpIcon />, run: () => h.column.toggleSorting(false) },
-                              { label: 'Sort down', icon: <ArrowDownIcon />, run: () => h.column.toggleSorting(true) },
+                              { label: tr('Sort up'), icon: <ArrowUpIcon />, run: () => h.column.toggleSorting(false) },
+                              { label: tr('Sort down'), icon: <ArrowDownIcon />, run: () => h.column.toggleSorting(true) },
                               'line',
-                              { label: 'Move towards the start', icon: <ArrowLeftIcon className="rtl:-scale-x-100" />, disabled: !!pinned || free[0] === h.column.id, run: () => place(h.column.id, free[free.indexOf(h.column.id) - 1] ?? '', false) },
-                              { label: 'Move towards the end', icon: <ArrowRightIcon className="rtl:-scale-x-100" />, disabled: !!pinned || free.at(-1) === h.column.id, run: () => place(h.column.id, free[free.indexOf(h.column.id) + 1] ?? '', true) },
-                              { label: 'Pin to the start', icon: <ArrowLineLeftIcon className="rtl:-scale-x-100" />, disabled: pinned === 'start', run: () => h.column.pin('start') },
-                              { label: 'Pin to the end', icon: <ArrowLineRightIcon className="rtl:-scale-x-100" />, disabled: pinned === 'end', run: () => h.column.pin('end') },
-                              { label: 'Unpin', icon: <PushPinSlashIcon />, disabled: !pinned, run: () => h.column.pin(false) },
+                              { label: tr('Move towards the start'), icon: <ArrowLeftIcon className="rtl:-scale-x-100" />, disabled: !!pinned || free[0] === h.column.id, run: () => place(h.column.id, free[free.indexOf(h.column.id) - 1] ?? '', false) },
+                              { label: tr('Move towards the end'), icon: <ArrowRightIcon className="rtl:-scale-x-100" />, disabled: !!pinned || free.at(-1) === h.column.id, run: () => place(h.column.id, free[free.indexOf(h.column.id) + 1] ?? '', true) },
+                              { label: tr('Pin to the start'), icon: <ArrowLineLeftIcon className="rtl:-scale-x-100" />, disabled: pinned === 'start', run: () => h.column.pin('start') },
+                              { label: tr('Pin to the end'), icon: <ArrowLineRightIcon className="rtl:-scale-x-100" />, disabled: pinned === 'end', run: () => h.column.pin('end') },
+                              { label: tr('Unpin'), icon: <PushPinSlashIcon />, disabled: !pinned, run: () => h.column.pin(false) },
                               'line',
-                              { label: 'Hide', icon: <EyeSlashIcon />, disabled: visible === 1, run: () => setShown((s) => ({ ...s, [h.column.id]: false })) },
+                              { label: tr('Hide'), icon: <EyeSlashIcon />, disabled: visible === 1, run: () => setShown((s) => ({ ...s, [h.column.id]: false })) },
                             ]}
                           />
                         </span>
@@ -565,7 +566,7 @@ export function DataTable<T extends object>({ label, rows, columns, getId, nameR
                       <span
                         role="separator"
                         aria-orientation="vertical"
-                        aria-label={`Width of ${c?.header}`}
+                        aria-label={tr('Width of {header}', { header: c?.header })}
                         aria-valuenow={h.getSize()}
                         aria-valuemin={80}
                         aria-valuemax={480}
@@ -603,7 +604,7 @@ export function DataTable<T extends object>({ label, rows, columns, getId, nameR
                           <th key={h.id} scope="row" className="px-3 text-start">
                             <button type="button" aria-expanded={open} onClick={() => setTurned(turned.includes(name) ? turned.filter((f) => f !== name) : [...turned, name])} className="flex max-w-full items-center gap-2 rounded text-start font-[560]">
                               <CaretRightIcon size={12} weight="bold" aria-hidden className={cx('shrink-0 transition-transform duration-150', open ? 'rotate-90' : 'rtl:rotate-180')} />
-                              <span className="truncate">{name || 'Empty'}</span><span className="font-[450] text-ink-2">{list.length}</span>
+                              <span className="truncate">{name || tr('Empty')}</span><span className="font-[450] text-ink-2">{list.length}</span>
                             </button>
                           </th>
                         )
@@ -624,7 +625,7 @@ export function DataTable<T extends object>({ label, rows, columns, getId, nameR
                 {tick > 0 && <td colSpan={Number(!!actions) + Number(!!onArrange)} />}
                 {heads.map((h, i) => {
                   const c = byId.get(h.column.id)
-                  return i ? <td key={h.id} style={pinStyle(h.column)} className={cx('truncate px-3 py-2.5 text-end tabular-nums', h.column.getIsPinned() && cx(pinLook(h.column), 'bg-panel'))}>{c?.sum && sumOf(c, found)}</td> : <th key={h.id} scope="row" style={pinStyle(h.column)} className={cx('truncate px-3 py-2.5 text-start', h.column.getIsPinned() && cx(pinLook(h.column), 'bg-panel'))}>All {count(found.length)}</th>
+                  return i ? <td key={h.id} style={pinStyle(h.column)} className={cx('truncate px-3 py-2.5 text-end tabular-nums', h.column.getIsPinned() && cx(pinLook(h.column), 'bg-panel'))}>{c?.sum && sumOf(c, found)}</td> : <th key={h.id} scope="row" style={pinStyle(h.column)} className={cx('truncate px-3 py-2.5 text-start', h.column.getIsPinned() && cx(pinLook(h.column), 'bg-panel'))}>{tr('All {n}', { n: count(found.length) })}</th>
                 })}
                 {adjust && <td />}
               </tr>
@@ -636,10 +637,10 @@ export function DataTable<T extends object>({ label, rows, columns, getId, nameR
       {!waiting && !retry && !by && found.length > smallest && (
         <div className="flex flex-wrap items-center justify-between gap-3 pt-4">
           <div className="flex flex-wrap items-center gap-3">
-            <p role="status" className="text-ink-2">{count(at * size + 1)} to {count(Math.min((at + 1) * size, found.length))} of {count(found.length)}</p>
-            {sizes && <Select hideLabel size="small" label="Rows on a page" className="w-32" value={String(size)} onChange={(n) => { setSize(Number(n)); setPage(Math.floor((at * size) / Number(n))) }} options={sizes.map((n) => ({ value: String(n), label: `${n} on a page` }))} />}
+            <p role="status" className="text-ink-2">{tr('{at} to {Math} of {n}', { at: count(at * size + 1), Math: count(Math.min((at + 1) * size, found.length)), n: count(found.length) })}</p>
+            {sizes && <Select hideLabel size="small" label={tr('Rows on a page')} className="w-32" value={String(size)} onChange={(n) => { setSize(Number(n)); setPage(Math.floor((at * size) / Number(n))) }} options={sizes.map((n) => ({ value: String(n), label: tr('{n} on a page', { n }) }))} />}
           </div>
-          {pages > 1 && <Pagination label={`${label}, pages`} page={at + 1} pages={pages} onChange={(n) => setPage(n - 1)} />}
+          {pages > 1 && <Pagination label={tr('{label}, pages', { label })} page={at + 1} pages={pages} onChange={(n) => setPage(n - 1)} />}
         </div>
       )}
     </div>

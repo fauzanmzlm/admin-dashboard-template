@@ -2,6 +2,7 @@ import { Combobox as Base } from '@base-ui/react/combobox'
 import { CaretUpDownIcon, CheckIcon, XIcon } from '@phosphor-icons/react'
 import type { ReactNode } from 'react'
 import { cx } from '@/lib/cx'
+import { tr } from '@/lib/i18n'
 import { FieldFrame, fieldBox, type FieldLook } from './field'
 
 export type Choice = { value: string; label: string; note?: string; art?: ReactNode; /** Choices with the same group sit under one heading. */ group?: string }
@@ -54,7 +55,7 @@ function List({ none }: { none: string }) {
 }
 
 /** Type to find one from a long list. */
-export function SearchPick({ options, value, onChange, placeholder, none = 'Nothing matches. Try fewer letters.', ...frame }: Common & { value?: string; onChange: (value?: string) => void }) {
+export function SearchPick({ options, value, onChange, placeholder, none = tr('Nothing matches. Try fewer letters.'), ...frame }: Common & { value?: string; onChange: (value?: string) => void }) {
   const chosen = options.find((o) => o.value === value) ?? null
   return (
     <Base.Root items={grouped(options)} value={chosen} onValueChange={(o) => onChange(o?.value)} isItemEqualToValue={same} disabled={frame.disabled} autoHighlight>
@@ -62,8 +63,8 @@ export function SearchPick({ options, value, onChange, placeholder, none = 'Noth
         <Base.InputGroup className={cx('flex h-(--field) items-center gap-2 ps-3 pe-1', fieldBox(frame.error, frame.disabled, frame.good ? 'good' : undefined))}>
           {chosen?.art}
           <Base.Input placeholder={placeholder} className="h-full min-w-0 flex-1 bg-transparent outline-none placeholder:text-ink-3" />
-          {chosen && <Base.Clear aria-label={`Clear ${frame.label}`} className="grid size-8 place-items-center rounded-md hover:bg-fill"><XIcon aria-hidden /></Base.Clear>}
-          <Base.Trigger aria-label={`Show choices for ${frame.label}`} className="grid size-8 place-items-center rounded-md text-ink-3 hover:bg-fill"><CaretUpDownIcon aria-hidden /></Base.Trigger>
+          {chosen && <Base.Clear aria-label={tr('Clear {label}', { label: frame.label })} className="grid size-8 place-items-center rounded-md hover:bg-fill"><XIcon aria-hidden /></Base.Clear>}
+          <Base.Trigger aria-label={tr('Show choices for {label}', { label: frame.label })} className="grid size-8 place-items-center rounded-md text-ink-3 hover:bg-fill"><CaretUpDownIcon aria-hidden /></Base.Trigger>
         </Base.InputGroup>
       </FieldFrame>
       <List none={none} />
@@ -72,7 +73,7 @@ export function SearchPick({ options, value, onChange, placeholder, none = 'Noth
 }
 
 /** Type to find several. The list stays open, so people can pick a few in a row. */
-export function SearchPickMany({ options, value, onChange, placeholder, none = 'Nothing matches. Try fewer letters.', ...frame }: Common & { value: string[]; onChange: (value: string[]) => void }) {
+export function SearchPickMany({ options, value, onChange, placeholder, none = tr('Nothing matches. Try fewer letters.'), ...frame }: Common & { value: string[]; onChange: (value: string[]) => void }) {
   const chosen = value.flatMap((v) => options.find((o) => o.value === v) ?? [])
   return (
     <Base.Root
@@ -86,12 +87,12 @@ export function SearchPickMany({ options, value, onChange, placeholder, none = '
     >
       <FieldFrame {...frame}>
         <Base.InputGroup className={cx('min-h-(--field) cursor-text p-1', fieldBox(frame.error, frame.disabled, frame.good ? 'good' : undefined))}>
-          <Base.Chips aria-label={chosen.length ? `Chosen for ${frame.label}` : undefined} className="flex flex-wrap items-center gap-1">
+          <Base.Chips aria-label={chosen.length ? tr('Chosen for {label}', { label: frame.label }) : undefined} className="flex flex-wrap items-center gap-1">
             {chosen.map((o) => (
               <Base.Chip key={o.value} aria-label={o.label} className="flex h-[calc(var(--field)-0.5rem)] max-w-full items-center gap-1.5 rounded-md bg-fill ps-2 outline-none focus-within:bg-fill-strong data-highlighted:bg-fill-strong">
                 {o.art}
                 <span className="truncate">{o.label}</span>
-                <Base.ChipRemove aria-label={`Remove ${o.label}`} className="grid size-8 place-items-center rounded-md hover:bg-fill-strong"><XIcon size={12} aria-hidden /></Base.ChipRemove>
+                <Base.ChipRemove aria-label={tr('Remove {label}', { label: o.label })} className="grid size-8 place-items-center rounded-md hover:bg-fill-strong"><XIcon size={12} aria-hidden /></Base.ChipRemove>
               </Base.Chip>
             ))}
             <Base.Input placeholder={chosen.length ? undefined : placeholder} className="h-[calc(var(--field)-0.5rem)] min-w-24 flex-1 bg-transparent px-2 outline-none placeholder:text-ink-3" />

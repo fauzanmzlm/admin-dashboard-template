@@ -1,4 +1,5 @@
 import { useSyncExternalStore } from 'react'
+import { tr } from '@/lib/i18n'
 import { toast } from '@/ui/toast'
 
 const listen = (tell: () => void) => {
@@ -17,6 +18,6 @@ export async function toggleFullScreen() {
     await (document.fullscreenElement ? document.exitFullscreen() : document.documentElement.requestFullscreen({ navigationUI: 'hide' }))
   } catch {
     // A page inside another page needs that page's permission. The browser's own shortcut always works.
-    toast('Full screen isn’t allowed here', { id: 'full-screen', bad: true, detail: `Press ${/Mac/.test(navigator.userAgent) ? 'Control, Command and F' : 'F11'} instead.` })
+    toast(tr('Full screen isn’t allowed here'), { id: 'full-screen', bad: true, detail: tr('Press {x} instead.', { x: /Mac/.test(navigator.userAgent) ? tr('Control, Command and F') : 'F11' }) })
   }
 }

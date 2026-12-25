@@ -1,6 +1,7 @@
 import { AlertDialog as Base } from '@base-ui/react/alert-dialog'
 import { type FormEvent, type ReactNode, type RefObject, useEffect, useRef, useState, useSyncExternalStore } from 'react'
 import { cx } from '@/lib/cx'
+import { tr } from '@/lib/i18n'
 import { Button, type ButtonProps } from './button'
 import { TextField } from './field'
 
@@ -61,16 +62,16 @@ export async function tell(title: string, { button = 'OK', kind = 'good', ...res
 }
 
 /** Asks before doing something: if (await ask('Delete this order?', { yes: 'Delete order', danger: true })) … */
-export async function ask(title: string, { yes = 'Yes', no = 'Cancel', danger, kind = danger ? 'warning' : 'question', ...rest }: Look & Partial<Work> & { yes?: string; no?: string; danger?: boolean } = {}) {
+export async function ask(title: string, { yes = tr('Yes'), no = tr('Cancel'), danger, kind = danger ? 'warning' : 'question', ...rest }: Look & Partial<Work> & { yes?: string; no?: string; danger?: boolean } = {}) {
   return (await show({ title, kind, no, danger, choices: [{ id: 'yes', label: yes, look: danger ? 'danger' : 'primary' }], ...rest })) === 'yes'
 }
 
 /** Offers a few ways on, the main one last. Gives back the id of the one pressed, or nothing. */
-export const choose = <Id extends string>(title: string, { no = 'Cancel', kind = 'question', ...rest }: Look & { choices: (Choice & { id: Id })[]; no?: string }) =>
+export const choose = <Id extends string>(title: string, { no = tr('Cancel'), kind = 'question', ...rest }: Look & { choices: (Choice & { id: Id })[]; no?: string }) =>
   show({ title, kind, no, ...rest }) as Promise<Id | undefined>
 
 /** Asks for a short answer. Gives back the text, or nothing if people cancel. */
-export const askText = (title: string, { label, hint, start, check, yes = 'OK', no = 'Cancel', danger, kind = danger ? 'warning' : 'question', ...rest }: Look & Field & { yes?: string; no?: string; danger?: boolean }) =>
+export const askText = (title: string, { label, hint, start, check, yes = 'OK', no = tr('Cancel'), danger, kind = danger ? 'warning' : 'question', ...rest }: Look & Field & { yes?: string; no?: string; danger?: boolean }) =>
   show({ title, kind, no, danger, field: { label, hint, start, check }, choices: [{ id: 'yes', label: yes, look: danger ? 'danger' : 'primary' }], ...rest })
 
 const marks: Record<AlertKind, { tone: string; ring: ReactNode; lines?: string; dot?: number }> = {
@@ -130,9 +131,9 @@ function Box({ item, close, setBusy }: { item: Item; close: (answer?: string) =>
   const out = useRef<HTMLButtonElement>(null)
 
   const over = stage === 'done' || stage === 'failed'
-  const { title, detail }: { title: string; detail?: string } = stage === 'done' ? said(item.done ?? '') : stage === 'failed' ? said(item.failed ?? "That didn't work") : item
+  const { title, detail }: { title: string; detail?: string } = stage === 'done' ? said(item.done ?? '') : stage === 'failed' ? said(item.failed ?? tr('That didn\'t work')) : item
   const kind = stage === 'done' ? 'good' : stage === 'failed' ? 'bad' : item.kind
-  const choices = stage === 'done' ? [{ id: 'yes', label: 'OK' }] : stage === 'failed' ? [{ id: 'yes', label: 'Try again' }] : item.choices
+  const choices = stage === 'done' ? [{ id: 'yes', label: tr('OK') }] : stage === 'failed' ? [{ id: 'yes', label: tr('Try again') }] : item.choices
   const no = stage === 'done' ? undefined : item.no
 
   // The button that was pressed has changed, so the focus moves to the one that takes its place.

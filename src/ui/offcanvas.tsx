@@ -2,6 +2,7 @@ import { Dialog as Base } from '@base-ui/react/dialog'
 import { XIcon } from '@phosphor-icons/react'
 import type { ReactElement, ReactNode } from 'react'
 import { cx } from '@/lib/cx'
+import { tr } from '@/lib/i18n'
 import { Button } from './button'
 
 const sides = {
@@ -41,7 +42,7 @@ export function Offcanvas({ title, intro, trigger, side = 'end', children, actio
               <Base.Title className="text-lg font-[560]">{title}</Base.Title>
               {intro && <Base.Description className="mt-0.5 text-ink-2">{intro}</Base.Description>}
             </div>
-            <Base.Close render={<Button look="quiet" size="small" icon aria-label="Close" className="-me-1.5" />}>
+            <Base.Close render={<Button look="quiet" size="small" icon aria-label={tr('Close')} className="-me-1.5" />}>
               <XIcon />
             </Base.Close>
           </div>

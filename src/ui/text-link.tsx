@@ -2,6 +2,7 @@ import { ArrowSquareOutIcon } from '@phosphor-icons/react'
 import type { ReactNode } from 'react'
 import { Link } from 'react-router'
 import { cx } from '@/lib/cx'
+import { tr } from '@/lib/i18n'
 
 type Props = {
   children: ReactNode
@@ -22,7 +23,7 @@ export function TextLink({ children, to, href, alone, quiet, className }: Props)
       <a href={href} target="_blank" rel="noreferrer" className={look}>
         {children}
         <ArrowSquareOutIcon aria-hidden className="ms-1 inline align-[-0.125em]" />
-        <span className="sr-only"> (opens in a new tab)</span>
+        <span className="sr-only"> {tr('(opens in a new tab)')}</span>
       </a>
     )
   if (!to) return <span aria-disabled="true" role="link" className="rounded-sm text-ink-3">{children}</span>

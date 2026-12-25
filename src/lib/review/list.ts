@@ -1,27 +1,28 @@
 import type { Mark, Node } from '@tiptap/pm/model'
+import { tr } from '@/lib/i18n'
 import { changesOf, looks, readId } from './marks'
 
 export type Change = { id: string; who: string; at: string; /** Where it starts in the document. */ pos: number; added: string; removed: string; /** Everything that isn't words, such as "Made bold". */ notes: string[] }
 
-const markNames: Record<string, string> = { bold: 'bold', italic: 'italic', underline: 'underlined', strike: 'struck through', code: 'code', highlight: 'highlighted', link: 'a link' }
-const blockNames: Record<string, string> = { paragraph: 'line', heading: 'heading', codeBlock: 'code block', blockquote: 'quote', bulletList: 'list', orderedList: 'numbered list', listItem: 'list item', horizontalRule: 'dividing line', image: 'picture', table: 'table', tableRow: 'row', tableCell: 'column', tableHeader: 'column' }
-const sides: Record<string, string> = { center: 'Centred', end: 'Moved to the end side', start: 'Moved to the start side' }
+const markNames: Record<string, string> = { bold: 'bold', italic: 'italic', underline: 'underlined', strike: tr('struck through'), code: 'code', highlight: 'highlighted', link: tr('a link') }
+const blockNames: Record<string, string> = { paragraph: 'line', heading: tr('heading'), codeBlock: tr('code block'), blockquote: 'quote', bulletList: 'list', orderedList: tr('numbered list'), listItem: tr('list item'), horizontalRule: tr('dividing line'), image: 'picture', table: 'table', tableRow: 'row', tableCell: 'column', tableHeader: 'column' }
+const sides: Record<string, string> = { center: tr('Centred'), end: tr('Moved to the end side'), start: tr('Moved to the start side') }
 
 function restyled(now: readonly Mark[], was: { type: string }[]) {
   const names = now.map((m) => m.type.name)
   const before = was.map((m) => m.type)
   return [
-    ...names.filter((n) => !before.includes(n)).map((n) => `Made ${markNames[n] ?? n}`),
-    ...before.filter((n) => !names.includes(n)).map((n) => `No longer ${markNames[n] ?? n}`),
-    ...(names.includes('link') && before.includes('link') ? ['Changed where the link goes'] : []),
+    ...names.filter((n) => !before.includes(n)).map((n) => tr('Made {markNames}', { markNames: markNames[n] ?? n })),
+    ...before.filter((n) => !names.includes(n)).map((n) => tr('No longer {markNames}', { markNames: markNames[n] ?? n })),
+    ...(names.includes('link') && before.includes('link') ? [tr('Changed where the link goes')] : []),
   ]
 }
 
 function reblocked(node: Node, was: { type: string; attrs: Record<string, unknown> }) {
   const notes: string[] = []
-  if (node.type.name !== was.type || node.attrs.level !== was.attrs.level) notes.push(node.type.name === 'heading' ? `Made a heading ${String(node.attrs.level)}` : node.type.name === 'paragraph' ? 'Made plain text' : `Made a ${blockNames[node.type.name] ?? 'block'}`)
+  if (node.type.name !== was.type || node.attrs.level !== was.attrs.level) notes.push(node.type.name === 'heading' ? tr('Made a heading {level}', { level: String(node.attrs.level) }) : node.type.name === 'paragraph' ? tr('Made plain text') : tr('Made a {blockNames}', { blockNames: blockNames[node.type.name] ?? 'block' }))
   const side = String(node.attrs.textAlign ?? 'start')
-  if (side !== String(was.attrs.textAlign ?? 'start')) notes.push(sides[side] ?? 'Moved')
+  if (side !== String(was.attrs.textAlign ?? 'start')) notes.push(sides[side] ?? tr('Moved'))
   return notes
 }
 
@@ -57,15 +58,15 @@ export function listChanges(doc: Node): Change[] {
     for (const change of changesOf(node)) {
       const c = get(change.id, pos)
       const name = blockNames[node.type.name] ?? 'block'
-      if (change.kind === 'added' && !(node.isTextblock && node.content.size)) note(c, `New ${name}`)
+      if (change.kind === 'added' && !(node.isTextblock && node.content.size)) note(c, tr('New {name}', { name }))
       if (change.kind === 'removed') {
         if (node.isTextblock && node.content.size) c.removed += `${c.removed ? ' ' : ''}${node.textContent}`
-        else note(c, `Took out a ${name}`)
+        else note(c, tr('Took out a {name}', { name }))
       }
-      if (change.kind === 'split') note(c, 'New line')
-      if (change.kind === 'join') note(c, 'Joined two lines')
+      if (change.kind === 'split') note(c, tr('New line'))
+      if (change.kind === 'join') note(c, tr('Joined two lines'))
       if (change.kind === 'restyled') for (const n of reblocked(node, change.was)) note(c, n)
-      if (change.kind === 'layout') note(c, 'Changed the layout')
+      if (change.kind === 'layout') note(c, tr('Changed the layout'))
     }
     return true
   })

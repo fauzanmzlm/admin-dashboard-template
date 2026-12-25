@@ -1,5 +1,6 @@
 import { type KeyboardEvent, type ReactNode, useRef, useState } from 'react'
 import { cx } from '@/lib/cx'
+import { tr } from '@/lib/i18n'
 import { Button, type ButtonProps } from './button'
 
 type Props = Omit<ButtonProps, 'onClick' | 'children'> & {
@@ -32,7 +33,7 @@ export function HoldButton({ children, onHold, time = 1200, className, ...rest }
     if (!e.repeat) start()
   }
   return (
-    <Button look="danger" {...rest} aria-description="Press and hold to confirm" onPointerDown={(e) => e.button === 0 && start()} onPointerUp={stop} onPointerLeave={stop} onPointerCancel={stop} onKeyDown={key} onKeyUp={stop} onBlur={stop} onContextMenu={(e) => e.preventDefault()} className={cx('relative touch-manipulation overflow-hidden select-none', className)}>
+    <Button look="danger" {...rest} aria-description={tr('Press and hold to confirm')} onPointerDown={(e) => e.button === 0 && start()} onPointerUp={stop} onPointerLeave={stop} onPointerCancel={stop} onKeyDown={key} onKeyUp={stop} onBlur={stop} onContextMenu={(e) => e.preventDefault()} className={cx('relative touch-manipulation overflow-hidden select-none', className)}>
       <i aria-hidden className="absolute inset-y-0 start-0 bg-current opacity-20" style={{ width: held ? '100%' : 0, transition: held ? `width ${time}ms linear` : 'width 150ms ease-out' }} />
       {children}
     </Button>

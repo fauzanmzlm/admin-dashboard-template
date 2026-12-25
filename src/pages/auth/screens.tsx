@@ -6,6 +6,7 @@ import { Link, useLocation, useNavigate } from 'react-router'
 import { renderSVG } from 'uqr'
 import { z } from 'zod'
 import { brand, me } from '@/brand'
+import { tr } from '@/lib/i18n'
 import { session } from '@/lib/session'
 import { Avatar } from '@/ui/avatar'
 import { Button, LinkButton } from '@/ui/button'
@@ -22,12 +23,12 @@ import type { AuthSlug } from './list'
 const wait = () => new Promise((done) => setTimeout(done, 700))
 const demoCode = '482913'
 
-const email = z.email('Enter an email address, like ana@example.com')
-const newPassword = z.string().refine(goodPassword, 'This password does not meet the rules yet')
+const email = z.email(tr('Enter an email address, like ana@example.com'))
+const newPassword = z.string().refine(goodPassword, tr('This password does not meet the rules yet'))
 const first = me.name.split(' ')[0]
 const mark = (icon: React.ReactNode) => <span aria-hidden className="grid size-12 place-items-center rounded-full bg-fill [&_svg]:size-6">{icon}</span>
 
-const signIn = z.object({ email, password: z.string().min(8, 'Passwords have at least 8 characters') })
+const signIn = z.object({ email, password: z.string().min(8, tr('Passwords have at least 8 characters')) })
 function SignIn() {
   const go = useNavigate()
   const { register, handleSubmit, formState: { errors, isSubmitting } } = useForm<z.infer<typeof signIn>>({ resolver: zodResolver(signIn) })
@@ -37,21 +38,21 @@ function SignIn() {
     await go('/')
   })
   return (
-    <AuthFrame title={`Sign in to ${brand.name}`} intro="This is a demo. Any email and an 8-character password will do." footer={<>New here? <AuthLink to="sign-up">Create an account</AuthLink></>}>
+    <AuthFrame title={tr('Sign in to {name}', { name: brand.name })} intro={tr('This is a demo. Any email and an 8-character password will do.')} footer={<>{tr('New here?')} <AuthLink to="sign-up">{tr('Create an account')}</AuthLink></>}>
       <form onSubmit={submit} noValidate className="grid gap-5">
-        <TextField label="Email" type="email" autoComplete="email" error={errors.email?.message} {...register('email')} />
-        <PasswordField label="Password" autoComplete="current-password" error={errors.password?.message} {...register('password')} />
+        <TextField label={tr('Email')} type="email" autoComplete="email" error={errors.email?.message} {...register('email')} />
+        <PasswordField label={tr('Password')} autoComplete="current-password" error={errors.password?.message} {...register('password')} />
         <div className="flex flex-wrap items-center justify-between gap-3">
-          <Checkbox defaultChecked>Keep me signed in</Checkbox>
-          <AuthLink to="forgot-password">Forgot password?</AuthLink>
+          <Checkbox defaultChecked>{tr('Keep me signed in')}</Checkbox>
+          <AuthLink to="forgot-password">{tr('Forgot password?')}</AuthLink>
         </div>
-        <Button type="submit" size="large" busy={isSubmitting}>Sign in</Button>
+        <Button type="submit" size="large" busy={isSubmitting}>{tr('Sign in')}</Button>
       </form>
     </AuthFrame>
   )
 }
 
-const signUp = z.object({ name: z.string().trim().min(2, 'Enter your name'), email, password: newPassword, agree: z.literal(true, 'Agree to the terms to go on') })
+const signUp = z.object({ name: z.string().trim().min(2, tr('Enter your name')), email, password: newPassword, agree: z.literal(true, tr('Agree to the terms to go on')) })
 function SignUp() {
   const go = useNavigate()
   const path = useAuthPath()
@@ -61,19 +62,19 @@ function SignUp() {
     await go(path('check-email'), { state: { email: values.email, next: 'account' } })
   })
   return (
-    <AuthFrame title="Create your account" intro="Free for 14 days. No card needed." footer={<>Already have an account? <AuthLink to="sign-in">Sign in</AuthLink></>}>
+    <AuthFrame title={tr('Create your account')} intro={tr('Free for 14 days. No card needed.')} footer={<>{tr('Already have an account?')} <AuthLink to="sign-in">{tr('Sign in')}</AuthLink></>}>
       <form onSubmit={submit} noValidate className="grid gap-5">
-        <TextField label="Your name" autoComplete="name" error={errors.name?.message} {...register('name')} />
-        <TextField label="Work email" type="email" autoComplete="email" error={errors.email?.message} {...register('email')} />
+        <TextField label={tr('Your name')} autoComplete="name" error={errors.name?.message} {...register('name')} />
+        <TextField label={tr('Work email')} type="email" autoComplete="email" error={errors.email?.message} {...register('email')} />
         <div className="grid gap-2.5">
-          <PasswordField label="Password" autoComplete="new-password" error={errors.password?.message} {...register('password')} />
+          <PasswordField label={tr('Password')} autoComplete="new-password" error={errors.password?.message} {...register('password')} />
           <PasswordRules typed={watch('password')} />
         </div>
         <div>
-          <Checkbox checked={!!watch('agree')} aria-describedby={errors.agree ? 'agree-error' : undefined} onCheckedChange={(on) => setValue('agree', on as true, { shouldValidate: !!errors.agree })}>I agree to the terms and the privacy policy</Checkbox>
+          <Checkbox checked={!!watch('agree')} aria-describedby={errors.agree ? 'agree-error' : undefined} onCheckedChange={(on) => setValue('agree', on as true, { shouldValidate: !!errors.agree })}>{tr('I agree to the terms and the privacy policy')}</Checkbox>
           {errors.agree && <p id="agree-error" role="alert" className="mt-1.5 text-[0.8125rem] text-bad">{errors.agree.message}</p>}
         </div>
-        <Button type="submit" size="large" busy={isSubmitting}>Create account</Button>
+        <Button type="submit" size="large" busy={isSubmitting}>{tr('Create account')}</Button>
       </form>
     </AuthFrame>
   )
@@ -89,10 +90,10 @@ function ForgotPassword() {
     await go(path('check-email'), { state: { email: values.email, next: 'password' } })
   })
   return (
-    <AuthFrame title="Forgot your password?" intro="Enter your email, and we'll send you a link to choose a new one." footer={<AuthLink to="sign-in">Back to sign in</AuthLink>}>
+    <AuthFrame title={tr('Forgot your password?')} intro={tr('Enter your email, and we\'ll send you a link to choose a new one.')} footer={<AuthLink to="sign-in">{tr('Back to sign in')}</AuthLink>}>
       <form onSubmit={submit} noValidate className="grid gap-5">
-        <TextField label="Email" type="email" autoComplete="email" error={errors.email?.message} {...register('email')} />
-        <Button type="submit" size="large" busy={isSubmitting}>Send the link</Button>
+        <TextField label={tr('Email')} type="email" autoComplete="email" error={errors.email?.message} {...register('email')} />
+        <Button type="submit" size="large" busy={isSubmitting}>{tr('Send the link')}</Button>
       </form>
     </AuthFrame>
   )
@@ -108,34 +109,34 @@ function CheckEmail() {
   }, [left])
   const account = state?.next === 'account'
   return (
-    <AuthFrame art={mark(<EnvelopeSimpleIcon />)} title="Check your email" intro={<>We sent a link to <span className="font-[560] break-words text-ink">{state?.email ?? me.email}</span>. It works for one hour.</>} footer={<>Wrong address? <AuthLink to={account ? 'sign-up' : 'forgot-password'}>Change it</AuthLink></>}>
+    <AuthFrame art={mark(<EnvelopeSimpleIcon />)} title={tr('Check your email')} intro={<>{tr('We sent a link to')} <span className="font-[560] break-words text-ink">{state?.email ?? me.email}</span>{tr('. It works for one hour.')}</>} footer={<>{tr('Wrong address?')} <AuthLink to={account ? 'sign-up' : 'forgot-password'}>{tr('Change it')}</AuthLink></>}>
       <div className="grid gap-4">
-        <Button look="secondary" size="large" disabled={left > 0} onClick={() => { setLeft(30); toast('Link sent again') }}>{left ? `Send again in ${left} seconds` : 'Send again'}</Button>
-        <p className="text-ink-2">Nothing there? Look in your spam folder. In this demo, <AuthLink to={account ? 'two-step' : 'reset-password'}>open the link here</AuthLink>.</p>
+        <Button look="secondary" size="large" disabled={left > 0} onClick={() => { setLeft(30); toast(tr('Link sent again')) }}>{left ? tr('Send again in {left} seconds', { left }) : tr('Send again')}</Button>
+        <p className="text-ink-2">{tr('Nothing there? Look in your spam folder. In this demo,')} <AuthLink to={account ? 'two-step' : 'reset-password'}>{tr('open the link here')}</AuthLink>.</p>
       </div>
     </AuthFrame>
   )
 }
 
-const reset = z.object({ password: newPassword, again: z.string() }).refine((v) => v.password === v.again, { path: ['again'], message: 'The two passwords are different' })
+const reset = z.object({ password: newPassword, again: z.string() }).refine((v) => v.password === v.again, { path: ['again'], message: tr('The two passwords are different') })
 function ResetPassword() {
   const go = useNavigate()
   const path = useAuthPath()
   const { register, handleSubmit, watch, formState: { errors, isSubmitting } } = useForm<z.infer<typeof reset>>({ resolver: zodResolver(reset), defaultValues: { password: '', again: '' } })
   const submit = handleSubmit(async () => {
     await wait()
-    toast('Password changed', { detail: 'Sign in with the new one.' })
+    toast(tr('Password changed'), { detail: tr('Sign in with the new one.') })
     await go(path('sign-in'))
   })
   return (
-    <AuthFrame title="Choose a new password" intro="You'll be signed out on your other devices.">
+    <AuthFrame title={tr('Choose a new password')} intro={tr('You\'ll be signed out on your other devices.')}>
       <form onSubmit={submit} noValidate className="grid gap-5">
         <div className="grid gap-2.5">
-          <PasswordField label="New password" autoComplete="new-password" error={errors.password?.message} {...register('password')} />
+          <PasswordField label={tr('New password')} autoComplete="new-password" error={errors.password?.message} {...register('password')} />
           <PasswordRules typed={watch('password')} />
         </div>
-        <PasswordField label="New password again" autoComplete="new-password" error={errors.again?.message} {...register('again')} />
-        <Button type="submit" size="large" busy={isSubmitting}>Save password</Button>
+        <PasswordField label={tr('New password again')} autoComplete="new-password" error={errors.again?.message} {...register('again')} />
+        <Button type="submit" size="large" busy={isSubmitting}>{tr('Save password')}</Button>
       </form>
     </AuthFrame>
   )
@@ -152,13 +153,13 @@ function useCode(done: () => void) {
     setBusy(false)
     if (typed === demoCode) return done()
     setCode('')
-    setError('That code is wrong or too old. Try the newest one.')
+    setError(tr('That code is wrong or too old. Try the newest one.'))
   }
   const change = (typed: string) => {
     setCode(typed)
     if (typed) setError(undefined)
   }
-  return { busy, field: { value: code, onChange: change, onDone: (typed: string) => void check(typed), error, disabled: busy, hint: busy ? 'Checking' : `For this demo, use ${demoCode}` } }
+  return { busy, field: { value: code, onChange: change, onDone: (typed: string) => void check(typed), error, disabled: busy, hint: busy ? tr('Checking') : tr('For this demo, use {demoCode}', { demoCode }) } }
 }
 
 function Code() {
@@ -168,10 +169,10 @@ function Code() {
     void go('/')
   })
   return (
-    <AuthFrame title="Enter your code" intro="Open your authenticator app and type the six digits." footer={<>Lost your phone? <button type="button" onClick={() => toast('Use one of the codes you saved')} className="font-[560] underline underline-offset-3">Use a backup code</button></>}>
+    <AuthFrame title={tr('Enter your code')} intro={tr('Open your authenticator app and type the six digits.')} footer={<>{tr('Lost your phone?')} <button type="button" onClick={() => toast(tr('Use one of the codes you saved'))} className="font-[560] underline underline-offset-3">{tr('Use a backup code')}</button></>}>
       <div className="grid gap-5">
-        <CodeField label="Six-digit code" {...field} />
-        <Checkbox>Don't ask again on this device for 30 days</Checkbox>
+        <CodeField label={tr('Six-digit code')} {...field} />
+        <Checkbox>{tr('Don\'t ask again on this device for 30 days')}</Checkbox>
       </div>
     </AuthFrame>
   )
@@ -191,40 +192,40 @@ function TwoStep() {
       toast(words)
       return true
     } catch {
-      toast('The browser blocked copying', { detail: 'Select it and copy by hand.', bad: true })
+      toast(tr('The browser blocked copying'), { detail: tr('Select it and copy by hand.'), bad: true })
       return false
     }
   }
   // The drawing comes from the text on this page only, so it is safe to insert.
   const qr = renderSVG(`otpauth://totp/${encodeURIComponent(brand.name)}:${me.email}?secret=${secret}&issuer=${encodeURIComponent(brand.name)}`, { border: 2 })
   return (
-    <AuthFrame title="Add a second step" intro="After your password, you'll type a code from your phone. It keeps people out even if they have your password." footer={at === 0 && <Link to="/" className="font-[560] underline underline-offset-3">Do this later</Link>}>
+    <AuthFrame title={tr('Add a second step')} intro={tr('After your password, you\'ll type a code from your phone. It keeps people out even if they have your password.')} footer={at === 0 && <Link to="/" className="font-[560] underline underline-offset-3">{tr('Do this later')}</Link>}>
       <StepsDown
-        label="Set up two steps"
+        label={tr('Set up two steps')}
         at={at}
         steps={[
           {
-            name: 'Scan this with an authenticator app',
+            name: tr('Scan this with an authenticator app'),
             children: (
               <div className="grid gap-5">
-                <div role="img" aria-label="Code to scan" className="size-40 overflow-hidden rounded-lg ring-1 ring-line [&_svg]:size-full" dangerouslySetInnerHTML={{ __html: qr }} />
+                <div role="img" aria-label={tr('Code to scan')} className="size-40 overflow-hidden rounded-lg ring-1 ring-line [&_svg]:size-full" dangerouslySetInnerHTML={{ __html: qr }} />
                 <div>
-                  <p className="text-ink-2">Can't scan it? Type this key instead.</p>
-                  <p className="mt-1 flex items-center gap-2"><code className="font-mono">{secret.match(/.{4}/g)?.join(' ')}</code><Button look="quiet" size="small" icon aria-label="Copy the key" onClick={() => void copy(secret, 'Key copied')}><CopyIcon aria-hidden /></Button></p>
+                  <p className="text-ink-2">{tr('Can\'t scan it? Type this key instead.')}</p>
+                  <p className="mt-1 flex items-center gap-2"><code className="font-mono">{secret.match(/.{4}/g)?.join(' ')}</code><Button look="quiet" size="small" icon aria-label={tr('Copy the key')} onClick={() => void copy(secret, tr('Key copied'))}><CopyIcon aria-hidden /></Button></p>
                 </div>
-                <CodeField label="Code from the app" {...field} />
+                <CodeField label={tr('Code from the app')} {...field} />
               </div>
             ),
           },
           {
-            name: 'Save your backup codes',
-            words: 'Each works once, if you lose your phone.',
+            name: tr('Save your backup codes'),
+            words: tr('Each works once, if you lose your phone.'),
             children: (
               <div className="grid gap-4">
                 <ul className="grid grid-cols-2 gap-x-6 gap-y-1.5 rounded-lg bg-side p-4 font-mono ring-1 ring-line">{backups.map((b) => <li key={b}>{b}</li>)}</ul>
                 <div className="flex flex-wrap gap-2">
-                  <Button look="secondary" onClick={() => void copy(backups.join('\n'), 'Codes copied').then((ok) => ok && setCopied(true))}>{copied ? <CheckIcon aria-hidden /> : <CopyIcon aria-hidden />}Copy codes</Button>
-                  <LinkButton to="/">I saved them</LinkButton>
+                  <Button look="secondary" onClick={() => void copy(backups.join('\n'), tr('Codes copied')).then((ok) => ok && setCopied(true))}>{copied ? <CheckIcon aria-hidden /> : <CopyIcon aria-hidden />}{tr('Copy codes')}</Button>
+                  <LinkButton to="/">{tr('I saved them')}</LinkButton>
                 </div>
               </div>
             ),
@@ -241,13 +242,13 @@ function Locked() {
   const [busy, setBusy] = useState(false)
   const [password, setPassword] = useState('')
   return (
-    <AuthFrame art={<Avatar name={me.name} size="large" decorative />} title={`Welcome back, ${first}`} intro="You were away for a while, so we locked the screen." footer={<>Not {first}? <AuthLink to="sign-in">Use another account</AuthLink></>}>
+    <AuthFrame art={<Avatar name={me.name} size="large" decorative />} title={tr('Welcome back, {first}', { first })} intro={tr('You were away for a while, so we locked the screen.')} footer={<>{tr('Not')} {first}? <AuthLink to="sign-in">{tr('Use another account')}</AuthLink></>}>
       <form
         noValidate
         className="grid gap-5"
         onSubmit={async (e) => {
           e.preventDefault()
-          if (password.length < 8) return setError('Passwords have at least 8 characters')
+          if (password.length < 8) return setError(tr('Passwords have at least 8 characters'))
           setBusy(true)
           await wait()
           session.start()
@@ -255,33 +256,33 @@ function Locked() {
         }}
       >
         <input type="email" autoComplete="username" value={me.email} readOnly hidden />
-        <PasswordField label="Password" autoComplete="current-password" error={error} value={password} onValueChange={(v) => { setPassword(v); setError(undefined) }} />
-        <Button type="submit" size="large" busy={busy}><LockSimpleIcon aria-hidden />Unlock</Button>
+        <PasswordField label={tr('Password')} autoComplete="current-password" error={error} value={password} onValueChange={(v) => { setPassword(v); setError(undefined) }} />
+        <Button type="submit" size="large" busy={busy}><LockSimpleIcon aria-hidden />{tr('Unlock')}</Button>
       </form>
     </AuthFrame>
   )
 }
 
-const invite = z.object({ name: z.string().trim().min(2, 'Enter your name'), password: newPassword })
+const invite = z.object({ name: z.string().trim().min(2, tr('Enter your name')), password: newPassword })
 function Invite() {
   const go = useNavigate()
   const { register, handleSubmit, watch, formState: { errors, isSubmitting } } = useForm<z.infer<typeof invite>>({ resolver: zodResolver(invite), defaultValues: { name: '', password: '' } })
   const submit = handleSubmit(async () => {
     await wait()
     session.start()
-    toast('Welcome to the team')
+    toast(tr('Welcome to the team'))
     await go('/')
   })
   return (
-    <AuthFrame art={<div className="flex -space-x-2 rtl:space-x-reverse *:rounded-full *:ring-2 *:ring-bg">{[me.name, 'Joost van Rijn', 'Rui Teles'].map((n) => <Avatar key={n} name={n} decorative />)}</div>} title={`Join ${brand.name}`} intro={`${me.name} invited you to the team. Choose a password, and you're in.`} footer={<>Not expecting this? You can close the page, and nothing happens.</>}>
+    <AuthFrame art={<div className="flex -space-x-2 rtl:space-x-reverse *:rounded-full *:ring-2 *:ring-bg">{[me.name, tr('Joost van Rijn'), tr('Rui Teles')].map((n) => <Avatar key={n} name={n} decorative />)}</div>} title={tr('Join {name}', { name: brand.name })} intro={tr('{name} invited you to the team. Choose a password, and you\'re in.', { name: me.name })} footer={<>{tr('Not expecting this? You can close the page, and nothing happens.')}</>}>
       <form onSubmit={submit} noValidate className="grid gap-5">
-        <TextField label="Email" value="ana@example.com" readOnly hint="The invite was sent to this address." />
-        <TextField label="Your name" autoComplete="name" error={errors.name?.message} {...register('name')} />
+        <TextField label={tr('Email')} value={tr("ana@example.com")} readOnly hint={tr('The invite was sent to this address.')} />
+        <TextField label={tr('Your name')} autoComplete="name" error={errors.name?.message} {...register('name')} />
         <div className="grid gap-2.5">
-          <PasswordField label="Choose a password" autoComplete="new-password" error={errors.password?.message} {...register('password')} />
+          <PasswordField label={tr('Choose a password')} autoComplete="new-password" error={errors.password?.message} {...register('password')} />
           <PasswordRules typed={watch('password')} />
         </div>
-        <Button type="submit" size="large" busy={isSubmitting}>Join the team</Button>
+        <Button type="submit" size="large" busy={isSubmitting}>{tr('Join the team')}</Button>
       </form>
     </AuthFrame>
   )
@@ -291,8 +292,8 @@ function SignedOut() {
   useEffect(() => session.end(), [])
   const path = useAuthPath()
   return (
-    <AuthFrame art={mark(<CheckIcon />)} title="You're signed out" intro="On a shared computer, close the browser window too.">
-      <LinkButton to={path('sign-in')} size="large" className="w-full">Sign in again</LinkButton>
+    <AuthFrame art={mark(<CheckIcon />)} title={tr('You\'re signed out')} intro={tr('On a shared computer, close the browser window too.')}>
+      <LinkButton to={path('sign-in')} size="large" className="w-full">{tr('Sign in again')}</LinkButton>
     </AuthFrame>
   )
 }

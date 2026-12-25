@@ -1,6 +1,7 @@
 import { CaretLeftIcon, CaretRightIcon } from '@phosphor-icons/react'
 import { Children, type ReactNode, useRef, useState } from 'react'
 import { cx } from '@/lib/cx'
+import { tr } from '@/lib/i18n'
 import { Button } from './button'
 
 const widths = { 1: 'w-full', 2: 'w-[calc((100%-0.75rem)/2)]', 3: 'w-[calc((100%-1.5rem)/3)] max-sm:w-[72%]' }
@@ -40,12 +41,12 @@ export function Carousel({ label, children, view = 1, thumbs }: Props) {
   }
 
   return (
-    <section aria-label={label} aria-roledescription="carousel" className="w-full min-w-0">
+    <section aria-label={label} aria-roledescription={tr('carousel')} className="w-full min-w-0">
       <ul
         ref={strip}
         onScroll={track}
         tabIndex={0}
-        aria-label={`${label}, slides`}
+        aria-label={tr('{label}, slides', { label })}
         onKeyDown={(e) => {
           const step = { ArrowRight: 1, ArrowLeft: -1 }[e.key]
           if (!step) return
@@ -62,16 +63,16 @@ export function Carousel({ label, children, view = 1, thumbs }: Props) {
         {thumbs ? (
           <div className="flex flex-1 gap-2 overflow-x-auto p-1">
             {thumbs.map((t, i) => (
-              <button key={t.name} type="button" aria-label={`Show ${t.name}`} aria-current={i === at} onClick={() => go(i)} className={cx('size-12 shrink-0 overflow-hidden rounded-lg transition-opacity', i === at ? 'ring-2 ring-ink ring-offset-2 ring-offset-bg' : 'opacity-60 hover:opacity-100')}>
+              <button key={t.name} type="button" aria-label={tr('Show {name}', { name: t.name })} aria-current={i === at} onClick={() => go(i)} className={cx('size-12 shrink-0 overflow-hidden rounded-lg transition-opacity', i === at ? 'ring-2 ring-ink ring-offset-2 ring-offset-bg' : 'opacity-60 hover:opacity-100')}>
                 {t.art}
               </button>
             ))}
           </div>
         ) : (
-          <p className="flex-1 text-ink-2" aria-live="polite">{at + 1} of {last + 1}</p>
+          <p className="flex-1 text-ink-2" aria-live="polite">{tr('{at} of {last}', { at: at + 1, last: last + 1 })}</p>
         )}
-        <Button look="secondary" icon aria-label="Previous" disabled={at === 0} onClick={() => go(at - 1)}><CaretLeftIcon className="rtl:-scale-x-100" /></Button>
-        <Button look="secondary" icon aria-label="Next" disabled={at >= last} onClick={() => go(at + 1)}><CaretRightIcon className="rtl:-scale-x-100" /></Button>
+        <Button look="secondary" icon aria-label={tr('Previous')} disabled={at === 0} onClick={() => go(at - 1)}><CaretLeftIcon className="rtl:-scale-x-100" /></Button>
+        <Button look="secondary" icon aria-label={tr('Next')} disabled={at >= last} onClick={() => go(at + 1)}><CaretRightIcon className="rtl:-scale-x-100" /></Button>
       </div>
     </section>
   )

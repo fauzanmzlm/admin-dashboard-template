@@ -1,5 +1,6 @@
 import { MagnifyingGlassIcon, PlusIcon, XIcon } from '@phosphor-icons/react'
 import { type ReactNode, useState } from 'react'
+import { tr } from '@/lib/i18n'
 import { Button } from './button'
 import { Checkbox } from './checkbox'
 import { type Column, DataTable } from './data-table'
@@ -33,23 +34,23 @@ type Props<T> = {
 const capital = (s: string) => s.charAt(0).toUpperCase() + s.slice(1)
 
 /** What belongs to a record, in a table under it. Taking something off the list doesn't delete it. */
-export function RelatedList<T extends object>({ title, words, one, rows, all, onChange, columns, getId, nameOf, art, aside, empty = 'Nothing here yet.', look, level, pageSize = 6 }: Props<T>) {
+export function RelatedList<T extends object>({ title, words, one, rows, all, onChange, columns, getId, nameOf, art, aside, empty = tr('Nothing here yet.'), look, level, pageSize = 6 }: Props<T>) {
   const [open, setOpen] = useState(false)
   const remove = (row: T) => {
     onChange(rows.filter((r) => getId(r) !== getId(row)))
-    toast(`${nameOf(row)} is off the list`, { undo: () => onChange(rows) })
+    toast(tr('{row} is off the list', { row: nameOf(row) }), { undo: () => onChange(rows) })
   }
   const add = (picked: T[]) => {
     onChange([...rows, ...picked])
     setOpen(false)
-    toast(picked.length === 1 && picked[0] ? `${nameOf(picked[0])} is on the list` : `${picked.length} added`, { undo: () => onChange(rows) })
+    toast(picked.length === 1 && picked[0] ? tr('{picked} is on the list', { picked: nameOf(picked[0]) }) : tr('{n} added', { n: picked.length }), { undo: () => onChange(rows) })
   }
   const off: Column<T> = {
-    id: 'off', header: 'Take off the list', width: 56, buttons: true, value: () => '',
-    cell: (r) => <Button look="quiet" size="small" icon aria-label={`Take ${nameOf(r)} off the list`} title="Take off the list" onClick={() => remove(r)}><XIcon aria-hidden /></Button>,
+    id: 'off', header: tr('Take off the list'), width: 56, buttons: true, value: () => '',
+    cell: (r) => <Button look="quiet" size="small" icon aria-label={tr('Take {r} off the list', { r: nameOf(r) })} title={tr('Take off the list')} onClick={() => remove(r)}><XIcon aria-hidden /></Button>,
   }
   return (
-    <Section title={title} words={words} look={look} level={level} aside={<>{aside}<Button look="secondary" size="small" onClick={() => setOpen(true)}><PlusIcon aria-hidden />Add {one}</Button></>}>
+    <Section title={title} words={words} look={look} level={level} aside={<>{aside}<Button look="secondary" size="small" onClick={() => setOpen(true)}><PlusIcon aria-hidden />{tr('Add {one}', { one })}</Button></>}>
       <DataTable label={title} rows={rows} columns={[...columns, off]} getId={getId} nameRow={nameOf} pageSize={pageSize} empty={empty} />
       {open && <Pick one={one} from={all.filter((a) => !rows.some((r) => getId(r) === getId(a)))} getId={getId} nameOf={nameOf} art={art} onAdd={add} onClose={() => setOpen(false)} />}
     </Section>
@@ -64,14 +65,14 @@ function Pick<T>({ one, from, getId, nameOf, art, onAdd, onClose }: { one: strin
     <Dialog
       open
       onOpenChange={(o) => !o && onClose()}
-      title={`Add ${one}`}
-      actions={<><Button look="secondary" onClick={onClose}>Cancel</Button><Button disabled={!picked.length} onClick={() => onAdd(from.filter((r) => picked.includes(getId(r))))}>{picked.length > 1 ? `Add ${picked.length}` : 'Add'}</Button></>}
+      title={tr('Add {one}', { one })}
+      actions={<><Button look="secondary" onClick={onClose}>{tr('Cancel')}</Button><Button disabled={!picked.length} onClick={() => onAdd(from.filter((r) => picked.includes(getId(r))))}>{picked.length > 1 ? tr('Add {n}', { n: picked.length }) : tr('Add')}</Button></>}
     >
       {from.length ? (
         <>
-          <TextField hideLabel label="Search" placeholder="Search by name" autoComplete="off" before={<MagnifyingGlassIcon aria-hidden />} value={words} onValueChange={setWords} />
-          <p role="status" className="sr-only">{found.length} found</p>
-          <ul aria-label={`${capital(one)} to add`} className="mt-3 max-h-72 min-h-40 overflow-y-auto">
+          <TextField hideLabel label={tr('Search')} placeholder={tr('Search by name')} autoComplete="off" before={<MagnifyingGlassIcon aria-hidden />} value={words} onValueChange={setWords} />
+          <p role="status" className="sr-only">{tr('{n} found', { n: found.length })}</p>
+          <ul aria-label={tr('{one} to add', { one: capital(one) })} className="mt-3 max-h-72 min-h-40 overflow-y-auto">
             {found.map((r) => {
               const id = getId(r)
               return (
@@ -82,10 +83,10 @@ function Pick<T>({ one, from, getId, nameOf, art, onAdd, onClose }: { one: strin
                 </li>
               )
             })}
-            {!found.length && <li className="py-6 text-center text-ink-2">Nothing matches</li>}
+            {!found.length && <li className="py-6 text-center text-ink-2">{tr('Nothing matches')}</li>}
           </ul>
         </>
-      ) : <p className="py-4 text-ink-2">Everything is on the list already.</p>}
+      ) : <p className="py-4 text-ink-2">{tr('Everything is on the list already.')}</p>}
     </Dialog>
   )
 }

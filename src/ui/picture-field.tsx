@@ -2,6 +2,7 @@ import { ArrowClockwiseIcon, ImageIcon, WarningCircleIcon } from '@phosphor-icon
 import { type KeyboardEvent, type PointerEvent, type ReactNode, useEffect, useId, useRef, useState } from 'react'
 import { type Crop, cut, hold, middle, scaleOf, type Size } from '@/lib/crop'
 import { cx } from '@/lib/cx'
+import { tr } from '@/lib/i18n'
 import { Button } from './button'
 import { Dialog } from './dialog'
 import { Slider } from './slider'
@@ -35,8 +36,8 @@ export function PictureField({ label, value, onChange, shape = 'square', width =
   const { ratio, box } = shapes[shape]
   const take = (file?: File) => {
     if (!file) return
-    if (!file.type.startsWith('image/')) return setProblem('Choose a picture, such as a JPG or PNG.')
-    if (file.size > limit * 1e6) return setProblem(`This picture is too big. The most is ${limit} MB.`)
+    if (!file.type.startsWith('image/')) return setProblem(tr('Choose a picture, such as a JPG or PNG.'))
+    if (file.size > limit * 1e6) return setProblem(tr('This picture is too big. The most is {limit} MB.', { limit }))
     setProblem(undefined)
     setChosen(URL.createObjectURL(file))
   }
@@ -63,10 +64,10 @@ export function PictureField({ label, value, onChange, shape = 'square', width =
         </span>
         <div className="grid justify-items-start gap-1.5">
           <div className="flex flex-wrap gap-2">
-            <Button ref={button} look="secondary" size="small" onClick={() => input.current?.click()}>{value ? 'Change' : 'Choose'} picture</Button>
-            {value && <Button look="quiet" size="small" onClick={() => { onChange(undefined); button.current?.focus() }}>Remove</Button>}
+            <Button ref={button} look="secondary" size="small" onClick={() => input.current?.click()}>{value ? tr('Change picture') : tr('Choose picture')}</Button>
+            {value && <Button look="quiet" size="small" onClick={() => { onChange(undefined); button.current?.focus() }}>{tr('Remove')}</Button>}
           </div>
-          <p className="text-[0.8125rem] text-ink-3">{hint ?? `Or drop one here, up to ${limit} MB.`}</p>
+          <p className="text-[0.8125rem] text-ink-3">{hint ?? tr('Or drop one here, up to {limit} MB.', { limit })}</p>
           <p role="alert" className="flex items-center gap-1.5 text-[0.8125rem] text-bad empty:hidden">{problem && <><WarningCircleIcon weight="fill" aria-hidden />{problem}</>}</p>
         </div>
       </div>
@@ -74,7 +75,7 @@ export function PictureField({ label, value, onChange, shape = 'square', width =
       {chosen && (
         <CropWindow
           src={chosen} ratio={ratio} round={shape === 'round'} width={width} onClose={close}
-          onFail={() => { close(); setProblem("This picture can't be opened. Try another one.") }}
+          onFail={() => { close(); setProblem(tr('This picture can\'t be opened. Try another one.')) }}
           onDone={(file) => { onChange(URL.createObjectURL(file), file); close() }}
         />
       )}
@@ -119,12 +120,12 @@ function CropWindow({ src, ratio, round, width, onClose, onDone, onFail }: { src
     <Dialog
       open
       onOpenChange={(open) => !open && onClose()}
-      title="Fit the picture"
-      intro="Drag to move it, or use the arrow keys."
+      title={tr('Fit the picture')}
+      intro={tr('Drag to move it, or use the arrow keys.')}
       actions={
         <>
-          <Button look="secondary" onClick={onClose}>Cancel</Button>
-          <Button disabled={!size} onClick={() => image.current && void cut(image.current, ratio, crop, width).then(onDone, onFail)}>Use picture</Button>
+          <Button look="secondary" onClick={onClose}>{tr('Cancel')}</Button>
+          <Button disabled={!size} onClick={() => image.current && void cut(image.current, ratio, crop, width).then(onDone, onFail)}>{tr('Use picture')}</Button>
         </>
       }
     >
@@ -132,7 +133,7 @@ function CropWindow({ src, ratio, round, width, onClose, onDone, onFail }: { src
         <div
           ref={frame}
           role="group"
-          aria-label="Picture in its frame"
+          aria-label={tr('Picture in its frame')}
           tabIndex={0}
           dir="ltr"
           onKeyDown={keys}
@@ -155,8 +156,8 @@ function CropWindow({ src, ratio, round, width, onClose, onDone, onFail }: { src
           <i aria-hidden className={cx('pointer-events-none absolute inset-0 ring-1 ring-white/70 ring-inset', round && 'rounded-full shadow-[0_0_0_100vmax_rgb(0_0_0/0.5)]')} />
         </div>
         <div className="flex items-end gap-4">
-          <Slider label="Zoom" min={1} max={4} step={0.05} value={crop.zoom} onChange={(zoom) => change({ zoom })} format={(n) => `${Math.round(n * 100)}%`} />
-          <Button look="secondary" icon aria-label="Turn a quarter" title="Turn a quarter" onClick={() => change({ turn: (crop.turn + 1) % 4 })}><ArrowClockwiseIcon aria-hidden /></Button>
+          <Slider label={tr('Zoom')} min={1} max={4} step={0.05} value={crop.zoom} onChange={(zoom) => change({ zoom })} format={(n) => `${Math.round(n * 100)}%`} />
+          <Button look="secondary" icon aria-label={tr('Turn a quarter')} title={tr('Turn a quarter')} onClick={() => change({ turn: (crop.turn + 1) % 4 })}><ArrowClockwiseIcon aria-hidden /></Button>
         </div>
       </div>
     </Dialog>

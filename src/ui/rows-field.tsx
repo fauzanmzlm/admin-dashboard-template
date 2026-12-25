@@ -4,6 +4,7 @@ import { CSS } from '@dnd-kit/utilities'
 import { CaretDownIcon, CopyIcon, DotsSixVerticalIcon, PlusIcon, TrashIcon } from '@phosphor-icons/react'
 import { type ReactNode, useEffect, useId, useRef, useState } from 'react'
 import { cx } from '@/lib/cx'
+import { tr } from '@/lib/i18n'
 import { Button } from './button'
 import { Menu } from './menu'
 import { howTo, useDragging } from './sortable'
@@ -66,10 +67,10 @@ export function RowsField<T extends Row>({ label, one, rows, onChange, blank, ki
   const plainName = (i: number) => `${one} ${i + 1}`
   const say = (key: string | number) => plainName(at(key))
   const announcements: Announcements = {
-    onDragStart: ({ active }) => `Picked up ${say(active.id)}, place ${at(active.id) + 1} of ${rows.length}.`,
-    onDragOver: ({ active, over }) => (over ? `${say(active.id)} is now in place ${at(over.id) + 1} of ${rows.length}.` : undefined),
-    onDragEnd: ({ active, over }) => `Dropped ${say(active.id)} in place ${at(over?.id ?? active.id) + 1}.`,
-    onDragCancel: ({ active }) => `${say(active.id)} is back where it was.`,
+    onDragStart: ({ active }) => tr('Picked up {id}, place {id2} of {n}.', { id: say(active.id), id2: at(active.id) + 1, n: rows.length }),
+    onDragOver: ({ active, over }) => (over ? tr('{id} is now in place {id2} of {n}.', { id: say(active.id), id2: at(over.id) + 1, n: rows.length }) : undefined),
+    onDragEnd: ({ active, over }) => tr('Dropped {id} in place {id2}.', { id: say(active.id), id2: at(over?.id ?? active.id) + 1 }),
+    onDragCancel: ({ active }) => tr('{id} is back where it was.', { id: say(active.id) }),
   }
   const insert = (row: T, place: number) => {
     goTo.current = place
@@ -78,13 +79,13 @@ export function RowsField<T extends Row>({ label, one, rows, onChange, blank, ki
   const remove = (row: T, i: number) => {
     goTo.current = i
     onChange(rows.filter((r) => r !== row))
-    toast(`${capital(plainName(i))} removed`, { undo: () => onChange(latest.current.toSpliced(i, 0, row)) })
+    toast(tr('{i} removed', { i: capital(plainName(i)) }), { undo: () => onChange(latest.current.toSpliced(i, 0, row)) })
   }
   const full = rows.length >= max
   const table = look === 'table'
   const template = heads.map(([, width]) => (width.endsWith('fr') ? `minmax(0,${width})` : width)).join(' ')
   const buttons = 1 + (copy ? 1 : 0)
-  const adder = <Button look="secondary" className="justify-self-start" disabled={full} onClick={kinds ? undefined : () => insert(blank(), rows.length)}><PlusIcon aria-hidden />Add {one}</Button>
+  const adder = <Button look="secondary" className="justify-self-start" disabled={full} onClick={kinds ? undefined : () => insert(blank(), rows.length)}><PlusIcon aria-hidden />{tr('Add {one}', { one })}</Button>
 
   const body = (
     <ul ref={list} aria-label={table ? label : undefined} className={cx('grid', table ? 'divide-y divide-line' : 'gap-3')}>
@@ -99,8 +100,8 @@ export function RowsField<T extends Row>({ label, one, rows, onChange, blank, ki
           wrong={wrong?.(row) ?? 0}
           buttons={
             <>
-              {copy && <Button look="quiet" icon aria-label={`Copy ${plainName(i)}`} title="Copy" disabled={full} onClick={() => insert({ ...structuredClone(row), ...(copy === true ? undefined : copy(row)), id: crypto.randomUUID() }, i + 1)}><CopyIcon aria-hidden /></Button>}
-              <Button look="quiet" icon aria-label={`Remove ${plainName(i)}`} title="Remove" disabled={rows.length <= min} onClick={() => remove(row, i)}><TrashIcon aria-hidden /></Button>
+              {copy && <Button look="quiet" icon aria-label={tr('Copy {i}', { i: plainName(i) })} title={tr('Copy')} disabled={full} onClick={() => insert({ ...structuredClone(row), ...(copy === true ? undefined : copy(row)), id: crypto.randomUUID() }, i + 1)}><CopyIcon aria-hidden /></Button>}
+              <Button look="quiet" icon aria-label={tr('Remove {i}', { i: plainName(i) })} title={tr('Remove')} disabled={rows.length <= min} onClick={() => remove(row, i)}><TrashIcon aria-hidden /></Button>
             </>
           }
         >
@@ -159,7 +160,7 @@ function OneRow({ id, name, title, fresh, wrong, look, move, fold, template, but
   // Only up and down, so a row can't leave the list sideways.
   const style = { transform: CSS.Translate.toString(transform && { ...transform, x: 0 }), transition }
   const handle = move && (
-    <button type="button" ref={setActivatorNodeRef} {...attributes} {...listeners} aria-label={`Move ${name}`} className="grid h-9 w-8 shrink-0 cursor-grab touch-none place-items-center rounded-lg text-ink-3 hover:bg-fill hover:text-ink active:cursor-grabbing"><DotsSixVerticalIcon aria-hidden weight="bold" className="size-4.5" /></button>
+    <button type="button" ref={setActivatorNodeRef} {...attributes} {...listeners} aria-label={tr('Move {name}', { name })} className="grid h-9 w-8 shrink-0 cursor-grab touch-none place-items-center rounded-lg text-ink-3 hover:bg-fill hover:text-ink active:cursor-grabbing"><DotsSixVerticalIcon aria-hidden weight="bold" className="size-4.5" /></button>
   )
   if (look !== 'cards')
     return (

@@ -1,6 +1,7 @@
 import { DesktopIcon, DeviceMobileIcon } from '@phosphor-icons/react'
 import { type ReactNode, useState } from 'react'
 import { cx } from '@/lib/cx'
+import { tr } from '@/lib/i18n'
 import { RowsField } from './rows-field'
 import { Segments } from './segments'
 
@@ -42,12 +43,12 @@ export function BlocksField<B extends Block>({ label, kinds, blocks, onChange, m
   return (
     <div role="group" aria-label={label} className="grid w-full grid-cols-[minmax(0,1fr)] gap-4">
       <div className="flex flex-wrap items-center justify-between gap-3">
-        <Segments label="View" value={view} onChange={setView} options={[{ value: 'edit', label: 'Edit' }, { value: 'preview', label: 'Preview' }]} />
-        {view === 'preview' && <Segments icons label="Width" value={width} onChange={setWidth} options={[{ value: 'wide', label: 'Computer', icon: <DesktopIcon aria-hidden /> }, { value: 'phone', label: 'Phone', icon: <DeviceMobileIcon aria-hidden /> }]} />}
+        <Segments label={tr('View')} value={view} onChange={setView} options={[{ value: 'edit', label: tr('Edit') }, { value: 'preview', label: tr('Preview') }]} />
+        {view === 'preview' && <Segments icons label={tr('Width')} value={width} onChange={setWidth} options={[{ value: 'wide', label: tr('Computer'), icon: <DesktopIcon aria-hidden /> }, { value: 'phone', label: tr('Phone'), icon: <DeviceMobileIcon aria-hidden /> }]} />}
       </div>
       <div hidden={view !== 'edit'}>
         <RowsField<B>
-          label="Blocks" one="block" look="cards" move copy fold="closed" min={0} max={max}
+          label={tr('Blocks')} one="block" look="cards" move copy fold="closed" min={0} max={max}
           rows={blocks} onChange={onChange} kinds={adds} blank={adds[0]?.blank ?? (() => blocks[0] as B)}
           nameOf={(b) => [of(b).label, of(b).about?.(b)].filter(Boolean).join(': ')}
           wrong={(b) => (check ? (of(b).wrong?.(b) ?? 0) : 0)}
@@ -58,7 +59,7 @@ export function BlocksField<B extends Block>({ label, kinds, blocks, onChange, m
       {view === 'preview' && (
         <div className="rounded-xl bg-fill p-3 sm:p-5">
           <div className={cx('@container mx-auto min-h-40 rounded-xl bg-panel p-5 ring-1 ring-line sm:p-8', width === 'phone' ? 'max-w-90' : 'max-w-3xl')}>
-            {blocks.length ? <div className="grid gap-5">{blocks.map((b) => <div key={b.id} className="min-w-0">{of(b).show(b)}</div>)}</div> : <p className="py-8 text-center text-ink-2">Nothing here yet. Go back to Edit and add a block.</p>}
+            {blocks.length ? <div className="grid gap-5">{blocks.map((b) => <div key={b.id} className="min-w-0">{of(b).show(b)}</div>)}</div> : <p className="py-8 text-center text-ink-2">{tr('Nothing here yet. Go back to Edit and add a block.')}</p>}
           </div>
         </div>
       )}

@@ -1,5 +1,6 @@
 import { type ReactNode, useLayoutEffect, useRef, useState } from 'react'
 import { cx } from '@/lib/cx'
+import { tr } from '@/lib/i18n'
 import { CopyButton } from './copy-button'
 
 export type Detail = {
@@ -21,7 +22,7 @@ type Props = {
 }
 
 /** Everything about one thing, to read and not to change. */
-export function Details({ items, look = 'side', missing = 'Not given' }: Props) {
+export function Details({ items, look = 'side', missing = tr('Not given') }: Props) {
   return (
     <dl className={cx('w-full', look === 'above' ? 'grid grid-cols-[repeat(auto-fit,minmax(min(100%,10rem),1fr))] gap-x-6 gap-y-5' : look === 'side' ? 'grid grid-cols-[auto_minmax(0,1fr)] gap-x-6 gap-y-2' : 'divide-y divide-line')}>
       {items.map((d) => (
@@ -55,7 +56,7 @@ export function LongText({ children, lines = 3 }: { children: string; lines?: nu
   return (
     <div>
       <p ref={box} className="whitespace-pre-line" style={open ? undefined : { display: '-webkit-box', WebkitBoxOrient: 'vertical', WebkitLineClamp: lines, overflow: 'hidden' }}>{children}</p>
-      {(more || open) && <button type="button" aria-expanded={open} onClick={() => setOpen(!open)} className="mt-1 rounded font-[560] underline-offset-4 hover:underline">{open ? 'Show less' : 'Show more'}</button>}
+      {(more || open) && <button type="button" aria-expanded={open} onClick={() => setOpen(!open)} className="mt-1 rounded font-[560] underline-offset-4 hover:underline">{open ? tr('Show less') : tr('Show more')}</button>}
     </div>
   )
 }

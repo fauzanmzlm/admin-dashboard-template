@@ -4,6 +4,7 @@ export const guidePages = [
   { slug: 'pages', name: 'Add a page', intro: 'Three small steps, with a real list page to copy from.' },
   { slug: 'server', name: 'Connect a server', intro: 'Swap the demo data for your own, one screen at a time.' },
   { slug: 'sign-in', name: 'Sign people in', intro: 'Connect the ready screens to your own accounts.' },
+  { slug: 'languages', name: 'Languages and countries', intro: 'Choose what people start with, and add your own.' },
   { slug: 'roles', name: 'Roles', intro: 'Decide who can see, add, change and delete.' },
   { slug: 'assistant', name: 'Assistant', intro: 'Connect an AI, and keep its key safe.' },
   { slug: 'starter', name: 'Starter version', intro: 'Begin a new project without the demo pages.' },

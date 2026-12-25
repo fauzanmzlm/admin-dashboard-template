@@ -1,11 +1,12 @@
 import { answer as demo } from '@/demo/assistant'
+import { tr } from '@/lib/i18n'
 import { connected, stream } from './api'
 
 /** A model people can choose. The names are yours, so you can change what is behind them. Prices are in euros for a million tokens. */
 export type Model = { id: string; name: string; about: string; read: number; write: number }
 export const models: Model[] = [
-  { id: 'quick', name: 'Quick', about: 'For everyday questions', read: 0.9, write: 4.5 },
-  { id: 'careful', name: 'Careful', about: 'Takes longer, for harder questions', read: 4.6, write: 23 },
+  { id: 'quick', name: tr('Quick'), about: tr('For everyday questions'), read: 0.9, write: 4.5 },
+  { id: 'careful', name: tr('Careful'), about: tr('Takes longer, for harder questions'), read: 4.6, write: 23 },
 ]
 
 export type Source = { name: string; about?: string; to: string }

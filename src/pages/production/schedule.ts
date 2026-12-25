@@ -1,5 +1,6 @@
 import type { Firing } from '@/demo/data'
 import { clock } from '@/lib/format'
+import { tr } from '@/lib/i18n'
 
 export const OPENS = 6
 export const CLOSES = 24
@@ -15,12 +16,12 @@ export function freeStarts(list: Firing[], kiln: number, hours: number, now: num
   return starts
 }
 
-const words = ['No', 'One', 'Two', 'Three', 'Four']
+const words = [tr('No'), tr('One'), tr('Two'), tr('Three'), tr('Four')]
 
 export function headline(list: Firing[], now: number) {
   const lit = list.filter((f) => f.start <= now && f.end > now).length
-  if (lit === kilns.length) return 'All four kilns are firing'
-  return `${words[lit]} ${lit === 1 ? 'kiln is' : 'kilns are'} firing`
+  if (lit === kilns.length) return tr('All four kilns are firing')
+  return tr('{words} {x} firing', { words: words[lit], x: lit === 1 ? tr('kiln is') : tr('kilns are') })
 }
 
 /** The next free gap, in a sentence. */
@@ -32,7 +33,7 @@ export function nextGap(list: Firing[], now: number) {
     return { kiln, from, until }
   })
   const first = gaps.filter((g) => g.until - g.from >= 1).sort((a, b) => a.from - b.from)[0]
-  if (!first) return 'Every kiln is booked until midnight.'
-  const start = first.from === now ? 'now' : `from ${clock(first.from)}`
-  return `Kiln ${first.kiln} is free ${start} ${first.until === CLOSES ? 'for the rest of the day' : `to ${clock(first.until)}`}.`
+  if (!first) return tr('Every kiln is booked until midnight.')
+  const start = first.from === now ? 'now' : tr('from {from}', { from: clock(first.from) })
+  return tr('Kiln {kiln} is free {start} {x}.', { kiln: first.kiln, start, x: first.until === CLOSES ? tr('for the rest of the day') : tr('to {until}', { until: clock(first.until) }) })
 }

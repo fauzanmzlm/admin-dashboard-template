@@ -2,6 +2,7 @@ import { ClockIcon } from '@phosphor-icons/react'
 import { useEffect, useRef, useState } from 'react'
 import { cx } from '@/lib/cx'
 import { readTime } from '@/lib/dates'
+import { country, time, tr } from '@/lib/i18n'
 import { Button } from './button'
 import { DateField } from './date-field'
 import { type FieldLook, TextField } from './field'
@@ -37,10 +38,10 @@ export function TimeField({ label, value, onChange, hint, error, disabled, class
 
   const settle = () => {
     if (draft === undefined) return
-    const time = readTime(draft)
-    const wrong = !draft.trim() ? undefined : !time ? 'Type a time such as 14:30' : time < min ? `Choose ${min} or later` : time > max ? `Choose ${max} or earlier` : undefined
+    const typed = readTime(draft)
+    const wrong = !draft.trim() ? undefined : !typed ? tr('Type a time such as 14:30') : typed < min ? tr('Choose {min} or later', { min }) : typed > max ? tr('Choose {max} or earlier', { max }) : undefined
     setProblem(wrong)
-    onChange(wrong ? undefined : time)
+    onChange(wrong ? undefined : typed)
     if (!wrong) setDraft(undefined)
   }
   return (
@@ -49,9 +50,9 @@ export function TimeField({ label, value, onChange, hint, error, disabled, class
       hint={hint}
       error={problem ?? error}
       {...{ size, mark, good, disabled, className }}
-      placeholder="HH:MM"
+      placeholder={country.twelveHours ? time('09:00') : tr('HH:MM')}
       autoComplete="off"
-      value={draft ?? value ?? ''}
+      value={draft ?? (value ? time(value) : '')}
       onValueChange={(typed) => {
         setDraft(typed)
         setProblem(undefined)
@@ -59,11 +60,11 @@ export function TimeField({ label, value, onChange, hint, error, disabled, class
       onBlur={settle}
       onKeyDown={(e) => e.key === 'Enter' && settle()}
       after={
-        <PopBox label={`Times for ${label}`} open={open} onOpenChange={setOpen} align="end" trigger={<Button look="quiet" size="small" icon disabled={disabled} className="-me-2" aria-label={`Open times for ${label}`}><ClockIcon aria-hidden /></Button>}>
+        <PopBox label={tr('Times for {label}', { label })} open={open} onOpenChange={setOpen} align="end" trigger={<Button look="quiet" size="small" icon disabled={disabled} className="-me-2" aria-label={tr('Open times for {label}', { label })}><ClockIcon aria-hidden /></Button>}>
           <Times
             {...{ label, min, max, step, value }}
-            onPick={(time) => {
-              onChange(time)
+            onPick={(picked) => {
+              onChange(picked)
               setDraft(undefined)
               setProblem(undefined)
               setOpen(false)
@@ -104,9 +105,9 @@ function Times({ label, min, max, step, value, onPick }: Required<Limits> & { la
         setAt(Math.min(list.length - 1, Math.max(0, to)))
       }}
     >
-      {list.map((time, i) => (
-        <button key={time} type="button" role="option" aria-selected={time === value} tabIndex={i === at ? 0 : -1} onClick={() => onPick(time)} className={cx('block h-9 w-full rounded-lg px-3 text-start tabular-nums', time === value ? 'bg-act font-[600] text-on-act' : 'hover:bg-fill')}>
-          {time}
+      {list.map((each, i) => (
+        <button key={each} type="button" role="option" aria-selected={each === value} tabIndex={i === at ? 0 : -1} onClick={() => onPick(each)} className={cx('block h-9 w-full rounded-lg px-3 text-start tabular-nums', each === value ? 'bg-act font-[600] text-on-act' : 'hover:bg-fill')}>
+          {time(each)}
         </button>
       ))}
     </div>
@@ -136,8 +137,8 @@ export function DateTimeField({ label, value, onChange, hint, errors, day, time,
       <legend className="font-[560]">{label}</legend>
       {hint && <p className="mt-0.5 text-[0.8125rem] text-ink-3">{hint}</p>}
       <div className="mt-2 grid grid-cols-[minmax(0,3fr)_minmax(0,2fr)] gap-3">
-        <DateField label="Day" {...day} today={today} disabled={disabled} error={errors?.day} value={value.day} onChange={(d) => onChange({ ...value, day: d })} />
-        <TimeField label="Time" {...time} disabled={disabled} error={errors?.time} value={value.time} onChange={(t) => onChange({ ...value, time: t })} />
+        <DateField label={tr('Day')} {...day} today={today} disabled={disabled} error={errors?.day} value={value.day} onChange={(d) => onChange({ ...value, day: d })} />
+        <TimeField label={tr('Time')} {...time} disabled={disabled} error={errors?.time} value={value.time} onChange={(t) => onChange({ ...value, time: t })} />
       </div>
     </fieldset>
   )

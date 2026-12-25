@@ -1,6 +1,7 @@
 import { ArrowClockwiseIcon } from '@phosphor-icons/react'
 import type { ReactNode } from 'react'
 import { cx } from '@/lib/cx'
+import { tr } from '@/lib/i18n'
 import { Button } from './button'
 
 export function Panel({ title, aside, children, className }: { title: string; aside?: ReactNode; children: ReactNode; className?: string }) {
@@ -18,9 +19,9 @@ export function Panel({ title, aside, children, className }: { title: string; as
 export function Failed({ what, retry }: { what: string; retry: () => void }) {
   return (
     <div role="alert" className="grid justify-items-center gap-3 py-10 text-center">
-      <p className="max-w-xs text-ink-2">{what} didn't load. Check your connection, then try again.</p>
+      <p className="max-w-xs text-ink-2">{tr('{what} didn\'t load. Check your connection, then try again.', { what })}</p>
       <Button look="secondary" size="small" onClick={retry}>
-        <ArrowClockwiseIcon aria-hidden /> Try again
+        <ArrowClockwiseIcon aria-hidden /> {tr('Try again')}
       </Button>
     </div>
   )
@@ -29,7 +30,7 @@ export function Failed({ what, retry }: { what: string; retry: () => void }) {
 export function Waiting({ className, what }: { className: string; what: string }) {
   return (
     <div role="status" className={cx('animate-pulse rounded-lg bg-fill', className)}>
-      <span className="sr-only">Loading {what}</span>
+      <span className="sr-only">{tr('Loading {what}', { what })}</span>
     </div>
   )
 }

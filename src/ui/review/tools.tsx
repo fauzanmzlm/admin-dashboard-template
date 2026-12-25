@@ -1,6 +1,7 @@
 import { ArrowUUpLeftIcon, ArrowUUpRightIcon, CaretDownIcon, CaretUpIcon, ChatCenteredTextIcon, HighlighterIcon, ImageIcon, LinkIcon, ListBulletsIcon, ListNumbersIcon, MagnifyingGlassIcon, MinusIcon, PlusIcon, QuotesIcon, TableIcon, TextAlignCenterIcon, TextAlignLeftIcon, TextAlignRightIcon, TextBIcon, TextItalicIcon, TextStrikethroughIcon, TextUnderlineIcon, XIcon } from '@phosphor-icons/react'
 import { type Editor, useEditorState } from '@tiptap/react'
 import { type FormEvent, type ReactNode, useEffect, useState } from 'react'
+import { tr } from '@/lib/i18n'
 import { finding, lookFor } from '@/lib/review/find'
 import { Button } from '../button'
 import { Dialog, DialogClose } from '../dialog'
@@ -8,7 +9,7 @@ import { TextField } from '../field'
 import { Menu, type MenuEntry } from '../menu'
 
 const Line = () => <i aria-hidden className="mx-1 h-5 w-px bg-line" />
-const kinds = ['Text', 'Heading 1', 'Heading 2', 'Heading 3', 'Code'] as const
+const kinds = [tr('Text'), tr('Heading 1'), tr('Heading 2'), tr('Heading 3'), tr('Code')] as const
 
 type Props = { editor: Editor; onComment: () => void; finding: boolean; onFind: () => void }
 
@@ -30,53 +31,53 @@ export function Tools({ editor, onComment, finding: open, onFind }: Props) {
   )
   const table: MenuEntry[] = on.table
     ? [
-        { label: 'Row above', run: () => run().addRowBefore().run() }, { label: 'Row below', run: () => run().addRowAfter().run() },
-        { label: 'Column before', run: () => run().addColumnBefore().run() }, { label: 'Column after', run: () => run().addColumnAfter().run() },
+        { label: tr('Row above'), run: () => run().addRowBefore().run() }, { label: tr('Row below'), run: () => run().addRowAfter().run() },
+        { label: tr('Column before'), run: () => run().addColumnBefore().run() }, { label: tr('Column after'), run: () => run().addColumnAfter().run() },
         'line',
-        { label: 'Delete row', danger: true, run: () => run().deleteRow().run() }, { label: 'Delete column', danger: true, run: () => run().deleteColumn().run() }, { label: 'Delete table', danger: true, run: () => run().deleteTable().run() },
+        { label: tr('Delete row'), danger: true, run: () => run().deleteRow().run() }, { label: tr('Delete column'), danger: true, run: () => run().deleteColumn().run() }, { label: tr('Delete table'), danger: true, run: () => run().deleteTable().run() },
       ]
     : []
   const Side = on.side === 'center' ? TextAlignCenterIcon : on.side === 'end' ? TextAlignRightIcon : TextAlignLeftIcon
   const chevron = <CaretDownIcon aria-hidden className="size-3! text-ink-3" />
   return (
     <>
-      <div role="group" aria-label="Formatting" className="flex flex-wrap items-center gap-0.5">
+      <div role="group" aria-label={tr('Formatting')} className="flex flex-wrap items-center gap-0.5">
         <Menu
-          trigger={<Button look="quiet" size="small" aria-label={`${kinds[on.kind]}, kind of text`} className="w-26 justify-between!">{kinds[on.kind]}{chevron}</Button>}
+          trigger={<Button look="quiet" size="small" aria-label={tr('{kinds}, kind of text', { kinds: kinds[on.kind] })} className="w-26 justify-between!">{kinds[on.kind]}{chevron}</Button>}
           entries={kinds.map((label, i) => ({ label, checked: on.kind === i, run: () => void (i === 0 ? run().setParagraph().run() : i === 4 ? run().setCodeBlock().run() : run().setHeading({ level: i as 1 | 2 | 3 }).run()) }))}
         />
         <Line />
-        {tool('Bold', <TextBIcon aria-hidden />, () => run().toggleBold().run(), on.bold)}
-        {tool('Italic', <TextItalicIcon aria-hidden />, () => run().toggleItalic().run(), on.italic)}
-        {tool('Underline', <TextUnderlineIcon aria-hidden />, () => run().toggleUnderline().run(), on.underline)}
-        {tool('Strike through', <TextStrikethroughIcon aria-hidden />, () => run().toggleStrike().run(), on.strike)}
-        {tool('Highlight', <HighlighterIcon aria-hidden />, () => run().toggleHighlight().run(), on.highlight)}
-        {tool('Link', <LinkIcon aria-hidden />, () => setAsking('link'), on.link)}
+        {tool(tr('Bold'), <TextBIcon aria-hidden />, () => run().toggleBold().run(), on.bold)}
+        {tool(tr('Italic'), <TextItalicIcon aria-hidden />, () => run().toggleItalic().run(), on.italic)}
+        {tool(tr('Underline'), <TextUnderlineIcon aria-hidden />, () => run().toggleUnderline().run(), on.underline)}
+        {tool(tr('Strike through'), <TextStrikethroughIcon aria-hidden />, () => run().toggleStrike().run(), on.strike)}
+        {tool(tr('Highlight'), <HighlighterIcon aria-hidden />, () => run().toggleHighlight().run(), on.highlight)}
+        {tool(tr('Link'), <LinkIcon aria-hidden />, () => setAsking('link'), on.link)}
         <Line />
-        {tool('Bullet list', <ListBulletsIcon aria-hidden />, () => run().toggleBulletList().run(), on.bullets)}
-        {tool('Numbered list', <ListNumbersIcon aria-hidden />, () => run().toggleOrderedList().run(), on.numbers)}
-        {tool('Quote', <QuotesIcon aria-hidden />, () => run().toggleBlockquote().run(), on.quote)}
+        {tool(tr('Bullet list'), <ListBulletsIcon aria-hidden />, () => run().toggleBulletList().run(), on.bullets)}
+        {tool(tr('Numbered list'), <ListNumbersIcon aria-hidden />, () => run().toggleOrderedList().run(), on.numbers)}
+        {tool(tr('Quote'), <QuotesIcon aria-hidden />, () => run().toggleBlockquote().run(), on.quote)}
         <Menu
-          trigger={<Button look="quiet" size="small" aria-label="Alignment" title="Alignment" className="gap-1! px-2!"><Side aria-hidden className="rtl:-scale-x-100" />{chevron}</Button>}
-          entries={[['Start', 'start', TextAlignLeftIcon], ['Centre', 'center', TextAlignCenterIcon], ['End', 'end', TextAlignRightIcon]].map(([label, side, Icon]) => {
+          trigger={<Button look="quiet" size="small" aria-label={tr('Alignment')} title={tr('Alignment')} className="gap-1! px-2!"><Side aria-hidden className="rtl:-scale-x-100" />{chevron}</Button>}
+          entries={[[tr('Start'), 'start', TextAlignLeftIcon], [tr('Centre'), 'center', TextAlignCenterIcon], ['End', 'end', TextAlignRightIcon]].map(([label, side, Icon]) => {
             const I = Icon as typeof TextAlignLeftIcon
             return { label: label as string, icon: <I aria-hidden className="rtl:-scale-x-100" />, checked: on.side === side, run: () => void (side === 'start' ? run().unsetTextAlign().run() : run().setTextAlign(side as string).run()) }
           })}
         />
         <Menu
-          trigger={<Button look="quiet" size="small" className="gap-1!"><PlusIcon aria-hidden />Insert{chevron}</Button>}
+          trigger={<Button look="quiet" size="small" className="gap-1!"><PlusIcon aria-hidden />{tr('Insert')}{chevron}</Button>}
           entries={[
-            { label: 'Table', icon: <TableIcon />, disabled: on.table, run: () => run().insertTable({ rows: 3, cols: 3, withHeaderRow: true }).run() },
-            { label: 'Picture', icon: <ImageIcon />, run: () => setAsking('picture') },
-            { label: 'Dividing line', icon: <MinusIcon />, run: () => run().setHorizontalRule().run() },
+            { label: tr('Table'), icon: <TableIcon />, disabled: on.table, run: () => run().insertTable({ rows: 3, cols: 3, withHeaderRow: true }).run() },
+            { label: tr('Picture'), icon: <ImageIcon />, run: () => setAsking('picture') },
+            { label: tr('Dividing line'), icon: <MinusIcon />, run: () => run().setHorizontalRule().run() },
           ]}
         />
-        {on.table && <Menu trigger={<Button look="quiet" size="small" className="gap-1!"><TableIcon aria-hidden />Table{chevron}</Button>} entries={table} />}
+        {on.table && <Menu trigger={<Button look="quiet" size="small" className="gap-1!"><TableIcon aria-hidden />{tr('Table')}{chevron}</Button>} entries={table} />}
         <Line />
-        {tool('Undo', <ArrowUUpLeftIcon aria-hidden />, () => run().undo().run(), undefined, !on.undo)}
-        {tool('Redo', <ArrowUUpRightIcon aria-hidden />, () => run().redo().run(), undefined, !on.redo)}
-        {tool('Find and replace', <MagnifyingGlassIcon aria-hidden />, onFind, open)}
-        {tool('Comment', <ChatCenteredTextIcon aria-hidden />, onComment, undefined, on.empty)}
+        {tool(tr('Undo'), <ArrowUUpLeftIcon aria-hidden />, () => run().undo().run(), undefined, !on.undo)}
+        {tool(tr('Redo'), <ArrowUUpRightIcon aria-hidden />, () => run().redo().run(), undefined, !on.redo)}
+        {tool(tr('Find and replace'), <MagnifyingGlassIcon aria-hidden />, onFind, open)}
+        {tool(tr('Comment'), <ChatCenteredTextIcon aria-hidden />, onComment, undefined, on.empty)}
       </div>
       {asking === 'link' && <LinkDialog editor={editor} onClose={() => setAsking(undefined)} />}
       {asking === 'picture' && <PictureDialog editor={editor} onClose={() => setAsking(undefined)} />}
@@ -98,13 +99,13 @@ function LinkDialog({ editor, onClose }: { editor: Editor; onClose: () => void }
     onClose()
   }
   return (
-    <Dialog open onOpenChange={(open) => !open && onClose()} title="Link">
+    <Dialog open onOpenChange={(open) => !open && onClose()} title={tr('Link')}>
       <form onSubmit={save} className="grid gap-4 pb-1">
-        <TextField label="Address" placeholder="example.com/page" autoComplete="off" value={typed} onValueChange={setTyped} />
+        <TextField label={tr('Address')} placeholder={tr('example.com/page')} autoComplete="off" value={typed} onValueChange={setTyped} />
         <div className="flex justify-end gap-2">
-          {had && <Button look="quiet" onClick={() => { editor.chain().focus().extendMarkRange('link').unsetLink().run(); onClose() }}>Remove</Button>}
-          <DialogClose render={<Button look="secondary" />}>Cancel</DialogClose>
-          <Button type="submit" disabled={!typed.trim()}>Save</Button>
+          {had && <Button look="quiet" onClick={() => { editor.chain().focus().extendMarkRange('link').unsetLink().run(); onClose() }}>{tr('Remove')}</Button>}
+          <DialogClose render={<Button look="secondary" />}>{tr('Cancel')}</DialogClose>
+          <Button type="submit" disabled={!typed.trim()}>{tr('Save')}</Button>
         </div>
       </form>
     </Dialog>
@@ -117,8 +118,8 @@ function PictureDialog({ editor, onClose }: { editor: Editor; onClose: () => voi
   const [error, setError] = useState<string>()
   const read = (file?: File) => {
     if (!file) return
-    if (!file.type.startsWith('image/')) return setError('Choose a picture, such as a JPG or PNG')
-    if (file.size > 4e6) return setError('This picture is over 4 MB. Choose a smaller one.')
+    if (!file.type.startsWith('image/')) return setError(tr('Choose a picture, such as a JPG or PNG'))
+    if (file.size > 4e6) return setError(tr('This picture is over 4 MB. Choose a smaller one.'))
     setError(undefined)
     const reader = new FileReader()
     reader.onload = () => setSrc(String(reader.result))
@@ -132,14 +133,14 @@ function PictureDialog({ editor, onClose }: { editor: Editor; onClose: () => voi
     onClose()
   }
   return (
-    <Dialog open onOpenChange={(open) => !open && onClose()} title="Picture">
+    <Dialog open onOpenChange={(open) => !open && onClose()} title={tr('Picture')}>
       <form onSubmit={save} className="grid gap-4 pb-1">
-        <TextField label="File" type="file" accept="image/*" error={error} onChange={(e) => read((e.target as HTMLInputElement).files?.[0])} />
+        <TextField label={tr('File')} type="file" accept="image/*" error={error} onChange={(e) => read((e.target as HTMLInputElement).files?.[0])} />
         {src && <img src={src} alt="" className="max-h-44 justify-self-start rounded-lg" />}
-        <TextField label="What it shows" hint="Read aloud to people who can't see it" value={alt} onValueChange={setAlt} />
+        <TextField label={tr('What it shows')} hint={tr('Read aloud to people who can\'t see it')} value={alt} onValueChange={setAlt} />
         <div className="flex justify-end gap-2">
-          <DialogClose render={<Button look="secondary" />}>Cancel</DialogClose>
-          <Button type="submit" disabled={!src || !alt.trim()}>Add picture</Button>
+          <DialogClose render={<Button look="secondary" />}>{tr('Cancel')}</DialogClose>
+          <Button type="submit" disabled={!src || !alt.trim()}>{tr('Add picture')}</Button>
         </div>
       </form>
     </Dialog>
@@ -162,24 +163,24 @@ export function FindBar({ editor, canChange, onClose }: { editor: Editor; canCha
   return (
     <form
       role="search"
-      aria-label="Find and replace"
+      aria-label={tr('Find and replace')}
       onSubmit={(e) => { e.preventDefault(); e.stopPropagation(); tell({ at: at + 1 }) }}
       onKeyDown={(e) => { if (e.key === 'Escape') { onClose(); editor.commands.focus() } }}
       className="flex flex-wrap items-center gap-2 border-t border-line p-2"
     >
-      <TextField autoFocus size="small" label="Find" hideLabel placeholder="Find" className="w-44 max-sm:flex-1" value={query} onValueChange={(q) => { setQuery(q); tell({ query: q }) }} />
-      <span role="status" className="min-w-16 text-[0.8125rem] text-ink-2">{query && (matches.length ? `${at + 1} of ${matches.length}` : 'Not found')}</span>
-      <Button look="quiet" size="small" icon aria-label="Previous match" disabled={!matches.length} onClick={() => tell({ at: at - 1 })}><CaretUpIcon /></Button>
-      <Button look="quiet" size="small" icon aria-label="Next match" disabled={!matches.length} onClick={() => tell({ at: at + 1 })}><CaretDownIcon /></Button>
+      <TextField autoFocus size="small" label={tr('Find')} hideLabel placeholder={tr('Find')} className="w-44 max-sm:flex-1" value={query} onValueChange={(q) => { setQuery(q); tell({ query: q }) }} />
+      <span role="status" className="min-w-16 text-[0.8125rem] text-ink-2">{query && (matches.length ? tr('{at} of {n}', { at: at + 1, n: matches.length }) : tr('Not found'))}</span>
+      <Button look="quiet" size="small" icon aria-label={tr('Previous match')} disabled={!matches.length} onClick={() => tell({ at: at - 1 })}><CaretUpIcon /></Button>
+      <Button look="quiet" size="small" icon aria-label={tr('Next match')} disabled={!matches.length} onClick={() => tell({ at: at + 1 })}><CaretDownIcon /></Button>
       {canChange && (
         <>
-          <TextField size="small" label="Replace with" hideLabel placeholder="Replace with" className="w-44 max-sm:w-full" value={next} onValueChange={setNext} />
-          <Button look="secondary" size="small" disabled={!matches.length} onClick={() => { const m = matches[at]; if (m) swap(m) }}>Replace</Button>
+          <TextField size="small" label={tr('Replace with')} hideLabel placeholder={tr('Replace with')} className="w-44 max-sm:w-full" value={next} onValueChange={setNext} />
+          <Button look="secondary" size="small" disabled={!matches.length} onClick={() => { const m = matches[at]; if (m) swap(m) }}>{tr('Replace')}</Button>
           {/* From the end, so the places before stay right. */}
-          <Button look="secondary" size="small" disabled={!matches.length} onClick={() => [...matches].reverse().forEach(swap)}>Replace all</Button>
+          <Button look="secondary" size="small" disabled={!matches.length} onClick={() => [...matches].reverse().forEach(swap)}>{tr('Replace all')}</Button>
         </>
       )}
-      <Button look="quiet" size="small" icon aria-label="Close find and replace" className="ms-auto" onClick={onClose}><XIcon /></Button>
+      <Button look="quiet" size="small" icon aria-label={tr('Close find and replace')} className="ms-auto" onClick={onClose}><XIcon /></Button>
     </form>
   )
 }

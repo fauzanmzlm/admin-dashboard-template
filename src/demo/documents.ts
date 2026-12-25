@@ -1,12 +1,13 @@
+import { tr } from '@/lib/i18n'
 import type { Reviewed, Reviewer } from '@/lib/review/types'
 import { createStore } from '@/lib/store'
 
 export type DocStatus = 'Draft' | 'In review' | 'Approved'
 export type Doc = Reviewed & { id: string; title: string; about: string; status: DocStatus; owner: string; edited: string }
 
-const ines = 'Inês Matos'
-const joost = 'Joost van Rijn'
-const rita = 'Rita Brandão'
+const ines = tr('Inês Matos')
+const joost = tr('Joost van Rijn')
+const rita = tr('Rita Brandão')
 /** One of each role, so you can see what each of them gets. */
 export const reviewers: Reviewer[] = [
   { name: ines, can: 'edit', note: 'Can change everything' },
@@ -49,13 +50,13 @@ const before = terms.replace(/<ins[^>]*>.*?<\/ins>/g, '').replace(/<li data-chan
 
 export const documents = createStore<Doc[]>([
   {
-    id: 'hotel-brisa', title: 'Supply terms for Hotel Brisa', about: 'Contract', status: 'In review', owner: ines, edited: '2026-12-24T11:48', content: terms,
+    id: tr('hotel-brisa'), title: tr('Supply terms for Hotel Brisa'), about: 'Contract', status: 'In review', owner: ines, edited: '2026-12-24T11:48', content: terms,
     threads: [
       {
         id: gate, who: rita, at: '2026-12-24T11:20', quote: 'The driver unloads at the front door', text: 'Can we make this the back gate? The front is full of guests.',
-        replies: [{ id: 'r1', who: ines, at: '2026-12-24T11:31', text: '@Joost van Rijn does the van fit through there?' }],
+        replies: [{ id: 'r1', who: ines, at: '2026-12-24T11:31', text: tr('@Joost van Rijn does the van fit through there?') }],
       },
-      { id: paid, who: ines, at: '2026-12-24T11:48', quote: 'Half is paid with the order', text: '@Rita Brandão is this still fine with your office?', replies: [] },
+      { id: paid, who: ines, at: '2026-12-24T11:48', quote: 'Half is paid with the order', text: tr('@Rita Brandão is this still fine with your office?'), replies: [] },
       { id: days, who: ines, at: '2026-12-23T10:12', text: '', replies: [{ id: 'r2', who: joost, at: '2026-12-23T16:38', text: 'Ten works if kiln 2 is repaired by then.' }] },
     ],
     versions: [{ id: 'v1', name: 'Sent to the hotel', who: ines, at: '2026-12-21T17:02', content: before }],
@@ -69,7 +70,7 @@ export const documents = createStore<Doc[]>([
     content: '<p>Warm water and a soft cloth are enough for most days.</p><h2>Stains</h2><p>Leave a paste of baking soda and water on the stain for ten minutes, then rinse it.</p><ul><li><p>Never use vinegar on the grout.</p></li><li><p>Never use steel wool. It scratches the glaze.</p></li></ul>',
   },
   {
-    id: 'porto-showroom', title: 'Showroom agreement, Porto', about: 'Contract', status: 'Approved', owner: ines, edited: '2026-12-11T12:15', threads: [], versions: [],
+    id: 'porto-showroom', title: tr('Showroom agreement, Porto'), about: 'Contract', status: 'Approved', owner: ines, edited: '2026-12-11T12:15', threads: [], versions: [],
     content: '<p>The showroom shows at least four of our patterns all year.</p><h2>Samples</h2><p>We send new samples in March and September. Old ones may be sold at half price.</p><p>Either side can end this agreement with three months of notice.</p>',
   },
 ])

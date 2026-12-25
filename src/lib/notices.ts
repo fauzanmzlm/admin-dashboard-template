@@ -1,4 +1,5 @@
 import { kinds, rightNow, startNotices } from '@/demo/notices'
+import { tr } from '@/lib/i18n'
 import { type Moment, type Notice, patched } from '@/ui/notices'
 import { toast } from '@/ui/toast'
 import { useAccess } from './access'
@@ -68,11 +69,11 @@ export function laterThan({ day, time }: Moment): { label: string; at: Moment }[
   const hour = Number(time.slice(0, 2))
   const monday = addDays(day, 7 - weekday(day))
   return [
-    ...(hour < 23 ? [{ label: 'In an hour', at: { day, time: `${String(hour + 1).padStart(2, '0')}${time.slice(2)}` } }] : []),
-    ...(hour < 17 ? [{ label: 'This evening', at: { day, time: '18:00' } }] : []),
-    { label: 'Tomorrow morning', at: { day: addDays(day, 1), time: '08:00' } },
+    ...(hour < 23 ? [{ label: tr('In an hour'), at: { day, time: `${String(hour + 1).padStart(2, '0')}${time.slice(2)}` } }] : []),
+    ...(hour < 17 ? [{ label: tr('This evening'), at: { day, time: '18:00' } }] : []),
+    { label: tr('Tomorrow morning'), at: { day: addDays(day, 1), time: '08:00' } },
     // On a Sunday, tomorrow is Monday already.
-    ...(weekday(day) < 6 ? [{ label: 'Monday morning', at: { day: monday, time: '08:00' } }] : []),
+    ...(weekday(day) < 6 ? [{ label: tr('Monday morning'), at: { day: monday, time: '08:00' } }] : []),
   ]
 }
 

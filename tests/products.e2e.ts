@@ -63,8 +63,8 @@ test('a product is added with a photo, and leaving halfway asks first', async ({
     { name: 'floor.svg', mimeType: 'image/svg+xml', buffer: Buffer.from('<svg xmlns="http://www.w3.org/2000/svg" width="9" height="9"/>') },
     { name: 'notes.txt', mimeType: 'text/plain', buffer: Buffer.from('x') },
   ])
-  await expect(page.getByText('Only pictures can be added here.')).toBeVisible()
-  await expect(page.getByRole('button', { name: 'floor.svg, the cover' })).toBeVisible()
+  await expect(page.getByText(/^notes.txt wasn't added/)).toBeVisible()
+  await expect(page.getByRole('button', { name: 'Move floor.svg', exact: true })).toBeVisible()
   await page.getByRole('link', { name: 'Cancel' }).click()
   await page.getByRole('dialog', { name: 'Leave without saving?' }).getByRole('button', { name: 'Keep editing' }).click()
   await page.getByRole('button', { name: 'Put on sale' }).click()

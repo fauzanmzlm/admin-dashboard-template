@@ -1,137 +1,296 @@
-import { ArrowClockwiseIcon, FileIcon, UploadSimpleIcon, XIcon } from '@phosphor-icons/react'
-import { useEffect, useId, useRef, useState } from 'react'
+import { ArrowClockwiseIcon, ImageIcon, PaperclipIcon, UploadSimpleIcon, WarningCircleIcon, XIcon } from '@phosphor-icons/react'
+import { type ChangeEvent, type DragEvent, type ReactNode, type Ref, useEffect, useId, useRef, useState } from 'react'
+import { createPortal } from 'react-dom'
 import { cx } from '@/lib/cx'
+import { fileSize, type Upload, type UploadRules, type Uploads, useUploads } from '@/lib/uploads'
 import { Button } from './button'
+import { fieldBox } from './field'
+import { FileArt, FileKind } from './file-kind'
+import { PictureGrid } from './picture-grid'
 import { Progress } from './progress'
+import { NumberCell, NumberHead, Table } from './table'
 
-type Item = { id: number; file: File; picture?: string; done: number; error?: string; stop?: AbortController }
-
-type Props = {
+type Look = 'box' | 'slim' | 'button' | 'grid' | 'cover' | 'table'
+type Props = UploadRules & {
+  /** What to add, as an instruction. */
   label: string
-  /** Endings that are allowed, such as ['.png', '.pdf']. */
-  types: string[]
-  /** The largest file, in megabytes. */
-  limit: number
-  many?: boolean
-  /** Sends one file. Call `progress` with 0 to 100, and throw when it fails. */
-  send: (file: File, progress: (percent: number) => void, signal: AbortSignal) => Promise<void>
+  look?: Look
+  hint?: string
+  /** Takes files dropped anywhere on the page, and pasted pictures. Use it on one field in a page. */
+  anywhere?: boolean
   className?: string
 }
+type Part = { u: Uploads; label: string; types: string[]; limit: number; many?: boolean; input: Ref<HTMLInputElement>; focus: () => void }
 
-const size = (bytes: number) => (bytes < 1e6 ? `${Math.max(1, Math.round(bytes / 1e3))} KB` : `${(bytes / 1e6).toFixed(1)} MB`)
+const dashed = 'cursor-pointer border-[1.5px] border-dashed has-focus-visible:outline-2 has-focus-visible:outline-offset-2 has-focus-visible:outline-focus'
+export const edgeOf = (over: boolean) => (over ? 'border-ink bg-fill' : 'border-edge hover:bg-side')
 
-const either = new Intl.ListFormat('en-GB', { type: 'disjunction' })
-
-/** Drop files or choose them. Each shows how far along it is, and can be stopped or tried again. */
-export function FileDrop({ label, types, limit, many, send, className }: Props) {
-  const [items, setItems] = useState<Item[]>([])
+/** What a place needs to take dropped files, and whether some are held over it. */
+export function useDrop(add: (files: Iterable<File>) => void) {
   const [over, setOver] = useState(false)
-  const count = useRef(0)
-  const latest = useRef(items)
-  const id = useId()
+  return [over, {
+    onDragOver: (e: DragEvent) => { e.preventDefault(); setOver(true) },
+    onDragLeave: () => setOver(false),
+    onDrop: (e: DragEvent) => { e.preventDefault(); setOver(false); add(e.dataTransfer.files) },
+  }] as const
+}
+
+/** The browser's own file field, out of sight. Put it in a label that looks like a button. */
+export function FileInput({ add, types, ...rest }: { ref?: Ref<HTMLInputElement>; add: (files: Iterable<File>) => void; types: string[]; multiple?: boolean; 'aria-label': string; 'aria-describedby'?: string; 'aria-invalid'?: boolean }) {
+  const pick = (e: ChangeEvent<HTMLInputElement>) => {
+    add(e.target.files ?? [])
+    // Lets someone choose the same file again.
+    e.target.value = ''
+  }
+  return <input type="file" accept={types.join(',')} className="sr-only" onChange={pick} {...rest} />
+}
+
+/** Drop files, paste them or choose them. Each shows how far along it is, and can be stopped or tried again. */
+export function FileDrop({ label, look = 'box', hint, anywhere, className, ...rules }: Props) {
+  const u = useUploads(rules, look === 'box' || look === 'table')
   const input = useRef<HTMLInputElement>(null)
+  const { types, limit, many } = rules
+  const part: Part = { u, label, types, limit, many, input, focus: () => input.current?.focus() }
+  const Looks = { box: Box, slim: Slim, button: Attach, grid: Grid, cover: Cover, table: Rows }[look]
+  return (
+    <div className={cx('relative grid w-full grid-cols-[minmax(0,1fr)] gap-3', className)} onPaste={anywhere ? undefined : (e) => { if (e.clipboardData.files.length) { e.preventDefault(); u.add(named(e.clipboardData.files)) } }}>
+      <Looks {...part} hint={hint ?? `${types.join(', ')}, up to ${limit} MB.${rules.most ? ` ${rules.most} files at most.` : ''}`} />
+      {u.note && <p role="alert" className="flex items-start gap-1.5 text-[0.8125rem] text-bad"><WarningCircleIcon size={16} weight="fill" aria-hidden className="mt-px shrink-0" />{u.note}</p>}
+      <Total u={u} later={rules.later} many={many} />
+      {anywhere && <Anywhere label={label} add={u.add} />}
+    </div>
+  )
+}
+
+/** Pasted pictures are all called image.png, so each gets a name of its own. */
+let pasted = 0
+const named = (files: Iterable<File>) => [...files].map((f) => (/^image\.\w+$/.test(f.name) ? new File([f], `Pasted picture ${++pasted}.${f.name.split('.').pop()}`, { type: f.type }) : f))
+
+function Anywhere({ label, add }: { label: string; add: (files: Iterable<File>) => void }) {
+  const [over, setOver] = useState(false)
+  const latest = useRef(add)
+  latest.current = add
   useEffect(() => {
-    latest.current = items
-  }, [items])
-  // Stops what is still going, and frees the pictures, when the page closes.
-  useEffect(() => () => {
-    for (const i of latest.current) {
-      i.stop?.abort()
-      if (i.picture) URL.revokeObjectURL(i.picture)
+    const enter = (e: globalThis.DragEvent) => { if (e.dataTransfer?.types.includes('Files')) setOver(true) }
+    const paste = (e: ClipboardEvent) => {
+      const data = e.clipboardData
+      // Text copied from a spreadsheet brings a picture along. That one belongs to the field someone is in.
+      if (!data?.files.length || data.types.includes('text/plain')) return
+      e.preventDefault()
+      latest.current(named(data.files))
+    }
+    addEventListener('dragenter', enter)
+    addEventListener('paste', paste)
+    return () => {
+      removeEventListener('dragenter', enter)
+      removeEventListener('paste', paste)
     }
   }, [])
+  return over && createPortal(
+    <div
+      className="fixed inset-0 z-50 bg-bg/85 p-4"
+      onDragOver={(e) => e.preventDefault()} onDragLeave={() => setOver(false)}
+      onDrop={(e) => { e.preventDefault(); setOver(false); add(e.dataTransfer.files) }}
+    >
+      <div className="pointer-events-none grid size-full place-content-center justify-items-center gap-2 rounded-2xl border-2 border-dashed border-ink text-center">
+        <UploadSimpleIcon size={32} aria-hidden /><p className="text-lg font-[560]">Drop it here</p><p className="text-ink-2">{label}</p>
+      </div>
+    </div>,
+    document.body,
+  )
+}
 
-  const change = (key: number, part: Partial<Item>) => setItems((all) => all.map((i) => (i.id === key ? { ...i, ...part } : i)))
-  const start = async (key: number, file: File) => {
-    const stop = new AbortController()
-    change(key, { done: 0, error: undefined, stop })
-    try {
-      await send(file, (done) => change(key, { done }), stop.signal)
-      change(key, { done: 100, stop: undefined })
-    } catch {
-      if (!stop.signal.aborted) change(key, { error: "It didn't upload. Check your connection.", stop: undefined })
-    }
-  }
-  const add = (files: Iterable<File>) => {
-    const fresh = [...files].slice(0, many ? undefined : 1).map((file): Item => {
-      const right = types.some((t) => file.name.toLowerCase().endsWith(t))
-      const wrong = !right ? `Choose a ${either.format(types)} file` : file.size > limit * 1e6 ? `This is ${size(file.size)}. The most is ${limit} MB.` : undefined
-      const picture = right && file.type.startsWith('image/') ? URL.createObjectURL(file) : undefined
-      return { id: ++count.current, file, done: 0, error: wrong, picture }
-    })
-    if (!many) for (const i of items) drop(i)
-    setItems((all) => (many ? [...all, ...fresh] : fresh))
-    for (const i of fresh) if (!i.error) void start(i.id, i.file)
-  }
-  const drop = (item: Item) => {
-    item.stop?.abort()
-    if (item.picture) URL.revokeObjectURL(item.picture)
-    setItems((all) => all.filter((i) => i.id !== item.id))
-  }
-
+/** One line for all the files, and the buttons when nothing is sent by itself. */
+function Total({ u, later, many }: { u: Uploads; later?: boolean; many?: boolean }) {
+  const sent = u.items.filter((i) => i.file && i.state !== 'wrong')
+  const done = sent.filter((i) => i.state === 'done').length
+  const going = sent.some((i) => i.state === 'going')
+  if (going && sent.length > 1) return <Progress label="All files" value={sent.reduce((n, i) => n + i.done, 0) / sent.length} detail={`${done} of ${sent.length} uploaded`} />
+  if (!later || !u.waiting.length || going) return null
   return (
-    <div className={cx('grid w-full gap-3', className)}>
-      <label
-        onDragOver={(e) => {
-          e.preventDefault()
-          setOver(true)
-        }}
-        onDragLeave={() => setOver(false)}
-        onDrop={(e) => {
-          e.preventDefault()
-          setOver(false)
-          add(e.dataTransfer.files)
-        }}
-        className={cx('grid cursor-pointer justify-items-center gap-1 rounded-xl border-[1.5px] border-dashed px-5 py-8 text-center has-focus-visible:outline-2 has-focus-visible:outline-offset-2 has-focus-visible:outline-focus', over ? 'border-ink bg-fill' : 'border-edge hover:bg-side')}
-      >
+    <div className="flex flex-wrap gap-2">
+      <Button onClick={u.startAll}>Upload {many ? `${u.waiting.length} ${u.waiting.length === 1 ? 'file' : 'files'}` : 'it'}</Button>
+      {many && <Button look="quiet" onClick={u.clear}>Clear these</Button>}
+    </div>
+  )
+}
+
+const words = (i: Upload) => i.error ?? [i.size ? fileSize(i.size) : '', i.state === 'waiting' ? 'ready to upload' : i.file ? 'uploaded' : ''].filter(Boolean).join(', ')
+
+/** How a file is doing: a bar while it goes, and words otherwise. */
+export function FileStatus({ item: i }: { item: Upload }) {
+  if (i.state === 'going') return <Progress hideLabel label={`Uploading ${i.name}`} value={i.done} />
+  return <p role={i.error ? 'alert' : i.file ? 'status' : undefined} className={cx('text-[0.8125rem]', i.error ? 'text-bad' : 'text-ink-2')}>{words(i)}</p>
+}
+
+/** Try again, and stop or remove. */
+function FileButtons({ item: i, u, focus }: { item: Upload; u: Uploads; focus: () => void }) {
+  return (
+    <span className="flex shrink-0">
+      {i.state === 'failed' && <Button look="quiet" size="small" icon aria-label={`Try ${i.name} again`} onClick={() => void u.start(i)}><ArrowClockwiseIcon aria-hidden /></Button>}
+      <Button look="quiet" size="small" icon aria-label={`${i.state === 'going' ? 'Stop' : 'Remove'} ${i.name}`} onClick={() => { u.remove(i); focus() }}><XIcon aria-hidden /></Button>
+    </span>
+  )
+}
+
+function List({ u, focus }: Pick<Part, 'u' | 'focus'>) {
+  return u.items.length > 0 && (
+    <ul aria-label="Files" className="divide-y divide-line rounded-xl ring-1 ring-line">
+      {u.items.map((i) => (
+        <li key={i.id} className="flex items-center gap-3 p-3">
+          <FileArt name={i.name} picture={i.picture} />
+          <div className="grid min-w-0 flex-1 gap-1"><p className="truncate font-[560]">{i.name}</p><FileStatus item={i} /></div>
+          <FileButtons item={i} u={u} focus={focus} />
+        </li>
+      ))}
+    </ul>
+  )
+}
+
+function Box({ u, label, hint, types, many, input, focus }: Part & { hint: string }) {
+  const [over, drop] = useDrop(u.add)
+  const id = useId()
+  return (
+    <>
+      <label {...drop} className={cx('grid justify-items-center gap-1 rounded-xl px-5 py-8 text-center', dashed, edgeOf(over))}>
         <UploadSimpleIcon size={22} aria-hidden className="mb-1 text-ink-2" />
         <span className="font-[560]">{label}</span>
-        <span id={id} className="text-ink-2">Drop {many ? 'files' : 'a file'} here, or press to choose. {types.join(', ')}, up to {limit} MB.</span>
-        <input
-          ref={input}
-          type="file"
-          multiple={many}
-          accept={types.join(',')}
-          aria-label={label}
-          aria-describedby={id}
-          className="sr-only"
-          onChange={(e) => {
-            add(e.target.files ?? [])
-            // Lets someone choose the same file again.
-            e.target.value = ''
-          }}
-        />
+        <span id={id} className="text-ink-2">Drop {many ? 'files' : 'a file'} here, or press to choose. {hint}</span>
+        <FileInput ref={input} add={u.add} types={types} multiple={many} aria-label={label} aria-describedby={id} />
       </label>
-      {items.length > 0 && (
-        <ul aria-label="Files" className="divide-y divide-line rounded-xl ring-1 ring-line">
-          {items.map((i) => (
-            <li key={i.id} className="flex items-center gap-3 p-3">
-              {i.picture ? <img src={i.picture} alt="" className="size-10 rounded-md object-cover" /> : <span className="grid size-10 place-items-center rounded-md bg-fill text-ink-2"><FileIcon size={18} aria-hidden /></span>}
-              <div className="grid min-w-0 flex-1 gap-1">
-                <p className="truncate font-[560]">{i.file.name}</p>
-                {i.stop ? (
-                  <Progress hideLabel label={`Uploading ${i.file.name}`} value={i.done} />
-                ) : (
-                  <p role={i.error ? 'alert' : 'status'} className={cx('text-[0.8125rem]', i.error ? 'text-bad' : 'text-ink-2')}>{i.error ?? `${size(i.file.size)}, uploaded`}</p>
-                )}
-              </div>
-              {i.error?.startsWith('It') && <Button look="quiet" size="small" icon aria-label={`Try ${i.file.name} again`} onClick={() => void start(i.id, i.file)}><ArrowClockwiseIcon aria-hidden /></Button>}
-              <Button
-                look="quiet"
-                size="small"
-                icon
-                aria-label={`${i.stop ? 'Stop' : 'Remove'} ${i.file.name}`}
-                onClick={() => {
-                  drop(i)
-                  input.current?.focus()
-                }}
-              >
-                <XIcon aria-hidden />
-              </Button>
+      <List u={u} focus={focus} />
+    </>
+  )
+}
+
+const buttonLook = 'inline-flex shrink-0 cursor-pointer items-center gap-1.5 rounded-lg font-[560] whitespace-nowrap ring-1 ring-line ring-inset hover:bg-fill has-focus-visible:outline-2 has-focus-visible:outline-offset-2 has-focus-visible:outline-focus'
+/** A label that looks like a button and opens the files. */
+export function ChooseButton({ children, className, ...rest }: { children: ReactNode; className?: string } & Parameters<typeof FileInput>[0]) {
+  return <label className={cx('relative bg-panel', buttonLook, className ?? 'h-9 px-3.5')}>{children}<FileInput {...rest} /></label>
+}
+
+function Slim({ u, label, hint, types, many, input, focus }: Part & { hint: string }) {
+  const [over, drop] = useDrop(u.add)
+  const id = useId()
+  const one = many ? undefined : u.items[0]
+  const text = one?.name ?? (u.items.length ? `${u.items.length} ${u.items.length === 1 ? 'file' : 'files'}` : 'No file chosen')
+  return (
+    <>
+      <div role="group" aria-label={label} className="grid gap-1.5">
+        <p className="font-[560]">{label}</p>
+        <div {...drop} className={cx('flex h-(--field) items-center gap-2 ps-3 pe-1', fieldBox(one?.error), over && 'bg-fill!')}>
+          {one && <FileKind name={one.name} className="text-ink-2" />}
+          <span className={cx('min-w-0 flex-1 truncate', !u.items.length && 'text-ink-3')}>{text}</span>
+          {one && <FileButtons item={one} u={u} focus={focus} />}
+          <ChooseButton ref={input} add={u.add} types={types} multiple={many} aria-label={label} aria-describedby={id} className="h-8 px-2.5 text-[0.8125rem]">Choose {many ? 'files' : 'file'}</ChooseButton>
+        </div>
+        {one ? <FileStatus item={one} /> : <p className="text-[0.8125rem] text-ink-3">{hint}</p>}
+        <span id={id} hidden>{hint}</span>
+      </div>
+      {many && <List u={u} focus={focus} />}
+    </>
+  )
+}
+
+function Attach({ u, label, hint, types, many, input, focus }: Part & { hint: string }) {
+  const [over, drop] = useDrop(u.add)
+  const id = useId()
+  return (
+    <div {...drop} className={cx('-m-1.5 flex flex-wrap items-center gap-2 rounded-xl p-1.5', over && 'bg-fill')}>
+      <ChooseButton ref={input} add={u.add} types={types} multiple={many} aria-label={label} aria-describedby={id}><PaperclipIcon size={17} aria-hidden />{label}</ChooseButton>
+      <span id={id} hidden>{hint}</span>
+      {u.items.length > 0 && (
+        <ul aria-label="Files" className="contents">
+          {u.items.map((i) => (
+            <li key={i.id} className={cx('relative flex h-9 max-w-full items-center gap-2 overflow-hidden rounded-lg ps-2 pe-0.5 ring-1 ring-inset', i.error ? 'bg-bad-fill ring-bad/40' : 'bg-side ring-line')}>
+              <FileArt name={i.name} picture={i.picture} className="size-6 bg-transparent!" />
+              <span className="max-w-40 truncate">{i.name}</span>
+              {i.state === 'going' && <span role="progressbar" aria-label={`Uploading ${i.name}`} aria-valuenow={i.done} className="text-[0.8125rem] text-ink-2 tabular-nums">{i.done}%</span>}
+              {i.error && <span role="alert" className="sr-only">{i.name}: {i.error}</span>}
+              <FileButtons item={i} u={u} focus={focus} />
             </li>
           ))}
         </ul>
       )}
     </div>
+  )
+}
+
+function Grid({ u, label, hint, types, many, input, focus }: Part & { hint: string }) {
+  const [over, drop] = useDrop(u.add)
+  const id = useId()
+  return (
+    <div role="group" aria-label={label} className="grid gap-2">
+      <div><p className="font-[560]">{label}</p><p id={id} className="text-[0.8125rem] text-ink-3">{hint}</p></div>
+      <PictureGrid items={u.items} onArrange={u.arrange} onTry={(i) => void u.start(i)} onRemove={(i) => { u.remove(i); focus() }}>
+        {!u.full && (many || !u.items.length) && (
+          <li>
+            <label {...drop} className={cx('grid aspect-square place-content-center justify-items-center gap-1 rounded-xl text-ink-2', dashed, edgeOf(over))}>
+              <ImageIcon size={22} aria-hidden />
+              <span className="text-[0.8125rem]">Add</span>
+              <FileInput ref={input} add={u.add} types={types} multiple={many} aria-label={label} aria-describedby={id} />
+            </label>
+          </li>
+        )}
+      </PictureGrid>
+    </div>
+  )
+}
+
+function Cover({ u, label, hint, types, input, focus }: Part & { hint: string }) {
+  const [over, drop] = useDrop(u.add)
+  const id = useId()
+  const one = u.items[0]
+  if (!one)
+    return (
+      <label {...drop} className={cx('grid aspect-[3/1] min-h-36 w-full place-content-center justify-items-center gap-1 rounded-xl px-5 text-center', dashed, edgeOf(over))}>
+        <ImageIcon size={24} aria-hidden className="mb-1 text-ink-2" />
+        <span className="font-[560]">{label}</span>
+        <span id={id} className="text-ink-2">{hint}</span>
+        <FileInput ref={input} add={u.add} types={types} aria-label={label} aria-describedby={id} />
+      </label>
+    )
+  return (
+    <div role="group" aria-label={label} className="grid gap-2">
+      <div {...drop} className={cx('relative aspect-[3/1] min-h-36 w-full overflow-hidden rounded-xl ring-1', over ? 'ring-2 ring-ink' : 'ring-line')}>
+        {one.picture ? <img src={one.picture} alt={one.name} className="size-full object-cover" /> : <span className="grid size-full place-items-center bg-fill text-ink-2"><FileKind name={one.name} size={32} /></span>}
+        <span className="absolute end-3 top-3 flex gap-2">
+          <ChooseButton ref={input} add={u.add} types={types} aria-label={`Change ${one.name}`}>Change</ChooseButton>
+          <Button look="secondary" aria-label={`Remove ${one.name}`} onClick={() => { u.remove(one); requestAnimationFrame(focus) }}>Remove</Button>
+        </span>
+        {one.state === 'going' && <span className="absolute inset-x-3 bottom-3 rounded-lg bg-panel p-2.5"><FileStatus item={one} /></span>}
+      </div>
+      {one.state !== 'going' && <div className="flex items-center gap-2"><span className="truncate">{one.name}</span><FileStatus item={one} />{one.state === 'failed' && <Button look="secondary" size="small" onClick={() => void u.start(one)}>Try again</Button>}</div>}
+    </div>
+  )
+}
+
+function Rows({ u, label, hint, types, many, input, focus }: Part & { hint: string }) {
+  const [over, drop] = useDrop(u.add)
+  const id = useId()
+  return (
+    <>
+      <label {...drop} className={cx('flex flex-wrap items-center gap-x-3 gap-y-1 rounded-xl px-4 py-3', dashed, edgeOf(over))}>
+        <UploadSimpleIcon size={18} aria-hidden className="text-ink-2" />
+        <span className="font-[560]">{label}</span>
+        <span id={id} className="text-ink-2">{hint}</span>
+        <FileInput ref={input} add={u.add} types={types} multiple={many} aria-label={label} aria-describedby={id} />
+      </label>
+      {u.items.length > 0 && (
+        <Table caption={`Files for ${label.toLowerCase()}`}>
+          <thead><tr><th scope="col">Name</th><NumberHead>Size</NumberHead><th scope="col">Status</th><th scope="col"><span className="sr-only">Actions</span></th></tr></thead>
+          <tbody className="[&_td]:align-middle!">
+            {u.items.map((i) => (
+              <tr key={i.id}>
+                <td className="max-w-64 min-w-44"><span className="flex items-center gap-3"><FileArt name={i.name} picture={i.picture} className="size-8" /><span className="truncate font-[560]">{i.name}</span></span></td>
+                <NumberCell className="whitespace-nowrap">{i.size ? fileSize(i.size) : ''}</NumberCell>
+                <td className="w-2/5 min-w-40">{i.state === 'going' ? <FileStatus item={i} /> : <span role={i.error ? 'alert' : undefined} className={i.error ? 'text-bad' : 'text-ink-2'}>{i.error ?? { waiting: 'Ready to upload', done: 'Uploaded', failed: '', wrong: '' }[i.state]}</span>}</td>
+                <td className="w-px"><span className="flex justify-end"><FileButtons item={i} u={u} focus={focus} /></span></td>
+              </tr>
+            ))}
+          </tbody>
+        </Table>
+      )}
+    </>
   )
 }

@@ -46,20 +46,22 @@ for (const layout of ['side', 'rail', 'top', 'columns'])
     await expect(page).toHaveURL(/coming-soon$/)
   })
 
+// Every page at every width, in three parts so they can run side by side.
 for (const width of [360, 820, 1024, 1280, 1920])
   for (const dir of ['ltr', 'rtl'])
-    test(`nothing spills sideways at ${width}px, ${dir}`, async ({ page }) => {
-      // One test opens every page, so it needs longer than the usual 30 seconds.
-      test.setTimeout(90_000)
-      await page.setViewportSize({ width, height: 900 })
-      await page.addInitScript((d) => localStorage.setItem('metadata-settings', JSON.stringify({ dir: d })), dir)
-      for (const path of pages) {
-        await page.goto(path)
-        await expect(page.locator('h1:visible')).toBeVisible()
-        if (path.startsWith('/widgets')) await expect(page.locator('.animate-pulse')).toHaveCount(0)
-        expect(await page.evaluate(() => document.documentElement.scrollWidth - innerWidth), path).toBeLessThanOrEqual(0)
-      }
-    })
+    for (const part of [1, 2, 3])
+      test(`nothing spills sideways at ${width}px, ${dir}, part ${part}`, async ({ page }) => {
+        // One test opens many pages, so it needs longer than the usual 30 seconds.
+        test.setTimeout(90_000)
+        await page.setViewportSize({ width, height: 900 })
+        await page.addInitScript((d) => localStorage.setItem('metadata-settings', JSON.stringify({ dir: d })), dir)
+        for (const path of pages.filter((_, i) => i % 3 === part - 1)) {
+          await page.goto(path)
+          await expect(page.locator('h1:visible')).toBeVisible()
+          if (path.startsWith('/widgets')) await expect(page.locator('.animate-pulse')).toHaveCount(0)
+          expect(await page.evaluate(() => document.documentElement.scrollWidth - innerWidth), path).toBeLessThanOrEqual(0)
+        }
+      })
 
 test('schedules a firing with the keyboard alone, then undoes it', async ({ page }) => {
   await open(page, '/')

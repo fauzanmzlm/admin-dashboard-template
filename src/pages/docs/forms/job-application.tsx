@@ -5,7 +5,7 @@ import { goToFirstProblem } from '@/lib/first-problem'
 import { Button } from '@/ui/button'
 import { Checkbox } from '@/ui/checkbox'
 import { TextArea, TextField } from '@/ui/field'
-import { FileDrop } from '@/ui/file-drop'
+import { FileSlots } from '@/ui/file-slots'
 import { RadioPick } from '@/ui/radio'
 import { RowsField } from '@/ui/rows-field'
 import { toast } from '@/ui/toast'
@@ -22,6 +22,7 @@ const start = { name: '', email: '', jobs: [{ id: 'first', what: '', where: '', 
 export function Apply() {
   const form = useRef<HTMLFormElement>(null)
   const { value: a, set, state, clear } = useDraft('job-application', start)
+  const [cv, setCv] = useState(false)
   const [agreed, setAgreed] = useState(false)
   const [tried, setTried] = useState(false)
   // Starts the file box afresh once everything is sent.
@@ -29,6 +30,7 @@ export function Apply() {
   const missing = {
     name: a.name.trim() ? undefined : 'Enter your name',
     email: /^\S+@\S+\.\S+$/.test(a.email) ? undefined : 'Enter an email address, so we can answer',
+    cv: cv ? undefined : 'Add your CV',
     begin: a.begin ? undefined : 'Choose when you could start',
     agreed: agreed ? undefined : 'Tick the box so we may read it',
   }
@@ -45,6 +47,7 @@ export function Apply() {
         if (Object.values(missing).some(Boolean)) return goToFirstProblem(form.current)
         clear()
         setAgreed(false)
+        setCv(false)
         setTried(false)
         setRound(round + 1)
         toast('Application sent', { detail: 'We answer everyone within two weeks.' })
@@ -69,7 +72,10 @@ export function Apply() {
               </div>
             )}
           </RowsField>
-          <FileDrop key={round} label="Add your CV or photos of your work" types={['.pdf', '.jpg', '.png']} limit={10} many send={pretend} />
+          <FileSlots
+            key={round} label="Your files" types={['.pdf', '.jpg', '.png']} limit={10} send={pretend} tried={tried} onChange={(files) => setCv(!!files.cv)}
+            slots={[{ id: 'cv', name: 'CV', need: true, types: ['.pdf'], hint: 'A PDF, up to 10 MB' }, { id: 'work', name: 'Photo of your work', hint: 'Something you painted, on any surface' }, { id: 'letter', name: 'Reference letter' }]}
+          />
         </div>
       </section>
       <section className={row}>

@@ -12,7 +12,7 @@ import { Button, LinkButton } from '@/ui/button'
 import { Checkbox } from '@/ui/checkbox'
 import { MaskedField, TextArea, TextField } from '@/ui/field'
 import { useLeaveGuard } from '@/ui/leave-guard'
-import { PhotoPicker } from '@/ui/photo-picker'
+import { FileDrop } from '@/ui/file-drop'
 import { RadioPick } from '@/ui/radio'
 import { toast } from '@/ui/toast'
 import { freeId } from './parts'
@@ -92,7 +92,12 @@ function Form({ product }: { product?: Product }) {
                 {d.shape !== 'plain' && <RadioPick label="Glaze" look="swatches" value={d.ink} onChange={(ink) => set({ ink })} options={colours.map((c) => ({ ...c, colour: c.value }))} />}
               </div>
               {d.shape !== 'plain' && d.ink === d.ground && <p className="text-warn">The pattern can't be seen, because both colours are the same.</p>}
-              <PhotoPicker label="Photos" hint="The first one is the cover. Without photos, the drawing is used." value={d.photos} onChange={(photos) => set({ photos })} className="max-w-xl" />
+              {/* Give it `send` to upload each photo as it is added. */}
+              <FileDrop
+                look="grid" anywhere many most={6} label="Photos" hint="The first one is the cover, and you can drag them into order. Without photos, the drawing is used." types={['.jpg', '.jpeg', '.png', '.webp', '.svg']} limit={10} className="max-w-xl"
+                saved={d.photos.map((p) => ({ id: p.src, name: p.name, picture: p.src }))}
+                onChange={(all) => set({ photos: all.flatMap((f) => (f.picture ? [{ src: f.picture, name: f.name }] : [])) })}
+              />
             </section>
             <section aria-labelledby="sizes">
               <h2 id="sizes">Sizes and prices</h2>

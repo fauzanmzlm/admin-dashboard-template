@@ -78,7 +78,7 @@ export const forms: Entry[] = [
   { slug: 'date-picker', name: 'Date picker', intro: 'Type a date or pick it from a calendar, one day or a range.', group: 'Dates and files' },
   { slug: 'month-and-year', name: 'Month and year', intro: 'Choose a week, a month, a quarter or a year, or several in a row.', group: 'Dates and files' },
   { slug: 'time-picker', name: 'Time picker', intro: 'Type a time or pick it from a list, on its own or with a date.', group: 'Dates and files' },
-  { slug: 'file-upload', name: 'File upload', intro: 'Drop files or choose them, and see each one arrive.', group: 'Dates and files' },
+  { slug: 'file-upload', name: 'File upload', intro: 'Seven looks for adding files, from one line in a form to a grid of pictures.', group: 'Dates and files' },
   { slug: 'picture', name: 'Picture', intro: 'Choose a picture, then move and zoom it to fit.', group: 'Dates and files' },
   { slug: 'signature', name: 'Signature', intro: 'Sign with a finger, a pen or the mouse, or type a name.', group: 'Dates and files' },
 ]

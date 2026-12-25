@@ -1,6 +1,7 @@
 import { BuildingsIcon, CaretUpDownIcon } from '@phosphor-icons/react'
 import { companies } from '@/brand'
 import { createStore } from '@/lib/store'
+import { initials } from '@/ui/avatar'
 import { Menu, type MenuEntry } from '@/ui/menu'
 import { toast } from '@/ui/toast'
 
@@ -35,14 +36,19 @@ const choices = (now: ReturnType<typeof useCompany>): MenuEntry[] => companies.m
 /** For the account menu. */
 export const companyEntries = (now: ReturnType<typeof useCompany>): MenuEntry[] => (now && companies.length > 1 ? [{ label: now.name, icon: <BuildingsIcon />, children: choices(now) }] : [])
 
-/** The switch at the top of the side menu. */
-export function CompanyMenu() {
+/** The switch at the top of the side menu. `short` shows only the initials. */
+export function CompanyMenu({ short }: { short?: boolean }) {
   const now = useCompany()
   if (!now || companies.length < 2) return null
   return (
     <Menu
+      side={short ? 'inline-end' : 'bottom'}
       entries={choices(now)}
-      trigger={
+      trigger={short ? (
+        <button type="button" title={now.name} aria-label={`${initials(now.name)}, ${now.name}, change company`} className="mb-2 grid size-9 place-items-center rounded-lg text-[0.8125rem] font-[620] ring-1 ring-line ring-inset hover:bg-fill data-popup-open:bg-fill">
+          {initials(now.name)}
+        </button>
+      ) : (
         <button type="button" className="mb-3 flex w-full items-center gap-2.5 rounded-lg px-2.5 py-1.5 text-start ring-1 ring-line hover:bg-fill data-popup-open:bg-fill">
           <span className="min-w-0 flex-1">
             <span className="block truncate font-[560]">{now.name}</span>
@@ -51,7 +57,7 @@ export function CompanyMenu() {
           </span>
           <CaretUpDownIcon size={16} aria-hidden className="shrink-0 text-ink-2" />
         </button>
-      }
+      )}
     />
   )
 }

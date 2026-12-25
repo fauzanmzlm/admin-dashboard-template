@@ -1,6 +1,6 @@
 import { Dialog } from '@base-ui/react/dialog'
-import { GearSixIcon, ListIcon, MoonIcon, SignOutIcon, SunIcon, XIcon } from '@phosphor-icons/react'
-import { useEffect, useState } from 'react'
+import { GearSixIcon, ListIcon, MoonIcon, SidebarSimpleIcon, SignOutIcon, SunIcon, XIcon } from '@phosphor-icons/react'
+import { Fragment, useCallback, useEffect, useState } from 'react'
 import { Link, Outlet, useLocation } from 'react-router'
 import { brand, Mark, me } from '@/brand'
 import { notices } from '@/demo/notices'
@@ -10,6 +10,7 @@ import { initials } from '@/ui/avatar'
 import { Button } from '@/ui/button'
 import { Menu } from '@/ui/menu'
 import { NoticeBell } from '@/ui/notices'
+import { Tooltip } from '@/ui/tooltip'
 import { nav } from './nav'
 import { holds, type NavItem } from './nav-match'
 import { NavTop, NavTree } from './nav-parts'
@@ -30,12 +31,58 @@ export function Brand({ short }: { short?: boolean }) {
   )
 }
 
-function Rail() {
+/** The side menu, with names or as icons only. The page moves over smoothly when it changes. */
+function Side({ icons }: { icons: boolean }) {
   return (
-    <nav aria-label="Main" className="sticky top-0 flex h-dvh w-16 shrink-0 flex-col items-center gap-1 overflow-y-auto bg-side py-3.5 [scrollbar-width:none]">
-      <Brand short />
-      <div className="mt-3 grid gap-1">{all.map((item) => <NavTop key={item.label} item={item} icon />)}</div>
-    </nav>
+    <div className={cx('sticky top-0 h-dvh shrink-0 overflow-hidden bg-side transition-[width] duration-200 ease-out', icons ? 'w-16' : 'w-58')}>
+      {icons ? (
+        <nav aria-label="Main" className="flex h-full w-16 flex-col items-center overflow-y-auto py-3 [scrollbar-width:none]">
+          <Brand short />
+          <div className="mt-3 grid justify-items-center gap-1">
+            <CompanyMenu short />
+            {nav.map((g, i) => (
+              <Fragment key={g.label ?? i}>
+                {i > 0 && <hr className="my-1.5 w-6 border-line" />}
+                {g.items.map((item) => <NavTop key={item.label} item={item} icon />)}
+              </Fragment>
+            ))}
+          </div>
+        </nav>
+      ) : (
+        <nav aria-label="Main" className="h-full w-58 overflow-y-auto p-3">
+          <Brand />
+          <div className="mt-3">
+            <CompanyMenu />
+            <NavTree groups={nav} />
+          </div>
+        </nav>
+      )}
+    </div>
+  )
+}
+
+const mac = /Mac|iP/.test(navigator.userAgent)
+
+/** Turns the side menu into icons and back. Ctrl B does the same, or Cmd B on a Mac. */
+function MenuButton({ icons, onChange }: { icons: boolean; onChange: (icons: boolean) => void }) {
+  useEffect(() => {
+    const press = (e: KeyboardEvent) => {
+      if (e.key.toLowerCase() !== 'b' || !(mac ? e.metaKey : e.ctrlKey) || e.shiftKey || e.altKey || e.defaultPrevented) return
+      // While someone types, these keys make text bold. On a small screen there is no side menu.
+      if ((e.target as Element).closest('input, textarea, [contenteditable]') || !matchMedia('(min-width: 64rem)').matches) return
+      e.preventDefault()
+      onChange(!icons)
+    }
+    addEventListener('keydown', press)
+    return () => removeEventListener('keydown', press)
+  }, [icons, onChange])
+  const name = icons ? 'Show menu names' : 'Show icons only'
+  return (
+    <Tooltip side="bottom" text={`${name} (${mac ? '⌘ B' : 'Ctrl B'})`}>
+      <Button look="quiet" icon className="-ms-2 me-1 text-ink-2 max-lg:hidden" aria-label={name} aria-keyshortcuts={mac ? 'Meta+B' : 'Control+B'} onClick={() => onChange(!icons)}>
+        <SidebarSimpleIcon aria-hidden className="rtl:-scale-x-100" />
+      </Button>
+    </Tooltip>
   )
 }
 
@@ -115,8 +162,8 @@ function Tools() {
       <Menu
         align="end"
         entries={[
-          // The side menu has its own switch. The other layouts have no room for one.
-          ...(settings.layout !== 'side' ? companyEntries(company) : []),
+          // The side menu has its own switch. The other two layouts have no room for one.
+          ...(settings.layout === 'top' || settings.layout === 'columns' ? companyEntries(company) : []),
           { label: 'Settings', icon: <GearSixIcon />, run: () => setOpen(true) },
           'line',
           { label: 'Sign out', icon: <SignOutIcon />, to: '/signed-out' },
@@ -133,7 +180,10 @@ function Tools() {
 }
 
 export function Shell() {
-  const [{ layout }] = useSettings()
+  const [{ layout }, set] = useSettings()
+  const icons = layout === 'rail'
+  const beside = layout === 'side' || icons
+  const setIcons = useCallback((on: boolean) => set({ layout: on ? 'rail' : 'side' }), [set])
   const { pathname } = useLocation()
   useEffect(() => {
     // Braces matter: newer browsers return a promise here, and React would call it as clean-up.
@@ -146,16 +196,7 @@ export function Shell() {
         Skip to content
       </a>
       <div className="hidden lg:contents print:hidden">
-        {layout === 'side' && (
-          <nav aria-label="Main" className="sticky top-0 h-dvh w-58 shrink-0 overflow-y-auto bg-side p-3">
-            <Brand />
-            <div className="mt-3">
-              <CompanyMenu />
-              <NavTree groups={nav} />
-            </div>
-          </nav>
-        )}
-        {layout === 'rail' && <Rail />}
+        {beside && <Side icons={icons} />}
         {layout === 'columns' && <Columns />}
       </div>
       <div className="min-w-0 flex-1">
@@ -169,6 +210,7 @@ export function Shell() {
               {across.map((item) => <NavTop key={item.label} item={item} />)}
             </nav>
           )}
+          {beside && <MenuButton icons={icons} onChange={setIcons} />}
           <Search small={top} />
           <Tools />
         </header>

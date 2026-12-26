@@ -1,4 +1,5 @@
 import { readFileSync } from 'node:fs'
+import { AxeBuilder } from '@axe-core/playwright'
 import { expect, test } from '@playwright/test'
 
 test('a data table searches, selects, changes, undoes and exports', async ({ page }) => {
@@ -12,7 +13,8 @@ test('a data table searches, selects, changes, undoes and exports', async ({ pag
   await expect(box.getByRole('row').filter({ hasText: '48209' })).toContainText('Packing')
 
   await box.getByRole('button', { name: 'Columns' }).click()
-  await page.getByRole('menuitemcheckbox', { name: 'City' }).click()
+  await page.getByRole('checkbox', { name: 'City' }).click()
+  await page.getByRole('button', { name: 'Apply columns' }).click()
   await expect(box.getByRole('columnheader', { name: 'City' })).toBeVisible()
   await box.getByRole('button', { name: 'Export', exact: true }).click()
   const dialog = page.getByRole('dialog')
@@ -248,4 +250,25 @@ test('your own table imports and exports from the row under its heading', async 
   await files.getByRole('button', { name: 'Export' }).click()
   const [file] = await Promise.all([page.waitForEvent('download'), page.getByRole('dialog', { name: 'Export my users' }).getByRole('button', { name: 'Export', exact: true }).click()])
   expect(file.suggestedFilename()).toBe('users.xlsx')
+})
+
+test('the column box waits for Apply, keeps some columns, and resets', async ({ page }) => {
+  await page.goto('/tables/data-table')
+  const box = page.getByRole('region', { name: 'Your own table', exact: true })
+  const team = box.getByRole('columnheader', { name: 'Team' })
+  await box.getByRole('button', { name: 'Columns' }).click()
+  await expect(page.getByRole('checkbox', { name: 'Name' })).toBeDisabled()
+  await expect(page.getByRole('checkbox', { name: 'Name' })).toBeChecked()
+  await page.getByRole('checkbox', { name: 'Team' }).click()
+  await expect(team).toHaveCount(0)
+  expect((await new AxeBuilder({ page }).analyze()).violations.map((v) => v.id)).toEqual([])
+  await page.keyboard.press('Escape')
+  await box.getByRole('button', { name: 'Columns' }).click()
+  await expect(page.getByRole('checkbox', { name: 'Team' })).not.toBeChecked()
+  await page.getByRole('checkbox', { name: 'Team' }).click()
+  await page.getByRole('button', { name: 'Apply columns' }).click()
+  await expect(team).toBeVisible()
+  await box.getByRole('button', { name: 'Columns' }).click()
+  await page.getByRole('button', { name: 'Reset columns' }).click()
+  await expect(team).toHaveCount(0)
 })

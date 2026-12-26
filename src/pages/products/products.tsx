@@ -36,7 +36,7 @@ function ShopCell({ product: p }: { product: Product }) {
 
 const columns: Column<Product>[] = [
   {
-    id: 'name', header: tr('Product'), width: 260, value: (p) => p.name,
+    id: 'name', header: tr('Product'), width: 260, always: true, value: (p) => p.name,
     cell: (p) => <span className="flex items-center gap-3"><Picture product={p} across={1} className="size-9 shrink-0 rounded-md ring-1 ring-line" /><TextLink alone to={`/products/${p.id}`} className="truncate">{p.name}</TextLink></span>,
   },
   { id: 'sizes', header: tr('Sizes'), width: 130, value: (p) => p.sizes.map((s) => s.name.slice(0, 2)).join(', '), cell: (p) => `${p.sizes.map((s) => s.name.slice(0, 2)).join(', ')} cm` },

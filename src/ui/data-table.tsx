@@ -32,6 +32,7 @@ import { useSettings } from '@/lib/settings'
 import { swallowClick } from '@/lib/swallow-click'
 import { ArrangedRow, ArrangeRows, type RowGrip } from './arrange-rows'
 import { Empty } from './bits'
+import { ColumnBox } from './column-box'
 import { Button, type ButtonProps } from './button'
 import { Checkbox } from './checkbox'
 import { ColumnFilter, FilterTags } from './column-filter'
@@ -64,6 +65,8 @@ export type Column<T> = {
   small?: number
   /** Hidden at first. People can turn it on. */
   hidden?: boolean
+  /** Always in view. Its tick in the column box is grey. */
+  always?: boolean
   /** Holds buttons, so it can't be sorted and its header is only read aloud. */
   buttons?: boolean
   /** Adds a field to the filter box: words, numbers, dates, or choices from what the rows hold. */
@@ -209,7 +212,7 @@ export function DataTable<T extends object>({ label, rows, columns, getId, nameR
   // A view leaves out what it doesn't mind, and the table's own settings fill it in.
   const settle = (v: Omit<TableView, 'name'>) => ({
     words: v.words ?? '', filters: v.filters ?? {}, sort: v.sort ? { id: v.sort.id, desc: !!v.sort.desc } : sort && { id: sort.id, desc: !!sort.desc },
-    hidden: v.hidden ?? columns.filter((c) => c.hidden).map((c) => c.id), order: v.order ?? columns.map((c) => c.id), rules: v.rules, group: v.group,
+    hidden: (v.hidden ?? columns.filter((c) => c.hidden).map((c) => c.id)).filter((id) => !columns.some((c) => c.id === id && c.always)), order: v.order ?? columns.map((c) => c.id), rules: v.rules, group: v.group,
   })
   const start = settle(views?.[0] ?? {})
   const [view, setView] = useState(views?.[0]?.name ?? '')
@@ -389,6 +392,8 @@ export function DataTable<T extends object>({ label, rows, columns, getId, nameR
   }
   const arranging = !!onArrange && !sorting.length && !by && found.length === rows.length
   const visible = columns.filter((c) => shown[c.id]).length
+  // Buttons aren't something to read, so they are not in the list.
+  const listed = columns.filter((c) => !c.buttons)
 
   // Columns move by dragging their heading, or from the menu in it. Pinned ones stay where they are.
   const free = heads.filter((h) => !h.column.getIsPinned()).map((h) => h.column.id)
@@ -566,7 +571,14 @@ export function DataTable<T extends object>({ label, rows, columns, getId, nameR
                     ]}
                   />
                 )}
-                {choose && as === 'table' && <Menu align="end" trigger={<Button look="quiet" icon className="h-10 text-ink-2!" aria-label={tr('Columns')} title={tr('Columns')}><Bars /></Button>} entries={columns.map((c): MenuEntry => ({ label: c.header, checked: !!shown[c.id], disabled: !!shown[c.id] && visible === 1, run: () => setShown((s) => ({ ...s, [c.id]: !s[c.id] })) }))} />}
+                {choose && as === 'table' && (
+                  <ColumnBox
+                    columns={listed} shown={listed.filter((c) => shown[c.id]).map((c) => c.id)}
+                    start={listed.filter((c) => !(opened?.hidden ?? columns.filter((o) => o.hidden).map((o) => o.id)).includes(c.id)).map((c) => c.id)}
+                    onChange={(ids) => setShown((s) => ({ ...s, ...Object.fromEntries(listed.map((c) => [c.id, !!c.always || ids.includes(c.id)])) }))}
+                    trigger={<Button look="quiet" icon className="h-10 text-ink-2!" aria-label={tr('Columns')} title={tr('Columns')}><Bars /></Button>}
+                  />
+                )}
                 {file && !boxed && <FileButton label={tr('Export')} onClick={() => setExporting(true)}><DownloadSimpleIcon aria-hidden weight="bold" /></FileButton>}
                 {(card || line) && (
                   <Segments
@@ -655,7 +667,7 @@ export function DataTable<T extends object>({ label, rows, columns, getId, nameR
                               { label: tr('Pin to the end'), icon: <ArrowLineRightIcon className="rtl:-scale-x-100" />, disabled: pinned === 'end', run: () => h.column.pin('end') },
                               { label: tr('Unpin'), icon: <PushPinSlashIcon />, disabled: !pinned, run: () => h.column.pin(false) },
                               'line',
-                              { label: tr('Hide'), icon: <EyeSlashIcon />, disabled: visible === 1, run: () => setShown((s) => ({ ...s, [h.column.id]: false })) },
+                              { label: tr('Hide'), icon: <EyeSlashIcon />, disabled: visible === 1 || !!c?.always, run: () => setShown((s) => ({ ...s, [h.column.id]: false })) },
                             ]}
                           />
                         </span>

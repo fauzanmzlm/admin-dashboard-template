@@ -46,7 +46,8 @@ export const page: Page = {
     ['search', 'Adds a search box, and sets its hint.', 'no search'],
     ['sort', 'The column to sort by at first.', 'the order you give'],
     ['actions', 'Adds tick boxes, and returns the buttons for the ticked rows.', 'no tick boxes'],
-    ['choose', 'Lets people hide and show columns.'],
+    ['choose', 'Adds a box to hide and show columns.'],
+    ['always', 'On a column: people can’t hide it. Its tick in the box is grey.'],
     ['file', 'Adds an export button, and names the file. People choose Excel, CSV, PDF or a copy, and which columns.'],
     ['importer', 'Adds an import button. Hand the button it gives you to an ImportWindow.'],
     ['fileButtons', 'How import and export look: icons, or words for an icon with its word.', 'icons'],
@@ -73,7 +74,7 @@ export function Users() {
     if (await ask(`Delete ${u.name}?`, { yes: 'Delete', danger: true })) remove([u])
   }
   const columns: Column<User>[] = [
-    { id: 'name', header: 'Name', width: 146, value: (u) => u.name },
+    { id: 'name', header: 'Name', width: 146, always: true, value: (u) => u.name },
     { id: 'email', header: 'Email address', width: 229, value: (u) => u.email },
     { id: 'team', header: 'Team', width: 100, value: (u) => u.team, filter: 'choice', hidden: true },
     { id: 'verified', header: 'Verified', width: 95, value: (u) => (u.verified ? 'Yes' : 'No'), cell: (u) => <YesNo yes={u.verified} words={['Verified', 'Not verified']} />, filter: 'choice' },
@@ -133,7 +134,7 @@ export function MyTable() {
     if (await ask(`Delete ${u.name}?`, { yes: 'Delete', danger: true })) remove([u])
   }
   const columns: Column<User>[] = [
-    { id: 'name', header: 'Name', width: 146, value: (u) => u.name },
+    { id: 'name', header: 'Name', width: 146, always: true, value: (u) => u.name },
     { id: 'email', header: 'Email address', width: 229, value: (u) => u.email },
     { id: 'team', header: 'Team', width: 100, value: (u) => u.team, filter: 'choice', hidden: true },
     { id: 'verified', header: 'Verified', width: 95, value: (u) => (u.verified ? 'Yes' : 'No'), cell: (u) => <YesNo yes={u.verified} words={['Verified', 'Not verified']} />, filter: 'choice' },

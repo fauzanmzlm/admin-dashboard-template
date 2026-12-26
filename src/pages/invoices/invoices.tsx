@@ -14,12 +14,12 @@ import { TextLink } from '@/ui/text-link'
 import { InvoiceMark, sendReminders, settle } from './parts'
 
 const columns: Column<Invoice>[] = [
-  { id: 'number', header: tr('Invoice'), width: 110, value: (i) => (i.state === 'Draft' ? tr('Draft') : i.id), cell: (i) => <TextLink alone to={`/invoices/${i.id}`}>{i.state === 'Draft' ? tr('Draft') : i.id}</TextLink> },
-  { id: 'customer', header: tr('Customer'), width: 220, value: (i) => i.customer, cell: (i) => <TextLink alone quiet to={customerPath(i.customer)}>{i.customer}</TextLink>, filter: 'words' },
+  { id: 'number', header: tr('Invoice'), width: 110, always: true, value: (i) => (i.state === 'Draft' ? tr('Draft') : i.id), cell: (i) => <TextLink alone to={`/invoices/${i.id}`}>{i.state === 'Draft' ? tr('Draft') : i.id}</TextLink> },
+  { id: 'customer', header: tr('Customer'), width: 170, value: (i) => i.customer, cell: (i) => <TextLink alone quiet to={customerPath(i.customer)}>{i.customer}</TextLink>, filter: 'words' },
   { id: 'order', header: tr('Order'), width: 90, value: (i) => i.order ?? '', hidden: true },
   { id: 'day', header: tr('Date'), width: 90, value: (i) => i.day, cell: (i) => day(i.day) },
   { id: 'due', header: tr('To pay by'), width: 130, value: dueOn, cell: (i) => day(dueOn(i)), filter: 'date' },
-  { id: 'state', header: tr('Status'), width: 150, value: (i) => (i.state === 'Sent' ? dueOn(i) : i.state), cell: (i) => <InvoiceMark invoice={i} />, filter: 'choice', filterBy: standingOf, file: (i) => tr(standingOf(i)) },
+  { id: 'state', header: tr('Status'), width: 200, value: (i) => (i.state === 'Sent' ? dueOn(i) : i.state), cell: (i) => <InvoiceMark invoice={i} />, filter: 'choice', filterBy: standingOf, file: (i) => tr(standingOf(i)) },
   { id: 'reminded', header: tr('Reminders'), width: 130, number: true, value: (i) => i.reminded.length, hidden: true, filter: 'number' },
   { id: 'total', header: tr('Amount'), width: 125, number: true, value: (i) => sums(i).total, cell: (i) => money(sums(i).total), sum: 'total', filter: 'number', write: (v) => money(Number(v)) },
 ]

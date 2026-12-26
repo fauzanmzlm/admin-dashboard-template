@@ -20,7 +20,7 @@ type Row = Customer & ReturnType<typeof standing>
 
 const columns: Column<Row>[] = [
   {
-    id: 'name', header: tr('Customer'), width: 190, value: (c) => c.name,
+    id: 'name', header: tr('Customer'), width: 190, always: true, value: (c) => c.name,
     cell: (c) => (
       <span className="flex items-center gap-3">
         {c.favourite ? <Tile id={c.favourite} size={32} className="shrink-0 rounded-md" /> : <i className="size-8 shrink-0 rounded-md bg-fill" />}

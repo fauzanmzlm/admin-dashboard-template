@@ -48,7 +48,7 @@ const parts: [name: string, label: string, code: string][] = [
 function code(v: Values) {
   const f = (kind: string) => (v.filter ? `, filter: '${kind}'` : '')
   const columns = [
-    "  { id: 'name', header: 'Name', value: (p) => p.name },",
+    "  { id: 'name', header: 'Name', always: true, value: (p) => p.name },",
     `  { id: 'grade', header: 'Grade', value: (p) => p.grade${f('choice')} },`,
     `  { id: 'unit', header: 'Unit', value: (p) => p.unit${f('choice')} },`,
     `  { id: 'joined', header: 'Joined', value: (p) => p.joined, cell: (p) => shortDate(p.joined)${f('date')} },`,
@@ -68,6 +68,7 @@ export const page: Page = {
     ['importer, file', 'The second row: import and export. Leave both out and the row goes away.'],
     ['groups, search, choose', 'The third row: Group by, Search and Columns.'],
     ['filter', 'On a column: adds a field to the filter box. Use words, number, date or choice.', 'no filter button'],
+    ['always', 'On a column: people can’t hide it. Its tick in the column box is grey.'],
     ['rules', 'Adds "More rules" to the filter box, with "and" and "or".'],
     ['actions', 'Adds tick boxes, and returns the buttons for the ticked rows.'],
     ['RowActions', 'Edit, Delete and other buttons at the end of a row. Use look="words" for buttons without a fill.', 'filled'],
@@ -86,7 +87,7 @@ function Staff({ on }: { on: Values }) {
   }
   const columns: Column<Person>[] = [
     { id: 'id', header: 'Staff no.', width: 100, value: (p) => p.id, hidden: true },
-    { id: 'name', header: 'Name', width: 190, value: (p) => p.name, cell: (p) => <span className="font-[560]">{p.name}</span> },
+    { id: 'name', header: 'Name', width: 190, always: true, value: (p) => p.name, cell: (p) => <span className="font-[560]">{p.name}</span> },
     { id: 'email', header: 'Email', width: 220, value: (p) => p.email, hidden: true },
     { id: 'grade', header: 'Grade', width: 90, value: (p) => p.grade, filter: on.filter ? 'choice' : undefined },
     { id: 'unit', header: 'Unit', width: 150, value: (p) => p.unit, filter: on.filter ? 'choice' : undefined },

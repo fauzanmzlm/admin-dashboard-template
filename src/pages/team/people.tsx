@@ -121,7 +121,7 @@ export function People() {
   ]
   const columns: Column<Person>[] = [
     {
-      id: 'name', header: tr('Name'), width: 220, value: (p) => `${p.name} ${p.email}`,
+      id: 'name', header: tr('Name'), width: 220, always: true, value: (p) => `${p.name} ${p.email}`,
       cell: (p) => (
         <span className="flex items-center gap-3">
           <Avatar name={p.name} decorative />

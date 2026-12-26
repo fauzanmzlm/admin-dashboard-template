@@ -36,11 +36,11 @@ export function ManageExams() {
   type Row = (typeof rows)[number]
   const waiting = rows.reduce((n, r) => n + r.waiting, 0)
   const columns: Column<Row>[] = [
-    { id: 'title', header: tr('Exam'), width: 250, value: (e) => e.title, cell: (e) => <TextLink alone to={e.state === 'Draft' ? `/exams/manage/${e.id}/edit` : `/exams/manage/${e.id}`}>{e.title || tr('No name yet')}</TextLink> },
+    { id: 'title', header: tr('Exam'), width: 240, value: (e) => e.title, cell: (e) => <TextLink alone to={e.state === 'Draft' ? `/exams/manage/${e.id}/edit` : `/exams/manage/${e.id}`}>{e.title || tr('No name yet')}</TextLink> },
     { id: 'state', header: tr('Status'), width: 110, value: (e) => e.state, cell: (e) => <Mark is={e.state} /> },
     { id: 'until', header: tr('Closes'), width: 90, value: (e) => e.until ?? '', cell: (e) => (e.until ? day(e.until) : '') },
     { id: 'questions', header: tr('Questions'), width: 100, number: true, value: (e) => e.questions.length },
-    { id: 'taken', header: tr('Taken'), width: 80, number: true, value: (e) => e.taken },
+    { id: 'taken', header: tr('Taken'), width: 90, number: true, value: (e) => e.taken },
     { id: 'passed', header: tr('Passed'), width: 85, number: true, value: (e) => e.passed, cell: (e) => (e.passed < 0 ? '' : `${e.passed}%`) },
     { id: 'waiting', header: tr('To mark'), width: 90, number: true, value: (e) => e.waiting, cell: (e) => (e.waiting ? <TextLink to={`/exams/manage/${e.id}`}>{e.waiting}</TextLink> : 0) },
     {

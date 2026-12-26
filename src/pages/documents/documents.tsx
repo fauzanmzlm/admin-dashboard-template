@@ -28,15 +28,15 @@ export function Documents() {
     toast(tr('{title} deleted', { title: d.title }), { undo: () => documents.set(() => before) })
   }
   const columns: Column<(typeof rows)[number]>[] = [
-    { id: 'title', header: tr('Document'), width: 260, value: (d) => d.title, cell: (d) => <TextLink alone to={`/documents/${d.id}`}>{d.title}</TextLink> },
-    { id: 'about', header: tr('Kind'), width: 130, value: (d) => d.about },
-    { id: 'status', header: tr('Status'), width: 120, value: (d) => d.status, cell: (d) => <DocMark status={d.status} /> },
+    { id: 'title', header: tr('Document'), width: 235, value: (d) => d.title, cell: (d) => <TextLink alone to={`/documents/${d.id}`}>{d.title}</TextLink> },
+    { id: 'about', header: tr('Kind'), width: 130, value: (d) => d.about, hidden: true },
+    { id: 'status', header: tr('Status'), width: 150, value: (d) => d.status, cell: (d) => <DocMark status={d.status} /> },
     { id: 'owner', header: tr('Owner'), width: 140, value: (d) => d.owner },
-    { id: 'changes', header: tr('Open changes'), width: 145, number: true, value: (d) => d.changes },
-    { id: 'comments', header: tr('Comments'), width: 120, number: true, value: (d) => d.comments },
-    { id: 'edited', header: tr('Edited'), width: 130, value: (d) => d.edited, cell: (d) => when(d.edited, demoNow()) },
+    { id: 'changes', header: tr('Open changes'), width: 110, number: true, value: (d) => d.changes },
+    { id: 'comments', header: tr('Comments'), width: 105, number: true, value: (d) => d.comments },
+    { id: 'edited', header: tr('Edited'), width: 135, value: (d) => d.edited, cell: (d) => when(d.edited, demoNow()) },
     {
-      id: 'more', header: tr('Actions'), buttons: true, width: 80, value: () => '',
+      id: 'more', header: tr('Actions'), buttons: true, width: 60, value: () => '',
       cell: (d) => <Menu align="end" trigger={<Button look="quiet" size="small" icon aria-label={tr('Actions for {title}', { title: d.title })}><DotsThreeIcon weight="bold" /></Button>} entries={[{ label: tr('Open'), to: `/documents/${d.id}` }, 'line', { label: 'Delete', icon: <TrashIcon />, danger: true, run: () => remove(d) }]} />,
     },
   ]
@@ -46,7 +46,7 @@ export function Documents() {
         main title={tr('Documents')}
         about={waiting ? tr('{waiting} {x} open changes or comments.', { waiting, x: waiting === 1 ? tr('has') : tr('have') }) : tr('Nothing is waiting for an answer.')}
         add={<Button onClick={add}><PlusIcon aria-hidden />{tr('New document')}</Button>}
-        label={tr('Documents')} rows={rows} columns={columns} getId={(d) => d.id} nameRow={(d) => d.title} search={tr('Find a document')} empty={tr('No documents yet.')} />
+        label={tr('Documents')} rows={rows} columns={columns} getId={(d) => d.id} nameRow={(d) => d.title} choose search={tr('Find a document')} empty={tr('No documents yet.')} />
     </>
   )
 }

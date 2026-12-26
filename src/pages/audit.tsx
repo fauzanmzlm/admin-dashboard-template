@@ -42,9 +42,9 @@ export function AuditLog() {
     { id: 'when', header: tr('When'), width: 160, value: (e) => `${e.day} ${e.time}`, cell: (e) => <bdi className="whitespace-nowrap">{shortDate(e.day)}, {time(e.time)}</bdi>, filter: 'date', filterBy: (e) => e.day },
     { id: 'who', header: tr('Who'), width: 150, value: (e) => e.who, filter: 'choice' },
     { id: 'did', header: tr('What'), width: 120, value: (e) => tr(e.did), cell: (e) => <Mark did={e.did} />, filter: 'choice' },
-    { id: 'thing', header: tr('To what'), width: 230, value: (e) => e.thing, cell: (e) => <button type="button" onClick={() => show(e)} className="rounded text-start font-[560] underline-offset-4 [overflow-wrap:anywhere] soft:text-link hover:underline">{e.thing}</button> },
-    { id: 'part', header: tr('Part'), width: 120, value: (e) => e.part, filter: 'choice' },
-    { id: 'changes', header: tr('Changed'), width: 210, value: (e) => summary(e) ?? '', cell: (e) => <span className="line-clamp-2 text-ink-2">{summary(e)}</span> },
+    { id: 'thing', header: tr('To what'), width: 200, value: (e) => e.thing, cell: (e) => <button type="button" onClick={() => show(e)} className="rounded text-start font-[560] underline-offset-4 [overflow-wrap:anywhere] soft:text-link hover:underline">{e.thing}</button> },
+    { id: 'part', header: tr('Part'), width: 135, value: (e) => e.part, filter: 'choice' },
+    { id: 'changes', header: tr('Changed'), width: 190, value: (e) => summary(e) ?? '', cell: (e) => <span className="line-clamp-2 text-ink-2">{summary(e)}</span> },
     { id: 'device', header: tr('Device'), width: 150, value: (e) => e.device, hidden: true, filter: 'choice' },
     { id: 'ip', header: tr('IP address'), width: 130, value: (e) => e.ip, hidden: true },
   ]

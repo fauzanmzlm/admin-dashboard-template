@@ -121,7 +121,7 @@ export function People() {
   ]
   const columns: Column<Person>[] = [
     {
-      id: 'name', header: tr('Name'), width: 212, value: (p) => `${p.name} ${p.email}`,
+      id: 'name', header: tr('Name'), width: 204, value: (p) => `${p.name} ${p.email}`,
       cell: (p) => (
         <span className="flex items-center gap-3">
           <Avatar name={p.name} decorative />
@@ -134,8 +134,8 @@ export function People() {
     },
     { id: 'role', header: tr('Role'), width: 135, value: (p) => roleName(p.role), cell: (p) => <RoleCell person={p} />, filter: 'choice' },
     { id: 'state', header: tr('Status'), width: 125, value: (p) => p.state, cell: (p) => <StateMark state={p.state} />, filter: 'choice' },
-    { id: 'seen', header: tr('Last seen'), width: 158, value: (p) => p.seen },
-    { id: 'code', header: tr('Code'), width: 105, value: (p) => (p.code ? tr('On') : tr('Off')), cell: (p) => <YesNo yes={p.code} words={[tr('On'), tr('Off')]} />, filter: 'choice' },
+    { id: 'seen', header: tr('Last seen'), width: 155, value: (p) => p.seen },
+    { id: 'code', header: tr('Code'), width: 116, value: (p) => (p.code ? tr('On') : tr('Off')), cell: (p) => <YesNo yes={p.code} words={[tr('On'), tr('Off')]} />, filter: 'choice' },
     { id: 'joined', header: tr('Joined'), width: 120, value: (p) => p.joined, cell: (p) => shortDate(p.joined), hidden: true },
     {
       id: 'do', header: tr('Actions'), width: 165, small: 110, buttons: true, value: () => '',

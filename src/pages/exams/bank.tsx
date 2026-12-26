@@ -75,11 +75,11 @@ export function QuestionBank() {
   type Row = (typeof rows)[number]
   const shown = rows.filter((r) => (kind === 'any' || r.q.kind === kind) && (from === 'any' || r.exam.id === from))
   const columns: Column<Row>[] = [
-    { id: 'text', header: tr('Question'), width: 420, value: (r) => r.q.text, cell: (r) => <button type="button" onClick={() => setLook(r.q)} className="max-w-full truncate rounded text-start font-[560] hover:underline hover:underline-offset-4">{r.q.text}</button> },
-    { id: 'kind', header: tr('Kind'), width: 170, value: (r) => kinds[r.q.kind].name },
-    { id: 'exam', header: tr('Exam'), width: 200, value: (r) => r.exam.title },
-    { id: 'points', header: tr('Points'), width: 80, number: true, value: (r) => r.q.points },
-    { id: 'share', header: tr('Points earned'), width: 125, number: true, value: (r) => r.share, cell: (r) => (r.share < 0 ? '' : `${r.share}%`) },
+    { id: 'text', header: tr('Question'), width: 350, value: (r) => r.q.text, cell: (r) => <button type="button" onClick={() => setLook(r.q)} className="max-w-full truncate rounded text-start font-[560] hover:underline hover:underline-offset-4">{r.q.text}</button> },
+    { id: 'kind', header: tr('Kind'), width: 165, value: (r) => kinds[r.q.kind].name },
+    { id: 'exam', header: tr('Exam'), width: 175, value: (r) => r.exam.title },
+    { id: 'points', header: tr('Points'), width: 90, number: true, value: (r) => r.q.points },
+    { id: 'share', header: tr('Points earned'), width: 115, number: true, value: (r) => r.share, cell: (r) => (r.share < 0 ? '' : `${r.share}%`) },
   ]
   return (
     <>

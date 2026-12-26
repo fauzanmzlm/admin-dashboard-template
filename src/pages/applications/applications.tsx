@@ -19,10 +19,10 @@ const Due = ({ a }: { a: Application }) => {
 }
 
 const columns: Column<Application>[] = [
-  { id: 'title', header: tr('Application'), width: 290, value: (a) => `${a.title} ${a.id}`, cell: (a) => <span className="block"><TextLink alone to={`/applications/${a.id}`}>{a.title}</TextLink><span className="block text-[0.8125rem] text-ink-2">{a.id}</span></span> },
+  { id: 'title', header: tr('Application'), width: 280, value: (a) => `${a.title} ${a.id}`, cell: (a) => <span className="block"><TextLink alone to={`/applications/${a.id}`}>{a.title}</TextLink><span className="block text-[0.8125rem] text-ink-2">{a.id}</span></span> },
   { id: 'kind', header: tr('Kind'), width: 180, value: (a) => kindOf(a.kind).name, filter: 'choice' },
   { id: 'who', header: tr('Applicant'), width: 160, value: (a) => a.applicant, filter: 'choice' },
-  { id: 'sent', header: tr('Sent'), width: 120, value: (a) => sentOn(a) ?? '', cell: (a) => { const sent = sentOn(a); return sent ? day(sent) : tr('Not yet') }, filter: 'date' },
+  { id: 'sent', header: tr('Sent'), width: 130, value: (a) => sentOn(a) ?? '', cell: (a) => { const sent = sentOn(a); return sent ? day(sent) : tr('Not yet') }, filter: 'date' },
   { id: 'due', header: tr('Answer due'), width: 130, value: (a) => (dueWords(a) ? dueOn(a) ?? '' : '9'), cell: (a) => <Due a={a} /> },
   { id: 'state', header: tr('Status'), width: 190, value: (a) => tr(a.state), cell: (a) => <StateBadge state={a.state} />, filter: 'choice' },
 ]

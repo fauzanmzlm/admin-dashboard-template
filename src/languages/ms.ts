@@ -2029,7 +2029,7 @@ export default {
   'Pair {i}, left': 'Pasangan {i}, kiri',
   'Pair {i}, right': 'Pasangan {i}, kanan',
   'Pairs': 'Pasangan',
-  'Part': 'Sebahagian',
+  'Part': 'Bahagian',
   'part': 'bahagian',
   'Part of the app': 'Bahagian aplikasi',
   'parts': 'bahagian',

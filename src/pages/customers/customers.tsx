@@ -21,7 +21,7 @@ type Row = Customer & ReturnType<typeof standing>
 
 const columns: Column<Row>[] = [
   {
-    id: 'name', header: tr('Customer'), width: 200, value: (c) => c.name,
+    id: 'name', header: tr('Customer'), width: 190, value: (c) => c.name,
     cell: (c) => (
       <span className="flex items-center gap-3">
         {c.favourite ? <Tile id={c.favourite} size={32} className="shrink-0 rounded-md" /> : <i className="size-8 shrink-0 rounded-md bg-fill" />}
@@ -29,14 +29,14 @@ const columns: Column<Row>[] = [
       </span>
     ),
   },
-  { id: 'kind', header: tr('Kind'), width: 95, value: (c) => tr(c.kind) },
+  { id: 'kind', header: tr('Kind'), width: 90, value: (c) => tr(c.kind) },
   { id: 'city', header: tr('City'), width: 125, value: (c) => c.city },
   { id: 'contact', header: tr('Contact'), width: 150, value: (c) => c.contact, hidden: true },
   { id: 'owner', header: tr('Looked after by'), width: 144, value: (c) => c.owner },
   { id: 'likes', header: tr('Buys most'), width: 120, value: (c) => (c.favourite ? tiles[c.favourite].name : tr('Nothing yet')), hidden: true },
   { id: 'last', header: tr('Last order'), width: 118, value: (c) => c.last ?? '', cell: (c) => (c.last ? day(c.last) : <span className="text-ink-2">{tr('None yet')}</span>) },
   { id: 'orders', header: tr('Orders'), width: 98, number: true, value: (c) => c.orders, sum: 'total' },
-  { id: 'spent', header: tr('Spent'), width: 115, number: true, value: (c) => c.spent, sum: 'total', write: (v) => money(Number(v)), cell: (c) => <span>{money(c.spent)}{c.late > 0 && <span className="block text-[0.8125rem] text-bad">{tr('{late} late', { late: money(c.late) })}</span>}</span> },
+  { id: 'spent', header: tr('Spent'), width: 130, number: true, value: (c) => c.spent, sum: 'total', write: (v) => money(Number(v)), cell: (c) => <span>{money(c.spent)}{c.late > 0 && <span className="block text-[0.8125rem] text-bad">{tr('{late} late', { late: money(c.late) })}</span>}</span> },
 ]
 
 function AddCustomer() {

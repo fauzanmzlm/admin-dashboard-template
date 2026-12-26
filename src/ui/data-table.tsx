@@ -591,8 +591,9 @@ export function DataTable<T extends object>({ label, rows, columns, getId, nameR
                   <th key={h.id} scope="col" aria-sort={sorted ? (sorted === 'asc' ? 'ascending' : 'descending') : 'none'} data-column={h.column.id} style={pinStyle(h.column)} className={cx('px-3 py-2 font-[450]', pinned ? pinLook(h.column) : 'relative', pinned && 'bg-panel', dropLook(h.column.id))}>
                     <span className={cx('flex items-center gap-1', c?.number && 'justify-end')}>
                       <button type="button" onPointerDown={pickUp(h.column.id)} onClick={() => h.column.toggleSorting()} className={cx('flex min-w-0 items-center gap-1 rounded select-none hover:text-ink', drag && 'cursor-grabbing', sorted && 'font-[560] text-ink', c?.number && 'flex-row-reverse')}>
-                        <span className="truncate">{c?.header}</span>
-                        {sorted === 'asc' ? <CaretUpIcon size={12} weight="bold" aria-hidden className="shrink-0" /> : <CaretDownIcon size={12} weight="bold" aria-hidden className={cx('shrink-0', !sorted && 'opacity-0')} />}
+                        <span className={cx('min-w-0 leading-tight whitespace-normal', c?.number ? 'text-end' : 'text-start')}>{c?.header}</span>
+                        {sorted === 'asc' && <CaretUpIcon size={12} weight="bold" aria-hidden className="shrink-0" />}
+                        {sorted === 'desc' && <CaretDownIcon size={12} weight="bold" aria-hidden className="shrink-0" />}
                       </button>
                       {c?.filter && <span className={cx('shrink-0', !c.number && 'ms-auto')}>{filterFor(c)}</span>}
                       {adjust && (

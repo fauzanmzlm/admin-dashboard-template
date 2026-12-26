@@ -122,7 +122,7 @@ Amirul Hafiz,amirul@metadata.example,Kiln
 Grace Lim,grace@metadata.example,Shop
 Priya Nair,priya.metadata.example,Office`
 
-// Change anything in here. No other table uses it.
+// Change anything in here. The experiment page shows this table too, and no other page does.
 export function MyTable() {
   const [users, setUsers] = useState(everyone)
   const remove = (gone: User[]) => {

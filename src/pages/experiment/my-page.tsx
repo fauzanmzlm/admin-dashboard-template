@@ -1,4 +1,5 @@
 import { useState } from 'react'
+import { MyTable } from '@/pages/docs/tables/data-table'
 import { Button } from '@/ui/button'
 import { TextField } from '@/ui/field'
 import { Panel } from '@/ui/panel'
@@ -16,6 +17,9 @@ export default function MyPage() {
     <>
       <h1>My page</h1>
       <p className="mt-1.5 text-ink-2">Try anything here. No other page depends on it.</p>
+
+      {/* The same table as "Your own table" on the Data table page. Change it there, and both change. */}
+      <div className="mt-6"><MyTable /></div>
 
       <div className="mt-6 grid gap-4 lg:grid-cols-2">
         <Panel title="A field and a button">

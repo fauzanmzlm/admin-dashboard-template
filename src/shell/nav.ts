@@ -1,7 +1,8 @@
-import { ClockCounterClockwiseIcon, PrinterIcon, StampIcon, AddressBookIcon, BellIcon, CreditCardIcon, LifebuoyIcon, UserGearIcon, BookOpenIcon, BrowsersIcon, CalendarBlankIcon, ChartBarIcon, ChatCircleIcon, CursorClickIcon, EnvelopeSimpleIcon, ExamIcon, FileTextIcon, FolderIcon, GearSixIcon, type Icon, InvoiceIcon, KanbanIcon, LightbulbIcon, LockKeyIcon, MegaphoneSimpleIcon, MapTrifoldIcon, MagicWandIcon, PackageIcon, PaintBrushIcon, PuzzlePieceIcon, ReceiptIcon, SmileyIcon, SquaresFourIcon, TableIcon, TextboxIcon, TreeStructureIcon, UsersThreeIcon, WarningCircleIcon } from '@phosphor-icons/react'
+import { ClockCounterClockwiseIcon, PrinterIcon, StampIcon, AddressBookIcon, BellIcon, CreditCardIcon, LifebuoyIcon, UserGearIcon, BookOpenIcon, BrowsersIcon, CalendarBlankIcon, ChartBarIcon, ChatCircleIcon, CursorClickIcon, EnvelopeSimpleIcon, ExamIcon, FileTextIcon, FlaskIcon, FolderIcon, GearSixIcon, type Icon, InvoiceIcon, KanbanIcon, LightbulbIcon, LockKeyIcon, MegaphoneSimpleIcon, MapTrifoldIcon, MagicWandIcon, PackageIcon, PaintBrushIcon, PuzzlePieceIcon, ReceiptIcon, SmileyIcon, SquaresFourIcon, TableIcon, TextboxIcon, TreeStructureIcon, UsersThreeIcon, WarningCircleIcon } from '@phosphor-icons/react'
 import { tr } from '@/lib/i18n'
 import { type Section, sections } from '@/pages/docs/list'
 import { authScreens } from '@/pages/auth/list'
+import { experiments } from '@/pages/experiment/list'
 import { guidePages } from '@/pages/guide/list'
 import { landingPages } from '@/pages/landing/list'
 import { settingsPages } from '@/pages/settings/list'
@@ -36,6 +37,7 @@ export const nav: NavGroup[] = [
   {
     label: tr('Apps'),
     items: [
+      { label: tr('Experiment'), icon: FlaskIcon, children: experiments.map((e) => ({ label: e.name, to: `/experiment/${e.slug}` })) },
       { label: tr('Assistant'), icon: LightbulbIcon, children: [{ label: tr('Ask'), to: '/assistant' }, { label: tr('Use and cost'), to: '/assistant/use' }] },
       { label: tr('Projects'), icon: KanbanIcon, to: '/projects' },
       { label: tr('Chat'), icon: ChatCircleIcon, to: '/chat' },

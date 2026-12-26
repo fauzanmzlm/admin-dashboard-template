@@ -43,6 +43,8 @@ Charts live in `src/ui/charts`. Each takes `tools` for a menu that fills the win
 
 Landing pages live in `src/pages/landing` and share one header and footer in `frame.tsx`. The rooms and tiles are drawn in code, so there are no photos to license.
 
+**Experiment** in the menu is a place to try things. Each file in `src/pages/experiment` becomes a page by itself, named after the file. Delete the folder, and its lines in `src/routes.tsx` and `src/shell/nav.ts`, before you launch.
+
 ## Browsers
 
 The browser tests run in Chrome. Every page was also opened in Firefox 162 and in WebKitGTK 2.52, which uses the engine behind Safari. Try it on a real Mac and iPhone before you launch.

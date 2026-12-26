@@ -2,6 +2,7 @@ import type { ComponentType } from 'react'
 import { Navigate, type RouteObject } from 'react-router'
 import { authScreens } from './pages/auth/list'
 import { type Section, sections } from './pages/docs/list'
+import { experiments } from './pages/experiment/list'
 import { settingsPages } from './pages/settings/list'
 import { AppError, PageError } from './shell/page-error'
 
@@ -28,6 +29,7 @@ export const routes: RouteObject[] = [
           { path: '/', ...page(async () => (await import('./pages/production/production')).Production) },
           { path: '/sales', ...page(async () => (await import('./pages/dashboards/sales')).Sales) },
           { path: '/finance', ...page(async () => (await import('./pages/dashboards/finance')).Finance) },
+          ...experiments.map(({ slug, load }) => ({ path: `/experiment/${slug}`, ...page(load) })),
           { path: '/customers', ...page(async () => (await import('./pages/customers/customers')).Customers) },
           { path: '/customers/:id', ...page(async () => (await import('./pages/customers/customer')).CustomerPage) },
           { path: '/team', ...page(async () => (await import('./pages/team/people')).People) },

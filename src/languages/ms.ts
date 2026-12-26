@@ -890,6 +890,7 @@ export default {
   'Enter your name': 'Masukkan nama anda',
   'equations': 'persamaan',
   'Error': 'Ralat',
+  'Experiment': 'Eksperimen',
   'Error pages': 'Halaman ralat',
   'Error {code}': 'Ralat {code}',
   'Events': 'Acara',

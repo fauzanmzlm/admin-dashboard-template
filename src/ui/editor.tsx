@@ -3,10 +3,12 @@ import { Placeholder } from '@tiptap/extensions'
 import { EditorContent, useEditor, useEditorState } from '@tiptap/react'
 import { StarterKit } from '@tiptap/starter-kit'
 import { type FormEvent, type ReactNode, useState } from 'react'
+import { cx } from '@/lib/cx'
 import { tr } from '@/lib/i18n'
 import { Button } from './button'
 import { Dialog, DialogClose } from './dialog'
 import { TextField } from './field'
+import { type AddOn, AddOnTools, FileMenu, useAddOns } from './writing/add-ons'
 
 type Props = {
   label: string
@@ -18,15 +20,19 @@ type Props = {
   most?: number
   /** Buttons at the bottom, such as Send. */
   actions?: ReactNode
+  /** Extra tools, such as importWord() and changeCase(). They are read once, when the editor opens. */
+  addOns?: AddOn[]
 }
 
+const none: AddOn[] = []
+
 /** Writing with headings, lists, links and quotes. Typing # or - at the start of a line works too. */
-export function Editor({ label, start = '', placeholder = tr('Write something'), onChange, most, actions }: Props) {
+export function Editor({ label, start = '', placeholder = tr('Write something'), onChange, most, actions, addOns = none }: Props) {
   const [linking, setLinking] = useState<string>()
   const editor = useEditor({
-    extensions: [StarterKit.configure({ heading: { levels: [2, 3] }, link: { openOnClick: false, defaultProtocol: 'https' } }), Placeholder.configure({ placeholder })],
+    extensions: [StarterKit.configure({ heading: { levels: [2, 3] }, link: { openOnClick: false, defaultProtocol: 'https' } }), Placeholder.configure({ placeholder }), ...addOns.flatMap((a) => [...(a.content ?? []), ...(a.extensions ?? [])])],
     content: start,
-    editorProps: { attributes: { 'aria-label': label, role: 'textbox', 'aria-multiline': 'true', class: 'long-text min-h-40 px-5 py-4 outline-none' } },
+    editorProps: { attributes: { 'aria-label': label, role: 'textbox', 'aria-multiline': 'true', class: 'long-text review-text min-h-40 px-5 py-4 outline-none' } },
     onUpdate: ({ editor: e }) => onChange?.(e.getHTML()),
   })
   const on = useEditorState({
@@ -37,6 +43,8 @@ export function Editor({ label, start = '', placeholder = tr('Write something'),
       undo: e.can().undo(), redo: e.can().redo(), length: e.getText().length, words: e.getText().split(/\s+/).filter(Boolean).length,
     }),
   })
+  const desk = { editor, name: label, canWrite: true }
+  const { over: dropping, drop } = useAddOns(addOns, desk)
   const run = () => editor.chain().focus()
   const tools: ([name: string, icon: ReactNode, active: boolean | undefined, act: () => void, off?: boolean] | null)[] = [
     [tr('Bold'), <TextBIcon aria-hidden />, on.bold, () => run().toggleBold().run()],
@@ -66,9 +74,12 @@ export function Editor({ label, start = '', placeholder = tr('Write something'),
     setLinking(undefined)
   }
   return (
-    <div className="w-full min-w-0 rounded-xl bg-panel ring-1 ring-edge/70 focus-within:ring-ink">
+    <div {...drop} className={cx('w-full min-w-0 rounded-xl bg-panel ring-1 focus-within:ring-ink', dropping ? 'ring-2 ring-focus' : 'ring-edge/70')}>
       <div role="group" aria-label={tr('Formatting')} className="flex flex-wrap items-center gap-0.5 border-b border-line p-1.5">
         {tools.map((t, i) => t ? <Button key={t[0]} look="quiet" size="small" icon aria-label={t[0]} title={t[0]} aria-pressed={t[2]} disabled={t[4]} onClick={t[3]} className="aria-pressed:bg-fill-strong">{t[1]}</Button> : <i key={i} aria-hidden className="mx-1 h-5 w-px bg-line" />)}
+        {addOns.length > 0 && <i aria-hidden className="mx-1 h-5 w-px bg-line" />}
+        <AddOnTools addOns={addOns} desk={desk} />
+        <FileMenu addOns={addOns} desk={desk} className="ms-auto" />
       </div>
       <EditorContent editor={editor} />
       <div className="flex min-h-11 flex-wrap items-center gap-2 border-t border-line p-2 ps-5">

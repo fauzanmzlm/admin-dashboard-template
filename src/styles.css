@@ -367,8 +367,17 @@ html:has([data-bar] [data-trying]) {
 
 /* On paper: A4 with room to punch holes, always dark on white, and headings that stay with what follows. */
 @page { size: A4; margin: 18mm 16mm; }
+/* A text sent to the printer by itself. Everything else on the page stays out of it. */
+.print-sheet { display: none; }
 @media print {
-  :root[data-theme] { --bg: #fff; --side: #fff; --panel: #fff; --ink: #000; --ink-2: #333; --ink-3: #444; --line: #bbb; --edge: #777; --text: #333; color-scheme: light; }
+  body:has(> .print-sheet) > :not(.print-sheet) { display: none !important; }
+  .print-sheet { display: block; print-color-adjust: exact; }
+  .print-sheet :is(h1, h2, h3) { break-after: avoid; }
+  .print-sheet :is(tr, img, blockquote) { break-inside: avoid; }
+  .print-sheet thead { display: table-header-group; }
+  .print-sheet .tableWrapper { overflow: visible; }
+  .print-sheet pre { white-space: pre-wrap; }
+  :root[data-theme] { --bg: #fff; --side: #fff; --panel: #fff; --ink: #000; --ink-2: #333; --ink-3: #444; --line: #bbb; --edge: #777; --text: #333; --fill: #f1f3f7; --fill-strong: #e3e7ee; --link: #1d4ed8; --bad: #b3261e; --good: #1c6b48; --warn: #855300; color-scheme: light; }
   main { max-width: none !important; padding: 0 !important; }
   .letter thead { display: table-header-group; }
   .letter :is(th, td) { padding-block: 0.1875rem !important; }

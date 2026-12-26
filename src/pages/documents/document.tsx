@@ -11,10 +11,12 @@ import { Button, LinkButton } from '@/ui/button'
 import { Dialog, DialogClose } from '@/ui/dialog'
 import { TextField } from '@/ui/field'
 import { ReviewEditor } from '@/ui/review/review-editor'
+import { changeCase, exportPdf, exportWord, importWord } from '@/ui/writing/add-ons'
 import { Select } from '@/ui/select'
 import { toast } from '@/ui/toast'
 import { DocMark } from './status'
 
+const addOns = [importWord(), exportWord(), exportPdf(), changeCase()]
 const change = (id: string, next: Partial<Doc>) => documents.set((all) => all.map((d) => (d.id === id ? { ...d, ...next } : d)))
 
 export function DocumentPage() {
@@ -61,7 +63,7 @@ function Open({ doc }: { doc: Doc }) {
         </div>
       </div>
       {doc.status === 'Approved' && <p className="mb-4 rounded-lg bg-fill px-4 py-2.5">{tr('This document is approved, so nobody can change it.')}</p>}
-      <ReviewEditor label={doc.title} value={doc} onChange={({ content, threads, versions }) => change(doc.id, { content, threads, versions, edited: demoNow().toISOString() })} people={reviewers} me={me} start={doc.status === 'Draft' ? 'edit' : 'suggest'} locked={doc.status === 'Approved'} now={demoNow} />
+      <ReviewEditor label={doc.title} value={doc} onChange={({ content, threads, versions }) => change(doc.id, { content, threads, versions, edited: demoNow().toISOString() })} people={reviewers} me={me} start={doc.status === 'Draft' ? 'edit' : 'suggest'} locked={doc.status === 'Approved'} now={demoNow} addOns={addOns} />
       <Dialog open={renaming !== undefined} onOpenChange={(open) => !open && setRenaming(undefined)} title={tr('Rename')}>
         <form onSubmit={rename} className="grid gap-4 pb-1">
           <TextField label={tr('Title')} value={renaming ?? ''} onValueChange={setRenaming} />

@@ -7,13 +7,14 @@ import { Button } from '../button'
 import { Dialog, DialogClose } from '../dialog'
 import { TextField } from '../field'
 import { Menu, type MenuEntry } from '../menu'
+import { type AddOn, AddOnTools, type Desk } from '../writing/add-ons'
 
 const Line = () => <i aria-hidden className="mx-1 h-5 w-px bg-line" />
 const kinds = [tr('Text'), tr('Heading 1'), tr('Heading 2'), tr('Heading 3'), tr('Code')] as const
 
-type Props = { editor: Editor; onComment: () => void; finding: boolean; onFind: () => void }
+type Props = { editor: Editor; onComment: () => void; finding: boolean; onFind: () => void; addOns: AddOn[]; desk: Desk }
 
-export function Tools({ editor, onComment, finding: open, onFind }: Props) {
+export function Tools({ editor, onComment, finding: open, onFind, addOns, desk }: Props) {
   const [asking, setAsking] = useState<'link' | 'picture'>()
   const on = useEditorState({
     editor,
@@ -51,6 +52,7 @@ export function Tools({ editor, onComment, finding: open, onFind }: Props) {
         {tool(tr('Italic'), <TextItalicIcon aria-hidden />, () => run().toggleItalic().run(), on.italic)}
         {tool(tr('Underline'), <TextUnderlineIcon aria-hidden />, () => run().toggleUnderline().run(), on.underline)}
         {tool(tr('Strike through'), <TextStrikethroughIcon aria-hidden />, () => run().toggleStrike().run(), on.strike)}
+        <AddOnTools addOns={addOns} desk={desk} />
         {tool(tr('Highlight'), <HighlighterIcon aria-hidden />, () => run().toggleHighlight().run(), on.highlight)}
         {tool(tr('Link'), <LinkIcon aria-hidden />, () => setAsking('link'), on.link)}
         <Line />

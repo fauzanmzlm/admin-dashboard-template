@@ -116,7 +116,7 @@ test('the editor formats, links and counts', async ({ page }) => {
   await page.keyboard.type('- Thank you')
   await expect(text.locator('li')).toHaveText('Thank you')
   await page.keyboard.press('Control+a')
-  const tools = page.getByRole('group', { name: 'Formatting' }).nth(1)
+  const tools = page.getByRole('group', { name: 'Formatting' }).last()
   await tools.getByRole('button', { name: 'Bold' }).click()
   await expect(text.locator('strong')).toHaveText('Thank you')
   await tools.getByRole('button', { name: 'Link' }).click()

@@ -18,6 +18,7 @@ import { ask } from '../center-alert'
 import { Menu } from '../menu'
 import { Offcanvas } from '../offcanvas'
 import { toast } from '../toast'
+import { type AddOn, FileMenu, useAddOns } from '../writing/add-ons'
 import { type Acts, ChangeNote, CommentNote } from './notes'
 import { ReviewText } from './review-text'
 import { type Item, Note, Side } from './side'
@@ -44,12 +45,16 @@ type Props = {
   /** Nobody can change a finished document. */
   locked?: boolean
   now?: () => Date
+  /** Extra tools, such as exportWord(). They are read once, when the editor opens. */
+  addOns?: AddOn[]
 }
+
+const none: AddOn[] = []
 
 const realNow = () => new Date()
 
 /** A document several people work on in turns: tracked changes, comments and versions. */
-export function ReviewEditor({ label, value, onChange, people, me, start = 'suggest', locked, now = realNow }: Props) {
+export function ReviewEditor({ label, value, onChange, people, me, start = 'suggest', locked, now = realNow, addOns = none }: Props) {
   const [picked, setMode] = useState<Mode>(start)
   const mode: Mode = locked ? 'view' : allowed[me.can].includes(picked) ? picked : (allowed[me.can][0] as Mode)
   const [look, setLook] = useState<keyof typeof looks>('all')
@@ -72,6 +77,7 @@ export function ReviewEditor({ label, value, onChange, people, me, start = 'sugg
   const [extensions] = useState(() => [
     ...reviewExtensions({ people: people.map((p) => p.name), author: () => (live.current.mode === 'suggest' ? live.current.me.name : undefined), now: () => live.current.now() }),
     Find,
+    ...addOns.flatMap((a) => a.extensions ?? []),
   ])
   const editor = useEditor({
     extensions,
@@ -90,6 +96,8 @@ export function ReviewEditor({ label, value, onChange, people, me, start = 'sugg
   useEffect(() => { editor.setEditable(mode !== 'view', false) }, [editor, mode])
   const { doc, empty } = useEditorState({ editor, selector: ({ editor: e }) => ({ doc: e.state.doc, empty: e.state.selection.empty }), equalityFn: (a, b) => a.doc === b?.doc && a.empty === b?.empty })
 
+  const desk = { editor, name: label, canWrite: mode !== 'view', threads: value.threads }
+  const { over: dropping, drop } = useAddOns(addOns, desk)
   const changes = useMemo(() => listChanges(doc), [doc])
   const places = useMemo(() => commentPlaces(doc), [doc])
   const comments = value.threads.filter((t) => t.text)
@@ -206,7 +214,7 @@ export function ReviewEditor({ label, value, onChange, people, me, start = 'sugg
       {/* Only open comments are lit, and the active note's words stand out. */}
       <style>{`${lit || 'u-none'}{background:color-mix(in oklab,var(--warn) 16%,transparent);border-bottom:2px solid var(--warn);cursor:pointer}${active ? `.review-text :is(ins,del,u-restyled,u-comment,table,tr,td,th,img,hr)[data-id=${JSON.stringify(active)}]{box-shadow:0 0 0 2px color-mix(in oklab,var(--focus) 45%,transparent)}` : ''}`}</style>
       <p role="status" className="sr-only">{news}</p>
-      <div className="rounded-xl bg-panel ring-1 ring-line">
+      <div {...drop} className={cx('rounded-xl bg-panel', dropping ? 'ring-2 ring-focus' : 'ring-1 ring-line')}>
         <div className="top-(--bar,0px) z-10 rounded-t-xl border-b border-line bg-panel @2xl:sticky">
           <div className="flex flex-wrap items-center gap-1 p-1.5">
             {allowed[me.can].length > 1 && !locked && (
@@ -225,10 +233,11 @@ export function ReviewEditor({ label, value, onChange, people, me, start = 'sugg
                 )}
               </div>
             )}
+            <FileMenu addOns={addOns} desk={desk} />
             <Button look="quiet" size="small" onClick={() => setVersions(true)}><ClockCounterClockwiseIcon aria-hidden />{tr('Versions')}</Button>
             {look === 'all' && <Button look="quiet" size="small" className="@4xl:hidden" onClick={() => setSheet(true)}><ChatCenteredTextIcon aria-hidden />{tr('Notes')}{saved > 0 && ` (${saved})`}</Button>}
           </div>
-          {mode !== 'view' && look === 'all' && <div className="border-t border-line p-1.5"><Tools editor={editor} onComment={comment} finding={finding} onFind={() => setFinding(!finding)} /></div>}
+          {mode !== 'view' && look === 'all' && <div className="border-t border-line p-1.5"><Tools editor={editor} onComment={comment} finding={finding} onFind={() => setFinding(!finding)} addOns={addOns} desk={desk} /></div>}
           {finding && look === 'all' && <FindBar editor={editor} canChange={mode !== 'view'} onClose={() => setFinding(false)} />}
         </div>
         <div className="@4xl:grid @4xl:grid-cols-[minmax(0,1fr)_19rem]">

@@ -42,7 +42,7 @@ export const reviewExtensions = ({ people = [], author, now = () => new Date() }
   StarterKit.configure({ heading: { levels: [1, 2, 3] }, link: { openOnClick: false, defaultProtocol: 'https' }, trailingNode: false }),
   TextAlign.configure({ types: ['heading', 'paragraph'], alignments: ['start', 'center', 'end'], defaultAlignment: null }),
   Highlight,
-  Image,
+  Image.configure({ allowBase64: true }),
   TableKit.configure({ table: { resizable: false } }),
   reviewMark('added', 'ins', people),
   reviewMark('removed', 'del', people),

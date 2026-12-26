@@ -3,7 +3,7 @@
 import { existsSync, readFileSync, writeFileSync } from 'node:fs'
 import { dirname, join } from 'node:path'
 
-const fine = /^(MIT|ISC|0BSD|BSD-[23]-Clause|Apache-2\.0|OFL-1\.1|MIT AND ISC AND BSD-3-Clause)$/
+const fine = /^(MIT|ISC|0BSD|BSD|BSD-[23]-Clause|Apache-2\.0|OFL-1\.1|PSF-2\.0|MIT AND ISC AND BSD-3-Clause|\(MIT AND Zlib\)|\(MIT OR [\w.-]+\))$/
 const read = (path) => JSON.parse(readFileSync(path, 'utf8'))
 const found = new Map()
 /** Looks where Node would: beside the package that asks, then in each folder above. */

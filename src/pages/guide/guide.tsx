@@ -139,7 +139,7 @@ const Pages = () => (
       <p>Icons come from Phosphor. Find a name on the <TextLink to="/icons">Icons</TextLink> page.</p>
     </Part>
     <Part title="What you get for free">
-      <p>The browser tab takes its name from the menu, or from the <File>h1</File> on the page, and screen readers say it when the page changes. If a page breaks, people see a message with a “Try again” button and keep the menu. See it on <TextLink to="/breaks">a page that breaks</TextLink>. To collect errors, send them to your server from <File>src/shell/page-error.tsx</File>.</p>
+      <p>The browser tab takes its name from the menu, or from the <File>h1</File> on the page, and screen readers say it when the page changes. If a page breaks, people see a message with a “Try again” button and keep the menu. See them all on <TextLink to="/errors">Error pages</TextLink>. To collect errors, send them to your server from <File>src/shell/page-error.tsx</File>.</p>
     </Part>
     <Part title="A whole list to copy from">
       <p>This page is in the starter version. It loads people, waits and fails politely, and lets you search, export, add, and remove with undo.</p>
@@ -195,7 +195,7 @@ const SignIn = () => (
     <Part title="Keep people out until they sign in">
       <p>Add one line to the group that holds your pages. The starter version already has it.</p>
       <CodeBlock name="src/routes.tsx" code={"{\n  element: <Shell />,\n  loader: signedInOnly,\n  children: [ /* your pages */ ],\n}"} />
-      <p>When your server answers 401, people go back to the sign-in screen by themselves.</p>
+      <p>When your server answers 401, people go to the sign-in screen, and back to the same page afterwards. To sign people out when nothing happens for a while, set the minutes with <File>signOutAfter</File> in <File>src/brand.tsx</File>, and end the session on your server at the same time.</p>
       <Alert title="This only hides the screens" tone="warn">Anyone can change code that runs in their own browser. Your server has to check who is asking on every request.</Alert>
     </Part>
   </>

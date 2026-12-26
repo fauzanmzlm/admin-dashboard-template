@@ -204,11 +204,14 @@
 
 /* The bar at the top of the app covers part of the page, so whatever scrolls into view stops below it. */
 html:has([data-bar]) {
-  --bar: 4rem;
+  --bar: calc(4rem + var(--trying, 0rem) + var(--offline, 0rem));
   scroll-padding-top: calc(var(--bar) + 1rem);
 }
 html:has([data-bar] [data-trying]) {
-  --bar: 6.5rem;
+  --trying: 2.5rem;
+}
+html:has([data-bar] [data-offline]) {
+  --offline: 2.5rem;
 }
 @media (max-height: 30rem) {
   html:has([data-bar]) {

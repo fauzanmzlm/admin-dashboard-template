@@ -8,7 +8,7 @@ import { AppError, PageError } from './shell/page-error'
 /** Each page downloads when someone first opens it. */
 const page = (load: () => Promise<ComponentType>) => ({ lazy: async () => ({ Component: await load() }) })
 
-const plain = (name: 'Broken' | 'NoAccess' | 'NotFound') => page(async () => (await import('./pages/more/plain-pages'))[name])
+const plain = (name: 'Broken' | 'LinkExpired' | 'NoAccess' | 'NotFound' | 'Offline' | 'TooMany') => page(async () => (await import('./pages/more/plain-pages'))[name])
 
 export const routes: RouteObject[] = [
   {
@@ -44,7 +44,10 @@ export const routes: RouteObject[] = [
     children: [
       ...authScreens.flatMap(({ slug }) => [`/${slug}`, `/${slug}/centred`].map((path) => ({ path, ...page(async () => (await import('./pages/auth/screens')).screens[slug]) }))),
       { path: '/403', ...plain('NoAccess') },
+      { path: '/410', ...plain('LinkExpired') },
+      { path: '/429', ...plain('TooMany') },
       { path: '/500', ...plain('Broken') },
+      { path: '/offline', ...plain('Offline') },
       { path: '*', ...plain('NotFound') },
     ],
   },

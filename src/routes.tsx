@@ -13,7 +13,7 @@ async function docs(section: Section) {
   return { Component: DocsPage, loader: loader(section) }
 }
 
-const plain = (name: 'Blank' | 'Broken' | 'ComingSoon' | 'Maintenance' | 'NoAccess' | 'NotFound') => page(async () => (await import('./pages/more/plain-pages'))[name])
+const plain = (name: 'Blank' | 'Broken' | 'ComingSoon' | 'LinkExpired' | 'Maintenance' | 'NoAccess' | 'NotFound' | 'Offline' | 'TooMany') => page(async () => (await import('./pages/more/plain-pages'))[name])
 
 export const routes: RouteObject[] = [
   {
@@ -95,6 +95,7 @@ export const routes: RouteObject[] = [
           { path: '/pricing', ...page(async () => (await import('./pages/more/pricing')).Pricing) },
           { path: '/help', ...page(async () => (await import('./pages/more/help')).Help) },
           { path: '/onboarding', ...page(async () => (await import('./pages/more/onboarding')).Onboarding) },
+          { path: '/errors', ...page(async () => (await import('./pages/more/errors')).ErrorPages) },
           { path: '/breaks', ...page(async () => (await import('./pages/more/breaks')).Breaks) },
           { path: '/blank', ...plain('Blank') },
           { path: '/levels/:level', ...page(async () => (await import('./pages/level')).LevelPage) },
@@ -116,7 +117,10 @@ export const routes: RouteObject[] = [
       { path: '/coming-soon', ...plain('ComingSoon') },
       { path: '/maintenance', ...plain('Maintenance') },
       { path: '/403', ...plain('NoAccess') },
+      { path: '/410', ...plain('LinkExpired') },
+      { path: '/429', ...plain('TooMany') },
       { path: '/500', ...plain('Broken') },
+      { path: '/offline', ...plain('Offline') },
       { path: '*', ...plain('NotFound') },
     ],
   },

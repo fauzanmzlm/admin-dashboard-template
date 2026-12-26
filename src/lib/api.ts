@@ -1,6 +1,6 @@
 import { useCallback, useEffect, useState } from 'react'
 import { type Api, answers } from '@/demo/api'
-import { session } from './session'
+import { session, signInAgain } from './session'
 
 export type { Api }
 
@@ -20,7 +20,7 @@ const server = () => import.meta.env.VITE_API_URL
 function check(answer: Response) {
   if (answer.status === 401 && session.active()) {
     session.end()
-    location.assign('/sign-in')
+    location.assign(signInAgain(location.pathname + location.search))
   }
   if (!answer.ok) throw new Error(`The server answered ${answer.status}`)
 }

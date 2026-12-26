@@ -12,6 +12,7 @@ import { Button } from '@/ui/button'
 import { PageName } from '@/lib/page-name'
 import { Later } from '@/ui/later'
 import { NoticeBell } from '@/ui/notices'
+import { watchVersion } from '@/lib/version'
 import { Tooltip } from '@/ui/tooltip'
 import { Guard, PreviewBar } from './access'
 import { holds, type NavGroup, type NavItem } from './nav-match'
@@ -19,6 +20,8 @@ import { NavTop, NavTree } from './nav-parts'
 import { Search } from './search'
 import { Brand } from './brand'
 import { AccountMenu } from './account-menu'
+import { Away } from './away'
+import { OfflineBar } from './offline-bar'
 import { CompanyMenu } from './company'
 import { ThemeButton } from './theme-button'
 import { useHere, useNames, useNav } from './use-nav'
@@ -195,6 +198,7 @@ function TopBar({ icons }: { icons: boolean }) {
   const setIcons = useCallback((on: boolean) => set({ layout: on ? 'rail' : 'side' }), [set])
   return (
     <div data-bar className="sticky top-0 z-20 bg-bg [@media(max-height:30rem)]:static print:hidden">
+      <OfflineBar />
       <PreviewBar />
       <header className={cx('flex h-16 items-center gap-1 px-4 transition-shadow duration-150 sm:px-6 lg:px-10', scrolled && 'shadow-[0_1px_0_var(--line)]', top && 'lg:shadow-[0_1px_0_var(--line)] lg:max-xl:px-6')}>
         <MobileNav />
@@ -222,6 +226,7 @@ export function Shell() {
     // Braces matter: newer browsers return a promise here, and React would call it as clean-up.
     window.scrollTo(0, 0)
   }, [pathname])
+  useEffect(() => watchVersion(), [])
   return (
     <>
       <a href="#main" onClick={(e) => { e.preventDefault(); document.getElementById('main')?.focus() }} className="print:hidden fixed start-3 top-3 z-50 -translate-y-20 rounded-lg bg-act px-4 py-2 text-on-act focus:translate-y-0">
@@ -238,6 +243,7 @@ export function Shell() {
             <Guard><Outlet /></Guard>
           </main>
           <ThemeButton />
+          <Away />
           <PageName known={useNames()} />
         </div>
       </div>

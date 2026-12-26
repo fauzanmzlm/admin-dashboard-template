@@ -7,6 +7,9 @@ export const themeButton: boolean = false
 /** The MyDigital ID button on the sign-in page. It needs your own agreement and server before it works. */
 export const digitalId: boolean = false
 
+/** Sign people out after this many quiet minutes, with a warning a minute before. 0 never does. */
+export const signOutAfter: number = 30
+
 /** The person signed in. Swap this for whoever your server says it is. The role is one from src/access.ts. */
 export const me = { name: 'Sam Rivera', email: 'sam@example.com', role: 'owner' }
 

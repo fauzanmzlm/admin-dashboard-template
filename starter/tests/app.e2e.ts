@@ -9,10 +9,8 @@ const signIn = async (page: Page) => {
 
 test('only people who signed in get inside', async ({ page }) => {
   await page.goto('/people')
-  await expect(page).toHaveURL('/sign-in')
+  await expect(page).toHaveURL('/sign-in?next=%2Fpeople')
   await signIn(page)
-  await expect(page.getByRole('heading', { name: 'Home' })).toBeVisible()
-  await page.goto('/people')
   await expect(page.getByRole('heading', { name: 'People' })).toBeVisible()
   await page.getByRole('button', { name: /account menu/ }).click()
   await page.getByRole('menuitem', { name: 'Sign out' }).click()

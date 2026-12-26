@@ -107,10 +107,10 @@ export const nav: NavGroup[] = [
         ],
       },
       {
-        label: tr('Messages'),
+        label: tr('Error pages'),
         icon: WarningCircleIcon,
         children: [
-          { label: tr('Not found'), to: '/404' }, { label: tr('No access'), to: '/403' }, { label: tr('Server error'), to: '/500' }, { label: tr('A page that breaks'), to: '/breaks' }, { label: tr('Maintenance'), to: '/maintenance' }, { label: tr('Coming soon'), to: '/coming-soon' },
+          { label: tr('All error pages'), to: '/errors' }, { label: tr('Not found'), to: '/404' }, { label: tr('No access'), to: '/403' }, { label: tr('Link expired'), to: '/410' }, { label: tr('Too many tries'), to: '/429' }, { label: tr('Server error'), to: '/500' }, { label: tr('No internet'), to: '/offline' }, { label: tr('A page that breaks'), to: '/breaks' }, { label: tr('Maintenance'), to: '/maintenance' }, { label: tr('Coming soon'), to: '/coming-soon' },
         ],
       },
     ],

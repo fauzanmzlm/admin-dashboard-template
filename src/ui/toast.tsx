@@ -15,6 +15,8 @@ const nearby = Base.createToastManager()
 type Options = {
   detail?: string
   undo?: () => void
+  /** A button of your own, in place of Undo. */
+  action?: { label: string; run: () => void }
   bad?: boolean
   /** Stays until someone closes it. */
   stay?: boolean
@@ -23,7 +25,7 @@ type Options = {
 }
 
 /** Call from anywhere: toast('Order packed', { undo: () => … }) */
-export function toast(title: string, { detail, undo, bad, stay, id: same }: Options = {}) {
+export function toast(title: string, { detail, undo, action = undo && { label: tr('Undo'), run: undo }, bad, stay, id: same }: Options = {}) {
   const id = manager.add({
     id: same,
     timeout: stay ? 0 : undefined,
@@ -31,10 +33,10 @@ export function toast(title: string, { detail, undo, bad, stay, id: same }: Opti
     description: detail,
     type: bad ? 'bad' : 'good',
     priority: bad ? 'high' : 'low',
-    actionProps: undo && {
-      children: tr('Undo'),
+    actionProps: action && {
+      children: action.label,
       onClick: () => {
-        undo()
+        action.run()
         manager.close(id)
       },
     },

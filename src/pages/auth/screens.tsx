@@ -7,7 +7,8 @@ import { renderSVG } from 'uqr'
 import { z } from 'zod'
 import { brand, digitalId, me } from '@/brand'
 import { tr } from '@/lib/i18n'
-import { session } from '@/lib/session'
+import { nextPage, ranOut, session } from '@/lib/session'
+import { Alert } from '@/ui/alert'
 import { Avatar } from '@/ui/avatar'
 import { Button, LinkButton } from '@/ui/button'
 import { Checkbox } from '@/ui/checkbox'
@@ -41,14 +42,16 @@ function DigitalId() {
 const signIn = z.object({ email, password: z.string().min(8, tr('Passwords have at least 8 characters')) })
 function SignIn() {
   const go = useNavigate()
+  const { search } = useLocation()
   const { register, handleSubmit, formState: { errors, isSubmitting } } = useForm<z.infer<typeof signIn>>({ resolver: zodResolver(signIn) })
   const submit = handleSubmit(async () => {
     await wait()
     session.start()
-    await go('/')
+    await go(nextPage(search))
   })
   return (
     <AuthFrame title={tr('Sign in to {name}', { name: brand.name })} intro={tr('This is a demo. Any email and an 8-character password will do.')} footer={<>{tr('New here?')} <AuthLink to="sign-up">{tr('Create an account')}</AuthLink></>}>
+      {ranOut(search) && <div className="mb-5"><Alert title={tr('You were signed out')}>{tr('Nothing happened for a while. Sign in, and you’ll go back to the page you were on.')}</Alert></div>}
       <form onSubmit={submit} noValidate className="grid gap-5">
         <TextField label={tr('Email')} type="email" autoComplete="email" error={errors.email?.message} {...register('email')} />
         <PasswordField label={tr('Password')} autoComplete="current-password" error={errors.password?.message} {...register('password')} />

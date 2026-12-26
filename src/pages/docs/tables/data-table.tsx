@@ -1,4 +1,4 @@
-import { PackageIcon, PencilSimpleIcon, TrashIcon, TruckIcon } from '@phosphor-icons/react'
+import { PackageIcon, PencilSimpleIcon, TrashIcon, TruckIcon, UserPlusIcon } from '@phosphor-icons/react'
 import { useEffect, useState } from 'react'
 import { type Order, orders, type Status, statuses } from '@/demo/data'
 import { StatusMark } from '@/demo/status'
@@ -7,6 +7,7 @@ import { day, money } from '@/lib/format'
 import { Button } from '@/ui/button'
 import { ask } from '@/ui/center-alert'
 import { type Column, DataTable } from '@/ui/data-table'
+import { type ImportField, ImportWindow } from '@/ui/import-window'
 import { Select } from '@/ui/select'
 import { RowActions, YesNo } from '@/ui/table-box'
 import { toast } from '@/ui/toast'
@@ -27,6 +28,7 @@ export const page: Page = {
   when: 'Use it for a list people work through: finding, sorting and changing many rows. For fewer than about ten rows, a plain table is enough.',
   examples: [
     { show: 'Users', title: 'Title, tools and row buttons', note: 'Delete asks first, and can be undone.', wide: true },
+    { show: 'MyTable', title: 'Your own table', note: 'A copy of the table above to change as you like, with import and export under the heading.', wide: true },
     { show: 'Everything', title: 'Search, filter, sort and select', note: 'Tick a few rows to see what can be done with them. Export then offers only those.', wide: true },
     { show: 'Small', title: 'Only what you need', note: 'Leave an option out and its part goes away.', wide: true },
     { show: 'NothingYet', title: 'Nothing yet', wide: true },
@@ -47,6 +49,7 @@ export const page: Page = {
     ['choose', 'Lets people hide and show columns.'],
     ['file', 'Adds an export button, and names the file. People choose Excel, CSV, PDF or a copy, and which columns.'],
     ['importer', 'Adds an import button. Hand the button it gives you to an ImportWindow.'],
+    ['fileButtons', 'How import and export look: icons, or words for an icon with its word.', 'icons'],
     ['filters', 'Your own filters, beside the search.'],
     ['pageSize', 'Rows on each page.', '10'],
     ['sizes', 'Lets people choose how many rows a page holds.'],
@@ -70,12 +73,12 @@ export function Users() {
     if (await ask(`Delete ${u.name}?`, { yes: 'Delete', danger: true })) remove([u])
   }
   const columns: Column<User>[] = [
-    { id: 'name', header: 'Name', width: 190, value: (u) => u.name },
-    { id: 'email', header: 'Email address', width: 230, value: (u) => u.email },
+    { id: 'name', header: 'Name', width: 146, value: (u) => u.name },
+    { id: 'email', header: 'Email address', width: 229, value: (u) => u.email },
     { id: 'team', header: 'Team', width: 100, value: (u) => u.team, filter: 'choice', hidden: true },
-    { id: 'verified', header: 'Verified', width: 110, value: (u) => (u.verified ? 'Yes' : 'No'), cell: (u) => <YesNo yes={u.verified} words={['Verified', 'Not verified']} />, filter: 'choice' },
+    { id: 'verified', header: 'Verified', width: 95, value: (u) => (u.verified ? 'Yes' : 'No'), cell: (u) => <YesNo yes={u.verified} words={['Verified', 'Not verified']} />, filter: 'choice' },
     {
-      id: 'do', header: 'Actions', width: 190, small: 110, buttons: true, value: () => '',
+      id: 'do', header: 'Actions', width: 186, small: 110, buttons: true, value: () => '',
       cell: (u) => (
         <RowActions
           of={u.name}
@@ -91,7 +94,7 @@ export function Users() {
     <DataTable
       title="Users"
       about="Everyone who has signed up for the app."
-      add={<Button onClick={() => toast('Open your form for a new user here')}>New user</Button>}
+      add={<Button onClick={() => toast('Open your form for a new user here')}><UserPlusIcon aria-hidden /> New user</Button>}
       label="Users"
       rows={users}
       columns={columns}
@@ -104,6 +107,78 @@ export function Users() {
       search="Search"
       rules
       choose
+      actions={(rows, clear) => <Button look="danger" onClick={() => { remove(rows); clear() }}>Delete</Button>}
+    />
+  )
+}
+
+const userFields: ImportField[] = [
+  { id: 'name', name: 'Name', need: true, same: ['full name'] },
+  { id: 'email', name: 'Email', need: true, same: ['email address', 'mail'], tidy: (v) => v.toLowerCase(), check: (v) => (/^\S+@\S+\.\S+$/.test(v) ? undefined : 'Like aina@example.com.') },
+  { id: 'team', name: 'Team', check: (v) => (['Shop', 'Kiln', 'Office'].includes(v) ? undefined : 'Shop, Kiln or Office.') },
+]
+const userExample = `Full name,Email address,Team
+Amirul Hafiz,amirul@metadata.example,Kiln
+Grace Lim,grace@metadata.example,Shop
+Priya Nair,priya.metadata.example,Office`
+
+// Change anything in here. No other table uses it.
+export function MyTable() {
+  const [users, setUsers] = useState(everyone)
+  const remove = (gone: User[]) => {
+    setUsers(users.filter((u) => !gone.includes(u)))
+    toast(gone.length === 1 ? `${gone[0]?.name} deleted` : `${gone.length} users deleted`, { undo: () => setUsers(users) })
+  }
+  const askFirst = async (u: User) => {
+    if (await ask(`Delete ${u.name}?`, { yes: 'Delete', danger: true })) remove([u])
+  }
+  const columns: Column<User>[] = [
+    { id: 'name', header: 'Name', width: 146, value: (u) => u.name },
+    { id: 'email', header: 'Email address', width: 229, value: (u) => u.email },
+    { id: 'team', header: 'Team', width: 100, value: (u) => u.team, filter: 'choice', hidden: true },
+    { id: 'verified', header: 'Verified', width: 95, value: (u) => (u.verified ? 'Yes' : 'No'), cell: (u) => <YesNo yes={u.verified} words={['Verified', 'Not verified']} />, filter: 'choice' },
+    {
+      id: 'do', header: 'Actions', width: 186, small: 110, buttons: true, value: () => '',
+      cell: (u) => (
+        <RowActions
+          of={u.name}
+          items={[
+            { label: 'Edit', icon: <PencilSimpleIcon aria-hidden />, run: () => toast(`Open your form for ${u.name} here`) },
+            { label: 'Delete', icon: <TrashIcon aria-hidden />, danger: true, run: () => void askFirst(u) },
+          ]}
+        />
+      ),
+    },
+  ]
+  return (
+    <DataTable
+      title="Users"
+      about="Everyone who has signed up for the app."
+      add={<Button onClick={() => toast('Open your form for a new user here')}><UserPlusIcon aria-hidden /> New user</Button>}
+      label="My users"
+      rows={users}
+      columns={columns}
+      getId={(u) => u.email}
+      nameRow={(u) => u.name}
+      sort={{ id: 'name' }}
+      pageSize={5}
+      sizes={[5, 10, 25]}
+      groups={['team', 'verified']}
+      search="Search"
+      rules
+      choose
+      file="users"
+      fileButtons="words"
+      importer={(button) => (
+        <ImportWindow
+          trigger={button} title="Import users" names={['user', 'users']} fields={userFields} example={userExample}
+          checkRow={(row, others) => (users.some((u) => u.email === row.email) || others.find((o) => o.email === row.email) !== row ? { field: 'email', problem: 'This email is taken.' } : undefined)}
+          onAdd={(rows) => {
+            setUsers([...users, ...rows.map((r): User => ({ name: r.name ?? '', email: r.email ?? '', team: r.team || 'Office', verified: false }))])
+            toast(`${rows.length} ${rows.length === 1 ? 'user' : 'users'} added`, { undo: () => setUsers(users) })
+          }}
+        />
+      )}
       actions={(rows, clear) => <Button look="danger" onClick={() => { remove(rows); clear() }}>Delete</Button>}
     />
   )

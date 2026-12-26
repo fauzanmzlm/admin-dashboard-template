@@ -122,6 +122,8 @@ type Props<T> = TableLook & {
   file?: string
   /** Adds an import button. It gets the button, so hand that to your `ImportWindow` as its `trigger`. */
   importer?: (button: ReactElement) => ReactNode
+  /** How import and export look: only an icon, or an icon with its word. */
+  fileButtons?: 'icons' | 'words'
   /** Puts a funnel in every heading too, for columns that have a `filter`. */
   headFilters?: boolean
   /** Colours rows that need someone. Say why in a column too, since not everyone sees the colour. */
@@ -187,7 +189,8 @@ const headings: Record<NonNullable<TableLook['heading']>, [outer?: Vars, inner?:
 const Bars = () => <svg aria-hidden viewBox="0 0 18 18" fill="currentColor"><rect x="1.5" y="3" width="4" height="12" rx="1" /><rect x="7" y="3" width="4" height="12" rx="1" /><rect x="12.5" y="3" width="4" height="12" rx="1" /></svg>
 
 /** Import and export. `rest` lets a window use it as its trigger. */
-const FileButton = ({ label, ...rest }: Omit<ButtonProps, 'look' | 'icon'> & { label: string }) => <Button look="secondary" icon aria-label={label} title={label} {...rest} />
+const FileButton = ({ label, words, children, ...rest }: Omit<ButtonProps, 'look' | 'icon'> & { label: string; words?: boolean }) =>
+  words ? <Button look="secondary" {...rest}>{children} {label}</Button> : <Button look="secondary" icon aria-label={label} title={label} {...rest}>{children}</Button>
 
 const narrow = '(max-width: 40rem)'
 /** Columns grow with the text size people choose. */
@@ -198,7 +201,7 @@ const watch = (tell: () => void) => {
   return () => query.removeEventListener('change', tell)
 }
 
-export function DataTable<T extends object>({ label, rows, columns, getId, nameRow = getId, search, pageSize = 10, sizes, sort, actions, choose, adjust, file, filters: extra, empty = tr('Nothing here yet.'), look = 'lines', height = 'normal', heading: head, frame = 'box', title, about, add, main, tint, views, onViews, card, line, rules, groups, onArrange, importer, headFilters, waiting, retry }: Props<T>) {
+export function DataTable<T extends object>({ label, rows, columns, getId, nameRow = getId, search, pageSize = 10, sizes, sort, actions, choose, adjust, file, filters: extra, empty = tr('Nothing here yet.'), look = 'lines', height = 'normal', heading: head, frame = 'box', title, about, add, main, tint, views, onViews, card, line, rules, groups, onArrange, importer, fileButtons, headFilters, waiting, retry }: Props<T>) {
   const [{ dir }] = useSettings()
   // Rows in boxes of their own don't sit in another one.
   const boxed = frame === 'box' && look !== 'cards'
@@ -499,8 +502,8 @@ export function DataTable<T extends object>({ label, rows, columns, getId, nameR
       {title && <TableTop {...{ title, about, add, main }} />}
       {boxed && (importer || file) && (
         <div role="group" aria-label={tr('Import and export')} className={cx('flex justify-end gap-2 py-2.5', side)}>
-          {importer?.(<FileButton label={tr('Import')}><UploadSimpleIcon aria-hidden weight="bold" /></FileButton>)}
-          {file && <FileButton label={tr('Export')} onClick={() => setExporting(true)}><DownloadSimpleIcon aria-hidden weight="bold" /></FileButton>}
+          {importer?.(<FileButton words={fileButtons === 'words'} label={tr('Import')}><UploadSimpleIcon aria-hidden weight="bold" /></FileButton>)}
+          {file && <FileButton words={fileButtons === 'words'} label={tr('Export')} onClick={() => setExporting(true)}><DownloadSimpleIcon aria-hidden weight="bold" /></FileButton>}
         </div>
       )}
       {views && (

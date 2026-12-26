@@ -1,4 +1,4 @@
-import { PencilSimpleIcon, TrashIcon } from '@phosphor-icons/react'
+import { PencilSimpleIcon, TrashIcon, UserPlusIcon } from '@phosphor-icons/react'
 import { useState } from 'react'
 import { shortDate } from '@/lib/dates'
 import { Button } from '@/ui/button'
@@ -32,7 +32,7 @@ S2003,Priya Nair,priya.metadata.example,N5,Front desk`
 
 const parts: [name: string, label: string, code: string][] = [
   ['heading', 'Title and description', 'title="Staff"\n  about="Everyone who works here."'],
-  ['add', 'Main button', 'add={<Button onClick={addPerson}>New person</Button>}'],
+  ['add', 'Main button', 'add={<Button onClick={addPerson}><UserPlusIcon aria-hidden /> New person</Button>}'],
   ['import', 'Import', 'importer={(button) => <ImportWindow trigger={button} title="Import staff" names={[\'person\', \'people\']} fields={fields} onAdd={addAll} />}'],
   ['export', 'Export', 'file="staff"'],
   ['group', 'Group by', "groups={['grade', 'unit']}"],
@@ -113,7 +113,7 @@ function Staff({ on }: { on: Values }) {
         label="Staff" rows={people} columns={columns} getId={(p) => p.id} nameRow={(p) => p.name} sort={{ id: 'name' }}
         title={on.heading ? 'Staff' : undefined}
         about={on.heading ? 'Everyone who works here.' : undefined}
-        add={on.add ? <Button onClick={() => toast('Open your form for a new person here')}>New person</Button> : undefined}
+        add={on.add ? <Button onClick={() => toast('Open your form for a new person here')}><UserPlusIcon aria-hidden /> New person</Button> : undefined}
         importer={on.import ? (button) => (
           <ImportWindow
             trigger={button} title="Import staff" names={['person', 'people']} fields={fields} example={example}

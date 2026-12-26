@@ -83,11 +83,9 @@ export function QuestionBank() {
   ]
   return (
     <>
-      <div className="mb-5">
-        <h1>{tr('Question bank')}</h1>
-        <p className="mt-1 text-ink-2">{tr('Every question you have written. Press one to try it, or tick a few to use them again.')}</p>
-      </div>
       <DataTable
+        main title={tr('Question bank')}
+        about={tr('Every question you have written. Press one to try it, or tick a few to use them again.')}
         label={tr('Questions')} rows={shown} columns={columns} getId={(r) => `${r.exam.id} ${r.q.id}`} nameRow={(r) => r.q.text} pageSize={12} search={tr('Find a question')} choose empty={tr('No questions like that.')}
         filters={
           <>

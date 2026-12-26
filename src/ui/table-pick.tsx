@@ -68,7 +68,7 @@ export function TablePick<T extends object>({ label, one, rows, columns, getId, 
             label={label}
             rows={many ? rows.filter((r) => !value.includes(getId(r))) : rows}
             columns={many ? columns : [...columns, choose]}
-            getId={getId} nameRow={nameOf} search={search} filters={filters} pageSize={6} height="compact"
+            getId={getId} nameRow={nameOf} search={search} filters={filters} pageSize={6} height="compact" frame="open"
             actions={many ? (picked) => <Button size="small" onClick={() => done([...value, ...picked.map(getId)])}>{tr('Add {n}', { n: picked.length })}</Button> : undefined}
             empty={tr('Nothing left to choose.')}
           />

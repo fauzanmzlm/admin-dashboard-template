@@ -21,7 +21,7 @@ type Row = Customer & ReturnType<typeof standing>
 
 const columns: Column<Row>[] = [
   {
-    id: 'name', header: tr('Customer'), width: 250, value: (c) => c.name,
+    id: 'name', header: tr('Customer'), width: 200, value: (c) => c.name,
     cell: (c) => (
       <span className="flex items-center gap-3">
         {c.favourite ? <Tile id={c.favourite} size={32} className="shrink-0 rounded-md" /> : <i className="size-8 shrink-0 rounded-md bg-fill" />}
@@ -29,14 +29,14 @@ const columns: Column<Row>[] = [
       </span>
     ),
   },
-  { id: 'kind', header: tr('Kind'), width: 100, value: (c) => tr(c.kind) },
-  { id: 'city', header: tr('City'), width: 120, value: (c) => c.city },
+  { id: 'kind', header: tr('Kind'), width: 95, value: (c) => tr(c.kind) },
+  { id: 'city', header: tr('City'), width: 125, value: (c) => c.city },
   { id: 'contact', header: tr('Contact'), width: 150, value: (c) => c.contact, hidden: true },
-  { id: 'owner', header: tr('Looked after by'), width: 150, value: (c) => c.owner },
+  { id: 'owner', header: tr('Looked after by'), width: 144, value: (c) => c.owner },
   { id: 'likes', header: tr('Buys most'), width: 120, value: (c) => (c.favourite ? tiles[c.favourite].name : tr('Nothing yet')), hidden: true },
-  { id: 'last', header: tr('Last order'), width: 110, value: (c) => c.last ?? '', cell: (c) => (c.last ? day(c.last) : <span className="text-ink-2">{tr('None yet')}</span>) },
-  { id: 'orders', header: tr('Orders'), width: 90, number: true, value: (c) => c.orders, sum: 'total' },
-  { id: 'spent', header: tr('Spent'), width: 110, number: true, value: (c) => c.spent, sum: 'total', write: (v) => money(Number(v)), cell: (c) => <span>{money(c.spent)}{c.late > 0 && <span className="block text-[0.8125rem] text-bad">{tr('{late} late', { late: money(c.late) })}</span>}</span> },
+  { id: 'last', header: tr('Last order'), width: 118, value: (c) => c.last ?? '', cell: (c) => (c.last ? day(c.last) : <span className="text-ink-2">{tr('None yet')}</span>) },
+  { id: 'orders', header: tr('Orders'), width: 98, number: true, value: (c) => c.orders, sum: 'total' },
+  { id: 'spent', header: tr('Spent'), width: 115, number: true, value: (c) => c.spent, sum: 'total', write: (v) => money(Number(v)), cell: (c) => <span>{money(c.spent)}{c.late > 0 && <span className="block text-[0.8125rem] text-bad">{tr('{late} late', { late: money(c.late) })}</span>}</span> },
 ]
 
 function AddCustomer() {
@@ -102,14 +102,10 @@ export function Customers() {
   const late = rows.filter((c) => c.late > 0)
   return (
     <>
-      <div className="mb-6 flex flex-wrap items-end justify-between gap-4">
-        <div>
-          <h1>{tr('Customers')}</h1>
-          <p className="mt-1 text-ink-2">{tr('{n} people and companies. {n2} of them {x} a late payment.', { n: rows.length, n2: late.length, x: late.length === 1 ? tr('has') : tr('have') })}</p>
-        </div>
-        {can('customers', 'add') && <div className="flex flex-wrap gap-2"><ImportCustomers /><AddCustomer /></div>}
-      </div>
       <DataTable
+        main title={tr('Customers')}
+        about={tr('{n} people and companies. {n2} of them {x} a late payment.', { n: rows.length, n2: late.length, x: late.length === 1 ? tr('has') : tr('have') })}
+        add={can('customers', 'add') && <div className="flex flex-wrap gap-2"><ImportCustomers /><AddCustomer /></div>}
         key={kind}
         label={tr('Customers')}
         rows={kind === 'all' ? rows : rows.filter((c) => c.kind === kind)}

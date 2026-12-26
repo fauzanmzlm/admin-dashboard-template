@@ -36,14 +36,10 @@ export function Projects() {
   const late = rows.reduce((n, p) => n + p.late, 0)
   return (
     <>
-      <div className="mb-6 flex flex-wrap items-end justify-between gap-4">
-        <div>
-          <h1>{tr('Projects')}</h1>
-          <p className="mt-1 text-ink-2">{tr('{active} active. {x}', { active, x: late ? tr('{late} {x} late.', { late, x: late === 1 ? tr('task is') : tr('tasks are') }) : tr('No task is late.') })}</p>
-        </div>
-        {can('projects', 'add') && <Button onClick={() => setMaking(true)}><PlusIcon aria-hidden />{tr('New project')}</Button>}
-      </div>
       <DataTable
+        main title={tr('Projects')}
+        about={tr('{active} active. {x}', { active, x: late ? tr('{late} {x} late.', { late, x: late === 1 ? tr('task is') : tr('tasks are') }) : tr('No task is late.') })}
+        add={can('projects', 'add') && <Button onClick={() => setMaking(true)}><PlusIcon aria-hidden />{tr('New project')}</Button>}
         label={tr('Projects')} rows={rows} columns={columns} getId={(p) => p.id} nameRow={(p) => p.name} search={tr('Find a project')} height="roomy" empty={tr('No projects yet. Add the first one.')}
         card={(p) => (
           <>

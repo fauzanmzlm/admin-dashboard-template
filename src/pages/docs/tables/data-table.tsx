@@ -1,12 +1,14 @@
-import { PackageIcon, TruckIcon } from '@phosphor-icons/react'
+import { PackageIcon, PencilSimpleIcon, TrashIcon, TruckIcon } from '@phosphor-icons/react'
 import { useEffect, useState } from 'react'
 import { type Order, orders, type Status, statuses } from '@/demo/data'
 import { StatusMark } from '@/demo/status'
 import { tiles } from '@/demo/tiles'
 import { day, money } from '@/lib/format'
 import { Button } from '@/ui/button'
+import { ask } from '@/ui/center-alert'
 import { type Column, DataTable } from '@/ui/data-table'
 import { Select } from '@/ui/select'
+import { RowActions, YesNo } from '@/ui/table-box'
 import { toast } from '@/ui/toast'
 import type { Page } from '../types'
 
@@ -24,14 +26,20 @@ const columns: Column<Order>[] = [
 export const page: Page = {
   when: 'Use it for a list people work through: finding, sorting and changing many rows. For fewer than about ten rows, a plain table is enough.',
   examples: [
+    { show: 'Users', title: 'Title, tools and row buttons', note: 'Delete asks first, and can be undone.', wide: true },
     { show: 'Everything', title: 'Search, filter, sort and select', note: 'Tick a few rows to see what can be done with them. Export saves what is showing.', wide: true },
     { show: 'Small', title: 'Only what you need', note: 'Leave an option out and its part goes away.', wide: true },
     { show: 'NothingYet', title: 'Nothing yet', wide: true },
     { show: 'OnTheWay', title: 'Loading, and when it fails', note: 'Load it again and it fails the first time, so you can see both.', wide: true },
   ],
   options: [
+    ['title, about, add', 'A heading in the box, a line about it, and the main button.'],
+    ['main', 'Makes the title the heading of the page, for a page that is one table.'],
     ['columns', 'Each has an id, a header and a value to sort by. cell draws it another way.'],
     ['rows, getId', 'The data, and what makes each row unique.'],
+    ['buttons', 'On a column: it holds buttons, such as RowActions, so it can’t be sorted.'],
+    ['groups', 'The columns people can group by.'],
+    ['rules', 'Adds the filter button, for the columns that have a filter.'],
     ['search', 'Adds a search box, and sets its hint.', 'no search'],
     ['sort', 'The column to sort by at first.', 'the order you give'],
     ['actions', 'Adds tick boxes, and returns the buttons for the ticked rows.', 'no tick boxes'],
@@ -44,6 +52,59 @@ export const page: Page = {
     ['waiting', 'Shows grey lines while the rows are on their way.'],
     ['retry', 'Shows an error, and runs when someone asks to try again.'],
   ],
+}
+
+type User = { name: string; email: string; team: string; verified: boolean }
+const names = ['Aina Yusof', 'Benjamin Teoh', 'Chong Wei Ling', 'Devi Raman', 'Ezra Jalil', 'Fatin Hamzah', 'Gopal Krishnan', 'Hana Zulkifli', 'Irfan Salleh', 'Jasmine Goh', 'Kavita Menon', 'Lokman Hakim']
+const everyone = names.map((name, i): User => ({ name, email: `${name.split(' ')[0]?.toLowerCase()}@metadata.example`, team: ['Shop', 'Kiln', 'Office'][i % 3] ?? '', verified: i % 4 !== 1 }))
+
+export function Users() {
+  const [users, setUsers] = useState(everyone)
+  const remove = (gone: User[]) => {
+    setUsers(users.filter((u) => !gone.includes(u)))
+    toast(gone.length === 1 ? `${gone[0]?.name} deleted` : `${gone.length} users deleted`, { undo: () => setUsers(users) })
+  }
+  const askFirst = async (u: User) => {
+    if (await ask(`Delete ${u.name}?`, { yes: 'Delete', danger: true })) remove([u])
+  }
+  const columns: Column<User>[] = [
+    { id: 'name', header: 'Name', width: 190, value: (u) => u.name },
+    { id: 'email', header: 'Email address', width: 230, value: (u) => u.email },
+    { id: 'team', header: 'Team', width: 100, value: (u) => u.team, filter: 'choice', hidden: true },
+    { id: 'verified', header: 'Verified', width: 110, value: (u) => (u.verified ? 'Yes' : 'No'), cell: (u) => <YesNo yes={u.verified} words={['Verified', 'Not verified']} />, filter: 'choice' },
+    {
+      id: 'do', header: 'Actions', width: 190, small: 110, buttons: true, value: () => '',
+      cell: (u) => (
+        <RowActions
+          of={u.name}
+          items={[
+            { label: 'Edit', icon: <PencilSimpleIcon aria-hidden />, run: () => toast(`Open your form for ${u.name} here`) },
+            { label: 'Delete', icon: <TrashIcon aria-hidden />, danger: true, run: () => void askFirst(u) },
+          ]}
+        />
+      ),
+    },
+  ]
+  return (
+    <DataTable
+      title="Users"
+      about="Everyone who has signed up for the app."
+      add={<Button onClick={() => toast('Open your form for a new user here')}>New user</Button>}
+      label="Users"
+      rows={users}
+      columns={columns}
+      getId={(u) => u.email}
+      nameRow={(u) => u.name}
+      sort={{ id: 'name' }}
+      pageSize={5}
+      sizes={[5, 10, 25]}
+      groups={['team', 'verified']}
+      search="Search"
+      rules
+      choose
+      actions={(rows, clear) => <Button look="danger" onClick={() => { remove(rows); clear() }}>Delete</Button>}
+    />
+  )
 }
 
 export function Everything() {

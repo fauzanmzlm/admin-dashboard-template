@@ -32,9 +32,9 @@ test('products are hidden and deleted from the list, and it can be undone', asyn
   await expect(page.getByRole('row', { name: /Kinta arc, cobalt/ })).toContainText('Hidden')
   await page.getByRole('checkbox', { name: 'Select Kenanga star, iron' }).click()
   await page.getByRole('button', { name: 'Move to the bin', exact: true }).click()
-  await expect(page.getByRole('link', { name: 'Kenanga star, iron' })).toHaveCount(0)
+  await expect(page.getByRole('link', { name: 'Kenanga star, iron', exact: true })).toHaveCount(0)
   await page.getByRole('button', { name: 'Undo' }).first().click()
-  await expect(page.getByRole('link', { name: 'Kenanga star, iron' })).toBeVisible()
+  await expect(page.getByRole('link', { name: 'Kenanga star, iron', exact: true })).toBeVisible()
 })
 
 test('adding stock clears the warning', async ({ page }) => {

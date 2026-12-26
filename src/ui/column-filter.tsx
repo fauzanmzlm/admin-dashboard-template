@@ -96,11 +96,11 @@ function Numbers({ header, value, onChange }: { header: string; value: Extract<F
 }
 
 /** Every filter that is on, as a tag that takes it off. */
-export function FilterTags({ columns, filters, onChange }: { columns: FilterColumn[]; filters: Filters; onChange: (filters: Filters) => void }) {
+export function FilterTags({ columns, filters, onChange, className = 'pb-4' }: { columns: FilterColumn[]; filters: Filters; onChange: (filters: Filters) => void; className?: string }) {
   const on = columns.flatMap((c) => (filters[c.id] ? [{ c, words: sayFilter(c.header, filters[c.id] as Filter, c.write) }] : []))
   if (!on.length) return null
   return (
-    <ul aria-label={tr('Filters that are on')} className="flex flex-wrap items-center gap-2 pb-4">
+    <ul aria-label={tr('Filters that are on')} className={cx('flex flex-wrap items-center gap-2', className)}>
       {on.map(({ c, words }) => (
         <li key={c.id}><Badge name={tr('the filter {words}', { words })} onRemove={() => onChange(Object.fromEntries(Object.entries(filters).filter(([id]) => id !== c.id)))}>{words}</Badge></li>
       ))}

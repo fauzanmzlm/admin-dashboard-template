@@ -1,4 +1,4 @@
-import { CaretDownIcon, CaretLeftIcon, CaretRightIcon, CaretUpIcon, CopyIcon, DotsThreeIcon, InvoiceIcon, MagnifyingGlassIcon, PackageIcon, TruckIcon, XIcon } from '@phosphor-icons/react'
+import { CaretDownIcon, CaretUpIcon, CopyIcon, DotsThreeIcon, InvoiceIcon, MagnifyingGlassIcon, PackageIcon, TruckIcon, XIcon } from '@phosphor-icons/react'
 import {
   createColumnHelper,
   createPaginatedRowModel,
@@ -31,6 +31,7 @@ import { TextField } from '@/ui/field'
 import { Menu } from '@/ui/menu'
 import { Failed, Waiting } from '@/ui/panel'
 import { Select } from '@/ui/select'
+import { side, tableBox, TableFoot, TableTop } from '@/ui/table-box'
 import { Tabs } from '@/ui/tabs'
 import { toast } from '@/ui/toast'
 
@@ -133,24 +134,19 @@ export function Orders() {
   }
 
   const page = table.getRowModel().rows
-  const pages = Math.max(1, Math.ceil(rows.length / pagination.pageSize))
-  const first = pagination.pageIndex * pagination.pageSize + 1
   const late = orders?.filter((o) => o.status === 'Payment late') ?? none
 
   return (
-    <>
-      <h1>{tr('Orders')}</h1>
-      <p className="mt-1 mb-5 min-h-5 text-ink-2">
-        {late.length > 0 && tr('{n} payments are late, worth {late} together.', { n: late.length, late: money(late.reduce((sum, o) => sum + o.total, 0)) })}
-      </p>
-
+    <div className={tableBox}>
+      <TableTop main title={tr('Orders')} about={late.length > 0 ? tr('{n} payments are late, worth {late} together.', { n: late.length, late: money(late.reduce((sum, o) => sum + o.total, 0)) }) : tr('Everything customers have ordered.')} />
+      <div className="[&_[role=tablist]]:px-4 sm:[&_[role=tablist]]:px-6">
       <Tabs
         label={tr('Order status')}
         value={status}
         onChange={(v) => setStatus(v as typeof status)}
         tabs={(['All', ...statuses] as const).map((s) => ({ value: s, label: tr(s), count: orders && (s === 'All' ? found.length : found.filter((o) => o.status === s).length) }))}
       >
-        <div className="flex min-h-18 items-center gap-2 py-4">
+        <div className={cx('flex min-h-16 items-center gap-2 py-3', side)}>
           {chosen.length ? (
             <div className="flex min-h-10 flex-1 flex-wrap items-center gap-2" role="group" aria-label={tr('Actions for selected orders')}>
               <span className="me-2 font-[560]">{tr('{n} selected', { n: chosen.length })}</span>
@@ -160,8 +156,9 @@ export function Orders() {
             </div>
           ) : (
             <>
+              <Select className="w-36 sm:w-40" label={tr('Tile')} hideLabel value={tile} onChange={setTile} options={[{ value: 'any', label: tr('All tiles') }, ...tileIds.map((id) => ({ value: id, label: tiles[id].name, art: <Tile id={id} size={18} className="rounded-xs" /> }))]} />
               <TextField
-                className="min-w-0 flex-1 sm:max-w-72"
+                className="ms-auto min-w-0 flex-1 sm:max-w-64"
                 label={tr('Search orders')}
                 hideLabel
                 placeholder={tr('Customer, city or number')}
@@ -170,17 +167,16 @@ export function Orders() {
                 before={<MagnifyingGlassIcon className="shrink-0" aria-hidden />}
                 after={search && <button type="button" aria-label={tr('Clear search')} onClick={() => setSearch('')} className="-me-1 rounded p-1 hover:text-ink"><XIcon aria-hidden /></button>}
               />
-              <Select className="w-36 sm:w-40" label={tr('Tile')} hideLabel value={tile} onChange={setTile} options={[{ value: 'any', label: tr('All tiles') }, ...tileIds.map((id) => ({ value: id, label: tiles[id].name, art: <Tile id={id} size={18} className="rounded-xs" /> }))]} />
             </>
           )}
         </div>
 
         {failed ? (
-          <Failed what={tr('Orders')} retry={reload} />
+          <div className="border-t border-line"><Failed what={tr('Orders')} retry={reload} /></div>
         ) : !orders ? (
-          <div className="grid gap-2">{Array.from({ length: 8 }, (_, i) => <Waiting key={i} what={tr('orders')} className="h-12" />)}</div>
+          <div className={cx('grid gap-2 border-t border-line py-4', side)}>{Array.from({ length: 8 }, (_, i) => <Waiting key={i} what={tr('orders')} className="h-12" />)}</div>
         ) : !rows.length ? (
-          <div className="grid justify-items-center gap-3 py-16 text-center">
+          <div className="grid justify-items-center gap-3 border-t border-line py-16 text-center">
             <Tile id="plain" size={56} className="rounded-lg ring-1 ring-line" />
             {orders.length ? (
               <>
@@ -193,28 +189,28 @@ export function Orders() {
           </div>
         ) : (
           <>
-            <div className="@container/orders">
-            <table data-sheet="flush" className="w-full table-fixed max-sm:block">
+            <div className="@container/orders border-t border-line">
+            <table className="w-full table-fixed max-sm:block">
               <caption className="sr-only">{tr('Orders')}</caption>
               <thead className="max-sm:hidden">
                 {table.getHeaderGroups().map((group) => (
-                  <tr key={group.id} className="border-b border-line text-start text-[0.8125rem] text-ink-2">
-                    <th className="w-9 py-2 text-start soft:w-12">
+                  <tr key={group.id} className="border-b border-line bg-fill text-start">
+                    <th className="w-14 py-2.5 ps-6 text-start">
                       {mayMove && <Checkbox aria-label={tr('Select this page')} checked={table.getIsAllPageRowsSelected()} indeterminate={!table.getIsAllPageRowsSelected() && page.some((r) => rowSelection[r.id])} onCheckedChange={(on) => table.toggleAllPageRowsSelected(on)} />}
                     </th>
                     {group.headers.map((h) => {
                       const sorted = h.column.getIsSorted()
                       const end = numeric.includes(h.column.id)
                       return (
-                        <th key={h.id} aria-sort={sorted ? (sorted === 'asc' ? 'ascending' : 'descending') : 'none'} className={cx('py-2 pe-4 font-[450]', end ? 'text-end' : 'text-start', narrow[h.column.id], h.column.id === 'customer' ? 'w-[30%]' : h.column.id === 'tile' ? 'w-30' : h.column.id === 'status' ? 'w-34' : undefined)}>
-                          <button type="button" onClick={h.column.getToggleSortingHandler()} className={cx('inline-flex items-center gap-1 rounded hover:text-ink', sorted && 'font-[560] text-ink', end && 'flex-row-reverse')}>
+                        <th key={h.id} aria-sort={sorted ? (sorted === 'asc' ? 'ascending' : 'descending') : 'none'} className={cx('py-2.5 pe-4 font-[560]', end ? 'text-end' : 'text-start', narrow[h.column.id], h.column.id === 'customer' ? 'w-[25%]' : h.column.id === 'tile' ? 'w-28' : h.column.id === 'status' ? 'w-34' : undefined)}>
+                          <button type="button" onClick={h.column.getToggleSortingHandler()} className={cx('inline-flex items-center gap-1 rounded hover:text-ink', end && 'flex-row-reverse')}>
                             <table.FlexRender header={h} />
                             {sorted === 'asc' ? <CaretUpIcon size={12} weight="bold" aria-hidden /> : <CaretDownIcon size={12} weight="bold" aria-hidden className={sorted ? undefined : 'opacity-0'} />}
                           </button>
                         </th>
                       )
                     })}
-                    <th className="w-10 soft:w-13"><span className="sr-only">{tr('Actions')}</span></th>
+                    <th className="w-16"><span className="sr-only">{tr('Actions')}</span></th>
                   </tr>
                 ))}
               </thead>
@@ -235,14 +231,14 @@ export function Orders() {
                     />
                   )
                   return (
-                    <tr key={row.id} data-move={row.id} className={cx('border-b border-line max-sm:grid max-sm:grid-cols-[minmax(0,1fr)_auto_2.75rem] max-sm:items-center max-sm:gap-x-2 max-sm:py-2 soft:max-sm:ps-3', rowSelection[row.id] ? 'bg-fill' : 'hover:bg-side')}>
-                      <td className="py-2 max-sm:hidden">
+                    <tr key={row.id} data-move={row.id} className={cx('border-b border-line max-sm:grid max-sm:grid-cols-[minmax(0,1fr)_auto_2.75rem] max-sm:items-center max-sm:gap-x-2 max-sm:py-2 max-sm:ps-4', rowSelection[row.id] ? 'bg-fill' : 'hover:bg-side')}>
+                      <td className="py-3 ps-6 max-sm:hidden">
                         {mayMove && <Checkbox aria-label={tr('Select order {id}', { id: o.id })} checked={!!rowSelection[row.id]} onCheckedChange={(on) => row.toggleSelected(on)} />}
                       </td>
                       {row.getAllCells().map((cell) => {
                         const id = cell.column.id
                         return (
-                          <td key={cell.id} className={cx('truncate py-2 pe-4 max-sm:p-0', numeric.includes(id) && 'text-end', narrow[id], !['customer', 'status'].includes(id) && 'max-sm:hidden')}>
+                          <td key={cell.id} className={cx('truncate py-3 pe-4 max-sm:p-0', numeric.includes(id) && 'text-end', narrow[id], !['customer', 'status'].includes(id) && 'max-sm:hidden')}>
                             {id === 'status' ? (
                               <span className="max-sm:grid max-sm:justify-items-end max-sm:gap-0.5 max-sm:text-[0.8125rem]">
                                 <span className="text-sm font-[560] sm:hidden">{money(o.total)}</span>
@@ -254,23 +250,24 @@ export function Orders() {
                           </td>
                         )
                       })}
-                      <td className="text-end">{more}</td>
+                      <td className="text-end sm:pe-5">{more}</td>
                     </tr>
                   )
                 })}
               </tbody>
             </table>
             </div>
-            <nav aria-label={tr('Pages')} className="flex items-center justify-between gap-2 pt-4 text-ink-2">
-              <span>{tr('{first} to {Math} of {n}', { first, Math: Math.min(first + pagination.pageSize - 1, rows.length), n: rows.length })}</span>
-              <span className="flex gap-1.5">
-                <Button look="secondary" icon aria-label={tr('Previous page')} disabled={!table.getCanPreviousPage()} onClick={() => table.previousPage()}><CaretLeftIcon className="rtl:-scale-x-100" /></Button>
-                <Button look="secondary" icon aria-label={tr('Next page')} disabled={pagination.pageIndex + 1 >= pages} onClick={() => table.nextPage()}><CaretRightIcon className="rtl:-scale-x-100" /></Button>
-              </span>
-            </nav>
+            <div className={cx('border-t border-line py-3.5', side)}>
+              <TableFoot
+                label={tr('Orders')} page={pagination.pageIndex + 1} size={pagination.pageSize} n={rows.length} sizes={[12, 25, 50]}
+                onPage={(n) => setPagination((p) => ({ ...p, pageIndex: n - 1 }))}
+                onSize={(pageSize) => setPagination((p) => ({ pageSize, pageIndex: Math.floor((p.pageIndex * p.pageSize) / pageSize) }))}
+              />
+            </div>
           </>
         )}
       </Tabs>
-    </>
+      </div>
+    </div>
   )
 }

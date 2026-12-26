@@ -1,5 +1,5 @@
 import { zodResolver } from '@hookform/resolvers/zod'
-import { UserPlusIcon } from '@phosphor-icons/react'
+import { TrashIcon, UserPlusIcon } from '@phosphor-icons/react'
 import { useEffect, useState } from 'react'
 import { useForm } from 'react-hook-form'
 import { z } from 'zod'
@@ -10,11 +10,12 @@ import { send, useData } from '@/lib/api'
 import { shortDate } from '@/lib/dates'
 import { Avatar } from '@/ui/avatar'
 import { Button } from '@/ui/button'
+import { ask } from '@/ui/center-alert'
 import { type Column, DataTable } from '@/ui/data-table'
 import { Dialog, DialogClose } from '@/ui/dialog'
 import { TextField } from '@/ui/field'
-import { Failed, Waiting } from '@/ui/panel'
 import { Select } from '@/ui/select'
+import { RowActions } from '@/ui/table-box'
 import { toast } from '@/ui/toast'
 
 const columns: Column<Person>[] = [
@@ -76,23 +77,31 @@ export function People() {
       toast(tr('{names} could not be removed', { names }), { detail: tr('Try again in a moment.'), bad: true })
     }
   }
+  const askRemove = async (p: Person) => {
+    if (await ask(tr('Remove {name} from the list?', { name: p.name }), { yes: tr('Delete'), danger: true })) void remove([p])
+  }
+  const buttons: Column<Person> = {
+    id: 'do', header: tr('Actions'), width: 120, small: 70, buttons: true, value: () => '',
+    cell: (p) => <RowActions of={p.name} items={[{ label: tr('Delete'), icon: <TrashIcon aria-hidden />, danger: true, run: () => void askRemove(p) }]} />,
+  }
   return (
-    <>
-      <div className="mb-6 flex flex-wrap items-center justify-between gap-4"><h1>{tr('People')}</h1>{can('list', 'add') && <AddPerson onAdd={(p) => void add(p)} disabled={!data} />}</div>
-      {failed ? <Failed what={tr('The people list')} retry={reload} /> : !data ? <Waiting what={tr('the people list')} className="h-96" /> : (
-        <DataTable
-          label={tr('People')}
-          rows={people}
-          columns={columns}
-          getId={(p) => p.id}
-          nameRow={(p) => p.name}
-          sort={{ id: 'joined', desc: true }}
-          search={tr('Name, email or team')}
-          file="people"
-          empty={tr('Nobody here yet. Add the first person.')}
-          actions={can('list', 'delete') ? (picked, clear) => <Button look="danger" onClick={() => { void remove(picked); clear() }}>{tr('Remove')}</Button> : undefined}
-        />
-      )}
-    </>
+    <DataTable
+      main title={tr('People')}
+      about={tr('Everyone in the company.')}
+      add={can('list', 'add') && <AddPerson onAdd={(p) => void add(p)} disabled={!data} />}
+      label={tr('People')}
+      rows={people}
+      waiting={!data && !failed}
+      retry={failed ? reload : undefined}
+      columns={can('list', 'delete') ? [...columns, buttons] : columns}
+      sizes={[10, 25, 50]}
+      getId={(p) => p.id}
+      nameRow={(p) => p.name}
+      sort={{ id: 'joined', desc: true }}
+      search={tr('Name, email or team')}
+      file="people"
+      empty={tr('Nobody here yet. Add the first person.')}
+      actions={can('list', 'delete') ? (picked, clear) => <Button look="danger" onClick={() => { void remove(picked); clear() }}>{tr('Remove')}</Button> : undefined}
+    />
   )
 }

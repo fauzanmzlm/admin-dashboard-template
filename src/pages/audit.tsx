@@ -50,11 +50,9 @@ export function AuditLog() {
   ]
   return (
     <>
-      <div className="mb-6 max-w-prose">
-        <h1>{tr('Audit log')}</h1>
-        <p className="mt-1 text-ink-2">{tr('Who changed what, and when. Nobody can change or remove a line, not even an owner.')} {refused > 0 && tr('{n} attempts were refused lately.', { n: refused })}</p>
-      </div>
       <DataTable
+        main title={tr('Audit log')}
+        about={<>{tr('Who changed what, and when. Nobody can change or remove a line, not even an owner.')} {refused > 0 && tr('{n} attempts were refused lately.', { n: refused })}</>}
         label={tr('Audit log')} rows={events} columns={columns} getId={(e) => e.id} nameRow={(e) => e.thing} sort={{ id: 'when', desc: true }} pageSize={12} sizes={[12, 25, 50]} search={tr('Person, thing or value')} choose askExport file="audit-log" rules={{ today }}
         tint={(e) => (e.did === 'Refused' ? 'bad' : undefined)}
         card={(e) => <><p className="flex items-center justify-between gap-2"><Mark did={e.did} /><span className="text-[0.8125rem] text-ink-2"><bdi>{shortDate(e.day)}, {time(e.time)}</bdi></span></p><button type="button" onClick={() => show(e)} className="mt-2.5 rounded text-start font-[560] [overflow-wrap:anywhere] soft:text-link">{e.thing}</button><p className="text-ink-2">{e.who}</p></>}

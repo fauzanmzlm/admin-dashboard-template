@@ -1,4 +1,4 @@
-import { ArrowDownIcon, ArrowLeftIcon, ArrowLineLeftIcon, ArrowLineRightIcon, ArrowRightIcon, ArrowsDownUpIcon, ArrowUpIcon, CaretDownIcon, CaretRightIcon, CaretUpIcon, ColumnsIcon, DotsThreeVerticalIcon, DownloadSimpleIcon, EyeSlashIcon, FunnelSimpleIcon, ListIcon, MagnifyingGlassIcon, PushPinSlashIcon, SquaresFourIcon, TableIcon } from '@phosphor-icons/react'
+import { ArrowDownIcon, ArrowLeftIcon, ArrowLineLeftIcon, ArrowLineRightIcon, ArrowRightIcon, ArrowsDownUpIcon, ArrowUpIcon, CaretDownIcon, CaretRightIcon, CaretUpIcon, DotsThreeVerticalIcon, DownloadSimpleIcon, EyeSlashIcon, FunnelIcon, ListIcon, MagnifyingGlassIcon, PushPinSlashIcon, SquaresFourIcon, TableIcon } from '@phosphor-icons/react'
 import {
   type Column as TableColumn,
   type ColumnPinningState,
@@ -31,7 +31,7 @@ import { countRules, meets, newGroup, newRule, type RuleGroup } from '@/lib/rule
 import { useSettings } from '@/lib/settings'
 import { swallowClick } from '@/lib/swallow-click'
 import { ArrangedRow, ArrangeRows, type RowGrip } from './arrange-rows'
-import { Empty, Pagination } from './bits'
+import { Empty } from './bits'
 import { Button } from './button'
 import { Checkbox } from './checkbox'
 import { ColumnFilter, FilterTags } from './column-filter'
@@ -42,8 +42,8 @@ import { Painted, PaintKey, Spread } from './painted'
 import { Failed } from './panel'
 import { RuleBuilder } from './rule-builder'
 import { Segments } from './segments'
-import { Select } from './select'
 import { Bone, Loading } from './skeleton'
+import { NamedSelect, side, TableFoot, TableTop, tableBox } from './table-box'
 import { type TableView, TableViews } from './table-views'
 
 export type { TableView }
@@ -58,6 +58,8 @@ export type Column<T> = {
   /** Lines numbers up on the far side. */
   number?: boolean
   width?: number
+  /** The width on a phone, when that is another one. */
+  small?: number
   /** Hidden at first. People can turn it on. */
   hidden?: boolean
   /** Holds buttons, so it can't be sorted and its header is only read aloud. */
@@ -84,12 +86,20 @@ export type TableLook = {
   /** `cards` puts every row in a box of its own. */
   look?: 'lines' | 'striped' | 'grid' | 'plain' | 'cards'
   height?: 'compact' | 'normal' | 'roomy'
+  /** Grey in a box, and plain without one, unless you choose. */
   heading?: 'plain' | 'grey' | 'black'
-  frame?: 'open' | 'card'
+  /** `box` holds the title, tools, rows and pages together. Use `open` inside a panel or a window, which are boxes already. */
+  frame?: 'box' | 'open'
 }
 
 type Props<T> = TableLook & {
   label: string
+  /** A heading in the box, with a line about it and the main button. */
+  title?: string
+  about?: ReactNode
+  add?: ReactNode
+  /** The table is what the page is about, so the title is the page's heading. */
+  main?: boolean
   rows: T[]
   columns: Column<T>[]
   getId: (row: T) => string
@@ -168,6 +178,8 @@ const headings: Record<NonNullable<TableLook['heading']>, [outer?: Vars, inner?:
   ],
 }
 
+const Bars = () => <svg aria-hidden viewBox="0 0 18 18" fill="currentColor"><rect x="1.5" y="3" width="4" height="12" rx="1" /><rect x="7" y="3" width="4" height="12" rx="1" /><rect x="12.5" y="3" width="4" height="12" rx="1" /></svg>
+
 const narrow = '(max-width: 40rem)'
 /** Columns grow with the text size people choose. */
 const rem = (px: number) => `${px / 16}rem`
@@ -177,8 +189,11 @@ const watch = (tell: () => void) => {
   return () => query.removeEventListener('change', tell)
 }
 
-export function DataTable<T extends object>({ label, rows, columns, getId, nameRow = getId, search, pageSize = 10, sizes, sort, actions, choose, adjust, file, filters: extra, empty = tr('Nothing here yet.'), look = 'lines', height = 'normal', heading = 'plain', frame = 'open', tint, views, onViews, card, line, rules, groups, onArrange, askExport, waiting, retry }: Props<T>) {
+export function DataTable<T extends object>({ label, rows, columns, getId, nameRow = getId, search, pageSize = 10, sizes, sort, actions, choose, adjust, file, filters: extra, empty = tr('Nothing here yet.'), look = 'lines', height = 'normal', heading: head, frame = 'box', title, about, add, main, tint, views, onViews, card, line, rules, groups, onArrange, askExport, waiting, retry }: Props<T>) {
   const [{ dir }] = useSettings()
+  // Rows in boxes of their own don't sit in another one.
+  const boxed = frame === 'box' && look !== 'cards'
+  const heading = head ?? (boxed ? 'grey' : 'plain')
   // A view leaves out what it doesn't mind, and the table's own settings fill it in.
   const settle = (v: Omit<TableView, 'name'>) => ({
     words: v.words ?? '', filters: v.filters ?? {}, sort: v.sort ? { id: v.sort.id, desc: !!v.sort.desc } : sort && { id: sort.id, desc: !!sort.desc },
@@ -194,7 +209,7 @@ export function DataTable<T extends object>({ label, rows, columns, getId, nameR
   const [page, setPage] = useState(0)
   const [picked, setPicked] = useState<RowSelectionState>({})
   const [shown, setShown] = useState<Record<string, boolean>>(() => Object.fromEntries(columns.map((c) => [c.id, !start.hidden.includes(c.id)])))
-  const [pins, setPins] = useState<ColumnPinningState>({ start: [], end: [] })
+  const [pins, setPins] = useState<ColumnPinningState>(() => ({ start: [], end: columns.filter((c) => c.buttons).map((c) => c.id) }))
 
   const small = useSyncExternalStore(watch, () => matchMedia(narrow).matches)
   const smallest = Math.min(size, ...(sizes ?? []))
@@ -216,7 +231,7 @@ export function DataTable<T extends object>({ label, rows, columns, getId, nameR
     return helper.columns(
       columns.map((c) =>
         helper.accessor((row) => c.value(row), {
-          id: c.id, header: c.header, size: c.width ?? 150, minSize: 80, maxSize: 480, sortDescFirst: !!c.number,
+          id: c.id, header: c.header, size: (small && c.small) || (c.width ?? 150), minSize: 80, maxSize: 480, sortDescFirst: !!c.number,
           sortFn: (a, b) => {
             const [x, y] = [c.value(a.original), c.value(b.original)]
             return typeof x === 'number' && typeof y === 'number' ? x - y : compare(String(x), String(y))
@@ -225,7 +240,7 @@ export function DataTable<T extends object>({ label, rows, columns, getId, nameR
         }),
       ),
     )
-  }, [columns])
+  }, [columns, small])
 
   const find = (words: string, asked: Filters, asRules?: RuleGroup) => {
     const parts = words.trim().toLowerCase().split(/\s+/).filter(Boolean)
@@ -287,8 +302,11 @@ export function DataTable<T extends object>({ label, rows, columns, getId, nameR
   const chosen = found.filter((r) => picked[getId(r)])
   const clear = () => setPicked({})
   const many = heads.length + (actions ? 1 : 0) + (adjust ? 1 : 0) + (onArrange ? 1 : 0)
-  const grip = onArrange ? 44 : 0
-  const tick = (actions ? 44 : 0) + grip
+  const grip = onArrange ? (boxed ? 60 : 44) : 0
+  const box = actions ? (boxed && !onArrange ? 56 : 44) : 0
+  const tick = box + grip
+  // The last column gives room to the edge of the box.
+  const last = boxed ? 12 : 0
 
   const pinStyle = (column: TableColumn<typeof features, T, unknown>) => {
     const side = column.getIsPinned()
@@ -296,7 +314,8 @@ export function DataTable<T extends object>({ label, rows, columns, getId, nameR
   }
   const pinLook = (column: TableColumn<typeof features, T, unknown>) => {
     const side = column.getIsPinned()
-    return side && cx('sticky z-1', side === 'start' ? 'border-e border-line' : 'border-s border-line')
+    // Buttons stay in reach while the other columns slide under them.
+    return side && cx('sticky z-1', !byId.get(column.id)?.buttons && (side === 'start' ? 'border-e border-line' : 'border-s border-line'))
   }
   const sorted = table.getSortedRowModel().rows
   const save = (ids = table.getVisibleLeafColumns().map((c) => c.id), which: 'ticked' | 'found' | 'all' = 'found', between: ',' | ';' = ',') => {
@@ -403,8 +422,7 @@ export function DataTable<T extends object>({ label, rows, columns, getId, nameR
     : body.length ? undefined
     : rows.length ? <Empty title={tr('Nothing matches')} action={asking && <Button look="secondary" size="small" onClick={clearAll}>{ruled || Object.keys(asked).length ? tr('Clear search and filters') : tr('Clear search')}</Button>} />
     : <Empty title={empty} />
-  const pad = heights[height]
-  const boxed = frame === 'card' && as === 'table'
+  const pad = boxed && height === 'normal' ? 'px-3 py-3.5' : heights[height]
 
   const drawRow = (row: (typeof body)[number], i: number, held?: RowGrip) => {
     const on = !!picked[row.id]
@@ -436,18 +454,23 @@ export function DataTable<T extends object>({ label, rows, columns, getId, nameR
     )
   }
 
+  const pager = !waiting && !retry && !by && found.length > 0 && (found.length > smallest || (boxed && !!(search || sizes)))
+
   const drawn = (
     <div className="min-w-0">
       <p role="status" className="sr-only">{said}</p>
+      <div className={boxed ? tableBox : undefined}>
+      {title && <TableTop {...{ title, about, add, main }} />}
       {views && (
         <TableViews
+          className={boxed ? cx('py-2.5 sm:px-4', 'px-2') : undefined}
           label={label} views={views} at={view} changed={!!opened && text(settle(now)) !== text(settle(opened))} now={now} onOpen={open}
           countOf={(v) => find(v.words ?? '', v.filters ?? {}, v.rules).length}
           onSave={onViews && ((next, to) => { onViews(next); if (to) open(to) })}
         />
       )}
       {(search || extra || choose || file || actions || card || line || rules || groups) && (
-        <div className="flex min-h-10 flex-wrap items-center gap-2 pb-4">
+        <div className={cx('flex flex-wrap items-center gap-2', boxed ? cx('min-h-16 py-3', side) : 'min-h-10 pb-4')}>
           {actions && chosen.length ? (
             <div role="group" aria-label={tr('Actions for ticked rows')} className="flex flex-1 flex-wrap items-center gap-2">
               <span role="status" className="me-2 font-[560]">{tr('{n} selected', { n: chosen.length })}</span>
@@ -457,36 +480,36 @@ export function DataTable<T extends object>({ label, rows, columns, getId, nameR
             </div>
           ) : (
             <>
-              {search && (
-                <TextField
-                  hideLabel
-                  className="min-w-40 flex-1 sm:max-w-72"
-                  label={tr('Search {label}', { label: label.toLowerCase() })}
-                  placeholder={search}
-                  before={<MagnifyingGlassIcon aria-hidden />}
-                  value={words}
-                  onValueChange={(v) => {
-                    setWords(v)
-                    setPage(0)
-                  }}
-                />
-              )}
+              {groups && as === 'table' && <NamedSelect label={tr('Group by')} className="w-36" value={group ?? 'none'} onChange={(id) => { setGroup(id === 'none' ? undefined : id); setTurned([]) }} options={[{ value: 'none', label: tr('None') }, ...groups.map((id) => ({ value: id, label: byId.get(id)?.header ?? id }))]} />}
               {extra}
-              {rules && (
-                <Button
-                  look="secondary" className={cx('h-10', ruled > 0 && 'ring-ink!')} aria-expanded={writing}
-                  onClick={() => {
-                    const first = columns.find((c) => c.filter)
-                    if (!writing && !asRules?.rules.length && first?.filter) setAsRules(newGroup([newRule(first.id, first.filter)]))
-                    setWriting(!writing)
-                  }}
-                >
-                  <FunnelSimpleIcon aria-hidden weight="bold" />{tr('Rules')}{ruled > 0 && <span className="grid h-5 min-w-5 place-items-center rounded-full bg-act px-1.5 text-[0.75rem] text-on-act">{ruled}</span>}{ruled > 0 && <span className="sr-only">{tr('on')}</span>}
-                </Button>
-              )}
-              {groups && as === 'table' && <Select hideLabel label={tr('Group by')} className="w-44" value={group ?? 'none'} onChange={(id) => { setGroup(id === 'none' ? undefined : id); setTurned([]) }} options={[{ value: 'none', label: tr('Not grouped') }, ...groups.map((id) => ({ value: id, label: `Group: ${byId.get(id)?.header}` }))]} />}
               {as !== 'table' && columns.filter((c) => c.filter).map((c) => filterFor(c, true))}
-              <span className="ms-auto flex flex-wrap gap-2">
+              <span className="ms-auto flex flex-wrap items-center gap-1 max-sm:w-full">
+                {search && (
+                  <TextField
+                    hideLabel
+                    className="me-1 min-w-40 flex-1 sm:w-64 sm:flex-none"
+                    label={tr('Search {label}', { label: label.toLowerCase() })}
+                    placeholder={search}
+                    before={<MagnifyingGlassIcon aria-hidden />}
+                    value={words}
+                    onValueChange={(v) => {
+                      setWords(v)
+                      setPage(0)
+                    }}
+                  />
+                )}
+                {rules && (
+                  <Button
+                    look="quiet" icon className="relative h-10 text-ink-2!" title={tr('Rules')} aria-label={ruled ? `${tr('Rules')}, ${ruled} ${tr('on')}` : tr('Rules')} aria-expanded={writing}
+                    onClick={() => {
+                      const first = columns.find((c) => c.filter)
+                      if (!writing && !asRules?.rules.length && first?.filter) setAsRules(newGroup([newRule(first.id, first.filter)]))
+                      setWriting(!writing)
+                    }}
+                  >
+                    <FunnelIcon aria-hidden weight="fill" />{ruled > 0 && <span className="absolute -end-0.5 -top-0.5 grid h-4.5 min-w-4.5 place-items-center rounded-full bg-act px-1 text-[0.6875rem] text-on-act">{ruled}</span>}
+                  </Button>
+                )}
                 {as !== 'table' && (
                   <Menu
                     align="end"
@@ -499,8 +522,8 @@ export function DataTable<T extends object>({ label, rows, columns, getId, nameR
                     ]}
                   />
                 )}
-                {choose && as === 'table' && <Menu align="end" trigger={<Button look="secondary" className="h-10"><ColumnsIcon aria-hidden /> {tr('Columns')}</Button>} entries={columns.map((c): MenuEntry => ({ label: c.header, checked: !!shown[c.id], disabled: !!shown[c.id] && visible === 1, run: () => setShown((s) => ({ ...s, [c.id]: !s[c.id] })) }))} />}
-                {file && <Button look="secondary" className="h-10" onClick={() => (askExport ? setExporting(true) : save())}><DownloadSimpleIcon aria-hidden /> {tr('Export')}</Button>}
+                {choose && as === 'table' && <Menu align="end" trigger={<Button look="quiet" icon className="h-10 text-ink-2!" aria-label={tr('Columns')} title={tr('Columns')}><Bars /></Button>} entries={columns.map((c): MenuEntry => ({ label: c.header, checked: !!shown[c.id], disabled: !!shown[c.id] && visible === 1, run: () => setShown((s) => ({ ...s, [c.id]: !s[c.id] })) }))} />}
+                {file && <Button look="quiet" icon className="h-10 text-ink-2!" aria-label={tr('Export')} title={tr('Export')} onClick={() => (askExport ? setExporting(true) : save())}><DownloadSimpleIcon aria-hidden weight="bold" /></Button>}
                 {(card || line) && (
                   <Segments
                     icons label={tr('Show as')} value={as} onChange={setAs}
@@ -514,7 +537,7 @@ export function DataTable<T extends object>({ label, rows, columns, getId, nameR
       )}
       {exporting && <ExportWindow columns={columns.filter((c) => !c.buttons)} start={table.getVisibleLeafColumns().map((c) => c.id).filter((id) => !byId.get(id)?.buttons)} rows={{ ticked: chosen.length, found: found.length, all: rows.length }} onSave={save} onClose={() => setExporting(false)} />}
       {rules && writing && (
-        <div className="mb-4 rounded-xl bg-side p-4 ring-1 ring-line">
+        <div className={boxed ? cx('bg-side py-4', side) : 'mb-4 rounded-xl bg-side p-4 ring-1 ring-line'}>
           <RuleBuilder columns={columns} today={today} value={asRules ?? newGroup()} onChange={(next) => { setAsRules(next); setPage(0) }} choices={(id) => { const c = byId.get(id); return c ? [...new Set(rows.map((r) => String((c.filterBy ?? c.value)(r))))].sort(compare) : [] }} />
           <div className="mt-4 flex items-center justify-between gap-3 border-t border-line pt-3">
             <p role="status" className="text-ink-2">{tr('{n} of {n2} match', { n: count(found.length), n2: count(rows.length) })}</p>
@@ -523,16 +546,16 @@ export function DataTable<T extends object>({ label, rows, columns, getId, nameR
         </div>
       )}
       {onArrange && (sorting.length > 0 || by || found.length < rows.length) && (
-        <p className="flex flex-wrap items-center gap-x-3 gap-y-1 pb-3 text-ink-2">{tr('Rows can be moved again in their own order.')}<Button look="secondary" size="small" onClick={() => { setSorting([]); setGroup(undefined); clearAll() }}>{tr('Show my order')}</Button></p>
+        <p className={cx('flex flex-wrap items-center gap-x-3 gap-y-1 text-ink-2', boxed ? cx('py-3', side) : 'pb-3')}>{tr('Rows can be moved again in their own order.')}<Button look="secondary" size="small" onClick={() => { setSorting([]); setGroup(undefined); clearAll() }}>{tr('Show my order')}</Button></p>
       )}
-      <FilterTags columns={columns} filters={asked} onChange={ask} />
+      <FilterTags className={boxed ? cx('py-3', side) : undefined} columns={columns} filters={asked} onChange={ask} />
       {as !== 'table' ? (
         blank ?? (
-          <ul aria-label={label} className={as === 'cards' ? 'grid grid-cols-[repeat(auto-fill,minmax(min(100%,16rem),1fr))] gap-3' : 'divide-y divide-line rounded-xl bg-panel ring-1 ring-line'}>
+          <ul aria-label={label} className={as === 'cards' ? cx('grid grid-cols-[repeat(auto-fill,minmax(min(100%,16rem),1fr))] gap-3', boxed && cx('py-4', side)) : cx('divide-y divide-line', !boxed && 'rounded-xl bg-panel ring-1 ring-line')}>
             {body.map((row) => {
               const colour = tint?.(row.original)
               return (
-              <li key={row.id} className={cx('flex min-w-0 items-start gap-3 p-4', as === 'cards' ? 'rounded-xl ring-1 ring-line' : 'first:rounded-t-xl last:rounded-b-xl', picked[row.id] ? 'bg-fill' : colour ? tints[colour] : 'bg-panel')}>
+              <li key={row.id} className={cx('flex min-w-0 items-start gap-3 p-4', as === 'cards' ? 'rounded-xl ring-1 ring-line' : boxed ? 'sm:px-6' : 'first:rounded-t-xl last:rounded-b-xl', picked[row.id] ? 'bg-fill' : colour ? tints[colour] : 'bg-panel')}>
                 {actions && <Checkbox aria-label={tr('Select {original}', { original: nameRow(row.original) })} checked={!!picked[row.id]} onCheckedChange={(next) => row.toggleSelected(next)} />}
                 <div className="min-w-0 flex-1">{as === 'cards' && card ? card(row.original) : line?.(row.original)}</div>
               </li>
@@ -541,18 +564,18 @@ export function DataTable<T extends object>({ label, rows, columns, getId, nameR
           </ul>
         )
       ) : (
-      <div role="region" aria-label={tr('{label}, scrolls sideways', { label })} tabIndex={0} data-sheet={look === 'cards' ? undefined : ''} className={cx('relative overflow-x-auto -outline-offset-2', boxed && 'rounded-xl bg-panel ring-1 ring-line')}>
-        <table className={cx('table-fixed', looks[look], boxed ? '[&_tbody_tr:last-child]:border-b-0 [&_tbody_tr:last-child_td]:border-b-0' : look === 'grid' && 'border-s border-t border-line')} style={adjust ? { width: '100%', minWidth: rem(table.getTotalSize() + tick) } : { width: '100%', minWidth: rem(Math.min(table.getTotalSize() + tick, 1200)) }}>
+      <div role="region" aria-label={tr('{label}, scrolls sideways', { label })} tabIndex={0} data-sheet={look === 'cards' ? undefined : ''} className={cx('relative overflow-x-auto -outline-offset-2', boxed && 'first:rounded-t-xl last:rounded-b-xl')}>
+        <table className={cx('table-fixed', looks[look], boxed ? '[&_tr>*:first-child]:ps-4 sm:[&_tr>*:first-child]:ps-6 [&_tr>*:last-child]:pe-4 sm:[&_tr>*:last-child]:pe-6 [&_tbody_tr:last-child]:border-b-0 [&_tbody_tr:last-child_td]:border-b-0' : look === 'grid' && 'border-s border-t border-line')} style={adjust ? { width: '100%', minWidth: rem(table.getTotalSize() + tick + last) } : { width: '100%', minWidth: rem(Math.min(table.getTotalSize() + tick + last, 1200)) }}>
           <caption className="sr-only">{label}</caption>
           <colgroup>
             {onArrange && <col style={{ width: grip }} />}
-            {actions && <col style={{ width: 44 }} />}
-            {heads.map((h) => <col key={h.id} style={{ width: rem(h.getSize()) }} />)}
+            {actions && <col style={{ width: box }} />}
+            {heads.map((h, i) => <col key={h.id} style={{ width: rem(h.getSize() + (i === heads.length - 1 ? last : 0)) }} />)}
             {/* Takes up the spare room, so the other columns keep the width people gave them. */}
             {adjust && <col />}
           </colgroup>
           <thead style={headings[heading][0] as CSSProperties}>
-            <tr style={headings[heading][1] as CSSProperties} className={cx('text-[0.8125rem] text-ink-2', heading === 'plain' ? look !== 'plain' && look !== 'cards' && 'border-b border-line' : cx('[&>*]:bg-panel', !boxed && look !== 'grid' && '[&>*:first-child]:rounded-s-lg [&>*:last-child]:rounded-e-lg'))}>
+            <tr style={headings[heading][1] as CSSProperties} className={cx(boxed ? 'border-b border-line text-ink [&_button]:font-[560]' : 'text-[0.8125rem] text-ink-2', heading === 'plain' ? look !== 'plain' && look !== 'cards' && 'border-b border-line' : cx('[&>*]:bg-panel', !boxed && look !== 'grid' && '[&>*:first-child]:rounded-s-lg [&>*:last-child]:rounded-e-lg'))}>
               {onArrange && <th scope="col" className="relative"><span className="sr-only">{tr('Move')}</span></th>}
               {actions && (
                 <th className={cx('px-3 py-2 text-start', pins.start.length > 0 && 'sticky start-0 z-2 bg-panel')}>
@@ -563,7 +586,7 @@ export function DataTable<T extends object>({ label, rows, columns, getId, nameR
                 const c = byId.get(h.column.id)
                 const sorted = h.column.getIsSorted()
                 const pinned = h.column.getIsPinned()
-                if (c?.buttons) return <th key={h.id} scope="col" style={pinStyle(h.column)} className="relative px-3 py-2"><span className="sr-only">{c.header}</span></th>
+                if (c?.buttons) return <th key={h.id} scope="col" style={pinStyle(h.column)} className={cx('bg-panel px-3 py-2', pinLook(h.column))}><span className="sr-only">{c.header}</span></th>
                 return (
                   <th key={h.id} scope="col" aria-sort={sorted ? (sorted === 'asc' ? 'ascending' : 'descending') : 'none'} data-column={h.column.id} style={pinStyle(h.column)} className={cx('px-3 py-2 font-[450]', pinned ? pinLook(h.column) : 'relative', pinned && 'bg-panel', dropLook(h.column.id))}>
                     <span className={cx('flex items-center gap-1', c?.number && 'justify-end')}>
@@ -680,16 +703,13 @@ export function DataTable<T extends object>({ label, rows, columns, getId, nameR
         </table>
       </div>
       )}
-      {as === 'table' && !blank && keys.length > 0 && <PaintKey parts={keys} />}
-      {!waiting && !retry && !by && found.length > smallest && (
-        <div className="flex flex-wrap items-center justify-between gap-3 pt-4">
-          <div className="flex flex-wrap items-center gap-3">
-            <p role="status" className="text-ink-2">{tr('{at} to {Math} of {n}', { at: count(at * size + 1), Math: count(Math.min((at + 1) * size, found.length)), n: count(found.length) })}</p>
-            {sizes && <Select hideLabel size="small" label={tr('Rows on a page')} className="w-32" value={String(size)} onChange={(n) => { setSize(Number(n)); setPage(Math.floor((at * size) / Number(n))) }} options={sizes.map((n) => ({ value: String(n), label: tr('{n} on a page', { n }) }))} />}
-          </div>
-          {pages > 1 && <Pagination label={tr('{label}, pages', { label })} page={at + 1} pages={pages} onChange={(n) => setPage(n - 1)} />}
+      {as === 'table' && !blank && keys.length > 0 && <div className={boxed ? cx('pb-3', side) : undefined}><PaintKey parts={keys} /></div>}
+      {pager && (
+        <div className={boxed ? cx('py-3.5', side) : 'pt-4'}>
+          <TableFoot label={label} page={at + 1} size={size} n={found.length} onPage={(n) => setPage(n - 1)} sizes={sizes} onSize={(n) => { setSize(n); setPage(Math.floor((at * size) / n)) }} />
         </div>
       )}
+      </div>
     </div>
   )
   if (!onArrange) return drawn

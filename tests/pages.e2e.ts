@@ -23,8 +23,8 @@ test('people are invited and removed', async ({ page }) => {
   await page.keyboard.press('Enter')
   await page.getByRole('button', { name: 'Send invite' }).click()
   await expect(page.getByText('8 of 10 people')).toBeVisible()
-  await page.getByRole('button', { name: 'More for leo' }).click()
-  await page.getByRole('menuitem', { name: 'Remove from team' }).click()
+  await page.getByRole('button', { name: 'Delete, leo' }).click()
+  await page.getByRole('alertdialog').getByRole('button', { name: 'Delete' }).click()
   await expect(page.getByText('7 of 10 people')).toBeVisible()
 })
 

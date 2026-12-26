@@ -1,4 +1,4 @@
-import { DotsThreeIcon, PauseIcon, UserPlusIcon } from '@phosphor-icons/react'
+import { DotsThreeIcon, EyeIcon, PauseIcon, PencilSimpleIcon, TrashIcon, UserPlusIcon } from '@phosphor-icons/react'
 import { useState } from 'react'
 import { me } from '@/brand'
 import { plan } from '@/demo/pages'
@@ -10,6 +10,7 @@ import { tr } from '@/lib/i18n'
 import { Alert } from '@/ui/alert'
 import { Avatar } from '@/ui/avatar'
 import { Button, LinkButton } from '@/ui/button'
+import { ask } from '@/ui/center-alert'
 import { type Column, DataTable } from '@/ui/data-table'
 import { Details } from '@/ui/details'
 import { Dialog, DialogClose } from '@/ui/dialog'
@@ -17,6 +18,7 @@ import { Menu, type MenuEntry } from '@/ui/menu'
 import { Offcanvas } from '@/ui/offcanvas'
 import { Section } from '@/ui/section'
 import { Select } from '@/ui/select'
+import { RowActions, YesNo } from '@/ui/table-box'
 import { TagField } from '@/ui/tag-field'
 import { TextLink } from '@/ui/text-link'
 import { fixed, giveRole, invite, inviteAgain, pause, remove, roleName, signOut, StateMark, taken } from './parts'
@@ -109,14 +111,17 @@ export function People() {
   const [open, setOpen] = useState<string>()
   const shown = all.find((p) => p.email === open)
   const [change, erase] = [can('people', 'change'), can('people', 'delete')]
+  const askRemove = async (p: Person) => {
+    if (await ask(tr('Remove {name} from the team?', { name: p.name }), { detail: tr('They lose access straight away.'), yes: tr('Delete'), danger: true })) remove([p])
+  }
   const entries = (p: Person): MenuEntry[] => [
     { label: tr('See details'), run: () => setOpen(p.email) },
     ...(change && !fixed(p) ? [p.state === 'Invited' ? { label: tr('Send the invite again'), run: () => inviteAgain(p) } : { label: p.state === 'Active' ? tr('Pause') : tr('Let them back in'), run: () => pause([p], p.state === 'Active') }] : []),
-    ...(erase && !fixed(p) ? ['line' as const, { label: tr('Remove from team'), danger: true, run: () => remove([p]) }] : []),
+    ...(erase && !fixed(p) ? ['line' as const, { label: tr('Remove from team'), danger: true, run: () => void askRemove(p) }] : []),
   ]
   const columns: Column<Person>[] = [
     {
-      id: 'name', header: tr('Name'), width: 270, value: (p) => `${p.name} ${p.email}`,
+      id: 'name', header: tr('Name'), width: 212, value: (p) => `${p.name} ${p.email}`,
       cell: (p) => (
         <span className="flex items-center gap-3">
           <Avatar name={p.name} decorative />
@@ -127,30 +132,37 @@ export function People() {
         </span>
       ),
     },
-    { id: 'role', header: tr('Role'), width: 150, value: (p) => roleName(p.role), cell: (p) => <RoleCell person={p} />, filter: 'choice' },
-    { id: 'state', header: tr('Status'), width: 120, value: (p) => p.state, cell: (p) => <StateMark state={p.state} />, filter: 'choice' },
-    { id: 'seen', header: tr('Last seen'), width: 150, value: (p) => p.seen },
-    { id: 'code', header: tr('Code at sign-in'), width: 140, value: (p) => (p.code ? tr('On') : tr('Off')), cell: (p) => (p.code ? tr('On') : <span className="text-ink-2">{tr('Off')}</span>), filter: 'choice' },
+    { id: 'role', header: tr('Role'), width: 135, value: (p) => roleName(p.role), cell: (p) => <RoleCell person={p} />, filter: 'choice' },
+    { id: 'state', header: tr('Status'), width: 125, value: (p) => p.state, cell: (p) => <StateMark state={p.state} />, filter: 'choice' },
+    { id: 'seen', header: tr('Last seen'), width: 158, value: (p) => p.seen },
+    { id: 'code', header: tr('Code'), width: 105, value: (p) => (p.code ? tr('On') : tr('Off')), cell: (p) => <YesNo yes={p.code} words={[tr('On'), tr('Off')]} />, filter: 'choice' },
     { id: 'joined', header: tr('Joined'), width: 120, value: (p) => p.joined, cell: (p) => shortDate(p.joined), hidden: true },
-    { id: 'more', header: tr('Actions'), width: 60, buttons: true, value: () => '', cell: (p) => <Menu align="end" trigger={<Button look="quiet" size="small" icon aria-label={tr('More for {name}', { name: p.name })}><DotsThreeIcon weight="bold" aria-hidden /></Button>} entries={entries(p)} /> },
+    {
+      id: 'do', header: tr('Actions'), width: 165, small: 110, buttons: true, value: () => '',
+      cell: (p) => (
+        <RowActions
+          of={p.name}
+          items={[
+            change && !fixed(p) ? { label: tr('Edit'), icon: <PencilSimpleIcon aria-hidden />, run: () => setOpen(p.email) } : { label: tr('See'), icon: <EyeIcon aria-hidden />, run: () => setOpen(p.email) },
+            ...(erase && !fixed(p) ? [{ label: tr('Delete'), icon: <TrashIcon aria-hidden />, danger: true, run: () => void askRemove(p) }] : []),
+          ]}
+        />
+      ),
+    },
   ]
   const unsafe = all.filter((p) => !p.code && p.state === 'Active')
   const line = (p: Person) => <div className="flex items-center gap-3"><Avatar name={p.name} decorative /><div className="min-w-0 flex-1"><button type="button" onClick={() => setOpen(p.email)} className="block max-w-full truncate rounded font-[560]">{p.name}</button><p className="truncate text-[0.8125rem] text-ink-2">{roleName(p.role)}{p.state !== 'Active' && `, ${p.state.toLowerCase()}`}</p></div><Menu align="end" trigger={<Button look="quiet" icon aria-label={tr('More for {name}', { name: p.name })}><DotsThreeIcon weight="bold" aria-hidden /></Button>} entries={entries(p)} /></div>
   return (
     <>
-      <div className="mb-6 flex flex-wrap items-end justify-between gap-4">
-        <div>
-          <h1>{tr('People')}</h1>
-          <p className="mt-1 text-ink-2">{tr('{n} of {people} people on the {name} plan.', { n: all.length, people: plan.people, name: plan.name })}</p>
-        </div>
-        <div className="flex gap-2">
+      {change && unsafe.length > 0 && <div className="mb-6"><Alert title={tr('{unsafe} {x} in with only a password', { unsafe: unsafe.map((p) => p.name).join(` ${tr('and')} `), x: unsafe.length === 1 ? tr('signs') : tr('sign') })}>{tr('A code from their phone keeps others out, even if they know it.')}</Alert></div>}
+      <DataTable
+        main title={tr('People')}
+        about={tr('{n} of {people} people on the {name} plan.', { n: all.length, people: plan.people, name: plan.name })}
+        add={<div className="flex gap-2">
           {can('roles') && <LinkButton look="secondary" to="/team/roles">{tr('Roles')}</LinkButton>}
           {can('people', 'add') && <InvitePeople />}
-        </div>
-      </div>
-      {change && unsafe.length > 0 && <div className="mb-6"><Alert title={tr('{unsafe} {x} in with only a password', { unsafe: unsafe.map((p) => p.name).join(' and '), x: unsafe.length === 1 ? tr('signs') : tr('sign') })}>{tr('A code from their phone keeps others out, even if they know it.')}</Alert></div>}
-      <DataTable
-        label={tr('People')} rows={all} columns={columns} getId={(p) => p.email} nameRow={(p) => p.name} search={tr('Name, email or role')} choose file="people" groups={['role', 'state']}
+        </div>}
+        label={tr('People')} rows={all} columns={columns} getId={(p) => p.email} nameRow={(p) => p.name} search={tr('Name, email or role')} rules choose file="people" groups={['role', 'state']}
         line={line}
         actions={change || erase ? (picked, done) => (
           <>

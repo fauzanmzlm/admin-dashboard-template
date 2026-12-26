@@ -136,7 +136,7 @@ export function Sales() {
             </Panel>
           </div>
           <Panel title={tr('Sales by city')} aside={<span className="text-[0.8125rem] text-ink-2">{tr('December so far')}</span>}>
-            <DataTable label={tr('Sales by city')} rows={byCity} columns={cityColumns} getId={(c) => c.city} height="compact" look="plain" />
+            <DataTable label={tr('Sales by city')} rows={byCity} columns={cityColumns} getId={(c) => c.city} height="compact" look="plain" frame="open" />
           </Panel>
           <Panel title={tr('Best customers')} aside={<TextLink alone to="/customers">{tr('See all customers')}</TextLink>}>
             <ol className="-mb-2 divide-y divide-line">

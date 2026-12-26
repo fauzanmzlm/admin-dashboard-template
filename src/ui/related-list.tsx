@@ -51,7 +51,7 @@ export function RelatedList<T extends object>({ title, words, one, rows, all, on
   }
   return (
     <Section title={title} words={words} look={look} level={level} aside={<>{aside}<Button look="secondary" size="small" onClick={() => setOpen(true)}><PlusIcon aria-hidden />{tr('Add {one}', { one })}</Button></>}>
-      <DataTable label={title} rows={rows} columns={[...columns, off]} getId={getId} nameRow={nameOf} pageSize={pageSize} empty={empty} />
+      <DataTable frame={look === 'plain' ? 'box' : 'open'} label={title} rows={rows} columns={[...columns, off]} getId={getId} nameRow={nameOf} pageSize={pageSize} empty={empty} />
       {open && <Pick one={one} from={all.filter((a) => !rows.some((r) => getId(r) === getId(a)))} getId={getId} nameOf={nameOf} art={art} onAdd={add} onClose={() => setOpen(false)} />}
     </Section>
   )

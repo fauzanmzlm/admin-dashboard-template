@@ -4,6 +4,7 @@ import { count, day } from '@/lib/format'
 import { tr } from '@/lib/i18n'
 import { Empty } from './bits'
 import { Button } from './button'
+import { RowActions } from './table-box'
 import { ask } from './center-alert'
 import { type Column, DataTable } from './data-table'
 
@@ -35,12 +36,12 @@ export function Bin<T extends object>({ names, rows, getId, nameOf, columns, kee
     { id: 'binned', header: tr('Deleted'), width: 120, value: (r) => r.binned, cell: (r) => day(r.binned) },
     { id: 'left', header: tr('Stays for'), width: 120, value: left, cell: (r) => <span className={left(r) <= 3 ? 'text-bad' : undefined}>{left(r)} {left(r) === 1 ? tr('day') : tr('days')}</span> },
     {
-      id: 'do', header: tr('Actions'), width: 180, buttons: true, value: () => '',
+      id: 'do', header: tr('Actions'), width: 230, small: 110, buttons: true, value: () => '',
       cell: (r) => (
-        <span className="flex justify-end gap-1">
-          <Button look="secondary" size="small" aria-label={tr('Put back {r}', { r: nameOf(r) })} onClick={() => onBack([r])}>{tr('Put back')}</Button>
-          <Button look="quiet" size="small" icon aria-label={tr('Delete {r} for good', { r: nameOf(r) })} title={tr('Delete for good')} onClick={() => void erase([r])}><TrashIcon aria-hidden /></Button>
-        </span>
+        <RowActions of={nameOf(r)} items={[
+          { label: tr('Put back'), icon: <ArrowCounterClockwiseIcon aria-hidden />, run: () => onBack([r]) },
+          { label: tr('Delete'), icon: <TrashIcon aria-hidden />, danger: true, run: () => void erase([r]) },
+        ]} />
       ),
     },
   ]

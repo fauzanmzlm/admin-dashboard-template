@@ -42,14 +42,11 @@ export function Documents() {
   ]
   return (
     <>
-      <div className="mb-5 flex flex-wrap items-end justify-between gap-4">
-        <div>
-          <h1>{tr('Documents')}</h1>
-          <p className="mt-1 text-ink-2">{waiting ? tr('{waiting} {x} open changes or comments.', { waiting, x: waiting === 1 ? tr('has') : tr('have') }) : tr('Nothing is waiting for an answer.')}</p>
-        </div>
-        <Button onClick={add}><PlusIcon aria-hidden />{tr('New document')}</Button>
-      </div>
-      <DataTable label={tr('Documents')} rows={rows} columns={columns} getId={(d) => d.id} nameRow={(d) => d.title} search={tr('Find a document')} empty={tr('No documents yet.')} />
+      <DataTable
+        main title={tr('Documents')}
+        about={waiting ? tr('{waiting} {x} open changes or comments.', { waiting, x: waiting === 1 ? tr('has') : tr('have') }) : tr('Nothing is waiting for an answer.')}
+        add={<Button onClick={add}><PlusIcon aria-hidden />{tr('New document')}</Button>}
+        label={tr('Documents')} rows={rows} columns={columns} getId={(d) => d.id} nameRow={(d) => d.title} search={tr('Find a document')} empty={tr('No documents yet.')} />
     </>
   )
 }

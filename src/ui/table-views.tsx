@@ -1,5 +1,6 @@
 import { DotsThreeIcon } from '@phosphor-icons/react'
 import { type FormEvent, useState } from 'react'
+import { cx } from '@/lib/cx'
 import type { Filters } from '@/lib/filters'
 import { tr } from '@/lib/i18n'
 import type { RuleGroup } from '@/lib/rules'
@@ -36,10 +37,11 @@ type Props = {
   onSave?: (views: TableView[], open?: TableView) => void
   /** The table as it is now. */
   now: Omit<TableView, 'name'>
+  className?: string
 }
 
 /** Ways to see a table, side by side. People can add their own. */
-export function TableViews({ label, views, at, changed, countOf, onOpen, onSave, now }: Props) {
+export function TableViews({ label, views, at, changed, countOf, onOpen, onSave, now, className = 'pb-4' }: Props) {
   const [naming, setNaming] = useState<'new' | 'rename'>()
   const [name, setName] = useState('')
   const [tried, setTried] = useState(false)
@@ -61,7 +63,7 @@ export function TableViews({ label, views, at, changed, countOf, onOpen, onSave,
   }
   const own = onSave && current && !current.fixed
   return (
-    <div className="flex flex-wrap items-center gap-1 pb-4">
+    <div className={cx('flex flex-wrap items-center gap-1', className)}>
       <div role="group" aria-label={tr('Views of {label}', { label: label.toLowerCase() })} className="contents">
         {views.map((v) => (
           <Button key={v.name} look="quiet" aria-pressed={v === current} className="px-3! font-[450]! text-ink-2! aria-pressed:bg-fill-strong aria-pressed:font-[560]! aria-pressed:text-ink!" onClick={() => onOpen(v)}>

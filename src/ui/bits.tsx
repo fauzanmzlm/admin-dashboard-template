@@ -29,7 +29,22 @@ export function pageList(page: number, pages: number): (number | null)[] {
   return list.flatMap((n, i) => (i && n - (list[i - 1] ?? 0) > 1 ? [null, n] : [n]))
 }
 
-export function Pagination({ page, pages, onChange, label = tr('Pages') }: { page: number; pages: number; onChange: (page: number) => void; label?: string }) {
+type PaginationProps = { page: number; pages: number; onChange: (page: number) => void; label?: string; /** `joined` puts the numbers in one block. */ look?: 'loose' | 'joined' }
+
+export function Pagination({ page, pages, onChange, label = tr('Pages'), look = 'loose' }: PaginationProps) {
+  if (look === 'joined') {
+    const cell = 'grid h-9 min-w-9 place-items-center px-2.5 -outline-offset-2 first:rounded-s-lg last:rounded-e-lg enabled:hover:bg-fill disabled:text-ink-3 disabled:opacity-60'
+    return (
+      <nav aria-label={label} className="inline-flex divide-x divide-line rounded-lg ring-1 ring-line rtl:divide-x-reverse">
+        <button type="button" className={cell} aria-label={tr('Previous page')} disabled={page === 1} onClick={() => onChange(page - 1)}><CaretLeftIcon aria-hidden className="rtl:-scale-x-100" /></button>
+        {/* A phone has room for the current page only. */}
+        {pageList(page, pages).map((n, i) => n === null
+          ? <span key={`gap${i}`} aria-hidden className={cx(cell, 'text-ink-3 max-sm:hidden')}>…</span>
+          : <button key={n} type="button" aria-label={tr('Page {n}', { n })} aria-current={n === page ? 'page' : undefined} onClick={() => onChange(n)} className={cx(cell, 'font-[560] tabular-nums', n === page ? 'bg-fill text-ink soft:text-link' : 'text-ink-2 max-sm:hidden')}>{n}</button>)}
+        <button type="button" className={cell} aria-label={tr('Next page')} disabled={page === pages} onClick={() => onChange(page + 1)}><CaretRightIcon aria-hidden className="rtl:-scale-x-100" /></button>
+      </nav>
+    )
+  }
   return (
     <nav aria-label={label} className="flex flex-wrap items-center gap-1">
       <Button look="quiet" icon aria-label={tr('Previous page')} disabled={page === 1} onClick={() => onChange(page - 1)}><CaretLeftIcon className="rtl:-scale-x-100" /></Button>

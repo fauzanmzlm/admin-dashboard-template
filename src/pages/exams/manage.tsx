@@ -62,14 +62,11 @@ export function ManageExams() {
   ]
   return (
     <>
-      <div className="mb-5 flex flex-wrap items-end justify-between gap-4">
-        <div>
-          <h1>{tr('Manage exams')}</h1>
-          <p className="mt-1 text-ink-2">{waiting ? tr('{waiting} people wait for you to read an answer.', { waiting }) : tr('Every answer has been marked.')}</p>
-        </div>
-        <LinkButton to="/exams/manage/new"><PlusIcon aria-hidden />{tr('New exam')}</LinkButton>
-      </div>
-      <DataTable label={tr('Exams')} rows={rows} columns={columns} getId={(e) => e.id} nameRow={(e) => e.title} search={tr('Find an exam')} empty={tr('No exams yet.')} />
+      <DataTable
+        main title={tr('Manage exams')}
+        about={waiting ? tr('{waiting} people wait for you to read an answer.', { waiting }) : tr('Every answer has been marked.')}
+        add={<LinkButton to="/exams/manage/new"><PlusIcon aria-hidden />{tr('New exam')}</LinkButton>}
+        label={tr('Exams')} rows={rows} columns={columns} getId={(e) => e.id} nameRow={(e) => e.title} search={tr('Find an exam')} empty={tr('No exams yet.')} />
     </>
   )
 }

@@ -1,4 +1,4 @@
-import { DotsThreeIcon, ListIcon, MagnifyingGlassIcon, PlusIcon, SquaresFourIcon, TrashIcon } from '@phosphor-icons/react'
+import { DotsThreeIcon, ListIcon, MagnifyingGlassIcon, PencilSimpleIcon, PlusIcon, SquaresFourIcon, TrashIcon } from '@phosphor-icons/react'
 import { useMemo } from 'react'
 import { useNavigate } from 'react-router'
 import { cheapest, type Level, levelOf, levels, type Product, products, type State, states, stockOf } from '@/demo/products'
@@ -16,6 +16,7 @@ import { SelectCell } from '@/ui/edit-cell'
 import { TextField } from '@/ui/field'
 import { Menu } from '@/ui/menu'
 import { Select } from '@/ui/select'
+import { RowActions } from '@/ui/table-box'
 import { TextLink } from '@/ui/text-link'
 import { bin, entriesFor, Picture, remove, setState, StockMark } from './parts'
 
@@ -44,7 +45,22 @@ const columns: Column<Product>[] = [
   { id: 'stock', header: tr('Pieces'), width: 90, number: true, value: stockOf, paint: byRules([{ as: 'bad', says: tr('Sold out'), when: (p) => levelOf(p) === 'Sold out' }, { as: 'warn', says: tr('Running low'), when: (p) => levelOf(p) === 'Running low' }], { quiet: true }) },
   { id: 'level', header: tr('Stock'), width: 130, value: levelOf, cell: (p) => <StockMark product={p} /> },
   { id: 'state', header: tr('Shop'), width: 140, value: (p) => p.state, cell: (p) => <ShopCell product={p} /> },
+  { id: 'do', header: tr('Actions'), width: 200, small: 110, buttons: true, value: () => '', cell: (p) => <RowButtons product={p} /> },
 ]
+
+function RowButtons({ product: p }: { product: Product }) {
+  const { can } = useAccess()
+  return (
+    <RowActions
+      of={p.name}
+      items={[
+        ...(can('products', 'change') ? [{ label: tr('Edit'), icon: <PencilSimpleIcon aria-hidden />, to: `/products/${p.id}/edit` }] : []),
+        // It goes to the bin, and the message has an undo.
+        ...(can('products', 'delete') ? [{ label: tr('Delete'), icon: <TrashIcon aria-hidden />, danger: true, run: () => remove([p]) }] : []),
+      ]}
+    />
+  )
+}
 
 export function Products() {
   const go = useNavigate()

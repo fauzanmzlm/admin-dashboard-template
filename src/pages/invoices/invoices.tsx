@@ -44,14 +44,10 @@ export function Invoices() {
   const [late, waiting] = [all.filter((i) => standingOf(i) === 'Late'), all.filter((i) => standingOf(i) === 'Waiting')]
   return (
     <>
-      <div className="mb-5 flex flex-wrap items-end justify-between gap-4">
-        <div>
-          <h1>{tr('Invoices')}</h1>
-          <p className="mt-1 text-ink-2">{late.length ? <><span className="text-bad">{tr('{late} is late', { late: money(sum(late)) })}</span>{tr(', and {waiting} is still to come.', { waiting: money(sum(waiting)) })}</> : <>{tr('Nothing is late. {waiting} is still to come.', { waiting: money(sum(waiting)) })}</>}</p>
-        </div>
-        {can('invoices', 'add') && <LinkButton to="/invoices/new"><PlusIcon aria-hidden />{tr('New invoice')}</LinkButton>}
-      </div>
       <DataTable
+        main title={tr('Invoices')}
+        about={late.length ? <><span className="text-bad">{tr('{late} is late', { late: money(sum(late)) })}</span>{tr(', and {waiting} is still to come.', { waiting: money(sum(waiting)) })}</> : <>{tr('Nothing is late. {waiting} is still to come.', { waiting: money(sum(waiting)) })}</>}
+        add={can('invoices', 'add') && <LinkButton to="/invoices/new"><PlusIcon aria-hidden />{tr('New invoice')}</LinkButton>}
         label={tr('Invoices')} rows={rows} columns={columns} getId={(i) => i.id} nameRow={(i) => (i.state === 'Draft' ? tr('the draft for {customer}', { customer: i.customer }) : tr('invoice {id}', { id: i.id }))}
         sort={{ id: 'day', desc: true }} pageSize={12} sizes={[12, 25, 50]} rules={{ today }} askExport search={tr('Number, customer or order')} choose file="invoices"
         views={views} onViews={(next) => saved.set(() => next)} tint={(i) => (standingOf(i) === 'Late' ? 'bad' : undefined)}

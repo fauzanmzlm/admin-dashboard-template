@@ -22,23 +22,23 @@ export const page: Page = {
     controls: [
       pick('look', 'Rows', ['lines', 'striped', 'grid', 'plain', 'cards']),
       pick('height', 'Row height', ['compact', 'normal', 'roomy'], 'normal'),
-      pick('heading', 'Heading', ['plain', 'grey', 'black']),
-      pick('frame', 'Frame', ['open', 'card']),
+      pick('heading', 'Heading', ['plain', 'grey', 'black'], 'grey'),
+      pick('frame', 'Frame', ['box', 'open']),
       flag('tint', 'Colour rows that need someone'),
     ],
     show: (v) => <div className="w-full min-w-0"><DataTable {...base} columns={columns.filter((c) => c.id !== 'placed')} label="Orders in this style" rows={orders.slice(0, 7)} {...(v as TableLook)} tint={v.tint ? needs : undefined} /></div>,
-    code: (v) => `<DataTable\n  label="Orders"\n  rows={orders}\n  columns={columns}\n  getId={(o) => o.id}${props({ ...v, tint: false }, { look: 'lines', height: 'normal', heading: 'plain', frame: 'open' }).replaceAll(/ (\w+=)/g, '\n  $1')}${v.tint ? "\n  tint={(o) => (o.status === 'Payment late' ? 'bad' : undefined)}" : ''}\n/>`,
+    code: (v) => `<DataTable\n  label="Orders"\n  rows={orders}\n  columns={columns}\n  getId={(o) => o.id}${props({ ...v, tint: false }, { look: 'lines', height: 'normal', heading: 'grey', frame: 'box' }).replaceAll(/ (\w+=)/g, '\n  $1')}${v.tint ? "\n  tint={(o) => (o.status === 'Payment late' ? 'bad' : undefined)}" : ''}\n/>`,
   },
   examples: [
     { show: 'Ledger', title: 'For figures', note: 'A grid, low rows and a grey heading fit a lot on one screen.', wide: true },
-    { show: 'Framed', title: 'In a frame', note: 'Stripes under a black heading, for a table that is the main thing on its page.', wide: true },
+    { show: 'Framed', title: 'Black heading', note: 'Stripes under a black heading, for a table that is the main thing on its page.', wide: true },
     { show: 'Cards', title: 'A box for each row', note: 'Room around every row. The coloured one is waiting for a payment, and its status says so too.', wide: true },
   ],
   options: [
     ['look', 'lines, striped, grid, plain or cards.', 'lines'],
     ['height', 'compact, normal or roomy.', 'normal'],
-    ['heading', 'plain, grey or black.', 'plain'],
-    ['frame', 'open, or card for a box around the table.', 'open'],
+    ['heading', 'plain, grey or black.', 'grey in a box'],
+    ['frame', 'box holds the title, tools, rows and pages together. Use open inside a panel or a window, which are boxes already.', 'box'],
     ['tint', 'Gets a row and gives back bad, warn or good. Say why in a column too, since not everyone sees the colour.'],
   ],
 }
@@ -48,7 +48,7 @@ export function Ledger() {
 }
 
 export function Framed() {
-  return <DataTable label="Orders in a frame" look="striped" heading="black" frame="card" rows={orders.slice(8, 28)} columns={columns} getId={(o) => o.id} pageSize={6} sort={{ id: 'total', desc: true }} />
+  return <DataTable label="Orders in a frame" look="striped" heading="black" rows={orders.slice(8, 28)} columns={columns} getId={(o) => o.id} pageSize={6} sort={{ id: 'total', desc: true }} />
 }
 
 export function Cards() {

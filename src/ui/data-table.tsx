@@ -1,4 +1,4 @@
-import { ArrowDownIcon, ArrowLeftIcon, ArrowLineLeftIcon, ArrowLineRightIcon, ArrowRightIcon, ArrowsDownUpIcon, ArrowUpIcon, CaretDownIcon, CaretRightIcon, CaretUpIcon, DotsThreeVerticalIcon, DownloadSimpleIcon, EyeSlashIcon, FunnelIcon, ListIcon, MagnifyingGlassIcon, PushPinSlashIcon, SquaresFourIcon, TableIcon } from '@phosphor-icons/react'
+import { ArrowDownIcon, ArrowLeftIcon, ArrowLineLeftIcon, ArrowLineRightIcon, ArrowRightIcon, ArrowsDownUpIcon, ArrowUpIcon, CaretDownIcon, CaretRightIcon, CaretUpIcon, DotsThreeVerticalIcon, DownloadSimpleIcon, EyeSlashIcon, ListIcon, MagnifyingGlassIcon, PushPinSlashIcon, SquaresFourIcon, TableIcon, UploadSimpleIcon } from '@phosphor-icons/react'
 import {
   type Column as TableColumn,
   type ColumnPinningState,
@@ -18,10 +18,10 @@ import {
   tableFeatures,
   useTable,
 } from '@tanstack/react-table'
-import { type CSSProperties, Fragment, type PointerEvent as ReactPointerEvent, type ReactNode, useMemo, useRef, useState, useSyncExternalStore } from 'react'
-import { saveFile, toCsv } from '@/lib/csv'
+import { type CSSProperties, Fragment, type PointerEvent as ReactPointerEvent, type ReactElement, type ReactNode, useMemo, useRef, useState, useSyncExternalStore } from 'react'
+import { saveBlob, saveFile, toCsv } from '@/lib/csv'
 import { cx } from '@/lib/cx'
-import { todayIso } from '@/lib/dates'
+import { shortDate, todayIso } from '@/lib/dates'
 import { type Filter, type Filters, passes } from '@/lib/filters'
 import { count } from '@/lib/format'
 import { locale, tr } from '@/lib/i18n'
@@ -32,11 +32,12 @@ import { useSettings } from '@/lib/settings'
 import { swallowClick } from '@/lib/swallow-click'
 import { ArrangedRow, ArrangeRows, type RowGrip } from './arrange-rows'
 import { Empty } from './bits'
-import { Button } from './button'
+import { Button, type ButtonProps } from './button'
 import { Checkbox } from './checkbox'
 import { ColumnFilter, FilterTags } from './column-filter'
-import { ExportWindow } from './export-window'
+import { type Export, ExportWindow } from './export-window'
 import { TextField } from './field'
+import { FilterBox } from './filter-box'
 import { Menu, type MenuEntry } from './menu'
 import { Painted, PaintKey, Spread } from './painted'
 import { Failed } from './panel'
@@ -45,6 +46,7 @@ import { Segments } from './segments'
 import { Bone, Loading } from './skeleton'
 import { NamedSelect, side, TableFoot, TableTop, tableBox } from './table-box'
 import { type TableView, TableViews } from './table-views'
+import { toast } from './toast'
 
 export type { TableView }
 
@@ -64,7 +66,7 @@ export type Column<T> = {
   hidden?: boolean
   /** Holds buttons, so it can't be sorted and its header is only read aloud. */
   buttons?: boolean
-  /** Adds a funnel to the heading. It asks for words, numbers, dates, or choices from what the rows hold. */
+  /** Adds a field to the filter box: words, numbers, dates, or choices from what the rows hold. */
   filter?: Filter['kind']
   /** What the filter looks at, when that isn't `value`. */
   filterBy?: (row: T) => string | number
@@ -78,6 +80,8 @@ export type Column<T> = {
   stats?: boolean
   /** Draws a tiny chart in the heading of how the numbers are spread. */
   spread?: boolean
+  /** What an exported file holds, when that isn't `value`. */
+  file?: (row: T) => string | number
   /** What to gather rows by, when that isn't `value`. A date could give its month. */
   groupBy?: (row: T) => string
 }
@@ -114,8 +118,12 @@ type Props<T> = TableLook & {
   choose?: boolean
   /** Lets people resize columns and pin them to a side. */
   adjust?: boolean
-  /** Adds an export button, and names the file. */
+  /** Adds an export button, and names the file. It asks for Excel, CSV, PDF or a copy, and which columns. */
   file?: string
+  /** Adds an import button. It gets the button, so hand that to your `ImportWindow` as its `trigger`. */
+  importer?: (button: ReactElement) => ReactNode
+  /** Puts a funnel in every heading too, for columns that have a `filter`. */
+  headFilters?: boolean
   /** Colours rows that need someone. Say why in a column too, since not everyone sees the colour. */
   tint?: (row: T) => 'bad' | 'warn' | 'good' | undefined
   /** Lets people choose how many rows a page holds. */
@@ -128,14 +136,12 @@ type Props<T> = TableLook & {
   card?: (row: T) => ReactNode
   /** Draws a row as one line of a list. */
   line?: (row: T) => ReactNode
-  /** Lets people write rules with "and" and "or", for the columns that have a `filter`. `today` is what "the last 7 days" counts from. */
+  /** Adds "More rules" to the filter box, with "and" and "or". `today` is what "the last 7 days" counts from. */
   rules?: boolean | { today: string }
   /** The columns that people can group by. */
   groups?: string[]
   /** Lets people drag rows into their own order. Gets every row, in the new order. */
   onArrange?: (rows: T[]) => void
-  /** Asks which rows and columns to export. */
-  askExport?: boolean
   /** The rows are on their way. */
   waiting?: boolean
   /** Give it when loading failed. It runs when someone asks to try again. */
@@ -180,6 +186,9 @@ const headings: Record<NonNullable<TableLook['heading']>, [outer?: Vars, inner?:
 
 const Bars = () => <svg aria-hidden viewBox="0 0 18 18" fill="currentColor"><rect x="1.5" y="3" width="4" height="12" rx="1" /><rect x="7" y="3" width="4" height="12" rx="1" /><rect x="12.5" y="3" width="4" height="12" rx="1" /></svg>
 
+/** Import and export. `rest` lets a window use it as its trigger. */
+const FileButton = ({ label, ...rest }: Omit<ButtonProps, 'look' | 'icon'> & { label: string }) => <Button look="secondary" icon aria-label={label} title={label} {...rest} />
+
 const narrow = '(max-width: 40rem)'
 /** Columns grow with the text size people choose. */
 const rem = (px: number) => `${px / 16}rem`
@@ -189,7 +198,7 @@ const watch = (tell: () => void) => {
   return () => query.removeEventListener('change', tell)
 }
 
-export function DataTable<T extends object>({ label, rows, columns, getId, nameRow = getId, search, pageSize = 10, sizes, sort, actions, choose, adjust, file, filters: extra, empty = tr('Nothing here yet.'), look = 'lines', height = 'normal', heading: head, frame = 'box', title, about, add, main, tint, views, onViews, card, line, rules, groups, onArrange, askExport, waiting, retry }: Props<T>) {
+export function DataTable<T extends object>({ label, rows, columns, getId, nameRow = getId, search, pageSize = 10, sizes, sort, actions, choose, adjust, file, filters: extra, empty = tr('Nothing here yet.'), look = 'lines', height = 'normal', heading: head, frame = 'box', title, about, add, main, tint, views, onViews, card, line, rules, groups, onArrange, importer, headFilters, waiting, retry }: Props<T>) {
   const [{ dir }] = useSettings()
   // Rows in boxes of their own don't sit in another one.
   const boxed = frame === 'box' && look !== 'cards'
@@ -318,10 +327,32 @@ export function DataTable<T extends object>({ label, rows, columns, getId, nameR
     return side && cx('sticky z-1', !byId.get(column.id)?.buttons && (side === 'start' ? 'border-e border-line' : 'border-s border-line'))
   }
   const sorted = table.getSortedRowModel().rows
-  const save = (ids = table.getVisibleLeafColumns().map((c) => c.id), which: 'ticked' | 'found' | 'all' = 'found', between: ',' | ';' = ',') => {
-    const seen = ids.flatMap((id) => byId.get(id) ?? []).filter((c) => !c.buttons)
+  const save = async ({ format, which, columns: want, between }: Export) => {
+    const seen = want.flatMap(({ id, name }) => { const c = byId.get(id); return c ? [{ c, name }] : [] })
     const list = which === 'all' ? rows : sorted.map((r) => r.original).filter((r) => which === 'found' || picked[getId(r)])
-    saveFile(`${file}.csv`, toCsv([seen.map((c) => c.header), ...list.map((r) => seen.map((c) => c.value(r)))], between))
+    const name = file ?? 'table'
+    const heads = seen.map((s) => s.name)
+    const values = list.map((r) => seen.map(({ c }) => (c.file ?? c.value)(r)))
+    // Paper has no formats, so numbers and days are written out the way people read them.
+    const written = () => values.map((row) => row.map((v, i) => {
+      const c = seen[i]?.c
+      return c?.write && !c.file && v !== '' ? c.write(v) : typeof v === 'number' ? count(v) : /^\d{4}-\d{2}-\d{2}$/.test(v) ? shortDate(v) : v
+    }))
+    try {
+      if (format === 'copy') {
+        await navigator.clipboard.writeText([heads, ...values].map((r) => r.map((v) => String(v).replace(/[\t\r\n]+/g, ' ')).join('\t')).join('\n'))
+        toast(list.length === 1 ? tr('1 row copied') : tr('{n} rows copied', { n: count(list.length) }))
+      } else if (format === 'pdf') {
+        const { printTable } = await import('@/lib/print')
+        const ends = seen.map(({ c }) => !!c.number)
+        if (!(await printTable({ title: title ?? label, about: tr('{n} rows, {day}', { n: count(list.length), day: shortDate(todayIso()) }), heads, rows: written(), ends }, name))) toast(tr('Printing is blocked here'), { bad: true, detail: tr('Open the app in its own tab and try again.') })
+      } else if (format === 'excel') {
+        const { toXlsx } = await import('@/lib/xlsx')
+        saveBlob(`${name}.xlsx`, await toXlsx(title ?? label, [heads, ...values]))
+      } else saveFile(`${name}.csv`, toCsv([heads, ...values], between))
+    } catch {
+      toast(format === 'copy' ? tr('The browser blocked copying') : tr('The file couldn’t be made'), { bad: true, detail: tr('Nothing has changed. Try again.') })
+    }
   }
 
   // Groups show every row they hold, so there are no pages while they are on.
@@ -403,11 +434,16 @@ export function DataTable<T extends object>({ label, rows, columns, getId, nameR
   /** Fades the column in hand, and draws a line where it will land. */
   const dropLook = (id: string) => drag && (drag.id === id ? 'opacity-40' : drag.to === id && (drag.after ? 'shadow-[inset_-2px_0_var(--ink)] rtl:shadow-[inset_2px_0_var(--ink)]' : 'shadow-[inset_2px_0_var(--ink)] rtl:shadow-[inset_-2px_0_var(--ink)]'))
 
+  const boxes = columns.filter((c) => c.filter)
+  const choicesOf = (id: string) => {
+    const c = byId.get(id)
+    return c ? [...Map.groupBy(rows, (r) => String((c.filterBy ?? c.value)(r)))].map(([v, all]): [string, number] => [v, all.length]).sort((a, b) => compare(a[0], b[0])) : []
+  }
   const filterFor = (c: Column<T>, named?: boolean) => (
     <ColumnFilter
       key={c.id} column={c} named={named} value={asked[c.id]}
       onChange={(f) => ask(Object.fromEntries([...Object.entries(asked).filter(([id]) => id !== c.id), ...(f ? [[c.id, f] as const] : [])]))}
-      choices={() => [...Map.groupBy(rows, (r) => String((c.filterBy ?? c.value)(r)))].map(([v, all]): [string, number] => [v, all.length]).sort((a, b) => compare(a[0], b[0]))}
+      choices={() => choicesOf(c.id)}
     />
   )
   const clearAll = () => {
@@ -461,6 +497,12 @@ export function DataTable<T extends object>({ label, rows, columns, getId, nameR
       <p role="status" className="sr-only">{said}</p>
       <div className={boxed ? tableBox : undefined}>
       {title && <TableTop {...{ title, about, add, main }} />}
+      {boxed && (importer || file) && (
+        <div role="group" aria-label={tr('Import and export')} className={cx('flex justify-end gap-2 py-2.5', side)}>
+          {importer?.(<FileButton label={tr('Import')}><UploadSimpleIcon aria-hidden weight="bold" /></FileButton>)}
+          {file && <FileButton label={tr('Export')} onClick={() => setExporting(true)}><DownloadSimpleIcon aria-hidden weight="bold" /></FileButton>}
+        </div>
+      )}
       {views && (
         <TableViews
           className={boxed ? cx('py-2.5 sm:px-4', 'px-2') : undefined}
@@ -469,20 +511,20 @@ export function DataTable<T extends object>({ label, rows, columns, getId, nameR
           onSave={onViews && ((next, to) => { onViews(next); if (to) open(to) })}
         />
       )}
-      {(search || extra || choose || file || actions || card || line || rules || groups) && (
+      {(search || extra || choose || (file && !boxed) || actions || card || line || boxes.length > 0 || groups) && (
         <div className={cx('flex flex-wrap items-center gap-2', boxed ? cx('min-h-16 py-3', side) : 'min-h-10 pb-4')}>
           {actions && chosen.length ? (
             <div role="group" aria-label={tr('Actions for ticked rows')} className="flex flex-1 flex-wrap items-center gap-2">
               <span role="status" className="me-2 font-[560]">{tr('{n} selected', { n: chosen.length })}</span>
               {actions(chosen, clear)}
-              {file && askExport && <Button look="secondary" onClick={() => setExporting(true)}><DownloadSimpleIcon aria-hidden />{tr('Export')}</Button>}
+              {file && <Button look="secondary" onClick={() => setExporting(true)}><DownloadSimpleIcon aria-hidden />{tr('Export')}</Button>}
               <Button look="quiet" onClick={clear}>{tr('Clear')}</Button>
             </div>
           ) : (
             <>
               {groups && as === 'table' && <NamedSelect label={tr('Group by')} className="w-36" value={group ?? 'none'} onChange={(id) => { setGroup(id === 'none' ? undefined : id); setTurned([]) }} options={[{ value: 'none', label: tr('None') }, ...groups.map((id) => ({ value: id, label: byId.get(id)?.header ?? id }))]} />}
               {extra}
-              {as !== 'table' && columns.filter((c) => c.filter).map((c) => filterFor(c, true))}
+              {headFilters && as !== 'table' && boxes.map((c) => filterFor(c, true))}
               <span className="ms-auto flex flex-wrap items-center gap-1 max-sm:w-full">
                 {search && (
                   <TextField
@@ -498,17 +540,16 @@ export function DataTable<T extends object>({ label, rows, columns, getId, nameR
                     }}
                   />
                 )}
-                {rules && (
-                  <Button
-                    look="quiet" icon className="relative h-10 text-ink-2!" title={tr('Rules')} aria-label={ruled ? `${tr('Rules')}, ${ruled} ${tr('on')}` : tr('Rules')} aria-expanded={writing}
-                    onClick={() => {
-                      const first = columns.find((c) => c.filter)
-                      if (!writing && !asRules?.rules.length && first?.filter) setAsRules(newGroup([newRule(first.id, first.filter)]))
-                      setWriting(!writing)
-                    }}
-                  >
-                    <FunnelIcon aria-hidden weight="fill" />{ruled > 0 && <span className="absolute -end-0.5 -top-0.5 grid h-4.5 min-w-4.5 place-items-center rounded-full bg-act px-1 text-[0.6875rem] text-on-act">{ruled}</span>}
-                  </Button>
+                {boxes.length > 0 && (
+                  <FilterBox
+                    columns={boxes} value={asked} onChange={ask} on={ruled + Object.keys(asked).length} choices={(id) => choicesOf(id).map(([v]) => v)}
+                    onReset={() => { setAsRules(undefined); setWriting(false); ask({}) }}
+                    more={rules ? () => {
+                      const first = boxes[0]
+                      if (!asRules?.rules.length && first?.filter) setAsRules(newGroup([newRule(first.id, first.filter)]))
+                      setWriting(true)
+                    } : undefined}
+                  />
                 )}
                 {as !== 'table' && (
                   <Menu
@@ -523,7 +564,7 @@ export function DataTable<T extends object>({ label, rows, columns, getId, nameR
                   />
                 )}
                 {choose && as === 'table' && <Menu align="end" trigger={<Button look="quiet" icon className="h-10 text-ink-2!" aria-label={tr('Columns')} title={tr('Columns')}><Bars /></Button>} entries={columns.map((c): MenuEntry => ({ label: c.header, checked: !!shown[c.id], disabled: !!shown[c.id] && visible === 1, run: () => setShown((s) => ({ ...s, [c.id]: !s[c.id] })) }))} />}
-                {file && <Button look="quiet" icon className="h-10 text-ink-2!" aria-label={tr('Export')} title={tr('Export')} onClick={() => (askExport ? setExporting(true) : save())}><DownloadSimpleIcon aria-hidden weight="bold" /></Button>}
+                {file && !boxed && <FileButton label={tr('Export')} onClick={() => setExporting(true)}><DownloadSimpleIcon aria-hidden weight="bold" /></FileButton>}
                 {(card || line) && (
                   <Segments
                     icons label={tr('Show as')} value={as} onChange={setAs}
@@ -535,10 +576,10 @@ export function DataTable<T extends object>({ label, rows, columns, getId, nameR
           )}
         </div>
       )}
-      {exporting && <ExportWindow columns={columns.filter((c) => !c.buttons)} start={table.getVisibleLeafColumns().map((c) => c.id).filter((id) => !byId.get(id)?.buttons)} rows={{ ticked: chosen.length, found: found.length, all: rows.length }} onSave={save} onClose={() => setExporting(false)} />}
+      {exporting && <ExportWindow label={label} columns={columns.filter((c) => !c.buttons)} start={table.getVisibleLeafColumns().map((c) => c.id).filter((id) => !byId.get(id)?.buttons)} rows={{ ticked: chosen.length, found: found.length, all: rows.length }} onSave={(chosen) => void save(chosen)} onClose={() => setExporting(false)} />}
       {rules && writing && (
         <div className={boxed ? cx('bg-side py-4', side) : 'mb-4 rounded-xl bg-side p-4 ring-1 ring-line'}>
-          <RuleBuilder columns={columns} today={today} value={asRules ?? newGroup()} onChange={(next) => { setAsRules(next); setPage(0) }} choices={(id) => { const c = byId.get(id); return c ? [...new Set(rows.map((r) => String((c.filterBy ?? c.value)(r))))].sort(compare) : [] }} />
+          <RuleBuilder columns={columns} today={today} value={asRules ?? newGroup()} onChange={(next) => { setAsRules(next); setPage(0) }} choices={(id) => choicesOf(id).map(([v]) => v)} />
           <div className="mt-4 flex items-center justify-between gap-3 border-t border-line pt-3">
             <p role="status" className="text-ink-2">{tr('{n} of {n2} match', { n: count(found.length), n2: count(rows.length) })}</p>
             <div className="flex gap-2"><Button look="quiet" size="small" disabled={!asRules?.rules.length} onClick={() => { setAsRules(newGroup()); setPage(0) }}>{tr('Clear')}</Button><Button look="secondary" size="small" onClick={() => setWriting(false)}>{tr('Done')}</Button></div>
@@ -595,7 +636,7 @@ export function DataTable<T extends object>({ label, rows, columns, getId, nameR
                         {sorted === 'asc' && <CaretUpIcon size={12} weight="bold" aria-hidden className="shrink-0" />}
                         {sorted === 'desc' && <CaretDownIcon size={12} weight="bold" aria-hidden className="shrink-0" />}
                       </button>
-                      {c?.filter && <span className={cx('shrink-0', !c.number && 'ms-auto')}>{filterFor(c)}</span>}
+                      {headFilters && c?.filter && <span className={cx('shrink-0', !c.number && 'ms-auto')}>{filterFor(c)}</span>}
                       {adjust && (
                         <span className={cx('shrink-0', !c?.number && !c?.filter && 'ms-auto')}>
                           <Menu

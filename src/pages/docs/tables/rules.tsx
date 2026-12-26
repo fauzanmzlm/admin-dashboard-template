@@ -20,11 +20,11 @@ const columns: Column<Order>[] = [
 export const page: Page = {
   when: 'Use it when people ask questions that a few filters can\'t answer, such as "large and late, or anything from Ipoh". For one question at a time, the filters in the headings are quicker.',
   examples: [
-    { show: 'InATable', title: 'In a data table', note: 'Press Rules to change them. The first view here is made of rules, and people can save their own.', wide: true },
+    { show: 'InATable', title: 'In a data table', note: 'Press the funnel, then More rules, to change them. The first view here is made of rules, and people can save their own.', wide: true },
     { show: 'OnItsOwn', title: 'On its own', note: 'The rules are plain data. Save them, or send them to your server.', wide: true },
   ],
   options: [
-    ['rules', 'On a data table: adds the Rules button. Give { today } to say what "the last 7 days" counts from.', 'false'],
+    ['rules', 'On a data table: adds "More rules" to the filter box. Give { today } to say what "the last 7 days" counts from.', 'false'],
     ['filter', 'On a column: words, number, date or choice. It decides which tests people can pick.', 'not in the rules'],
     ['choices', 'On the builder: what a column of choices offers.'],
     ['value, onChange', 'On the builder: the rules, and what changes them.'],

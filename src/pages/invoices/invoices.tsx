@@ -19,7 +19,7 @@ const columns: Column<Invoice>[] = [
   { id: 'order', header: tr('Order'), width: 90, value: (i) => i.order ?? '', hidden: true },
   { id: 'day', header: tr('Date'), width: 90, value: (i) => i.day, cell: (i) => day(i.day) },
   { id: 'due', header: tr('To pay by'), width: 130, value: dueOn, cell: (i) => day(dueOn(i)), filter: 'date' },
-  { id: 'state', header: tr('Status'), width: 150, value: (i) => (i.state === 'Sent' ? dueOn(i) : i.state), cell: (i) => <InvoiceMark invoice={i} />, filter: 'choice', filterBy: standingOf },
+  { id: 'state', header: tr('Status'), width: 150, value: (i) => (i.state === 'Sent' ? dueOn(i) : i.state), cell: (i) => <InvoiceMark invoice={i} />, filter: 'choice', filterBy: standingOf, file: (i) => tr(standingOf(i)) },
   { id: 'reminded', header: tr('Reminders'), width: 130, number: true, value: (i) => i.reminded.length, hidden: true, filter: 'number' },
   { id: 'total', header: tr('Amount'), width: 125, number: true, value: (i) => sums(i).total, cell: (i) => money(sums(i).total), sum: 'total', filter: 'number', write: (v) => money(Number(v)) },
 ]
@@ -49,7 +49,7 @@ export function Invoices() {
         about={late.length ? <><span className="text-bad">{tr('{late} is late', { late: money(sum(late)) })}</span>{tr(', and {waiting} is still to come.', { waiting: money(sum(waiting)) })}</> : <>{tr('Nothing is late. {waiting} is still to come.', { waiting: money(sum(waiting)) })}</>}
         add={can('invoices', 'add') && <LinkButton to="/invoices/new"><PlusIcon aria-hidden />{tr('New invoice')}</LinkButton>}
         label={tr('Invoices')} rows={rows} columns={columns} getId={(i) => i.id} nameRow={(i) => (i.state === 'Draft' ? tr('the draft for {customer}', { customer: i.customer }) : tr('invoice {id}', { id: i.id }))}
-        sort={{ id: 'day', desc: true }} pageSize={12} sizes={[12, 25, 50]} rules={{ today }} askExport search={tr('Number, customer or order')} choose file="invoices"
+        sort={{ id: 'day', desc: true }} pageSize={12} sizes={[12, 25, 50]} rules={{ today }} search={tr('Number, customer or order')} choose file="invoices"
         views={views} onViews={(next) => saved.set(() => next)} tint={(i) => (standingOf(i) === 'Late' ? 'bad' : undefined)}
         empty={when.from ? tr('No invoices in these months.') : tr('No invoices here yet.')}
         filters={

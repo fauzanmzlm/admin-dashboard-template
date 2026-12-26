@@ -3,7 +3,6 @@ import { type Order, orders } from '@/demo/data'
 import { StatusMark } from '@/demo/status'
 import { tiles } from '@/demo/tiles'
 import { count, day, money, price } from '@/lib/format'
-import { Button } from '@/ui/button'
 import { type Column, DataTable } from '@/ui/data-table'
 import { type ImportField, ImportWindow } from '@/ui/import-window'
 import { toast } from '@/ui/toast'
@@ -13,7 +12,7 @@ export const page: Page = {
   when: 'Use import when people arrive with a list from another program. Check every row before anything is added, so one wrong line never spoils the rest.',
   examples: [
     { show: 'Bring', title: 'Import a CSV file', note: 'Press Import, then "Use an example". Two of its rows need fixing.', wide: true },
-    { show: 'Take', title: 'Choose what to export', note: 'Tick some rows first, and the window offers to export only those.', wide: true },
+    { show: 'Take', title: 'Choose what to export', note: 'Pick Excel, CSV, PDF or a copy, tick the columns, and rename them. Tick some rows first to export only those.', wide: true },
   ],
   options: [
     ['fields', 'What a row holds. Each has a name, other headings that mean the same, and a check.'],
@@ -21,7 +20,9 @@ export const page: Page = {
     ['example', 'A file to try it with.'],
     ['limit', 'The most rows in one file.', '5000'],
     ['onAdd', 'Gets the rows that passed. Send them to your server, and check them there again.'],
-    ['askExport', 'On a data table: asks for rows, columns and commas or semicolons before saving.', 'exports what is in view'],
+    ['importer', 'On a data table: adds the import button, and gives it to you as the trigger.'],
+    ['file', 'On a data table: adds the export button, and names the file.'],
+    ['file, on a column', 'What the file holds, when that is not the value it sorts by.'],
   ],
 }
 
@@ -51,16 +52,16 @@ export function Bring() {
         { id: 'pieces', header: 'In stock', width: 110, number: true, value: (r) => r.pieces, cell: (r) => count(r.pieces) },
         { id: 'price', header: 'Price', width: 110, number: true, value: (r) => r.price, cell: (r) => price(r.price) },
       ]}
-      filters={
+      importer={(button) => (
         <ImportWindow
-          title="Import tools and grout" names={['item', 'items']} fields={fields} example={example} trigger={<Button look="secondary" className="h-10">Import</Button>}
+          title="Import tools and grout" names={['item', 'items']} fields={fields} example={example} trigger={button}
           checkRow={(row, others) => (rows.some((r) => r.code === row.code) || others.find((o) => o.code === row.code) !== row ? { field: 'code', problem: 'This code is taken.' } : undefined)}
           onAdd={(added) => {
             setRows([...rows, ...added.map((r) => ({ code: r.code ?? '', name: r.name ?? '', pieces: number(r.pieces || '0'), price: number(r.price ?? '') }))])
             toast(`${added.length} ${added.length === 1 ? 'item' : 'items'} added`, { undo: () => setRows(rows) })
           }}
         />
-      }
+      )}
     />
   )
 }
@@ -76,5 +77,5 @@ const columns: Column<Order>[] = [
 ]
 
 export function Take() {
-  return <DataTable askExport choose file="orders" label="Orders to export" rows={orders} columns={columns} getId={(o) => o.id} nameRow={(o) => `order ${o.id}`} pageSize={5} search="Customer or tile" actions={() => null} />
+  return <DataTable choose file="orders" label="Orders to export" rows={orders} columns={columns} getId={(o) => o.id} nameRow={(o) => `order ${o.id}`} pageSize={5} search="Customer or tile" actions={() => null} />
 }

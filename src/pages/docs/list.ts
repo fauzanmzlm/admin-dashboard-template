@@ -87,6 +87,7 @@ export const forms: Entry[] = [
 
 export const tables: Entry[] = [
   { slug: 'basic', name: 'Basic tables', intro: 'Rows and columns with clear spacing, totals and states.' },
+  { slug: 'complete', name: 'Complete table', intro: 'Every part in one table. Turn off what you don’t need, then copy the code.' },
   { slug: 'data-table', name: 'Data table', intro: 'Search, sort, filter, select and export, from one list of columns.' },
   { slug: 'styles', name: 'Table styles', intro: 'Lines, stripes, grids and cards, with the row height and heading you want.' },
   { slug: 'filters', name: 'Filters and views', intro: 'Ask each column for what you need, and save the way you like to see it.' },

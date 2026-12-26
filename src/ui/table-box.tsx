@@ -66,17 +66,22 @@ export function TableFoot({ label, page, size, n, onPage, sizes, onSize }: FootP
   )
 }
 
-export type RowAction = { label: string; icon: ReactNode; danger?: boolean } & ({ run: () => void } | { to: string })
+export type RowAction = { label: string; icon: ReactNode; danger?: boolean; /** Grey, for a button that changes nothing. */ quiet?: boolean } & ({ run: () => void } | { to: string })
 
-/** One or two things to do with a row, in words. Use a menu for more. `of` names the row for screen readers. On phones only the icons show. */
-export function RowActions({ of, items }: { of: string; items: RowAction[] }) {
+/** One or two things to do with a row. Use a menu for more. `of` names the row for screen readers. On phones only the icons show. */
+export function RowActions({ of, items, look = 'filled' }: { of: string; items: RowAction[]; look?: 'filled' | 'words' }) {
   return (
-    <span className="flex justify-end gap-1 sm:gap-4">
+    <span className={cx('flex justify-end', look === 'filled' ? 'gap-1.5' : 'gap-1 sm:gap-4')}>
       {items.map((a) => {
         const name = `${a.label}, ${of}`
-        const look = cx('inline-flex items-center gap-1.5 rounded font-[560] underline-offset-4 hover:underline max-sm:size-9 max-sm:justify-center [&_svg]:size-[1.15em] [&_svg]:shrink-0 max-sm:[&_svg]:size-[1.125rem]', a.danger ? 'text-bad' : 'text-ink soft:text-link')
+        const style = cx(
+          'inline-flex items-center gap-1.5 font-[560] max-sm:size-9 max-sm:justify-center [&_svg]:size-[1.15em] [&_svg]:shrink-0 max-sm:[&_svg]:size-[1.125rem]',
+          look === 'words'
+            ? cx('rounded underline-offset-4 hover:underline', a.danger ? 'text-bad' : 'text-ink soft:text-link')
+            : cx('rounded-lg text-[0.8125rem] transition-colors sm:h-8 sm:px-2.5', a.danger ? 'bg-[#b3261e] text-white hover:bg-[#921c16]' : a.quiet ? 'bg-fill-strong text-ink hover:bg-line' : 'bg-act text-on-act hover:bg-act-hover'),
+        )
         const inside = <>{a.icon}<span className="max-sm:sr-only">{a.label}</span></>
-        return 'to' in a ? <Link key={a.label} to={a.to} aria-label={name} className={look}>{inside}</Link> : <button key={a.label} type="button" onClick={a.run} aria-label={name} className={look}>{inside}</button>
+        return 'to' in a ? <Link key={a.label} to={a.to} aria-label={name} className={style}>{inside}</Link> : <button key={a.label} type="button" onClick={a.run} aria-label={name} className={style}>{inside}</button>
       })}
     </span>
   )

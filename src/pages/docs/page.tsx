@@ -35,9 +35,9 @@ function TryIt({ bench, name }: { bench: BenchType; name: string }) {
   return (
     <section aria-label="Try it" className="mt-6 overflow-hidden rounded-xl soft:bg-panel ring-1 ring-line">
       <h2 className="sr-only">Try it</h2>
-      <div className="grid lg:grid-cols-[minmax(0,1fr)_18rem]">
-        <div className="grid min-h-64 min-w-0 grid-cols-[minmax(0,1fr)] place-items-center p-6">{bench.show(values)}</div>
-        <div role="group" aria-label="Settings for this example" className="grid content-start gap-4 border-line bg-side p-5 max-lg:border-t lg:border-s">
+      <div className={cx(bench.wide ? 'flex flex-col-reverse' : 'grid lg:grid-cols-[minmax(0,1fr)_18rem]')}>
+        <div className={cx('grid min-h-64 min-w-0 grid-cols-[minmax(0,1fr)] place-items-center', bench.wide ? 'p-4 sm:p-6' : 'p-6')}>{bench.show(values)}</div>
+        <div role="group" aria-label="Settings for this example" className={cx('grid content-start border-line bg-side p-5', bench.wide ? 'gap-x-10 gap-y-3 border-b sm:grid-cols-2 lg:grid-cols-3' : 'gap-4 max-lg:border-t lg:border-s')}>
           {bench.controls.map((c) =>
             c.kind === 'pick' ? (
               <Select key={c.name} label={c.label} value={String(values[c.name])} onChange={(v) => set(c.name, v)} options={c.options.map((o) => ({ value: o, label: sentence(o) }))} />

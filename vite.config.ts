@@ -1,12 +1,15 @@
+import { readFileSync } from 'node:fs'
 import { fileURLToPath } from 'node:url'
 import tailwindcss from '@tailwindcss/vite'
 import react from '@vitejs/plugin-react'
 import { defineConfig } from 'vite'
 import { viteSingleFile } from 'vite-plugin-singlefile'
 
+const previewDownloads = { name: 'preview-downloads', transformIndexHtml: () => [{ tag: 'script', children: readFileSync(new URL('./scripts/preview-downloads.js', import.meta.url), 'utf8'), injectTo: 'head-prepend' as const }] }
+
 // `npm run build:preview` makes one HTML file that runs anywhere, even without a server.
 export default defineConfig(({ mode }) => ({
-  plugins: [react(), tailwindcss(), ...(mode === 'preview' ? [viteSingleFile()] : [])],
+  plugins: [react(), tailwindcss(), ...(mode === 'preview' ? [previewDownloads, viteSingleFile()] : [])],
   resolve: { alias: { '@': fileURLToPath(new URL('./src', import.meta.url)) } },
   build: {
     outDir: mode === 'preview' ? 'dist-preview' : 'dist',

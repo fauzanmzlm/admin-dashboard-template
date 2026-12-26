@@ -18,11 +18,13 @@ const columns: Column<Order>[] = [
 export const page: Page = {
   when: 'Use column filters when people narrow a list in ways you can\'t guess. If everyone filters by the same thing, put that one filter beside the search instead.',
   examples: [
+    { show: 'InABox', title: 'One filter box', note: 'The funnel opens every filter at once. The table changes when you press Apply filters.', wide: true },
     { show: 'ByColumn', title: 'A filter in each heading', note: 'Press a funnel. Each filter that is on becomes a tag, and the cross takes it off.', wide: true },
     { show: 'Views', title: 'Saved views', note: 'Change the filters, the sorting or the columns, then save that as a view of your own.', wide: true },
   ],
   options: [
     ['filter', 'On a column: words, number, date or choice.', 'no filter'],
+    ['headFilters', 'Puts a funnel in every heading as well.', 'only the filter box'],
     ['filterBy', 'On a column: what the filter looks at, when that is not the value it sorts by.'],
     ['write', 'On a column: how a filter writes a value, such as an amount of money.'],
     ['views', 'Ready-made ways to see the table. It opens on the first. Mark one fixed and nobody can delete it.'],
@@ -30,8 +32,12 @@ export const page: Page = {
   ],
 }
 
+export function InABox() {
+  return <DataTable label="Orders to filter" rows={orders} columns={columns} getId={(o) => o.id} pageSize={5} search="Customer or tile" />
+}
+
 export function ByColumn() {
-  return <DataTable label="Orders to narrow down" rows={orders} columns={columns} getId={(o) => o.id} pageSize={8} sizes={[8, 25, 50]} />
+  return <DataTable headFilters label="Orders to narrow down" rows={orders} columns={columns} getId={(o) => o.id} pageSize={8} sizes={[8, 25, 50]} />
 }
 
 export function Views() {

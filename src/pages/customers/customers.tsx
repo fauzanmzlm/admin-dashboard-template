@@ -1,7 +1,7 @@
-import { EnvelopeSimpleIcon, UploadSimpleIcon, UserPlusIcon } from '@phosphor-icons/react'
-import { useState } from 'react'
+import { EnvelopeSimpleIcon, UserPlusIcon } from '@phosphor-icons/react'
+import { type ReactElement, useState } from 'react'
 import { useNavigate } from 'react-router'
-import { type Customer, customers, type Kind, kinds, slug, standing } from '@/demo/customers'
+import { type Customer, customers, kinds, slug, standing } from '@/demo/customers'
 import { today } from '@/demo/data'
 import { sellers } from '@/demo/money'
 import { Tile, tiles } from '@/demo/tiles'
@@ -12,7 +12,6 @@ import { Button } from '@/ui/button'
 import { type Column, DataTable } from '@/ui/data-table'
 import { Dialog } from '@/ui/dialog'
 import { type ImportField, ImportWindow } from '@/ui/import-window'
-import { Select } from '@/ui/select'
 import { TextLink } from '@/ui/text-link'
 import { toast } from '@/ui/toast'
 import { CustomerForm } from './form'
@@ -29,14 +28,14 @@ const columns: Column<Row>[] = [
       </span>
     ),
   },
-  { id: 'kind', header: tr('Kind'), width: 90, value: (c) => tr(c.kind) },
-  { id: 'city', header: tr('City'), width: 125, value: (c) => c.city },
+  { id: 'kind', header: tr('Kind'), width: 90, value: (c) => tr(c.kind), filter: 'choice' },
+  { id: 'city', header: tr('City'), width: 125, filter: 'choice', value: (c) => c.city },
   { id: 'contact', header: tr('Contact'), width: 150, value: (c) => c.contact, hidden: true },
-  { id: 'owner', header: tr('Looked after by'), width: 144, value: (c) => c.owner },
+  { id: 'owner', header: tr('Looked after by'), width: 144, filter: 'choice', value: (c) => c.owner },
   { id: 'likes', header: tr('Buys most'), width: 120, value: (c) => (c.favourite ? tiles[c.favourite].name : tr('Nothing yet')), hidden: true },
-  { id: 'last', header: tr('Last order'), width: 118, value: (c) => c.last ?? '', cell: (c) => (c.last ? day(c.last) : <span className="text-ink-2">{tr('None yet')}</span>) },
+  { id: 'last', header: tr('Last order'), width: 118, filter: 'date', value: (c) => c.last ?? '', cell: (c) => (c.last ? day(c.last) : <span className="text-ink-2">{tr('None yet')}</span>) },
   { id: 'orders', header: tr('Orders'), width: 98, number: true, value: (c) => c.orders, sum: 'total' },
-  { id: 'spent', header: tr('Spent'), width: 130, number: true, value: (c) => c.spent, sum: 'total', write: (v) => money(Number(v)), cell: (c) => <span>{money(c.spent)}{c.late > 0 && <span className="block text-[0.8125rem] text-bad">{tr('{late} late', { late: money(c.late) })}</span>}</span> },
+  { id: 'spent', header: tr('Spent'), width: 130, filter: 'number', number: true, value: (c) => c.spent, sum: 'total', write: (v) => money(Number(v)), cell: (c) => <span>{money(c.spent)}{c.late > 0 && <span className="block text-[0.8125rem] text-bad">{tr('{late} late', { late: money(c.late) })}</span>}</span> },
 ]
 
 function AddCustomer() {
@@ -73,12 +72,12 @@ Studio Putih;Studio;Miri;hai@studio-putih.example;Farah Idris
 "Musa, Raj & Rakan";Architect;Sibu;hello@musaraj.example;
 Bukit Tinggi;Hotel;;tempahan@bukit-tinggi.example;Aisyah Rahman`)
 
-function ImportCustomers() {
+function ImportCustomers({ button }: { button: ReactElement }) {
   const have = new Set(customers.use().map((c) => c.id))
   return (
     <ImportWindow
       title={tr('Import customers')} names={[tr('customer'), tr('customers')]} fields={fields} example={example}
-      trigger={<Button look="secondary"><UploadSimpleIcon aria-hidden />{tr('Import')}</Button>}
+      trigger={button}
       checkRow={(row, others) => {
         const id = slug(row.name ?? '')
         if (have.has(id)) return { field: 'name', problem: tr('You already have this customer.') }
@@ -97,7 +96,6 @@ function ImportCustomers() {
 export function Customers() {
   const go = useNavigate()
   const { can } = useAccess()
-  const [kind, setKind] = useState<Kind | 'all'>('all')
   const rows = customers.use().map((c) => ({ ...c, ...standing(c.name) }))
   const late = rows.filter((c) => c.late > 0)
   return (
@@ -105,10 +103,10 @@ export function Customers() {
       <DataTable
         main title={tr('Customers')}
         about={tr('{n} people and companies. {n2} of them {x} a late payment.', { n: rows.length, n2: late.length, x: late.length === 1 ? tr('has') : tr('have') })}
-        add={can('customers', 'add') && <div className="flex flex-wrap gap-2"><ImportCustomers /><AddCustomer /></div>}
-        key={kind}
+        add={can('customers', 'add') && <AddCustomer />}
+        importer={can('customers', 'add') ? (button) => <ImportCustomers button={button} /> : undefined}
         label={tr('Customers')}
-        rows={kind === 'all' ? rows : rows.filter((c) => c.kind === kind)}
+        rows={rows}
         columns={columns}
         getId={(c) => c.id}
         nameRow={(c) => c.name}
@@ -119,7 +117,6 @@ export function Customers() {
         choose
         file="customers"
         groups={['kind', 'city', 'owner']}
-        filters={<Select hideLabel label={tr('Kind')} className="w-36" value={kind} onChange={setKind} options={[{ value: 'all', label: tr('Every kind') }, ...kinds.map((k) => ({ value: k, label: tr(`${k}s`) }))]} />}
         card={(c) => (
           <>
             <div className="flex items-start gap-3">

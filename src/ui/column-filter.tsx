@@ -42,7 +42,7 @@ export function ColumnFilter({ column, value, onChange, choices, named }: Props)
     >
       <div className="grid w-60 gap-3">
         {kind === 'words' && <TextField autoFocus label={tr('{header} has', { header })} autoComplete="off" value={value?.kind === 'words' ? value.words : ''} onValueChange={(words) => ask({ kind, words })} onKeyDown={(e) => e.key === 'Enter' && setOpen(false)} />}
-        {kind === 'number' && <Numbers header={header} value={value?.kind === 'number' ? value : { kind }} onChange={ask} />}
+        {kind === 'number' && <Numbers focus header={header} value={value?.kind === 'number' ? value : { kind }} onChange={ask} />}
         {kind === 'date' && (
           <>
             <DateField label={tr('From')} value={value?.kind === 'date' ? value.from : undefined} onChange={(from) => ask({ kind, to: value?.kind === 'date' ? value.to : undefined, from })} />
@@ -72,7 +72,8 @@ export function ColumnFilter({ column, value, onChange, choices, named }: Props)
   )
 }
 
-function Numbers({ header, value, onChange }: { header: string; value: Extract<Filter, { kind: 'number' }>; onChange: (f: Filter) => void }) {
+/** Two numbers to stay between. `onWrong` tells when what is typed can't be used. */
+export function Numbers({ header, value, onChange, onWrong, focus }: { header: string; value: Extract<Filter, { kind: 'number' }>; onChange: (f: Filter) => void; onWrong?: (wrong: boolean) => void; focus?: boolean }) {
   const [typed, setTyped] = useState({ from: value.from?.toString() ?? '', to: value.to?.toString() ?? '' })
   const read = (text: string) => (text.trim() ? Number(text.replace(/[\s,%RM]|RM/gi, '')) : undefined)
   const [from, to] = [read(typed.from), read(typed.to)]
@@ -81,13 +82,15 @@ function Numbers({ header, value, onChange }: { header: string; value: Extract<F
     const next = { ...typed, ...part }
     setTyped(next)
     const [a, b] = [read(next.from), read(next.to)]
-    if (![a, b].some(Number.isNaN)) onChange({ kind: 'number', from: a, to: b })
+    const bad = [a, b].some(Number.isNaN)
+    onWrong?.(bad || (a !== undefined && b !== undefined && a > b))
+    if (!bad) onChange({ kind: 'number', from: a, to: b })
   }
   return (
     <fieldset>
       <legend className="mb-1.5 font-[560]">{header}</legend>
       <div className="grid grid-cols-2 gap-2">
-        <TextField autoFocus hideLabel label={tr('From')} placeholder={tr('From')} inputMode="decimal" autoComplete="off" value={typed.from} onValueChange={(v) => change({ from: v })} />
+        <TextField autoFocus={focus} hideLabel label={tr('From')} placeholder={tr('From')} inputMode="decimal" autoComplete="off" value={typed.from} onValueChange={(v) => change({ from: v })} />
         <TextField hideLabel label={tr('To')} placeholder={tr('To')} inputMode="decimal" autoComplete="off" value={typed.to} onValueChange={(v) => change({ to: v })} />
       </div>
       {wrong && <p role="alert" className="mt-1.5 text-[0.8125rem] text-bad">{wrong}</p>}

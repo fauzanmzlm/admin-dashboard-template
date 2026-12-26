@@ -7,7 +7,7 @@ export type Control =
 export type Values = Record<string, string | boolean>
 
 /** The live example at the top of a page. */
-export type Bench = { controls: Control[]; show: (v: Values) => ReactNode; code: (v: Values) => string }
+export type Bench = { controls: Control[]; /** Gives the example the whole width, with the settings above it. */ wide?: boolean; show: (v: Values) => ReactNode; code: (v: Values) => string }
 
 /** One way a control can look. `like` holds it as if someone were pointing at it or had tabbed to it. */
 export type State = { name: string; show: ReactNode; like?: 'pointed' | 'focused' }

@@ -370,6 +370,7 @@ html:has([data-bar] [data-offline]) {
 
 /* On paper: A4 with room to punch holes, always dark on white, and headings that stay with what follows. */
 @page { size: A4; margin: 18mm 16mm; }
+@page wide { size: A4 landscape; margin: 14mm; }
 /* A text sent to the printer by itself. Everything else on the page stays out of it. */
 .print-sheet { display: none; }
 @media print {
@@ -380,6 +381,14 @@ html:has([data-bar] [data-offline]) {
   .print-sheet thead { display: table-header-group; }
   .print-sheet .tableWrapper { overflow: visible; }
   .print-sheet pre { white-space: pre-wrap; }
+  .print-wide { page: wide; }
+  .print-table { font-size: 9pt; }
+  .print-table h1 { font-size: 15pt; }
+  .print-table p { margin-block: 1mm 5mm; color: var(--ink-2); }
+  .print-table table { width: 100%; border-collapse: collapse; }
+  .print-table :is(th, td) { padding: 1.6mm 2mm; border-bottom: 1px solid var(--line); text-align: start; vertical-align: top; overflow-wrap: anywhere; }
+  .print-table th { background: var(--fill); font-weight: 600; }
+  .print-table .end { text-align: end; font-variant-numeric: tabular-nums; }
   :root[data-theme] { --bg: #fff; --side: #fff; --panel: #fff; --ink: #000; --ink-2: #333; --ink-3: #444; --line: #bbb; --edge: #777; --text: #333; --fill: #f1f3f7; --fill-strong: #e3e7ee; --link: #1d4ed8; --bad: #b3261e; --good: #1c6b48; --warn: #855300; color-scheme: light; }
   main { max-width: none !important; padding: 0 !important; }
   .letter thead { display: table-header-group; }

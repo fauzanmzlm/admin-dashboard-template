@@ -13,14 +13,14 @@ export const page: Page = {
           {...v}
           open={['Can I use these outdoors?']}
           items={[
-            { title: 'Can I use these outdoors?', body: 'Yes. Every glaze is frost-proof, including on steps.' },
+            { title: 'Can I use these outdoors?', body: 'Yes. Every glaze can take sun and rain, including on steps.' },
             { title: 'How many spare tiles do I need?', body: 'One in ten covers cuts and breakages in most rooms.' },
             { title: 'Can I send tiles back?', body: 'Unopened boxes, within 30 days.' },
           ]}
         />
       </div>
     ),
-    code: (v) => `<Accordion${props(v)}\n  open={['Can I use these outdoors?']}\n  items={[\n    { title: 'Can I use these outdoors?', body: 'Yes. Every glaze is frost-proof.' },\n    { title: 'Can I send tiles back?', body: 'Unopened boxes, within 30 days.' },\n  ]}\n/>`,
+    code: (v) => `<Accordion${props(v)}\n  open={['Can I use these outdoors?']}\n  items={[\n    { title: 'Can I use these outdoors?', body: 'Yes. Every glaze can take sun and rain.' },\n    { title: 'Can I send tiles back?', body: 'Unopened boxes, within 30 days.' },\n  ]}\n/>`,
   },
   examples: [
     { show: 'WithIcons', title: 'With icons' },
@@ -59,7 +59,7 @@ export function WithIcons() {
 }
 
 export function Nested() {
-  const glazes = [{ title: 'Cobalt', body: 'Alfama arc and Belem star.' }, { title: 'Celadon', body: 'Tejo leaf.' }]
+  const glazes = [{ title: 'Cobalt', body: 'Kinta arc and Kenanga star.' }, { title: 'Celadon', body: 'Sireh leaf.' }]
   return (
     <div className="w-full max-w-lg">
       <Accordion
@@ -73,7 +73,7 @@ export function Nested() {
 export function More() {
   return (
     <div className="w-full max-w-md">
-      <p>Rossio ring is made with a cobalt ring under a clear glaze.</p>
+      <p>Telaga ring is made with a cobalt ring under a clear glaze.</p>
       <ShowMore more="How it is made" less="Hide">
         <p className="pt-2 text-ink-2">The ring is painted on raw clay with a turntable, then dried for a day. It fires once at 980 °C, and the glaze goes on for a second firing.</p>
       </ShowMore>

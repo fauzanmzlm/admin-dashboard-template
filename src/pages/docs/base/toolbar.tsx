@@ -43,8 +43,8 @@ export function Drawing() {
         ]}
       />
       <div>
-        <div className={grid ? 'grid grid-cols-4 gap-0.5' : 'grid grid-cols-4'} style={{ background: grid ? undefined : tiles.alfama.ground }}>
-          {Array.from({ length: 12 }, (_, i) => <Tile key={i} id="alfama" size={size} turn={turn + (i % 2) + Math.floor(i / 4)} className="block" />)}
+        <div className={grid ? 'grid grid-cols-4 gap-0.5' : 'grid grid-cols-4'} style={{ background: grid ? undefined : tiles.kinta.ground }}>
+          {Array.from({ length: 12 }, (_, i) => <Tile key={i} id="kinta" size={size} turn={turn + (i % 2) + Math.floor(i / 4)} className="block" />)}
         </div>
         <p className="mt-2 min-h-5 text-center text-ink-2">{ruler && '60 by 45 cm'}</p>
       </div>
@@ -61,7 +61,7 @@ export function Several() {
   const [on, setOn] = useState(['Unpaid'])
   return (
     <div role="group" aria-label="Show only" className="flex flex-wrap gap-2">
-      {['Unpaid', 'Late', 'Over €5,000'].map((f) => <OnOff key={f} on={on.includes(f)} onChange={(now) => setOn(now ? [...on, f] : on.filter((x) => x !== f))}>{f}</OnOff>)}
+      {['Unpaid', 'Late', 'Over RM5,000'].map((f) => <OnOff key={f} on={on.includes(f)} onChange={(now) => setOn(now ? [...on, f] : on.filter((x) => x !== f))}>{f}</OnOff>)}
     </div>
   )
 }

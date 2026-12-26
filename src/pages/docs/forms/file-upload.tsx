@@ -56,7 +56,7 @@ export function Banner() {
 }
 
 export function Documents() {
-  return <FileDrop look="table" later many most={8} label="Add documents" types={['.pdf', '.docx', '.xlsx', '.zip']} limit={25} saved={[{ id: 'q', name: 'Quote for Hotel Brisa.pdf', size: 214_000 }, { id: 'm', name: 'Room sizes.xlsx', size: 48_000 }]} send={pretend} />
+  return <FileDrop look="table" later many most={8} label="Add documents" types={['.pdf', '.docx', '.xlsx', '.zip']} limit={25} saved={[{ id: 'q', name: 'Quote for Hotel Bayu.pdf', size: 214_000 }, { id: 'm', name: 'Room sizes.xlsx', size: 48_000 }]} send={pretend} />
 }
 
 export function Slots() {
@@ -68,7 +68,7 @@ export function Slots() {
       <FileSlots
         label="To open a trade account" types={['.pdf', '.jpg', '.png']} limit={10} send={pretend} tried={tried}
         onChange={(files) => setHere(Object.keys(files).filter((id) => files[id]))}
-        slots={[{ id: 'id', name: 'ID card', need: true, hint: 'The front, as a photo or PDF' }, { id: 'contract', name: 'Signed contract', need: true, types: ['.pdf'] }, { id: 'tax', name: 'Tax form', hint: 'Only if you buy outside Portugal' }]}
+        slots={[{ id: 'id', name: 'ID card', need: true, hint: 'The front, as a photo or PDF' }, { id: 'contract', name: 'Signed contract', need: true, types: ['.pdf'] }, { id: 'tax', name: 'Tax form', hint: 'Only if you do not pay SST' }]}
       />
       <Button className="justify-self-start" onClick={() => { setTried(true); if (need.every((id) => here.includes(id))) toast('Sent. We answer within a day.') }}>Send</Button>
     </div>

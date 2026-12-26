@@ -48,11 +48,11 @@ const safety: Question[] = [
   { id: 's8', kind: 'long', text: 'A visitor steps over the yellow line to take a photo. What do you do, and what do you say?', points: 4, model: 'Asks the visitor to step back at once, calmly. Explains that the kiln is hot. Offers a safe place for the photo. Tells the workshop lead if it happens again.' },
 ]
 const glazes: Question[] = [
-  { id: 'g1', kind: 'one', text: 'Which tile is this?', picture: 'belem', points: 1, choices: choices('g1-', 'Alfama arc', 'Belem star', 'Rossio ring', 'Forno split'), right: 'g1-2', why: 'Belem star has four points, in ochre on cobalt.' },
-  { id: 'g2', kind: 'match', text: 'Which glaze colours which tile?', points: 3, pairs: [{ id: 'g2-1', left: 'Alfama arc', right: 'Cobalt' }, { id: 'g2-2', left: 'Tejo leaf', right: 'Celadon' }, { id: 'g2-3', left: 'Forno split', right: 'Iron' }] },
-  { id: 'g3', kind: 'number', text: 'At what heat do we fire Tejo leaf?', points: 2, right: 1180, off: 10, unit: '°C', why: 'Celadon only turns green near 1,180 °C. A little cooler and it stays grey.' },
-  { id: 'g4', kind: 'truth', text: 'Plain tin and Tejo leaf can share a firing.', points: 1, right: false, why: 'Plain tin fires at 960 °C. At 1,180 °C it would run off the tile.' },
-  { id: 'g5', kind: 'many', text: 'Which of these tiles fire under 1,000 °C?', points: 2, choices: choices('g5-', 'Alfama arc', 'Belem star', 'Plain tin', 'Rossio ring'), right: ['g5-1', 'g5-3'] },
+  { id: 'g1', kind: 'one', text: 'Which tile is this?', picture: 'kenanga', points: 1, choices: choices('g1-', 'Kinta arc', 'Kenanga star', 'Telaga ring', 'Senja split'), right: 'g1-2', why: 'Kenanga star has four points, in ochre on cobalt.' },
+  { id: 'g2', kind: 'match', text: 'Which glaze colours which tile?', points: 3, pairs: [{ id: 'g2-1', left: 'Kinta arc', right: 'Cobalt' }, { id: 'g2-2', left: 'Sireh leaf', right: 'Celadon' }, { id: 'g2-3', left: 'Senja split', right: 'Iron' }] },
+  { id: 'g3', kind: 'number', text: 'At what heat do we fire Sireh leaf?', points: 2, right: 1180, off: 10, unit: '°C', why: 'Celadon only turns green near 1,180 °C. A little cooler and it stays grey.' },
+  { id: 'g4', kind: 'truth', text: 'Plain tin and Sireh leaf can share a firing.', points: 1, right: false, why: 'Plain tin fires at 960 °C. At 1,180 °C it would run off the tile.' },
+  { id: 'g5', kind: 'many', text: 'Which of these tiles fire under 1,000 °C?', points: 2, choices: choices('g5-', 'Kinta arc', 'Kenanga star', 'Plain tin', 'Telaga ring'), right: ['g5-1', 'g5-3'] },
   { id: 'g6', kind: 'short', text: 'What do we call a glaze that has fine cracks all over?', points: 1, right: ['Crazed', 'Crazing', 'Crackle', 'Crackled'] },
 ]
 const showroom: Question[] = [
@@ -64,22 +64,22 @@ const showroom: Question[] = [
 ]
 const aid: Question[] = [
   { id: 'a1', kind: 'one', text: 'Where is the first aid box?', points: 1, choices: choices('a1-', 'Beside the sink in the glaze room', 'In the office', 'In the van'), right: 'a1-1' },
-  { id: 'a2', kind: 'number', text: 'What number do you call in an emergency anywhere in the EU?', points: 1, right: 112, off: 0, unit: '' },
+  { id: 'a2', kind: 'number', text: 'What number do you call in an emergency?', points: 1, right: 999, off: 0, unit: '' },
 ]
 
 export const exams = createStore<Exam[]>([
-  { id: 'kiln-safety', title: 'Kiln safety', about: 'For everyone who works near the kilns. You need it before your first firing.', state: 'Open', minutes: 20, pass: 80, tries: 3, shuffle: true, reveal: true, until: '2027-01-15', questions: safety },
-  { id: 'glazes', title: 'Tiles and glazes', about: 'Know the six tiles, their glazes and the heat they need.', state: 'Open', minutes: 10, pass: 60, tries: 2, shuffle: true, reveal: true, until: '2027-01-31', questions: glazes },
-  { id: 'showroom', title: 'Helping in the showroom', about: 'How we welcome people, and what we tell them.', state: 'Closed', minutes: 0, pass: 70, tries: 1, shuffle: false, reveal: true, until: '2026-12-11', questions: showroom },
-  { id: 'first-aid', title: 'First aid, a short reminder', about: 'Once a year, for the whole workshop.', state: 'Draft', minutes: 10, pass: 80, tries: 3, shuffle: true, reveal: true, questions: aid },
+  { id: 'kiln-safety', title: tr('Kiln safety'), about: tr('For everyone who works near the kilns. You need it before your first firing.'), state: 'Open', minutes: 20, pass: 80, tries: 3, shuffle: true, reveal: true, until: '2027-01-15', questions: safety },
+  { id: 'glazes', title: tr('Tiles and glazes'), about: tr('Know the six tiles, their glazes and the heat they need.'), state: 'Open', minutes: 10, pass: 60, tries: 2, shuffle: true, reveal: true, until: '2027-01-31', questions: glazes },
+  { id: 'showroom', title: tr('Helping in the showroom'), about: tr('How we welcome people, and what we tell them.'), state: 'Closed', minutes: 0, pass: 70, tries: 1, shuffle: false, reveal: true, until: '2026-12-11', questions: showroom },
+  { id: 'first-aid', title: tr('First aid, a short reminder'), about: tr('Once a year, for the whole workshop.'), state: 'Draft', minutes: 10, pass: 80, tries: 3, shuffle: true, reveal: true, questions: aid },
 ])
 
 /* Demo tries. Each person knows a fixed share, and some questions are harder than others. */
-const trainees = [tr('Ana Pires'), 'Tiago Moura', tr('Clara Reis'), 'Duarte Pinto', 'Helena Vaz', 'Miguel Rocha', 'Sara Antunes', 'Pedro Leal', 'Lucía Romero', 'Hugo Matias', 'Carla Neves', 'Iris de Boer']
+const trainees = ['Priya Selvam', 'Taufik Omar', 'Clara Ting', 'Danial Hakim', 'Hidayah Yusri', 'Marcus Wong', 'Sara Aziz', 'Prakash Raj', 'Lucy Anak Jau', 'Haziq Salleh', 'Carmen Lee', 'Iris Gomez']
 const written = [
   'I ask them to step back behind the line right away, because the kiln is hot. Then I show them the window where they can take a good photo.',
   'I tell them it is dangerous and they have to move.',
-  tr('Step back please! Then I tell Inês.'),
+  tr('Step back please! Then I tell Aisyah.'),
   'I would say: please stay behind the yellow line, the kiln is at 1,000 degrees. I can take the photo for you.',
 ]
 const luck = (seed: string) => (shuffle(Array.from({ length: 100 }, (_, i) => i), seed)[0] ?? 0) / 100

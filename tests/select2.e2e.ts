@@ -3,21 +3,21 @@ import { expect, test } from '@playwright/test'
 
 test.beforeEach(({ page }) => page.goto('/forms/select2'))
 
-test('finds without accents, picks by keyboard and clears', async ({ page }) => {
+test('finds in any case, picks by keyboard and clears', async ({ page }) => {
   const box = page.getByRole('combobox', { name: 'Deliver to', exact: true })
   await box.focus()
   await page.keyboard.press('Enter')
   await expect(page.getByRole('combobox', { name: 'Search Deliver to' })).toBeFocused()
-  await expect(page.getByRole('group', { name: 'Spain' }).getByRole('option')).toHaveCount(4)
-  await page.keyboard.type('malmo')
+  await expect(page.getByRole('group', { name: 'North' }).getByRole('option')).toHaveCount(5)
+  await page.keyboard.type('LANGK')
   await expect(page.getByRole('option')).toHaveCount(1)
   const { violations } = await new AxeBuilder({ page }).analyze()
   expect(violations.map((v) => `${v.id}: ${v.nodes.map((n) => n.target).join(' | ')}`)).toEqual([])
   await page.keyboard.press('Enter')
-  await expect(box).toHaveText('Malmö')
+  await expect(box).toHaveText('Langkawi')
   await expect(box).toBeFocused()
   await box.press('Enter')
-  await expect(page.getByRole('option')).toHaveCount(18)
+  await expect(page.getByRole('option')).toHaveCount(20)
   await page.keyboard.press('Escape')
   await page.getByRole('button', { name: 'Clear Deliver to' }).click()
   await expect(box).toHaveText('Choose a city')
@@ -26,11 +26,11 @@ test('finds without accents, picks by keyboard and clears', async ({ page }) => 
 test('stops at the limit, and opens again when one goes', async ({ page }) => {
   const box = page.getByRole('combobox', { name: 'Showrooms' })
   await box.click()
-  await page.getByRole('option', { name: 'Faro' }).click()
+  await page.getByRole('option', { name: 'Johor Bahru' }).click()
   await expect(page.getByText('3 is the most. Take one away to change it.')).toBeVisible()
-  await expect(page.getByRole('option', { name: 'Porto' })).toBeDisabled()
+  await expect(page.getByRole('option', { name: 'Ipoh' })).toBeDisabled()
   await box.press('Backspace')
-  await expect(page.getByRole('option', { name: 'Porto' })).toBeEnabled()
+  await expect(page.getByRole('option', { name: 'Ipoh' })).toBeEnabled()
 })
 
 test('asks the server, loads more on scroll and keeps the choice', async ({ page }) => {
@@ -46,12 +46,12 @@ test('asks the server, loads more on scroll and keeps the choice', async ({ page
   await page.mouse.wheel(0, 600)
   await expect(page.getByRole('option')).toHaveCount(20)
   await page.getByRole('option', { name: /48213/ }).click()
-  await expect(box).toHaveText('Marlow & Finch Interiors, 48213')
+  await expect(box).toHaveText('Wong & Lee Interiors, 48213')
 })
 
 test('sold out stays closed, and new rooms can be added', async ({ page }) => {
   await page.getByRole('combobox', { name: 'Tile', exact: true }).click()
-  await expect(page.getByRole('option', { name: /Forno split/ })).toBeDisabled()
+  await expect(page.getByRole('option', { name: /Senja split/ })).toBeDisabled()
   await page.keyboard.press('Escape')
   await page.getByRole('combobox', { name: 'Rooms to tile' }).click()
   await page.keyboard.type('kitchen')

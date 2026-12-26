@@ -37,11 +37,11 @@ export const page: Page = {
 type Line = { id: string; tile: TileId; boxes: number }
 
 export function OrderLines() {
-  const [lines, setLines] = useState<Line[]>([{ id: 'a', tile: 'alfama', boxes: 4 }, { id: 'b', tile: 'tejo', boxes: 2 }])
+  const [lines, setLines] = useState<Line[]>([{ id: 'a', tile: 'kinta', boxes: 4 }, { id: 'b', tile: 'sireh', boxes: 2 }])
   const total = lines.reduce((sum, l) => sum + l.boxes * 25 * tiles[l.tile].price, 0)
   return (
     <div className="mx-auto grid max-w-lg gap-5">
-      <RowsField<Line> label="Order lines" one="line" rows={lines} onChange={setLines} blank={() => ({ id: crypto.randomUUID(), tile: 'belem', boxes: 1 })}>
+      <RowsField<Line> label="Order lines" one="line" rows={lines} onChange={setLines} blank={() => ({ id: crypto.randomUUID(), tile: 'kenanga', boxes: 1 })}>
         {(line, set, at) => (
           <div className="flex gap-2">
             <Select hideLabel={at > 0} className="min-w-0 flex-1" label="Tile" value={line.tile} onChange={(tile) => set({ tile })} options={tileIds.map((id) => ({ value: id, label: tiles[id].name }))} />
@@ -66,7 +66,7 @@ export function Links() {
 }
 
 export function Contacts() {
-  const [people, setPeople] = useState([{ id: 'a', name: 'Ade Oduya', phone: '' }])
+  const [people, setPeople] = useState([{ id: 'a', name: 'Adam Yusof', phone: '' }])
   return (
     <div className="w-full max-w-md">
       <RowsField label="People to call" one="person" max={3} rows={people} onChange={setPeople} blank={() => ({ id: crypto.randomUUID(), name: '', phone: '' })}>
@@ -125,7 +125,7 @@ export function Prices() {
         {(row, set, at) => (
           <>
             <TextField hideLabel label={`From how many, ${at + 1}`} inputMode="numeric" autoComplete="off" value={row.from} onValueChange={(from) => set({ from: from.replace(/\D/g, '') })} />
-            <TextField hideLabel label={`Price each, ${at + 1}`} inputMode="decimal" before="€" autoComplete="off" value={row.price} onValueChange={(v) => set({ price: v.replace(/[^\d.]/g, '') })} />
+            <TextField hideLabel label={`Price each, ${at + 1}`} inputMode="decimal" before="RM" autoComplete="off" value={row.price} onValueChange={(v) => set({ price: v.replace(/[^\d.]/g, '') })} />
           </>
         )}
       </RowsField>

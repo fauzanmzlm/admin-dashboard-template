@@ -20,7 +20,6 @@ import { Search } from './search'
 import { Brand } from './brand'
 import { AccountMenu } from './account-menu'
 import { CompanyMenu } from './company'
-import { OfficialBanner, OfficialFooter } from './official'
 import { ThemeButton } from './theme-button'
 import { useHere, useNames, useNav } from './use-nav'
 
@@ -228,7 +227,6 @@ export function Shell() {
       <a href="#main" onClick={(e) => { e.preventDefault(); document.getElementById('main')?.focus() }} className="print:hidden fixed start-3 top-3 z-50 -translate-y-20 rounded-lg bg-act px-4 py-2 text-on-act focus:translate-y-0">
         {tr('Skip to content')}
       </a>
-      <OfficialBanner />
       <div className="flex min-h-dvh">
         <div className="hidden lg:contents print:hidden">
           {(layout === 'side' || icons) && <Side icons={icons} />}
@@ -239,7 +237,6 @@ export function Shell() {
           <main id="main" tabIndex={-1} className="mx-auto max-w-[90rem] px-4 pt-2 pb-16 outline-none sm:px-6 lg:px-10">
             <Guard><Outlet /></Guard>
           </main>
-          <OfficialFooter />
           <ThemeButton />
           <PageName known={useNames()} />
         </div>

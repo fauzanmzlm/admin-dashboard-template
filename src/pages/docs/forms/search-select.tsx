@@ -5,10 +5,10 @@ import { SearchPick, SearchPickMany } from '@/ui/search-pick'
 import { search } from '../keys'
 import { flag, type Page, text } from '../types'
 
-const cities = ['Amsterdam', 'Barcelona', 'Bristol', 'Copenhagen', 'Dublin', 'Hamburg', 'Lisbon', 'London', 'Lyon', 'Madrid', 'Malmö', 'Oslo', 'Paris', 'Porto', 'Rotterdam', 'Seville', 'Stockholm', 'Vienna'].map((c) => ({ value: c, label: c }))
+const cities = ['Alor Setar', 'George Town', 'Ipoh', 'Johor Bahru', 'Kangar', 'Kota Bharu', 'Kota Kinabalu', 'Kuala Lumpur', 'Kuala Terengganu', 'Kuantan', 'Kuching', 'Langkawi', 'Melaka', 'Miri', 'Petaling Jaya', 'Putrajaya', 'Seremban', 'Shah Alam'].map((c) => ({ value: c, label: c }))
 
 function City({ label, error, disabled }: { label: string; error: string; disabled: boolean }) {
-  const [city, setCity] = useState<string | undefined>('Porto')
+  const [city, setCity] = useState<string | undefined>('Ipoh')
   return <SearchPick className="w-full max-w-xs" label={label} error={error || undefined} disabled={disabled} placeholder="Type a city" options={cities} value={city} onChange={setCity} />
 }
 
@@ -17,7 +17,7 @@ export const page: Page = {
   bench: {
     controls: [text('label', 'Label', 'Deliver to'), text('error', 'Error', ''), flag('disabled', 'Disabled')],
     show: (v) => <City label={String(v.label)} error={String(v.error)} disabled={!!v.disabled} />,
-    code: (v) => `<SearchPick\n  label="${v.label}"${v.error ? `\n  error="${v.error}"` : ''}${v.disabled ? '\n  disabled' : ''}\n  placeholder="Type a city"\n  options={[\n    { value: 'Lisbon', label: 'Lisbon' },\n    { value: 'Porto', label: 'Porto' },\n  ]}\n  value={city}\n  onChange={setCity}\n/>`,
+    code: (v) => `<SearchPick\n  label="${v.label}"${v.error ? `\n  error="${v.error}"` : ''}${v.disabled ? '\n  disabled' : ''}\n  placeholder="Type a city"\n  options={[\n    { value: 'Kuala Lumpur', label: 'Kuala Lumpur' },\n    { value: 'Ipoh', label: 'Ipoh' },\n  ]}\n  value={city}\n  onChange={setCity}\n/>`,
   },
   examples: [
     { show: 'Groups', title: 'In groups', note: 'Headings with nothing left under them go away as people type.' },
@@ -27,10 +27,10 @@ export const page: Page = {
     { show: 'Nothing', title: 'When nothing matches', note: 'Say what to do next. Type “Berlin” to see it.' },
   ],
   states: [
-    { name: 'Normal', show: <SearchPick label="City" value="Porto" onChange={() => {}} options={[{ value: 'Porto', label: 'Porto' }]} /> },
-    { name: 'Focused', like: 'focused', show: <SearchPick label="City" value="Porto" onChange={() => {}} options={[{ value: 'Porto', label: 'Porto' }]} /> },
-    { name: 'Error', show: <SearchPick label="City" error="Choose a city" onChange={() => {}} options={[{ value: 'Porto', label: 'Porto' }]} /> },
-    { name: 'Disabled', show: <SearchPick disabled label="City" value="Porto" onChange={() => {}} options={[{ value: 'Porto', label: 'Porto' }]} /> },
+    { name: 'Normal', show: <SearchPick label="City" value="Ipoh" onChange={() => {}} options={[{ value: 'Ipoh', label: 'Ipoh' }]} /> },
+    { name: 'Focused', like: 'focused', show: <SearchPick label="City" value="Ipoh" onChange={() => {}} options={[{ value: 'Ipoh', label: 'Ipoh' }]} /> },
+    { name: 'Error', show: <SearchPick label="City" error="Choose a city" onChange={() => {}} options={[{ value: 'Ipoh', label: 'Ipoh' }]} /> },
+    { name: 'Disabled', show: <SearchPick disabled label="City" value="Ipoh" onChange={() => {}} options={[{ value: 'Ipoh', label: 'Ipoh' }]} /> },
   ],
   keys: search,
   options: [
@@ -43,9 +43,9 @@ export const page: Page = {
 }
 
 const showrooms = Object.entries({
-  Portugal: ['Lisbon', 'Porto'],
-  Spain: ['Barcelona', 'Madrid', 'Seville'],
-  'United Kingdom': ['Bristol', 'London'],
+  North: ['Ipoh', 'George Town'],
+  Centre: ['Kuala Lumpur', 'Shah Alam', 'Putrajaya'],
+  South: ['Melaka', 'Johor Bahru'],
 }).flatMap(([group, names]) => names.map((n) => ({ value: n, label: n, group })))
 
 export function Groups() {
@@ -54,22 +54,22 @@ export function Groups() {
 }
 
 export function GroupsMany() {
-  const [chosen, setChosen] = useState(['Porto', 'Madrid'])
+  const [chosen, setChosen] = useState(['Ipoh', 'Melaka'])
   return <SearchPickMany className="w-full max-w-sm" label="Send samples to" placeholder="Type a city" options={showrooms} value={chosen} onChange={setChosen} />
 }
 
 export function Several() {
-  const [chosen, setChosen] = useState(['alfama', 'tejo'])
+  const [chosen, setChosen] = useState(['kinta', 'sireh'])
   return <SearchPickMany className="w-full max-w-sm" label="Tiles in this set" placeholder="Type a tile" options={tileIds.map((id) => ({ value: id, label: tiles[id].name, art: <Tile id={id} size={20} className="rounded-xs" /> }))} value={chosen} onChange={setChosen} />
 }
 
 export function People() {
   const [person, setPerson] = useState<string>()
-  const team = [['Inês Matos', 'Workshop lead'], ['Teresa Quintela', 'Glaze designer'], ['Joost van Rijn', 'Kiln technician'], ['Marta Sá', 'Sales'], ['Rui Teles', 'Packing and delivery']] as const
+  const team = [['Aisyah Rahman', 'Workshop lead'], ['Michelle Tan', 'Glaze designer'], ['Suresh Kumar', 'Kiln technician'], ['Farah Idris', 'Sales'], ['Hafiz Osman', 'Packing and delivery']] as const
   return <SearchPick className="w-full max-w-sm" label="Who looks after this order?" placeholder="Type a name" none="Nobody has that name." options={team.map(([name, role]) => ({ value: name, label: name, note: role, art: <Avatar name={name} decorative /> }))} value={person} onChange={setPerson} />
 }
 
 export function Nothing() {
   const [city, setCity] = useState<string>()
-  return <SearchPick className="w-full max-w-xs" label="Nearest showroom" placeholder="Type a city" none="We have no showroom there. Try Hamburg, or order samples by post." options={cities} value={city} onChange={setCity} />
+  return <SearchPick className="w-full max-w-xs" label="Nearest showroom" placeholder="Type a city" none="We have no showroom there. Try Ipoh, or order samples by post." options={cities} value={city} onChange={setCity} />
 }

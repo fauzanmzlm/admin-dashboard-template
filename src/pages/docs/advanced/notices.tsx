@@ -30,9 +30,9 @@ export function Bell() {
 }
 
 const news = [
-  { title: 'Nordhavn Bakery placed an order', words: '220 Alfama arc for a shop counter', who: 'Mikkel Holm', kind: 'orders', to: '/orders' },
+  { title: 'Northam Bakery placed an order', words: '220 Kinta arc for a shop counter', who: 'Miguel Reyes', kind: 'orders', to: '/orders' },
   { title: 'Kiln 2 got too hot', words: 'It passed 1,200 °C. Someone has to look at it.', tone: 'problem', kind: 'alarms', to: '/' },
-  { title: 'Marta mentioned you', words: 'Shall we show the new blue at the fair?', who: 'Marta Sá', kind: 'mentions', to: '/chat' },
+  { title: 'Farah mentioned you', words: 'Shall we show the new blue at the fair?', who: 'Farah Idris', kind: 'mentions', to: '/chat' },
 ] as const
 
 export function Arrives() {

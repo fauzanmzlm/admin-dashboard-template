@@ -30,7 +30,7 @@ The **Guide** in the menu explains each step, with code to copy. In short:
 - **Menu:** `src/shell/nav.ts`. Nest `children` as deep as you need.
 - **Real data:** set `VITE_API_URL`. `src/demo/api.ts` lists the paths your server should answer.
 - **Sign in:** connect your own service in `src/pages/auth/screens.tsx`, in place of each `wait()`. The demo accepts any valid entry, and the code 482913.
-- **Languages and countries:** `src/countries.ts` holds currency, times, weekends and tax. Words live in `src/languages`, one file each. English and Bahasa Melayu are ready, and Portugal and Malaysia. Ask a native speaker to read the Malay before you launch.
+- **Language and state:** the template is made for Malaysia, in Bahasa Melayu and English. `src/malaysia.ts` holds the first language, your state (for weekends and holidays) and the SST rates. Words live in `src/languages`. Ask a native speaker to read the Malay before you launch.
 - **Roles:** `src/access.ts` lists the parts of the app and what each role can do. Your server has to check the same.
 - **Assistant:** set `VITE_API_URL` and answer `POST /assistant`. The guide shows the format. Keep your AI key on the server.
 - **Start clean:** `npm run starter` makes a version without the demo pages, in `dist-starter`.
@@ -50,7 +50,7 @@ The browser tests run in Chrome. Every page was also opened in Firefox 162 and i
 ## Before you go live
 
 - **Applications and the audit log:** the steps and the lines live in the browser. Check the rules in `src/lib/approvals.ts` again on your server, and write the log there.
-- **Government banner and MyDigital ID:** the banner is off, and only a real government site may turn it on. The MyDigital ID button is a design until your server is connected.
+- **MyDigital ID:** the button is a design until your server is connected.
 - **Card forms:** the two in `src/widgets` and the checkout under Forms are demos. They check what is typed and send nothing. Use your payment provider's own card fields instead, so card numbers never reach your server.
 - **Malaysia:** FPX, DuitNow QR, e-wallets and MyInvois are designs that send nothing. Connect your payment provider and the tax office's service on your server. Check SST rates and the public holidays in `src/lib/malaysia.ts` each year.
 - **Exams:** right answers, the clock and the marking all live in the browser, so anyone who looks can find them. For real exams, send the questions without `right` and `model`, and run `mark` from `src/lib/exam.ts` on your server.

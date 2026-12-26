@@ -6,15 +6,15 @@ import { readMoney } from '../src/ui/money-field'
 import { readPhone } from '../src/ui/phone-field'
 
 test('a phone number is stored one way, and only when it is real', () => {
-  expect(readPhone({ country: 'PT', number: '912 345 678' })).toBe('+351912345678')
+  expect(readPhone({ country: 'MY', number: '012-345 6789' })).toBe('+60123456789')
   expect(readPhone({ country: 'GB', number: '020 7946 0958' })).toBe('+442079460958')
-  expect(readPhone({ country: 'NL', number: '06 1234' })).toBeUndefined()
-  expect(readPhone({ country: 'PT', number: '' })).toBeUndefined()
+  expect(readPhone({ country: 'MY', number: '012-345' })).toBeUndefined()
+  expect(readPhone({ country: 'MY', number: '' })).toBeUndefined()
 })
 
 test('money becomes a number, and yen have no cents', () => {
-  expect(readMoney({ currency: 'EUR', amount: '1,240.50' })).toBe(1240.5)
-  expect(readMoney({ currency: 'EUR', amount: '' })).toBeUndefined()
+  expect(readMoney({ currency: 'MYR', amount: '1,240.50' })).toBe(1240.5)
+  expect(readMoney({ currency: 'MYR', amount: '' })).toBeUndefined()
   expect(amount('186000.75', 0)).toBe('186,000')
   expect(amount('12.999')).toBe('12.99')
 })
@@ -24,7 +24,7 @@ test('mixing a colour and back gives the same colour', () => {
 })
 
 test('finds who is named in a text', () => {
-  const people = [{ name: 'Marta Sá' }, { name: 'Rui Teles' }]
-  expect(mentioned('Ask @Marta Sá about it', people)).toEqual([people[0]])
-  expect(mentioned('Ask Marta Sá about it', people)).toEqual([])
+  const people = [{ name: 'Farah Idris' }, { name: 'Hafiz Osman' }]
+  expect(mentioned('Ask @Farah Idris about it', people)).toEqual([people[0]])
+  expect(mentioned('Ask Farah Idris about it', people)).toEqual([])
 })

@@ -31,13 +31,13 @@ test('three choices give back the one pressed, and Escape gives back none', asyn
 
 test('a typed answer is checked first', async ({ page }) => {
   await press(page, 'Close shop')
-  await expect(box(page).getByLabel('Type Lisbon to confirm')).toBeFocused()
-  await page.keyboard.type('Porto')
+  await expect(box(page).getByLabel('Type Kuala Lumpur to confirm')).toBeFocused()
+  await page.keyboard.type('Ipoh')
   await page.keyboard.press('Enter')
   await expect(box(page).getByText('That is not the name of the shop')).toBeVisible()
-  await box(page).getByLabel('Type Lisbon to confirm').fill('Lisbon')
+  await box(page).getByLabel('Type Kuala Lumpur to confirm').fill('Kuala Lumpur')
   await page.keyboard.press('Enter')
-  await expect(page.getByText('The Lisbon shop is closed')).toBeVisible()
+  await expect(page.getByText('The Kuala Lumpur shop is closed')).toBeVisible()
 })
 
 test('the box waits for the work, and offers another try', async ({ page }) => {

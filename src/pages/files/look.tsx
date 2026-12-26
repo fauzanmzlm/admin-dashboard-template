@@ -11,7 +11,8 @@ import { cx } from '@/lib/cx'
 import { addDays, daysBetween, shortDate } from '@/lib/dates'
 import { count, price } from '@/lib/format'
 import { saveFile, toCsv } from '@/lib/csv'
-import { country, time, tr } from '@/lib/i18n'
+import { time, tr } from '@/lib/i18n'
+import { sst } from '@/malaysia'
 import { Empty } from '@/ui/bits'
 import { Video } from '@/ui/video'
 
@@ -28,7 +29,7 @@ export const dayGroup = (stamp: string) => {
   return ago < 2 ? dayWord(day) : ago < 7 ? tr('Earlier this week') : ago < 31 ? tr('In the last month') : tr('Older')
 }
 
-const walls = { alfama: '#D9D3C4', belem: '#C9D3E8', tejo: '#D5DED6', rossio: '#E4DDD0', forno: '#E9DCC4', plain: '#5C5A55' }
+const walls = { kinta: '#D9D3C4', kenanga: '#C9D3E8', sireh: '#D5DED6', telaga: '#E4DDD0', senja: '#E9DCC4', plain: '#5C5A55' }
 
 /** Pictures are drawn from the tiles, so no photo needs a licence. */
 function Scene({ e }: { e: Entry }) {
@@ -68,13 +69,13 @@ const paper = 'mx-auto w-full max-w-2xl bg-white p-8 text-[#18202f] shadow-pop s
 function Paper({ id }: { id: string }) {
   const o = orders.find((x) => x.id === id)
   if (!o) return null
-  const vat = o.total * (country.tax.usual / 100)
+  const tax = o.total * (sst.usual / 100)
   return (
     <div className={paper}>
-      <div className="flex justify-between gap-4"><div className="flex items-center gap-3"><Tile id="alfama" size={36} className="rounded-md" /><div><p className="font-[620]">Metadata</p><p className="text-[0.8125rem]">{tr('Rua do Forno 18, 4000 Porto')}</p></div></div><p className="text-end">{tr('Invoice {id}', { id: o.id })}<br />{shortDate(o.placed)}</p></div>
+      <div className="flex justify-between gap-4"><div className="flex items-center gap-3"><Tile id="kinta" size={36} className="rounded-md" /><div><p className="font-[620]">Metadata</p><p className="text-[0.8125rem]">18 Jalan Tanur, 30000 Ipoh</p></div></div><p className="text-end">{tr('Invoice {id}', { id: o.id })}<br />{shortDate(o.placed)}</p></div>
       <p className="mt-10 font-[560]">{o.customer}</p><p>{o.city}</p>
       <dl className="mt-10 grid grid-cols-[1fr_auto] gap-y-3 border-t border-[#18202f] pt-4 [&_dd]:text-end">
-        <dt>{count(o.pieces)} {tiles[o.tile].name}</dt><dd>{price(o.total)}</dd><dt>{tr('VAT, {vat}%', { vat: country.tax.usual })}</dt><dd>{price(vat)}</dd><dt className="font-[620]">{tr('To pay')}</dt><dd className="font-[620]">{price(o.total + vat)}</dd>
+        <dt>{count(o.pieces)} {tiles[o.tile].name}</dt><dd>{price(o.total)}</dd><dt>{tr('SST, {sst}%', { sst: sst.usual })}</dt><dd>{price(tax)}</dd><dt className="font-[620]">{tr('To pay')}</dt><dd className="font-[620]">{price(o.total + tax)}</dd>
       </dl>
       <p className="mt-12 text-[0.8125rem]">{tr('Please pay within 30 days and mention the invoice number.')}</p>
     </div>

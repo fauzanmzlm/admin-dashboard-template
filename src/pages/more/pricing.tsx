@@ -38,7 +38,7 @@ export function Pricing() {
     <div className="mx-auto max-w-5xl">
       <div className="mt-4 mb-8 text-center">
         <h1>{tr('Pay for kilns, not for clicks')}</h1>
-        <p className="mt-1.5 text-ink-2">{tr('Every plan has the schedule, the orders and your data. Prices are without VAT.')}</p>
+        <p className="mt-1.5 text-ink-2">{tr('Every plan has the schedule, the orders and your data. Prices are without SST.')}</p>
       </div>
       <Plans />
       <section aria-labelledby="compare" className="mt-16">

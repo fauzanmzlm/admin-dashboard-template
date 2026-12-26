@@ -33,7 +33,7 @@ function DigitalId() {
   return (
     <div className="mt-5 grid gap-5">
       <p className="flex items-center gap-3 text-[0.8125rem] text-ink-2 before:h-px before:flex-1 before:bg-line after:h-px after:flex-1 after:bg-line">{tr('or')}</p>
-      <Button look="secondary" size="large" onClick={() => toast(tr('MyDigital ID opens here'), { detail: tr('This button is a design. It works once your server is connected to MyDigital ID.') })}><IdentificationCardIcon aria-hidden />{tr('Continue with MyDigital ID')}</Button>
+      <Button look="secondary" size="large" className="h-auto! min-h-11 whitespace-normal! py-2" onClick={() => toast(tr('MyDigital ID opens here'), { detail: tr('This button is a design. It works once your server is connected to MyDigital ID.') })}><IdentificationCardIcon aria-hidden />{tr('Continue with MyDigital ID')}</Button>
     </div>
   )
 }
@@ -285,7 +285,7 @@ function Invite() {
     await go('/')
   })
   return (
-    <AuthFrame art={<div className="flex -space-x-2 rtl:space-x-reverse *:rounded-full *:ring-2 *:ring-bg">{[me.name, tr('Joost van Rijn'), tr('Rui Teles')].map((n) => <Avatar key={n} name={n} decorative />)}</div>} title={tr('Join {name}', { name: brand.name })} intro={tr('{name} invited you to the team. Choose a password, and you\'re in.', { name: me.name })} footer={<>{tr('Not expecting this? You can close the page, and nothing happens.')}</>}>
+    <AuthFrame art={<div className="flex -space-x-2 rtl:space-x-reverse *:rounded-full *:ring-2 *:ring-bg">{[me.name, 'Suresh Kumar', 'Hafiz Osman'].map((n) => <Avatar key={n} name={n} decorative />)}</div>} title={tr('Join {name}', { name: brand.name })} intro={tr('{name} invited you to the team. Choose a password, and you\'re in.', { name: me.name })} footer={<>{tr('Not expecting this? You can close the page, and nothing happens.')}</>}>
       <form onSubmit={submit} noValidate className="grid gap-5">
         <TextField label={tr('Email')} value={tr("ana@example.com")} readOnly hint={tr('The invite was sent to this address.')} />
         <TextField label={tr('Your name')} autoComplete="name" error={errors.name?.message} {...register('name')} />

@@ -42,7 +42,7 @@ export function Different() {
       ) : (
         <>
           <TextField key="company" label="Company" autoComplete="organization" />
-          <TextField label="VAT number" mark="optional" hint="Leave it empty and we add VAT" autoComplete="off" className="max-w-52" />
+          <TextField label="SST number" mark="optional" hint="Leave it empty and we add SST" autoComplete="off" className="max-w-52" />
         </>
       )}
     </div>

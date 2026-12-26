@@ -13,7 +13,7 @@ function Stage(p: Pick<AppearProps, 'kind' | 'speed' | 'feel' | 'distance'>) {
   return (
     <div className="grid justify-items-center gap-8">
       <Appear {...p} again={`${again}${p.kind}${p.speed}${p.feel}${p.distance}`}>
-        <div className="flex w-64 items-center gap-3.5 rounded-xl bg-panel p-3.5 ring-1 ring-line"><Tile id="tejo" size={52} className="rounded-lg" /><p><span className="font-[560]">Tejo leaf</span><br /><span className="text-ink-2">Out of the kiln</span></p></div>
+        <div className="flex w-64 items-center gap-3.5 rounded-xl bg-panel p-3.5 ring-1 ring-line"><Tile id="sireh" size={52} className="rounded-lg" /><p><span className="font-[560]">Sireh leaf</span><br /><span className="text-ink-2">Out of the kiln</span></p></div>
       </Appear>
       <Replay onClick={() => setAgain(again + 1)} />
     </div>

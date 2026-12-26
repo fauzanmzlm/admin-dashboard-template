@@ -79,10 +79,10 @@ export function Extras() {
       {extras.map((x) => (
         <div key={x.name} className="flex justify-between gap-4">
           <Checkbox checked={on.includes(x.name)} onCheckedChange={(add) => setOn(add ? [...on, x.name] : on.filter((n) => n !== x.name))}>{x.name}</Checkbox>
-          <span className="text-ink-2">€{x.cost}</span>
+          <span className="text-ink-2">RM{x.cost}</span>
         </div>
       ))}
-      <p role="status" className="flex justify-between border-t border-line pt-3 font-[560]"><span>Extras</span>€{total}</p>
+      <p role="status" className="flex justify-between border-t border-line pt-3 font-[560]"><span>Extras</span>RM{total}</p>
     </div>
   )
 }

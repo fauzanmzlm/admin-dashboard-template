@@ -30,7 +30,7 @@ const curve = (i: number) => (i % 3) % 2
 
 export function NotFound() {
   return (
-    <Plain art={<Wall id="alfama" turn={curve} cell={(i) => i === 4 && <span className="block size-16 bg-fill" />} />} title={tr('This page isn\'t here')} actions={<LinkButton to="/">{tr('Go to the dashboard')}</LinkButton>}>
+    <Plain art={<Wall id="kinta" turn={curve} cell={(i) => i === 4 && <span className="block size-16 bg-fill" />} />} title={tr('This page isn\'t here')} actions={<LinkButton to="/">{tr('Go to the dashboard')}</LinkButton>}>
       {tr('The link may be old, or the address may have a typo.')}
     </Plain>
   )
@@ -39,11 +39,11 @@ export function NotFound() {
 export function NoAccess() {
   return (
     <Plain
-      art={<Wall id="rossio" cell={(i) => i === 4 && <span className="grid size-16 place-items-center" style={{ background: tiles.rossio.ground }}><span className="size-7 rounded-full bg-ink" /></span>} />}
+      art={<Wall id="telaga" cell={(i) => i === 4 && <span className="grid size-16 place-items-center" style={{ background: tiles.telaga.ground }}><span className="size-7 rounded-full bg-ink" /></span>} />}
       title={tr('You can\'t open this page')}
-      actions={<><Button onClick={() => toast(tr('We asked Inês Matos'))}>{tr('Ask for access')}</Button><LinkButton look="secondary" to="/">{tr('Go to the dashboard')}</LinkButton></>}
+      actions={<><Button onClick={() => toast(tr('We asked Aisyah Rahman'))}>{tr('Ask for access')}</Button><LinkButton look="secondary" to="/">{tr('Go to the dashboard')}</LinkButton></>}
     >
-      {tr('Only owners and managers can see prices. Inês Matos can change what you see.')}
+      {tr('Only owners and managers can see prices. Aisyah Rahman can change what you see.')}
     </Plain>
   )
 }
@@ -51,7 +51,7 @@ export function NoAccess() {
 export function Broken() {
   return (
     <Plain
-      art={<Wall id="forno" turn={(i) => (i % 2 ? 1 : 0)} cell={(i) => i === 5 && <span className="relative z-1 block size-16 translate-x-3 translate-y-4 rotate-12 shadow-pop" style={{ background: tiles.forno.ground }}><Tile bare id="forno" size={64} turn={1} /></span>} />}
+      art={<Wall id="senja" turn={(i) => (i % 2 ? 1 : 0)} cell={(i) => i === 5 && <span className="relative z-1 block size-16 translate-x-3 translate-y-4 rotate-12 shadow-pop" style={{ background: tiles.senja.ground }}><Tile bare id="senja" size={64} turn={1} /></span>} />}
       title={tr('Something broke on our side')}
       actions={<><Button onClick={() => location.reload()}>{tr('Try again')}</Button><LinkButton look="secondary" to="/help">{tr('Get help')}</LinkButton></>}
     >
@@ -62,8 +62,8 @@ export function Broken() {
 
 export function Maintenance() {
   return (
-    <Plain art={<Wall id="tejo" turn={(i) => (Math.floor(i / 3) + i) % 2} cell={(i) => i < 4 && <span className="block size-16 bg-bg p-px"><span className="block size-full bg-fill" /></span>} />} title={tr('We\'re laying new tiles')} actions={<Button look="secondary" onClick={() => location.reload()}>{tr('Check again')}</Button>}>
-      {tr('Metadata is closed for work until 06:00, Porto time. Your kilns keep firing, and their data will show up here afterwards.')}
+    <Plain art={<Wall id="sireh" turn={(i) => (Math.floor(i / 3) + i) % 2} cell={(i) => i < 4 && <span className="block size-16 bg-bg p-px"><span className="block size-full bg-fill" /></span>} />} title={tr('We\'re laying new tiles')} actions={<Button look="secondary" onClick={() => location.reload()}>{tr('Check again')}</Button>}>
+      {tr('Metadata is closed for work until 06:00, Ipoh time. Your kilns keep firing, and their data will show up here afterwards.')}
     </Plain>
   )
 }
@@ -82,11 +82,11 @@ export function ComingSoon() {
   const parts: [number, string][] = [[Math.floor(left / 86400), tr('days')], [Math.floor(left / 3600) % 24, tr('hours')], [Math.floor(left / 60) % 60, tr('minutes')], [left % 60, tr('seconds')]]
   const submit = (e: FormEvent) => {
     e.preventDefault()
-    if (!/^\S+@\S+\.\S+$/.test(email)) return setError(tr('Enter an email address, like ines@metadata.example'))
+    if (!/^\S+@\S+\.\S+$/.test(email)) return setError(tr('Enter an email address, like aisyah@metadata.example'))
     setDone(true)
   }
   return (
-    <Plain art={<Wall id="belem" cell={(i) => i % 2 === 1 && <span className="block size-16" style={{ background: tiles.rossio.ground }} />} />} title={tr('The Lisbon shop opens on 1 February')}>
+    <Plain art={<Wall id="kenanga" cell={(i) => i % 2 === 1 && <span className="block size-16" style={{ background: tiles.telaga.ground }} />} />} title={tr('The Kuala Lumpur shop opens on 1 February')}>
       <dl className="mx-auto mt-3 grid max-w-xs grid-cols-4">
         {parts.map(([n, name]) => <div key={name} className="flex flex-col-reverse"><dt className="text-[0.8125rem]">{name}</dt><dd className="text-3xl font-[520] tracking-tight text-ink">{n}</dd></div>)}
       </dl>

@@ -10,7 +10,7 @@ const fresh = () => `t${Date.now().toString(36)}${made++}`
 export const edit = (id: string, next: (t: Talk) => Talk) => talks.set((all) => all.map((t) => (t.id === id ? next(t) : t)))
 const editMessage = (id: string, message: string, next: (m: Message) => Message) => edit(id, (t) => ({ ...t, messages: t.messages.map((m) => (m.id === message ? next(m) : m)) }))
 
-/** What this month has cost so far, in euros. */
+/** What this month has cost so far, in ringgit. */
 export const spentIn = (month: string) => use.get().filter((u) => u.day.startsWith(month)).reduce((sum, u) => sum + costOf(models.find((m) => m.id === u.model), u), 0)
 export const stopped = () => limit.get().stop && spentIn(today.slice(0, 7)) >= limit.get().most
 

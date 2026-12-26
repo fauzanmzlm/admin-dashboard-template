@@ -64,14 +64,14 @@ const fields: ImportField[] = [
   { id: 'owner', name: tr('Looked after by'), same: ['owner', 'seller', 'manager'], tidy: oneOf(sellers.map((s) => s.name)), check: (v) => (sellers.some((s) => s.name === v) ? undefined : tr('Nobody has this name.')) },
 ]
 const example = tr(`Company;Type;Town;E-mail;Manager
-Casa Ferro;Hotel;Braga;ola@casa-ferro.example;Marta Sá
-Lindgren & Co;Architect;Oslo;post@lindgren.example;Beatriz Lobo
-Hotel Brisa;Hotel;Porto;rita@hotel-brisa.example;Inês Matos
-Olive Yard;Shop;Seville;hola.olive-yard.example;Marta Sá
-Bakker Badkamers;Shops;Utrecht;info@bakker.example;Beatriz Lobo
-Atelier Blanc;Studio;Nantes;bonjour@blanc.example;Marta Sá
-"Moss, Reed & Sons";Architect;Bath;hello@mossreed.example;
-Quinta Alta;Hotel;;reservas@quinta-alta.example;Inês Matos`)
+Vila Damai;Hotel;Langkawi;hai@vila-damai.example;Farah Idris
+Lim & Co;Architect;Muar;post@lim.example;Zulaikha Noor
+Hotel Bayu;Hotel;Ipoh;rohana@hotel-bayu.example;Aisyah Rahman
+Laman Hijau;Shop;Klang;hai.laman-hijau.example;Farah Idris
+Bilik Air Baharu;Shops;Seremban;info@bilik-air.example;Zulaikha Noor
+Studio Putih;Studio;Miri;hai@studio-putih.example;Farah Idris
+"Musa, Raj & Rakan";Architect;Sibu;hello@musaraj.example;
+Bukit Tinggi;Hotel;;tempahan@bukit-tinggi.example;Aisyah Rahman`)
 
 function ImportCustomers() {
   const have = new Set(customers.use().map((c) => c.id))
@@ -107,7 +107,7 @@ export function Customers() {
           <h1>{tr('Customers')}</h1>
           <p className="mt-1 text-ink-2">{tr('{n} people and companies. {n2} of them {x} a late payment.', { n: rows.length, n2: late.length, x: late.length === 1 ? tr('has') : tr('have') })}</p>
         </div>
-        {can('customers', 'add') && <div className="flex gap-2"><ImportCustomers /><AddCustomer /></div>}
+        {can('customers', 'add') && <div className="flex flex-wrap gap-2"><ImportCustomers /><AddCustomer /></div>}
       </div>
       <DataTable
         key={kind}

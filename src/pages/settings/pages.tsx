@@ -5,7 +5,7 @@ import { about, bills, plan } from '@/demo/pages'
 import { saveFile } from '@/lib/csv'
 import { shortDate } from '@/lib/dates'
 import { price } from '@/lib/format'
-import { here, tr } from '@/lib/i18n'
+import { tr } from '@/lib/i18n'
 import { initials } from '@/ui/avatar'
 import { Button, LinkButton } from '@/ui/button'
 import { askText } from '@/ui/center-alert'
@@ -13,8 +13,7 @@ import { TextArea, TextField } from '@/ui/field'
 import { goodPassword, PasswordField, PasswordRules } from '@/ui/password-field'
 import { PictureField } from '@/ui/picture-field'
 import { Progress } from '@/ui/progress'
-import { PlaceFields } from '@/ui/place-fields'
-import { Select } from '@/ui/select'
+import { LanguageField } from '@/ui/language-field'
 import { toast } from '@/ui/toast'
 import { Group } from './frame'
 import { Notifications } from './notifications'
@@ -23,7 +22,6 @@ export function You() {
   const saved = { ...me, phone: about.phone, about: about.job, photo: '' }
   const [now, setNow] = useState(saved)
   const [last, setLast] = useState(saved)
-  const [zone, setZone] = useState(here.country === 'MY' ? 'kl' : 'porto')
   const changed = JSON.stringify(now) !== JSON.stringify(last)
   const set = (key: keyof typeof saved) => (value: string) => setNow({ ...now, [key]: value })
   const save = (e: FormEvent) => {
@@ -46,13 +44,8 @@ export function You() {
           <TextField label={tr('Phone')} type="tel" autoComplete="tel" value={now.phone} onValueChange={set('phone')} />
         </div>
       </Group>
-      <Group title={tr('Language and country')} words={tr('The page loads again when you change one, so save your other changes first.')}>
-        <PlaceFields />
-      </Group>
-      <Group title={tr('Time')}>
-        <div className="grid gap-4 sm:grid-cols-2">
-          <Select label={tr('Time zone')} value={zone} onChange={setZone} options={[{ value: 'porto', label: tr('Porto, Lisbon') }, { value: 'paris', label: 'Paris, Amsterdam' }, { value: 'kl', label: 'Kuala Lumpur' }]} />
-        </div>
+      <Group title={tr('Language')} words={tr('The page loads again when you change it, so save your other changes first.')}>
+        <LanguageField className="sm:max-w-60" />
       </Group>
       <div data-foot className="sticky bottom-0 flex flex-wrap items-center gap-2 bg-bg py-4">
         <p role="status" className="me-auto text-ink-2">{changed ? tr('You have changes to save') : tr('Everything is saved')}</p>
@@ -68,7 +61,7 @@ export function Security() {
   const [fresh, setFresh] = useState('')
   const [error, setError] = useState<{ old?: string; fresh?: string }>({})
   const [devices, setDevices] = useState([
-    { id: 'd1', name: 'Mac, Chrome', where: tr('Porto'), seen: tr('This one'), phone: false }, { id: 'd2', name: 'iPhone', where: tr('Porto'), seen: tr('Today, 08:12'), phone: true }, { id: 'd3', name: 'Windows, Edge', where: tr('Lisbon'), seen: tr('2 December'), phone: false },
+    { id: 'd1', name: 'Mac, Chrome', where: 'Ipoh', seen: tr('This one'), phone: false }, { id: 'd2', name: 'iPhone', where: 'Ipoh', seen: tr('Today, 08:12'), phone: true }, { id: 'd3', name: 'Windows, Edge', where: 'Kuala Lumpur', seen: tr('2 December'), phone: false },
   ])
   const change = (e: FormEvent) => {
     e.preventDefault()

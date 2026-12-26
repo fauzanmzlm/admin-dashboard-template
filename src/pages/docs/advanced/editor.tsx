@@ -30,7 +30,7 @@ export function Article() {
 export function Reply() {
   const [html, setHtml] = useState('')
   const empty = !html.replace(/<[^>]*>/g, '').trim()
-  return <Editor label="Reply to Greta Lindqvist" placeholder="Hello Greta," most={280} onChange={setHtml} actions={<Button size="small" disabled={empty} onClick={() => toast('Reply sent')}>Send</Button>} />
+  return <Editor label="Reply to Linh Tran" placeholder="Hello Linh," most={280} onChange={setHtml} actions={<Button size="small" disabled={empty} onClick={() => toast('Reply sent')}>Send</Button>} />
 }
 
 // Made once, outside the component. importWord({ savePicture }) can put pictures on your server.

@@ -21,9 +21,9 @@ type Sample = { id: string; tile: TileId; who: string }
 
 export function Samples() {
   const [rows, setRows] = useState<Binned<Sample>[]>([
-    { id: 's1', tile: 'alfama', who: 'Marta Sá', binned: '2026-12-22' },
-    { id: 's2', tile: 'plain', who: 'Nuno Faria', binned: '2026-12-09' },
-    { id: 's3', tile: 'belem', who: 'Beatriz Lobo', binned: '2026-11-26' },
+    { id: 's1', tile: 'kinta', who: 'Farah Idris', binned: '2026-12-22' },
+    { id: 's2', tile: 'plain', who: 'Daniel Lim', binned: '2026-12-09' },
+    { id: 's3', tile: 'kenanga', who: 'Zulaikha Noor', binned: '2026-11-26' },
   ])
   const out = (list: Sample[], said: string) => {
     setRows(rows.filter((r) => !list.some((x) => x.id === r.id)))

@@ -23,7 +23,7 @@ export const page: Page = {
   keys: [[['Enter'], 'Goes on to the next step'], [['Tab'], 'Moves through the fields, then Back and Continue']],
 }
 
-const start = { customer: '', email: '', tile: 'alfama' as TileId, boxes: 4, way: 'truck', day: undefined as string | undefined }
+const start = { customer: '', email: '', tile: 'kinta' as TileId, boxes: 4, way: 'truck', day: undefined as string | undefined }
 type Answers = typeof start
 type Problems = Partial<Record<keyof Answers, string>>
 
@@ -112,7 +112,7 @@ export function NewOrder() {
         )}
         {at === 2 && (
           <>
-            <RadioPick label="How" look="dots" value={way} onChange={(v) => set({ way: v })} options={[{ value: 'truck', label: 'Deliver it, €40' }, { value: 'shop', label: 'Collect from Porto, free' }]} />
+            <RadioPick label="How" look="dots" value={way} onChange={(v) => set({ way: v })} options={[{ value: 'truck', label: 'Deliver it, RM40' }, { value: 'shop', label: 'Collect from Ipoh, free' }]} />
             <DateField className="max-w-60" label="Day" hint="Monday to Friday, from 28 December" today={today} min="2026-12-28" closed={(d) => weekday(d) > 4} closedNote="Choose a day from Monday to Friday" error={problems.day} value={day} onChange={(v) => set({ day: v })} />
           </>
         )}
@@ -143,7 +143,7 @@ export function DownThePage() {
   const [at, setAt] = useState(1)
   const parts = [
     { name: 'Measure the room', words: '3.2 by 2.4 m' },
-    { name: 'Choose the tile', words: 'Alfama arc, 13 boxes' },
+    { name: 'Choose the tile', words: 'Kinta arc, 13 boxes' },
     { name: 'Pick a day', words: 'Tuesday 29 December' },
   ]
   return (

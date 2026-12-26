@@ -24,9 +24,9 @@ export const page: Page = {
 }
 
 const words: Partial<Record<TileId, string>> = {
-  alfama: 'Two arcs that join into waves or rings, depending on how you turn them.',
-  belem: 'An eight-point star in ochre, glazed twice for a deep blue ground.',
-  tejo: 'A single leaf. Lay four together and they open like a flower.',
+  kinta: 'Two arcs that join into waves or rings, depending on how you turn them.',
+  kenanga: 'An eight-point star in ochre, glazed twice for a deep blue ground.',
+  sireh: 'A single leaf. Lay four together and they open like a flower.',
 }
 
 export function Shelf() {
@@ -83,7 +83,7 @@ export function Markers() {
   return (
     <div className="grid w-full max-w-md justify-items-center gap-8">
       <Segments label="View" value={view} onChange={setView} options={[{ value: 'day', label: 'Day' }, { value: 'week', label: 'Week' }, { value: 'month', label: 'Month' }, { value: 'year', label: 'Year' }]} />
-      <div className="w-full"><Tabs label="Order" tabs={[{ value: 'items', label: 'Items', panel: <p>1,240 Alfama arc</p> }, { value: 'delivery', label: 'Delivery', panel: <p>Leaves on 29 December</p> }, { value: 'invoice', label: 'Invoice', panel: <p>Paid in full</p> }]} /></div>
+      <div className="w-full"><Tabs label="Order" tabs={[{ value: 'items', label: 'Items', panel: <p>1,240 Kinta arc</p> }, { value: 'delivery', label: 'Delivery', panel: <p>Leaves on 29 December</p> }, { value: 'invoice', label: 'Invoice', panel: <p>Paid in full</p> }]} /></div>
     </div>
   )
 }

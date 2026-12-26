@@ -56,7 +56,7 @@ export function Equal() {
 export function Fit() {
   return (
     <div className="grid grid-cols-[repeat(auto-fill,minmax(9rem,1fr))] gap-3">
-      {['Bristol', 'Lisbon', 'Porto', 'Malmö', 'Lyon', 'Galway', 'Utrecht'].map((city) => (
+      {['Tampines', 'Kuala Lumpur', 'Ipoh', 'Da Nang', 'Bandar Seri Begawan', 'Wellington', 'Chiang Mai'].map((city) => (
         <div key={city} className="rounded-lg bg-fill px-4 py-3">{city}</div>
       ))}
     </div>

@@ -20,5 +20,5 @@ export function Year() {
 }
 
 export function Seasons() {
-  return <PolarArea label="Visitors to the workshop" parts={[{ name: 'Spring', value: 420 }, { name: 'Summer', value: 960, colour: 'var(--chart-2)' }, { name: 'Autumn', value: 510, colour: 'var(--chart-4)' }, { name: 'Winter', value: 230, colour: 'var(--chart-3)' }]} />
+  return <PolarArea label="Visitors to the workshop" parts={[{ name: 'January to March', value: 420 }, { name: 'April to June', value: 960, colour: 'var(--chart-2)' }, { name: 'July to September', value: 510, colour: 'var(--chart-4)' }, { name: 'October to December', value: 230, colour: 'var(--chart-3)' }]} />
 }

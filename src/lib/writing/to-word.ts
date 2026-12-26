@@ -12,7 +12,7 @@ type Options = {
   threads?: Thread[]
   /** Keeps suggested changes as Word's tracked changes. Without it, the file is a clean copy with every change accepted. */
   changes?: boolean
-  /** The language Word checks the spelling in, such as "en-GB". */
+  /** The language Word checks the spelling in, such as "ms-MY". */
   language?: string
   /** Gets a picture ready. Tests give their own, because a browser is needed to read one. */
   picture?: (src: string) => Promise<Picture>
@@ -32,7 +32,7 @@ const wide = { twips: 9026, pixels: 601 }
 const legal = (text: string) => text.replace(/[\u0000-\u0008\u000B\u000C\u000E-\u001F\uFFFE\uFFFF]/g, '')
 
 /** Makes a Word file from a document in the editor. */
-export async function toWord(source: Node, { title, threads = [], changes = false, language = 'en-GB', picture = readPicture }: Options): Promise<{ blob: Blob; lost: Lost }> {
+export async function toWord(source: Node, { title, threads = [], changes = false, language = 'en-MY', picture = readPicture }: Options): Promise<{ blob: Blob; lost: Lost }> {
   const w = await import('docx')
   const lost: Lost = { pictures: 0, layout: 0, comments: 0 }
   let doc = source

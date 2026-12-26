@@ -13,7 +13,7 @@ import type { Page } from '../types'
 
 export const page: Page = {
   when: 'Ask only what you need to decide on a first talk. Keep what people write, because few finish in one go. Say how long you keep their details.',
-  examples: [{ show: 'Apply', title: 'Glaze painter, Porto', note: 'The answers stay on this device until they are sent. Files have to be added again after a reload.', wide: true }],
+  examples: [{ show: 'Apply', title: 'Glaze painter, Ipoh', note: 'The answers stay on this device until they are sent. Files have to be added again after a reload.', wide: true }],
 }
 
 type Job = { id: string; what: string; where: string; years: string }

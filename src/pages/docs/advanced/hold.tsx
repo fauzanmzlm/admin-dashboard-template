@@ -15,7 +15,7 @@ export const page: Page = {
 }
 
 export function Remove() {
-  const [drafts, setDrafts] = useState(['Draft for Lagoa', 'Draft for Nordhavn', 'Old price list'])
+  const [drafts, setDrafts] = useState(['Draft for Lagun', 'Draft for Northam', 'Old price list'])
   if (!drafts.length) return <p className="text-ink-2">No drafts left.</p>
   return <ul className="w-full max-w-sm">{drafts.map((d) => <li key={d} className="flex items-center justify-between gap-3 border-b border-line py-2 last:border-0">{d}<HoldButton size="small" aria-label={`Hold to delete ${d}`} onHold={() => setDrafts(drafts.filter((x) => x !== d))}>Hold to delete</HoldButton></li>)}</ul>
 }

@@ -36,7 +36,7 @@ export function Plain() {
 }
 
 export function Pairs() {
-  const facts = [['Customer', 'Hotel Brisa'], ['Deliver to', 'Rua das Flores 212, Porto'], ['Tiles', '2,900 Rossio ring'], ['Pallets', '4']] as const
+  const facts = [['Customer', 'Hotel Bayu'], ['Deliver to', '212 Jalan Bunga Raya, Ipoh'], ['Tiles', '2,900 Telaga ring'], ['Pallets', '4']] as const
   return (
     <dl className="w-full max-w-md divide-y divide-line">
       {facts.map(([name, value]) => (
@@ -50,7 +50,7 @@ export function Pairs() {
 }
 
 export function WithActions() {
-  const stock: [TileId, string][] = [['alfama', '4,120 in stock'], ['tejo', '860 in stock'], ['forno', 'Fires again on Monday']]
+  const stock: [TileId, string][] = [['kinta', '4,120 in stock'], ['sireh', '860 in stock'], ['senja', 'Fires again on Monday']]
   return (
     <ul className="w-full max-w-md divide-y divide-line">
       {stock.map(([id, note]) => (
@@ -72,10 +72,10 @@ export function WithActions() {
 }
 
 export function Choosing() {
-  const [chosen, setChosen] = useState(['Porto'])
+  const [chosen, setChosen] = useState(['Ipoh'])
   return (
     <ul aria-label="Warehouses" className="w-full max-w-sm overflow-hidden rounded-xl ring-1 ring-line">
-      {['Porto', 'Rotterdam', 'Bristol'].map((city) => (
+      {['Ipoh', 'Bangkok', 'Tampines'].map((city) => (
         <li key={city} className="border-line not-first:border-t has-data-checked:bg-fill [&>label]:min-h-11 [&>label]:px-4">
           <Checkbox checked={chosen.includes(city)} onCheckedChange={(on) => setChosen(on ? [...chosen, city] : chosen.filter((c) => c !== city))}>{city}</Checkbox>
         </li>
@@ -87,12 +87,12 @@ export function Choosing() {
 export function Totals() {
   return (
     <dl className="grid w-full max-w-xs grid-cols-[1fr_auto] gap-y-2">
-      <dt className="text-ink-2">1,240 Alfama arc</dt>
-      <dd className="text-end">€6,820</dd>
-      <dt className="text-ink-2">Delivery to Bristol</dt>
-      <dd className="text-end">€340</dd>
+      <dt className="text-ink-2">1,240 Kinta arc</dt>
+      <dd className="text-end">RM6,820</dd>
+      <dt className="text-ink-2">Delivery to Tampines</dt>
+      <dd className="text-end">RM340</dd>
       <dt className="border-t border-line pt-2 font-[560]">Total</dt>
-      <dd className="border-t border-line pt-2 text-end font-[560]">€7,160</dd>
+      <dd className="border-t border-line pt-2 text-end font-[560]">RM7,160</dd>
     </dl>
   )
 }

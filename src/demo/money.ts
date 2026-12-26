@@ -22,17 +22,17 @@ export type Stage = 'Sent' | 'Talking' | 'Nearly there'
 export const stages: Stage[] = ['Sent', 'Talking', 'Nearly there']
 export type Quote = { id: string; customer: string; tile: TileId; what: string; value: number; chance: number; sent: string; stage: Stage; who: string }
 export const quotes: Quote[] = [
-  { id: 'Q-318', customer: tr('Lagoa Swim Club'), tile: 'tejo', what: tr('Changing rooms'), value: 29480, chance: 80, sent: '2026-12-10', stage: 'Nearly there', who: tr('Inês Matos') },
-  { id: 'Q-321', customer: tr('Casa Tramonto'), tile: 'rossio', what: tr('Terrace and bar'), value: 41600, chance: 50, sent: '2026-12-14', stage: 'Talking', who: tr('Marta Sá') },
-  { id: 'Q-322', customer: 'Baan Nok Architects', tile: 'alfama', what: tr('Stairwells, two houses'), value: 17050, chance: 50, sent: '2026-12-15', stage: 'Talking', who: tr('Marta Sá') },
-  { id: 'Q-315', customer: tr('Pousada da Ria'), tile: 'belem', what: tr('Breakfast room'), value: 12960, chance: 75, sent: '2026-12-04', stage: 'Nearly there', who: tr('Inês Matos') },
-  { id: 'Q-324', customer: tr('Okafor Build'), tile: 'plain', what: tr('Twelve bathrooms'), value: 22320, chance: 20, sent: '2026-12-18', stage: 'Sent', who: tr('Marta Sá') },
-  { id: 'Q-325', customer: 'The Copper Kettle', tile: 'forno', what: tr('Fireplace and counter'), value: 3740, chance: 30, sent: '2026-12-21', stage: 'Sent', who: tr('Beatriz Lobo') },
+  { id: 'Q-318', customer: 'Lagun Swim Club', tile: 'sireh', what: tr('Changing rooms'), value: 29480, chance: 80, sent: '2026-12-10', stage: 'Nearly there', who: 'Aisyah Rahman' },
+  { id: 'Q-321', customer: 'Casa Sokha', tile: 'telaga', what: tr('Terrace and bar'), value: 41600, chance: 50, sent: '2026-12-14', stage: 'Talking', who: 'Farah Idris' },
+  { id: 'Q-322', customer: 'Baan Nok Architects', tile: 'kinta', what: tr('Stairwells, two houses'), value: 17050, chance: 50, sent: '2026-12-15', stage: 'Talking', who: 'Farah Idris' },
+  { id: 'Q-315', customer: 'Chalet Muara', tile: 'kenanga', what: tr('Breakfast room'), value: 12960, chance: 75, sent: '2026-12-04', stage: 'Nearly there', who: 'Aisyah Rahman' },
+  { id: 'Q-324', customer: 'Ong Build', tile: 'plain', what: tr('Twelve bathrooms'), value: 22320, chance: 20, sent: '2026-12-18', stage: 'Sent', who: 'Farah Idris' },
+  { id: 'Q-325', customer: 'The Copper Kettle', tile: 'senja', what: tr('Fireplace and counter'), value: 3740, chance: 30, sent: '2026-12-21', stage: 'Sent', who: 'Zulaikha Noor' },
 ]
 export const sellers = [
-  { name: tr('Marta Sá'), sold: 168_420, goal: 180_000 },
-  { name: tr('Beatriz Lobo'), sold: 94_310, goal: 90_000 },
-  { name: tr('Inês Matos'), sold: 69_144, goal: 70_000 },
+  { name: 'Farah Idris', sold: 168_420, goal: 180_000 },
+  { name: 'Zulaikha Noor', sold: 94_310, goal: 90_000 },
+  { name: 'Aisyah Rahman', sold: 69_144, goal: 70_000 },
 ]
 
 /** December's costs. `plan` is what was set aside. */
@@ -54,10 +54,10 @@ let bank = BANK
 export const cash = flow.map(([month, came, went], i) => ({ month, came: came * 1000, went: went * 1000, bank: (bank += (came - went) * 1000), expected: i > 11 }))
 
 export const toPay = [
-  { what: tr('Gas bill'), to: 'Lusogás', due: '2026-12-28', amount: 21_340 },
+  { what: tr('Gas bill'), to: 'Gas Kinta', due: '2026-12-28', amount: 21_340 },
   { what: tr('December wages'), to: tr('11 people'), due: '2026-12-31', amount: 59_200 },
-  { what: tr('Clay, 14 tonnes'), to: tr('Barros de Aveiro'), due: '2027-01-08', amount: 9_870 },
-  { what: tr('VAT for December'), to: tr('Tax office'), due: '2027-01-20', amount: 34_115 },
+  { what: tr('Clay, 14 tonnes'), to: 'Tanah Liat Kuantan', due: '2027-01-08', amount: 9_870 },
+  { what: tr('SST for December'), to: tr('Tax office'), due: '2027-01-20', amount: 34_115 },
 ]
 
 export type Age = 'On time' | 'Up to 14 days late' | '15 to 30 days late' | 'Over 30 days late'

@@ -1,6 +1,7 @@
 import { addDays, daysBetween } from '@/lib/dates'
-import { country, tr } from '@/lib/i18n'
+import { tr } from '@/lib/i18n'
 import { createStore } from '@/lib/store'
+import { sst } from '@/malaysia'
 import { customers, slug } from './customers'
 import { orders, today } from './data'
 import { type TileId, tiles } from './tiles'
@@ -19,7 +20,7 @@ export type Invoice = {
   delivery: number
   /** Percentages. */
   discount: number
-  vat: number
+  sst: number
   note: string
   paid?: string
   reminded: string[]
@@ -27,19 +28,19 @@ export type Invoice = {
 
 export const usual = tr('Handmade tiles vary a little in colour. Mix the boxes before you lay them.')
 const people = new Map(customers.get().map((c) => [c.name, c]))
-const home = tr(country.name)
-/** Companies in other countries pay the VAT in their own country. */
-export const vatFor = (customer: string) => {
+const home = tr('Malaysia')
+/** Nothing is added to tiles that leave the country. */
+export const sstFor = (customer: string) => {
   const c = customers.get().find((x) => x.name === customer)
-  return !c || c.country === home || c.kind === 'Home' ? country.tax.usual : 0
+  return !c || c.country === home ? sst.usual : 0
 }
 export const invoiceFor = (order: string) => `2026-${String(Number(order) - 47297).padStart(4, '0')}`
 
 const line = (id: string, tile: TileId, pieces: number, where = ''): Line => ({ id, tile, what: tiles[tile].name, where, pieces, price: tiles[tile].price })
 
 export const invoices = createStore<Invoice[]>([
-  { id: 'draft-2', state: 'Draft', customer: tr('Pousada da Ria'), day: today, days: 30, lines: [line('a', 'belem', 1800, tr('Breakfast room')), { id: 'b', what: tr('Sample box'), where: '', pieces: 1, price: 24 }], delivery: 120, discount: 5, vat: country.tax.usual, note: usual, reminded: [] },
-  { id: 'draft-1', state: 'Draft', customer: tr('Studio Oduya'), day: '2026-12-22', days: 30, lines: [line('a', 'tejo', 240, tr('Bathroom'))], delivery: 0, discount: 0, vat: country.tax.usual, note: usual, reminded: [] },
+  { id: 'draft-2', state: 'Draft', customer: 'Chalet Muara', day: today, days: 30, lines: [line('a', 'kenanga', 1800, tr('Breakfast room')), { id: 'b', what: tr('Sample box'), where: '', pieces: 1, price: 24 }], delivery: 120, discount: 5, sst: sst.usual, note: usual, reminded: [] },
+  { id: 'draft-1', state: 'Draft', customer: 'Studio Yusof', day: '2026-12-22', days: 30, lines: [line('a', 'sireh', 240, tr('Bathroom'))], delivery: 0, discount: 0, sst: sst.usual, note: usual, reminded: [] },
   ...orders.map((o): Invoice => {
     const late = o.status === 'Payment late'
     const wait = 3 + (Number(o.id) % 19)
@@ -47,9 +48,9 @@ export const invoices = createStore<Invoice[]>([
     return {
       id: invoiceFor(o.id), customer: o.customer, order: o.id, day: o.placed, days: late ? 0 : 30,
       state: o.status === 'Shipped' ? 'Paid' : 'Sent',
-      lines: o.id === '48209' ? [line('a', 'rossio', 2175, tr('Lobby floor')), line('b', 'rossio', 725, tr('Stairs'))] : [line('a', o.tile, o.pieces)],
+      lines: o.id === '48209' ? [line('a', 'telaga', 2175, tr('Lobby floor')), line('b', 'telaga', 725, tr('Stairs'))] : [line('a', o.tile, o.pieces)],
       delivery: o.id === '48209' ? 180 : people.get(o.customer)?.country === home ? 120 : 340,
-      discount: 0, vat: vatFor(o.customer), note: usual,
+      discount: 0, sst: sstFor(o.customer), note: usual,
       ...(o.status === 'Shipped' && { paid: paid > today ? today : paid }),
       reminded: late && o.id !== '48207' ? [addDays(o.placed, Math.min(7, daysBetween(o.placed, today)))] : [],
     }
@@ -65,11 +66,11 @@ export function change(next: (all: Invoice[]) => Invoice[]) {
 
 const cents = (n: number) => Math.round(n * 100) / 100
 export const lineTotal = (l: Pick<Line, 'pieces' | 'price'>) => cents(l.pieces * l.price)
-export function sums(i: Pick<Invoice, 'lines' | 'delivery' | 'discount' | 'vat'>) {
+export function sums(i: Pick<Invoice, 'lines' | 'delivery' | 'discount' | 'sst'>) {
   const goods = cents(i.lines.reduce((sum, l) => sum + lineTotal(l), 0))
   const off = cents(goods * (i.discount / 100))
-  const vat = cents((goods - off + i.delivery) * (i.vat / 100))
-  return { goods, off, vat, total: cents(goods - off + i.delivery + vat) }
+  const tax = cents((goods - off + i.delivery) * (i.sst / 100))
+  return { goods, off, sst: tax, total: cents(goods - off + i.delivery + tax) }
 }
 
 export const dueOn = (i: Invoice) => addDays(i.day, i.days)

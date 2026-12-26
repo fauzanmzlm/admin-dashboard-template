@@ -19,16 +19,16 @@ export const page: Page = {
 }
 
 export function Shop() {
-  const [sold, setSold] = useState<string[]>(['alfama', 'belem'])
+  const [sold, setSold] = useState<string[]>(['kinta', 'kenanga'])
   return <TwoLists from="In the workshop" to="In the shop" value={sold} onChange={setSold} items={tileIds.map((id) => ({ value: id, label: tiles[id].name, art: <Tile id={id} size={20} className="shrink-0 rounded-xs" /> }))} />
 }
 
 export function Columns() {
   const [shown, setShown] = useState(['Order', 'Customer', 'Total'])
-  return <TwoLists from="Left out" to="In the report" value={shown} onChange={setShown} items={['Order', 'Customer', 'City', 'Tile', 'Boxes', 'Total', 'VAT', 'Paid on', 'Sent on', 'Driver'].map((c) => ({ value: c, label: c }))} />
+  return <TwoLists from="Left out" to="In the report" value={shown} onChange={setShown} items={['Order', 'Customer', 'City', 'Tile', 'Boxes', 'Total', 'SST', 'Paid on', 'Sent on', 'Driver'].map((c) => ({ value: c, label: c }))} />
 }
 
 export function Empty() {
   const [invited, setInvited] = useState<string[]>([])
-  return <TwoLists from="Team" to="Invited" value={invited} onChange={setInvited} items={['Inês Matos', 'Teresa Quintela', 'Joost van Rijn', 'Marta Sá', 'Rui Teles'].map((n) => ({ value: n, label: n }))} />
+  return <TwoLists from="Team" to="Invited" value={invited} onChange={setInvited} items={['Aisyah Rahman', 'Michelle Tan', 'Suresh Kumar', 'Farah Idris', 'Hafiz Osman'].map((n) => ({ value: n, label: n }))} />
 }

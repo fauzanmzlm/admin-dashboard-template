@@ -2,7 +2,7 @@ import { answer as demo } from '@/demo/assistant'
 import { tr } from '@/lib/i18n'
 import { connected, stream } from './api'
 
-/** A model people can choose. The names are yours, so you can change what is behind them. Prices are in euros for a million tokens. */
+/** A model people can choose. The names are yours, so you can change what is behind them. Prices are in ringgit for a million tokens. */
 export type Model = { id: string; name: string; about: string; read: number; write: number }
 export const models: Model[] = [
   { id: 'quick', name: tr('Quick'), about: tr('For everyday questions'), read: 0.9, write: 4.5 },
@@ -60,7 +60,7 @@ export function settle(text: string) {
   return whole.endsWith('**') ? whole.slice(0, -2) : `${whole.trimEnd()}**`
 }
 
-/** What an answer cost, in euros. */
+/** What an answer cost, in ringgit. */
 export const costOf = (model: Model | undefined, used: { read: number; wrote: number }) => (model ? (used.read * model.read + used.wrote * model.write) / 1e6 : 0)
 
 export type Question = { model: string; messages: Pick<Message, 'who' | 'text'>[] }

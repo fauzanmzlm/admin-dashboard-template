@@ -10,7 +10,7 @@ type Props<V extends number | [number, number]> = {
   min?: number
   max?: number
   step?: number
-  /** Writes the value for people, such as €40. */
+  /** Writes the value for people, such as RM40. */
   format?: (n: number) => string
   /** Values to mark under the line. */
   marks?: number[]

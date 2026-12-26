@@ -34,7 +34,7 @@ export function Delivery() {
         setTried(false)
       }}
     >
-      <p>I got <b className="font-[560]">4 boxes of Tejo leaf</b>, and none were broken.</p>
+      <p>I got <b className="font-[560]">4 boxes of Sireh leaf</b>, and none were broken.</p>
       <Signature label="Sign here" value={signed} onChange={setSigned} error={tried && !isSigned(signed) ? 'Sign, or type your name instead' : undefined} />
       <Button type="submit" className="justify-self-start">Finish delivery</Button>
     </form>
@@ -42,7 +42,7 @@ export function Delivery() {
 }
 
 export function Typed() {
-  const [signed, setSigned] = useState<Signed>({ name: 'Ade Oduya' })
+  const [signed, setSigned] = useState<Signed>({ name: 'Adam Yusof' })
   return <Signature label="Sign the quote" value={signed} onChange={setSigned} />
 }
 
@@ -50,8 +50,8 @@ export function Kept() {
   const line = 'M60 96C80 40 104 30 100 84C98 112 82 108 92 86C108 52 130 66 128 92C140 60 160 62 156 94C176 58 196 70 190 96C214 74 232 84 262 78'
   return (
     <figure className="w-full max-w-xs">
-      <svg role="img" aria-label="Signature of Ade Oduya" viewBox="40 20 260 110" className="w-full rounded-lg ring-1 ring-line"><path d={line} fill="none" strokeWidth="2.5" strokeLinecap="round" className="stroke-ink" /></svg>
-      <figcaption className="mt-2 text-ink-2">Ade Oduya, 24 December 2026 at 14:10</figcaption>
+      <svg role="img" aria-label="Signature of Adam Yusof" viewBox="40 20 260 110" className="w-full rounded-lg ring-1 ring-line"><path d={line} fill="none" strokeWidth="2.5" strokeLinecap="round" className="stroke-ink" /></svg>
+      <figcaption className="mt-2 text-ink-2">Adam Yusof, 24 December 2026 at 14:10</figcaption>
     </figure>
   )
 }

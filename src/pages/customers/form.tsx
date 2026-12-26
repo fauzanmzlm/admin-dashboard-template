@@ -15,7 +15,7 @@ export function CustomerForm({ start = '', onDone }: { start?: string; onDone: (
   const [email, setEmail] = useState('')
   const [city, setCity] = useState('')
   const [kind, setKind] = useState<Kind>('Home')
-  const [owner, setOwner] = useState(tr('Beatriz Lobo'))
+  const [owner, setOwner] = useState('Zulaikha Noor')
   const taken = customers.use().some((c) => c.id === slug(name))
   const errors = {
     name: !slug(name) ? tr('Type a name.') : taken ? tr('There is already a customer with this name.') : undefined,

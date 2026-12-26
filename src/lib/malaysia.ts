@@ -1,5 +1,5 @@
 /** Things that only Malaysia has: postcodes that say the state, MyKad numbers and public holidays. */
-import { countries } from '@/countries'
+import { states } from '@/malaysia'
 
 const digits = (typed: string) => typed.replace(/\D/g, '')
 
@@ -41,7 +41,7 @@ export function birthdayOf(number: string, today: string) {
 }
 
 export type Holiday = { day: string; name: string; /** It follows the moon, so the date can still move. */ moves?: boolean }
-const every = countries.MY.states.map((s) => s.id)
+const every = states.map((s) => s.id)
 const but = (...left: string[]) => every.filter((s) => !left.includes(s))
 const [territories, east, borneo] = [['kuala-lumpur', 'labuan', 'putrajaya'], ['kelantan', 'terengganu'], ['sabah', 'sarawak']]
 /** Checked in December 2026 against the published list for 2027. Add each new year here, or load it from your server. */

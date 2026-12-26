@@ -59,7 +59,7 @@ function Notes({ id, notes }: { id: string; notes: Note[] }) {
         onSubmit={(e) => {
           e.preventDefault()
           if (!text.trim()) return
-          change((all) => [{ id: `n${Date.now()}`, who: tr('Inês Matos'), when: tr('Just now'), text: text.trim() }, ...all])
+          change((all) => [{ id: `n${Date.now()}`, who: 'Aisyah Rahman', when: tr('Just now'), text: text.trim() }, ...all])
           setText('')
         }}
       >

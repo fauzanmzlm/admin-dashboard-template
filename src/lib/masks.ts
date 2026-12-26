@@ -1,9 +1,15 @@
 const digits = (s: string) => s.replace(/\D/g, '')
 
-/** "351912345678" becomes "+351 912 345 678". */
+/** "0123456789" and "60123456789" become "+60 12-345 6789". Numbers of other countries go in groups of three. */
 export function phone(typed: string) {
-  const d = digits(typed).slice(0, 12)
-  return d && `+${[d.slice(0, 3), d.slice(3, 6), d.slice(6, 9), d.slice(9)].filter(Boolean).join(' ')}`
+  const d = digits(typed).replace(/^0/, '60').slice(0, 12)
+  if (!d.startsWith('60')) return d && `+${d.replace(/(.{3})(?=.)/g, '$1 ')}`
+  const rest = d.slice(2)
+  // Mobiles, Sabah and Sarawak have two digits in front, the other states one.
+  const front = /^[18]/.test(rest) ? 2 : 1
+  const last = rest.slice(front)
+  const half = last.length > 7 ? 4 : 3
+  return ['+60', [rest.slice(0, front), last.slice(0, half)].filter(Boolean).join('-'), last.slice(half)].filter(Boolean).join(' ')
 }
 
 /** "12345.678" becomes "12,345.67". */
@@ -13,8 +19,8 @@ export function amount(typed: string, places = 2) {
   return rest.length && places ? `${grouped || '0'}.${rest.join('').slice(0, places)}` : grouped
 }
 
-/** Capitals in groups of four, as printed on a bank statement. */
-export const iban = (typed: string) => typed.toUpperCase().replace(/[^A-Z\d]/g, '').slice(0, 34).replace(/(.{4})(?=.)/g, '$1 ')
+/** A bank account in groups of four, so it is easy to check. */
+export const account = (typed: string) => digits(typed).slice(0, 17).replace(/(.{4})(?=.)/g, '$1 ')
 
 const counts = (s: string) => s.replace(/[^\p{L}\d]/gu, '').length
 

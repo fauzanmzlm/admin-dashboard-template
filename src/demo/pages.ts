@@ -10,20 +10,20 @@ export const plans: Plan[] = [
 export const compare: { group: string; rows: [string, string | boolean, string | boolean, string | boolean][] }[] = [
   { group: tr('Work'), rows: [[tr('Kilns'), '1', '4', tr('No limit')], [tr('Orders each month'), '20', tr('No limit'), tr('No limit')], [tr('Firing schedule'), true, true, true], [tr('Stock'), false, tr('One place'), tr('Every place')]] },
   { group: tr('Money'), rows: [[tr('Invoices'), false, true, true], [tr('Card payments'), false, true, true], [tr('Your own numbering'), false, false, true]] },
-  { group: tr('People'), rows: [[tr('Who can sign in'), '1', '10', tr('No limit')], [tr('Roles'), false, true, true], [tr('History of changes'), '7 days', '1 year', tr('Kept forever')]] },
+  { group: tr('People'), rows: [[tr('Who can sign in'), '1', '10', tr('No limit')], [tr('Roles'), false, true, true], [tr('History of changes'), tr('7 days'), tr('1 year'), tr('Kept forever')]] },
 ]
 export const pricingQuestions = [
   { title: tr('What happens after the 14 days?'), body: tr('You choose a plan or move to Bench, which is free. Nothing is deleted, and we never charge without asking.') },
   { title: tr('Can I change plans later?'), body: tr('Yes, at any time. Going up starts at once, and you only pay the difference. Going down starts with your next bill.') },
-  { title: tr('Do prices include VAT?'), body: tr('No. We add the VAT of your country, or none if you give us a valid VAT number from another EU country.') },
+  { title: tr('Do prices include SST?'), body: tr('No. We add SST to the price, and the invoice shows it on its own line.') },
   { title: tr('Can I take my data with me?'), body: tr('Yes. Export orders, customers and firings as files whenever you like, also on the free plan.') },
 ]
 
 /** What the settings pages say about this company. */
-export const about = { phone: tr('+351 220 000 118'), job: tr('I plan every firing and keep orders on time.') }
+export const about = { phone: '+60 5-200 0118', job: tr('I plan every firing and keep orders on time.') }
 export const quiet = tr('Kiln alarms always come through.')
 export const plan = {
-  name: tr('Workshop'), price: tr('€39 a month, without VAT'), to: '/pricing', people: 10, next: tr('Next bill on 1 January.'), bills: tr('We also send them to nuno@metadata.example.'),
+  name: tr('Workshop'), price: tr('RM39 a month, without SST'), to: '/pricing', people: 10, next: tr('Next bill on 1 January.'), bills: tr('We also send them to daniel@metadata.example.'),
   uses: [{ label: tr('Kilns'), value: 100, detail: tr('4 of 4') }, { label: tr('People'), value: 70, detail: tr('7 of 10') }],
   closing: tr('Seven people lose access today. After 30 days, orders, customers and firings are deleted for good.'),
 }

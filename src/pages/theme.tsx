@@ -53,7 +53,7 @@ function Sample({ mode, look }: { mode: 'light' | 'dark'; look: Theme }) {
       </p>
       <div className="mt-6"><Tabs label={`Orders, ${mode}`} look="fill" value={tab} onChange={setTab} tabs={[{ value: 'week', label: 'This week' }, { value: 'month', label: 'This month' }]} /></div>
       <ul className="mt-3 divide-y divide-line border-y border-line">
-        {[['Hotel Brisa', 'Porto', 'Packing'], ['Studio Oduya', 'Lisbon', 'Paid'], ['Atelier Moreau', 'Lyon', 'Late']].map(([who = '', where, state]) => (
+        {[['Hotel Bayu', 'Ipoh', 'Packing'], ['Studio Yusof', 'Kuala Lumpur', 'Paid'], ['Atelier Murni', 'Bandar Seri Begawan', 'Late']].map(([who = '', where, state]) => (
           <li key={who} className="flex items-center gap-3 py-2.5"><Avatar name={who} size="small" decorative /><div className="min-w-0 flex-1"><p className="truncate font-[560]">{who}</p><p className="text-[0.8125rem] text-ink-2">{where}</p></div><Badge dot tone={state === 'Late' ? 'bad' : state === 'Paid' ? 'good' : 'plain'}>{state}</Badge></li>
         ))}
       </ul>

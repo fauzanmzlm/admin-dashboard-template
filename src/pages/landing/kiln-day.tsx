@@ -25,7 +25,7 @@ const words = (share: number, heat: number) => {
 
 /** Drag through one firing and watch the tile change. */
 export function KilnDay() {
-  const [tile, setTile] = useState<TileId>('rossio')
+  const [tile, setTile] = useState<TileId>('telaga')
   const [share, setShare] = useState(0.56)
   const { heat: peak, hours, name } = tiles[tile]
   const heat = heatAt(share, peak)
@@ -49,7 +49,7 @@ export function KilnDay() {
           <path d={line} fill="none" stroke="var(--chart-4)" strokeWidth="3" vectorEffect="non-scaling-stroke" style={{ clipPath: `inset(-5px ${100 - share * 100}% -5px -5px)` }} />
         </svg>
         <Slider label={tr('Time in the kiln')} value={share} onChange={setShare} min={0} max={1} step={0.01} format={(n) => tr('{n} of {hours}', { n: hhmm(n * hours), hours: hhmm(hours) })} />
-        <div className="mt-6"><RadioPick label={tr('Tile')} look="chips" value={tile} onChange={setTile} options={(['rossio', 'tejo', 'belem', 'forno'] as const).map((id) => ({ value: id, label: tiles[id].name }))} /></div>
+        <div className="mt-6"><RadioPick label={tr('Tile')} look="chips" value={tile} onChange={setTile} options={(['telaga', 'sireh', 'kenanga', 'senja'] as const).map((id) => ({ value: id, label: tiles[id].name }))} /></div>
         <p className="sr-only">{tr('{name} is fired at up to {peak} degrees.', { name, peak })}</p>
       </div>
     </div>

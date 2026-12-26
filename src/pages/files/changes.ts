@@ -9,7 +9,7 @@ import { createStore } from '@/lib/store'
  * `edit`, `add` and `erase` do the work. Each change that can be taken back returns a way to undo it.
  */
 export const files = createStore<Entry[]>(demo)
-export const me = tr('Inês Matos')
+export const me = 'Aisyah Rahman'
 export const KEEP = 30
 const rightNow = () => `${today}T${hhmm(now)}`
 let count = 0

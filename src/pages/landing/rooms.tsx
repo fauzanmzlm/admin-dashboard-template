@@ -19,7 +19,7 @@ function Lobby() {
       <svg viewBox="0 0 300 200" preserveAspectRatio="none" className="absolute inset-x-0 top-0 h-[55%] w-full">
         {[30, 125, 220].map((x) => <path key={x} d={`M${x} 200V90a25 25 0 0 1 50 0V200z`} fill="#F4F7FB" />)}
       </svg>
-      <Ground tile="rossio" top="55%" />
+      <Ground tile="telaga" top="55%" />
       <svg viewBox="0 0 200 100" className="absolute bottom-[14%] left-1/2 w-3/5 -translate-x-1/2">
         <ellipse cx="100" cy="92" rx="88" ry="6" fill="#0F1A33" opacity="0.28" />
         <path d="M22 84v8M178 84v8" stroke="#2B2320" strokeWidth="4" />
@@ -35,7 +35,7 @@ function Bakery() {
   const loaves = [28, 78, 128, 178, 228]
   return (
     <>
-      <Floor tile="belem" cols={8} rows={6} className="absolute inset-0 size-full" />
+      <Floor tile="kenanga" cols={8} rows={6} className="absolute inset-0 size-full" />
       <svg viewBox="0 0 300 200" preserveAspectRatio="xMidYMax slice" className="absolute inset-0 size-full">
         <rect y="140" width="300" height="60" fill="#EFE7DA" /><rect y="132" width="300" height="11" fill="#5C3A26" />
         {[60, 120, 180, 240].map((x) => <path key={x} d={`M${x} 143v57`} stroke="#D9CDBA" strokeWidth="1.5" />)}
@@ -48,7 +48,7 @@ function Bakery() {
 function Pool() {
   return (
     <>
-      <Floor tile="tejo" cols={9} rows={7} className="absolute inset-0 size-full" />
+      <Floor tile="sireh" cols={9} rows={7} className="absolute inset-0 size-full" />
       <div className="absolute inset-x-0 top-[34%] bottom-0 bg-[#2E9FB8] opacity-60" />
       <svg viewBox="0 0 300 200" preserveAspectRatio="none" className="absolute inset-x-0 top-[34%] h-[66%] w-full" fill="none" stroke="#fff" strokeWidth="2" opacity="0.7">
         <path d="M0 3H300" strokeWidth="6" />

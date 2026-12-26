@@ -79,8 +79,8 @@ export function Account() {
   return (
     <Menu
       align="end"
-      trigger={<Button look="quiet" className="h-12"><Avatar name="Teresa Quintela" size="small" decorative /> Teresa Quintela <CaretDownIcon aria-hidden /></Button>}
-      entries={[{ heading: 'Metadata, Porto' }, { label: 'Profile', icon: <UserIcon />, run: () => toast('Profile opened') }, { label: 'Settings', icon: <GearSixIcon />, run: () => toast('Settings opened') }, 'line', { label: 'Sign out', icon: <SignOutIcon />, to: '/sign-in' }]}
+      trigger={<Button look="quiet" className="h-12"><Avatar name="Michelle Tan" size="small" decorative /> Michelle Tan <CaretDownIcon aria-hidden /></Button>}
+      entries={[{ heading: 'Metadata, Ipoh' }, { label: 'Profile', icon: <UserIcon />, run: () => toast('Profile opened') }, { label: 'Settings', icon: <GearSixIcon />, run: () => toast('Settings opened') }, 'line', { label: 'Sign out', icon: <SignOutIcon />, to: '/sign-in' }]}
     />
   )
 }
@@ -89,9 +89,9 @@ export function RightClick() {
   return (
     <RightClickMenu
       className="grid justify-items-center gap-3 rounded-xl px-10 py-6 select-none hover:bg-side"
-      entries={[{ label: 'Order more', run: () => toast('Belem star added to the next firing') }, { label: 'Copy name', run: () => toast('Name copied') }]}
+      entries={[{ label: 'Order more', run: () => toast('Kenanga star added to the next firing') }, { label: 'Copy name', run: () => toast('Name copied') }]}
     >
-      <Tile id="belem" size={88} className="rounded-lg" />
+      <Tile id="kenanga" size={88} className="rounded-lg" />
       <span className="text-ink-2">Right click the tile</span>
     </RightClickMenu>
   )

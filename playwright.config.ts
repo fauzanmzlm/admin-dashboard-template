@@ -6,6 +6,8 @@ export default defineConfig({
   fullyParallel: true,
   workers: 3,
   use: {
+    // People start in Malay. Most tests read English, and tests/malaysia.e2e.ts looks at the Malay.
+    storageState: { cookies: [], origins: [{ origin: 'http://localhost:4173', localStorage: [{ name: 'language', value: 'en' }] }] },
     baseURL: 'http://localhost:4173',
     launchOptions: { executablePath: process.env.CHROME_PATH || undefined },
     contextOptions: { reducedMotion: 'reduce' },

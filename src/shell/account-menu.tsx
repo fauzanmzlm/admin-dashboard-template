@@ -4,8 +4,9 @@ import { Link } from 'react-router'
 import { me } from '@/brand'
 import { roles, useAccess } from '@/lib/access'
 import { cx } from '@/lib/cx'
-import { languages } from '@/countries'
-import { changePlace, here, tr } from '@/lib/i18n'
+import { changeLanguage, language, tr } from '@/lib/i18n'
+import { languages } from '@/malaysia'
+import { Flag } from '@/ui/flag'
 import { presence, presences, setPresence } from '@/lib/presence'
 import { type Settings, useSettings } from '@/lib/settings'
 import { initials } from '@/ui/avatar'
@@ -77,7 +78,7 @@ export function AccountMenu({ onLayout }: { onLayout: () => void }) {
             </Base.RadioGroup>
             <MenuEntries
               entries={[
-                { label: tr('Language'), after: languages.find((l) => l.id === here.language)?.name, icon: <TranslateIcon />, children: languages.map((l) => ({ label: l.name, checked: l.id === here.language, run: () => l.id !== here.language && changePlace({ language: l.id }) })) },
+                { label: tr('Language'), after: languages.find((l) => l.id === language)?.name, icon: <TranslateIcon />, children: languages.map((l) => ({ label: l.name, icon: <Flag of={l.id} />, checked: l.id === language, run: () => l.id !== language && changeLanguage(l.id) })) },
                 { label: tr('Layout and preview'), icon: <PaletteIcon />, run: onLayout },
                 ...links(account.help),
                 'line',

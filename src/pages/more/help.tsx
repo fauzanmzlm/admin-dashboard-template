@@ -49,7 +49,7 @@ export function Help() {
         )}
       </div>
       <section aria-label={tr('Ask a person')} className="mt-14 flex flex-wrap items-center gap-4 rounded-2xl bg-side p-6">
-        <div className="me-auto"><h2>{tr('Still stuck?')}</h2><p className="mt-0.5 text-ink-2">{tr('Beatriz and Nuno answer from Monday to Friday, 09:00 to 17:00.')}</p></div>
+        <div className="me-auto"><h2>{tr('Still stuck?')}</h2><p className="mt-0.5 text-ink-2">{tr('Zulaikha and Daniel answer from Monday to Friday, 09:00 to 17:00.')}</p></div>
         <Button look="secondary" onClick={() => setWriting(true)}><EnvelopeSimpleIcon aria-hidden />{tr('Write to us')}</Button>
         <Button onClick={() => toast(tr('Chat opens here'))}><ChatCircleIcon aria-hidden />{tr('Start a chat')}</Button>
       </section>

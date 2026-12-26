@@ -81,7 +81,7 @@ export function AppLanding() {
             <p className="mt-3 text-lg text-ink-2">{tr('Setting up takes about ten minutes. No card needed.')}</p>
             <LinkButton to="/sign-up" size="large" className="mt-6">{tr('Try it for 14 days')}</LinkButton>
           </div>
-          <Floor tile="forno" cols={8} rows={5} className="size-full min-h-48" />
+          <Floor tile="senja" cols={8} rows={5} className="size-full min-h-48" />
         </div>
       </section>
     </LandingFrame>

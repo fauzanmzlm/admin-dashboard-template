@@ -1,11 +1,11 @@
 import { CreditCardIcon } from '@phosphor-icons/react'
 import { useRef, useState } from 'react'
-import { addressCountries, findAddress } from '@/demo/addresses'
+import { findAddress } from '@/demo/addresses'
 import { Tile, tiles } from '@/demo/tiles'
 import { asTyped, code, slashed, spaced, useCard } from '@/lib/card'
 import { goToFirstProblem } from '@/lib/first-problem'
 import { price } from '@/lib/format'
-import { here, tr } from '@/lib/i18n'
+import { tr } from '@/lib/i18n'
 import { type Address, AddressFields } from '@/ui/address-fields'
 import { Button } from '@/ui/button'
 import { MaskedField, TextField } from '@/ui/field'
@@ -19,21 +19,20 @@ export const page: Page = {
   examples: [{ show: 'Checkout', title: 'Paying for an order', note: 'A demo, so nothing is sent. Try the card 4242 4242 4242 4242. In a real shop, put your payment provider’s own card fields here.', wide: true }],
 }
 
-const basket = [{ tile: 'alfama', count: 100 }, { tile: 'tejo', count: 50 }] as const
+const basket = [{ tile: 'kinta', count: 100 }, { tile: 'sireh', count: 50 }] as const
 const ways = { slow: 18, fast: 40, collect: 0 }
 type Way = keyof typeof ways
 
 export function Checkout() {
   const form = useRef<HTMLFormElement>(null)
   const [email, setEmail] = useState('')
-  const [address, setAddress] = useState<Address>({ street: '', postcode: '', city: '', country: here.country })
+  const [address, setAddress] = useState<Address>({ street: '', postcode: '', city: '' })
   const [way, setWay] = useState<Way>('slow')
   const [tried, setTried] = useState(false)
   const [busy, setBusy] = useState(false)
   const card = useCard()
   const [paying, setPaying] = useState<Paying>({ way: 'fpx' })
-  const malaysian = here.country === 'MY'
-  const byCard = !malaysian || paying.way === 'card'
+  const byCard = paying.way === 'card'
   const payErrors = { bank: paying.way === 'fpx' && !paying.bank ? 'Choose your bank' : undefined, wallet: paying.way === 'wallet' && !paying.wallet ? 'Choose an e-wallet' : undefined }
 
   const missing = {
@@ -84,16 +83,16 @@ export function Checkout() {
             value={way}
             onChange={setWay}
             options={[
-              { value: 'slow', label: tr('Standard, €18'), note: 'Arrives between 4 and 8 January' },
-              { value: 'fast', label: tr('Before New Year, €40'), note: 'Arrives on 30 December' },
-              { value: 'collect', label: tr('Collect from Porto, free'), note: 'Ready on 28 December' },
+              { value: 'slow', label: tr('Standard, RM18'), note: 'Arrives between 4 and 8 January' },
+              { value: 'fast', label: tr('Before New Year, RM40'), note: 'Arrives on 30 December' },
+              { value: 'collect', label: tr('Collect from Ipoh, free'), note: 'Ready on 28 December' },
             ]}
           />
-          {delivers && <AddressFields className="mt-2" find={findAddress} countries={addressCountries} value={address} onChange={setAddress} errors={tried ? missing : undefined} />}
+          {delivers && <AddressFields className="mt-2" find={findAddress} value={address} onChange={setAddress} errors={tried ? missing : undefined} />}
         </section>
         <section className="grid gap-4">
           <h3 className="text-lg font-[560]">Payment</h3>
-          {malaysian && <MalaysianPay value={paying} onChange={setPaying} total={total} ways={['fpx', 'duitnow', 'wallet', 'card', ...(delivers ? [] : ['cash' as const])]} errors={tried ? payErrors : undefined} />}
+          <MalaysianPay value={paying} onChange={setPaying} total={total} ways={['fpx', 'duitnow', 'wallet', 'card', ...(delivers ? [] : ['cash' as const])]} errors={tried ? payErrors : undefined} />
           {byCard && <>
           <MaskedField label="Card number" inputMode="numeric" autoComplete="off" before={<CreditCardIcon aria-hidden size={18} />} tidy={spaced} {...card.field('number')} />
           <MaskedField label="Name on card" autoComplete="off" tidy={asTyped} {...card.field('name')} />
@@ -117,7 +116,7 @@ export function Checkout() {
         </ul>
         <dl className="mt-4 grid grid-cols-[1fr_auto] gap-y-1.5 border-t border-line pt-4">
           <dt className="text-ink-2">Delivery</dt><dd className="text-end">{ways[way] ? price(ways[way]) : 'Free'}</dd>
-          <dt className="font-[560]">{tr('Total with VAT')}</dt><dd className="text-end font-[560]">{price(total)}</dd>
+          <dt className="font-[560]">{tr('Total with SST')}</dt><dd className="text-end font-[560]">{price(total)}</dd>
         </dl>
         <Button type="submit" size="large" className="mt-5 w-full" busy={busy}>Pay {price(total)}</Button>
       </section>

@@ -1,5 +1,5 @@
 import { useState } from 'react'
-import { count, price as euros } from '@/lib/format'
+import { count, price as ringgit } from '@/lib/format'
 import { tr } from '@/lib/i18n'
 import { Button } from '@/ui/button'
 import { RadioPick } from '@/ui/radio'
@@ -26,11 +26,11 @@ export function ProductPicker() {
   const [boxes, setBoxes] = useState(2)
   const chosen = glazes.find((g) => g.value === glaze) ?? glazes[0]
   const { across, box, price } = sizes[size]
-  const total = euros(boxes * box * price)
+  const total = ringgit(boxes * box * price)
 
   return (
-    <section aria-label={tr('Alfama arc')} className="flex h-full flex-col overflow-hidden rounded-xl bg-panel ring-1 ring-line">
-      <svg viewBox={`0 0 ${across * 40} ${across * 20}`} role="img" aria-label={tr('Alfama arc in {glaze}, {label}', { glaze, label: sizes[size].label })} className="block w-full bg-[#F6F5EF]">
+    <section aria-label={tr('Kinta arc')} className="flex h-full flex-col overflow-hidden rounded-xl bg-panel ring-1 ring-line">
+      <svg viewBox={`0 0 ${across * 40} ${across * 20}`} role="img" aria-label={tr('Kinta arc in {glaze}, {label}', { glaze, label: sizes[size].label })} className="block w-full bg-[#F6F5EF]">
         {Array.from({ length: across * Math.ceil(across / 2) }, (_, i) => {
           const x = i % across
           const y = Math.floor(i / across)
@@ -39,7 +39,7 @@ export function ProductPicker() {
       </svg>
       <div className="flex flex-1 flex-col gap-5 p-5">
         <div>
-          <h2>{tr('Alfama arc')}</h2>
+          <h2>{tr('Kinta arc')}</h2>
           <p className="text-ink-2">{tr('Glazed by hand, and safe outdoors.')}</p>
         </div>
         <RadioPick label={tr('Glaze')} look="swatches" options={glazes} value={glaze} onChange={setGlaze} />

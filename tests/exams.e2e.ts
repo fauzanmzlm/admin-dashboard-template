@@ -64,7 +64,7 @@ test('time runs out, also while the page is closed', async ({ page }) => {
 
 test('a written answer gets its points', async ({ page }) => {
   await page.goto('/exams/manage/kiln-safety')
-  await page.getByRole('link', { name: 'Mark 3 people' }).click()
+  await page.getByRole('link', { name: 'Mark 2 people' }).click()
   await page.getByRole('button', { name: 'Save points' }).click()
   await expect(page.getByText('Choose how many points it earns')).toBeVisible()
   await page.getByRole('radio', { name: '3', exact: true }).click()
@@ -73,7 +73,7 @@ test('a written answer gets its points', async ({ page }) => {
   await expect(page.locator('main').getByText('3 of 4')).toBeVisible()
   await expect(page.locator('main').getByText('Good, and tell the shift lead too.')).toBeVisible()
   await page.getByRole('navigation', { name: /breadcrumb|you are here/i }).getByRole('link', { name: 'Kiln safety' }).click()
-  await expect(page.getByRole('link', { name: 'Mark 2 people' })).toBeVisible()
+  await expect(page.getByRole('link', { name: 'Mark 1 person' })).toBeVisible()
 })
 
 test('someone writes an exam and opens it', async ({ page }) => {

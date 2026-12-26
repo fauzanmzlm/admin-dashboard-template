@@ -39,15 +39,15 @@ export const page: Page = {
   ],
 }
 
-const glazes = { alfama: 'Cobalt', rossio: 'Cobalt', belem: 'Cobalt', tejo: 'Celadon', forno: 'Iron and ochre', plain: 'Plain' } as const
+const glazes = { kinta: 'Cobalt', telaga: 'Cobalt', kenanga: 'Cobalt', sireh: 'Celadon', senja: 'Iron and ochre', plain: 'Plain' } as const
 
 export function Groups() {
-  const [tile, setTile] = useState<TileId>('alfama')
+  const [tile, setTile] = useState<TileId>('kinta')
   return <Select className="w-60" label="Tile, by glaze" value={tile} onChange={setTile} options={tileIds.map((id) => ({ value: id, label: tiles[id].name, group: glazes[id] }))} />
 }
 
 export function WithArt() {
-  const [tile, setTile] = useState<TileId>('alfama')
+  const [tile, setTile] = useState<TileId>('kinta')
   return <Select className="w-60" label="Tile" value={tile} onChange={setTile} options={tileIds.map((id) => ({ value: id, label: tiles[id].name, art: <Tile id={id} size={20} className="rounded-xs" /> }))} />
 }
 

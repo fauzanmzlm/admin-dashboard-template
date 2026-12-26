@@ -24,7 +24,7 @@ export const page: Page = {
 
 export function Workshop() {
   const [cards, setCards] = useState<Job[]>(workshopJobs)
-  const add = (column: string) => setCards([...cards, { id: `new-${cards.length}`, name: 'New job', column, due: '2026-12-30', who: 'Inês Matos' }])
+  const add = (column: string) => setCards([...cards, { id: `new-${cards.length}`, name: 'New job', column, due: '2026-12-30', who: 'Aisyah Rahman' }])
   return (
     <Board label="Jobs in the workshop" columns={jobColumns} cards={cards} onChange={setCards} aside={(c) => <Button look="quiet" size="small" icon aria-label={`Add a job to ${c.name}`} onClick={() => { add(c.id); toast(`Added to ${c.name}`) }}><PlusIcon aria-hidden /></Button>}>
       {(job) => (

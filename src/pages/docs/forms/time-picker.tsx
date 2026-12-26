@@ -1,5 +1,6 @@
 import { useState } from 'react'
 import { today } from '@/demo/data'
+import { time } from '@/lib/i18n'
 import { longDate, weekday } from '@/lib/dates'
 import { RadioPick } from '@/ui/radio'
 import { DateTimeField, type Moment, TimeField } from '@/ui/time-field'
@@ -60,7 +61,7 @@ export function Together() {
         value={when}
         onChange={setWhen}
       />
-      <p role="status" className="text-ink-2">{when.day && when.time ? `${longDate(when.day)} at ${when.time}` : 'Choose a day and a time.'}</p>
+      <p role="status" className="text-ink-2">{when.day && when.time ? `${longDate(when.day)} at ${time(when.time)}` : 'Choose a day and a time.'}</p>
     </div>
   )
 }

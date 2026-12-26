@@ -3,9 +3,11 @@ import { CheckboxList } from '@/ui/checkbox-list'
 import { flag, type Page, pick, props, text } from '../types'
 
 const cities = Object.entries({
-  Portugal: ['Aveiro', 'Braga', 'Coimbra', 'Évora', 'Faro', 'Lisbon', 'Porto'],
-  Spain: ['Barcelona', 'Madrid', 'Seville', 'Valencia'],
-  'Northern Europe': ['Aarhus', 'Bristol', 'Galway', 'Leipzig', 'Malmö', 'Rotterdam', 'Utrecht'],
+  North: ['Ipoh', 'George Town', 'Alor Setar', 'Kangar', 'Langkawi'],
+  Centre: ['Kuala Lumpur', 'Shah Alam', 'Petaling Jaya', 'Putrajaya', 'Seremban'],
+  South: ['Melaka', 'Johor Bahru', 'Muar'],
+  'East Coast': ['Kuantan', 'Kuala Terengganu', 'Kota Bharu'],
+  'Sabah and Sarawak': ['Kota Kinabalu', 'Kuching', 'Miri', 'Sibu'],
 }).flatMap(([group, names]) => names.map((n) => ({ value: n, label: n, group })))
 const rooms = ['Bathroom', 'Entrance', 'Kitchen', 'Pool', 'Stairs', 'Terrace'].map((r) => ({ value: r, label: r }))
 
@@ -37,7 +39,7 @@ export const page: Page = {
 }
 
 export function Cities() {
-  const [on, setOn] = useState(['Porto', 'Lisbon'])
+  const [on, setOn] = useState(['Ipoh', 'Kuala Lumpur'])
   return <CheckboxList all className="w-full max-w-sm" label="Deliver to" options={cities} value={on} onChange={setOn} />
 }
 
@@ -46,14 +48,14 @@ export function Rights() {
   return (
     <CheckboxList
       className="w-full max-w-sm"
-      label="What Joost can do"
+      label="What Suresh can do"
       hint="Owners can always do everything."
       value={on}
       onChange={setOn}
       options={[
         { value: 'see', label: 'See orders', note: 'Everyone on the team can', disabled: true },
         { value: 'orders', label: 'Change orders', note: 'Dates, amounts and addresses' },
-        { value: 'money', label: 'Give money back', note: 'Up to €500 without asking' },
+        { value: 'money', label: 'Give money back', note: 'Up to RM500 without asking' },
         { value: 'people', label: 'Invite people' },
       ]}
     />

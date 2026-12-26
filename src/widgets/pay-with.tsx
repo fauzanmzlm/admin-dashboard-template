@@ -27,12 +27,12 @@ export function PayWith() {
     <Panel title={tr('Pay with')} className="flex h-full flex-col">
       <RadioPick hideLabel label={tr('Pay with')} options={ways} value={way} onChange={setWay} />
       <dl className="mt-5 grid grid-cols-[1fr_auto] gap-y-1.5">
-        <dt className="text-ink-2">{tr('1,240 Alfama arc')}</dt><dd className="text-end">{money(6820)}</dd>
-        <dt className="text-ink-2">{tr('Delivery to Bristol')}</dt><dd className="text-end">{money(340)}</dd>
+        <dt className="text-ink-2">{tr('1,240 Kinta arc')}</dt><dd className="text-end">{money(6820)}</dd>
+        <dt className="text-ink-2">{tr('Delivery to Tampines')}</dt><dd className="text-end">{money(340)}</dd>
         <dt className="font-[560]">{tr('Total')}</dt><dd className="text-end font-[560]">{money(7160)}</dd>
       </dl>
       <div className="mt-auto pt-5">
-        <Button size="large" className="w-full" busy={busy} onClick={pay}>{way === 'bank' ? tr('Send me the bank details') : tr('Pay €7,160')}</Button>
+        <Button size="large" className="w-full" busy={busy} onClick={pay}>{way === 'bank' ? tr('Send me the bank details') : tr('Pay RM7,160')}</Button>
       </div>
     </Panel>
   )

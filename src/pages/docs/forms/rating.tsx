@@ -48,7 +48,7 @@ export function WithWords() {
 export function Score() {
   return (
     <ul className="grid gap-3">
-      {([['Alfama arc', 4.8, 212], ['Tejo leaf', 4.3, 96], ['Forno split', 3.5, 41]] as const).map(([name, score, people]) => (
+      {([['Kinta arc', 4.8, 212], ['Sireh leaf', 4.3, 96], ['Senja split', 3.5, 41]] as const).map(([name, score, people]) => (
         <li key={name} className="flex items-center gap-3"><span className="w-24 font-[560]">{name}</span><Stars value={score} /><span className="text-ink-2">{score} from {people} people</span></li>
       ))}
     </ul>

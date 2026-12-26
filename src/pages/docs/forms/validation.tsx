@@ -22,7 +22,7 @@ export const page: Page = {
 
 const schema = z.object({
   name: z.string().trim().min(1, 'Enter your name'),
-  email: z.email('Enter an email address, such as ines@metadata.example'),
+  email: z.email('Enter an email address, such as aisyah@metadata.example'),
   area: z.string().regex(/^[1-9]\d*$/, 'Enter the size in whole square metres'),
   room: z.enum(['indoor', 'outdoor'], 'Choose where the tiles will go'),
   terms: z.literal(true, 'Tick the box so we can reply'),
@@ -74,7 +74,7 @@ export function WholeForm() {
         name="room"
         render={({ field }) => (
           <div ref={(box) => field.ref({ focus: () => box?.querySelector<HTMLElement>('[role=radio]')?.focus() })} onBlur={field.onBlur}>
-            <RadioPick label="Where will they go?" look="dots" error={errors.room?.message} options={[{ value: 'indoor', label: 'Indoors' }, { value: 'outdoor', label: 'Outdoors', note: 'We suggest tiles that stand up to frost' }]} value={field.value} onChange={field.onChange} />
+            <RadioPick label="Where will they go?" look="dots" error={errors.room?.message} options={[{ value: 'indoor', label: 'Indoors' }, { value: 'outdoor', label: 'Outdoors', note: 'We suggest tiles that stand up to sun and rain' }]} value={field.value} onChange={field.onChange} />
           </div>
         )}
       />

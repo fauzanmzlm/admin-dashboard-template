@@ -5,7 +5,7 @@ import Zip from 'jszip'
 
 test.use({ viewport: { width: 1440, height: 1000 } })
 const card = (page: Page) => page.getByRole('textbox', { name: 'Care card' })
-const terms = (page: Page) => page.getByRole('textbox', { name: 'Supply terms for Hotel Brisa' })
+const terms = (page: Page) => page.getByRole('textbox', { name: 'Supply terms for Hotel Bayu' })
 const file = async (page: Page, item: string) => {
   await page.getByRole('button', { name: 'File', exact: true }).click()
   await page.getByRole('menuitem', { name: item, exact: true }).click()
@@ -72,13 +72,13 @@ test('case changes from the menu and with Shift F3', async ({ page }) => {
 })
 
 test('the review editor saves changes and comments as Word’s own, or a clean copy', async ({ page }) => {
-  await page.goto('/documents/hotel-brisa')
+  await page.goto('/documents/hotel-bayu')
   await expect(terms(page)).toBeVisible()
   const marked = await saved(page, 'Export to Word with changes and comments')
-  expect(marked.name).toBe('Supply terms for Hotel Brisa.docx')
+  expect(marked.name).toBe('Supply terms for Hotel Bayu.docx')
   const xml = await marked.read('document')
-  expect(xml).toMatch(/<w:del [^>]*w:author="Joost van Rijn"/)
-  expect(xml).toMatch(/<w:ins [^>]*w:author="Inês Matos"/)
+  expect(xml).toMatch(/<w:del [^>]*w:author="Suresh Kumar"/)
+  expect(xml).toMatch(/<w:ins [^>]*w:author="Aisyah Rahman"/)
   expect(await marked.read('comments')).toContain('Can we make this the back gate?')
   const clean = await saved(page, 'Export to Word as a clean copy')
   const text = await clean.read('document')
@@ -88,7 +88,7 @@ test('the review editor saves changes and comments as Word’s own, or a clean c
 })
 
 test('while suggesting, a Word file and a case change are suggestions too', async ({ page }) => {
-  await page.goto('/documents/hotel-brisa')
+  await page.goto('/documents/hotel-bayu')
   await terms(page).getByText('working days').click()
   await expect(page.getByRole('button', { name: /^Suggesting/ })).toBeVisible()
   await bringIn(page, 'tests/files/plan.docx')
@@ -99,7 +99,7 @@ test('while suggesting, a Word file and a case change are suggestions too', asyn
 })
 
 test('someone who may only read can still save, but not bring a file in', async ({ page }) => {
-  await page.goto('/documents/porto-showroom')
+  await page.goto('/documents/ipoh-showroom')
   await page.getByRole('button', { name: 'File', exact: true }).click()
   await expect(page.getByRole('menuitem', { name: 'Export to Word' })).toBeVisible()
   await expect(page.getByRole('menuitem', { name: 'Import from Word' })).toHaveCount(0)
@@ -128,7 +128,7 @@ test('only the text goes to the printer, and the page is as it was afterwards', 
 for (const theme of ['light', 'dark'])
   test(`the File and case menus are readable in ${theme}`, async ({ page }) => {
     await page.addInitScript((t) => localStorage.setItem('metadata-settings', JSON.stringify({ theme: t })), theme)
-    await page.goto('/documents/hotel-brisa')
+    await page.goto('/documents/hotel-bayu')
     await page.getByRole('button', { name: 'Change case' }).click()
     await expect(page.getByRole('menu')).toBeVisible()
     await page.waitForTimeout(300)

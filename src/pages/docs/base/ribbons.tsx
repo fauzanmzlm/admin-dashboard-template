@@ -10,13 +10,13 @@ export const page: Page = {
   bench: {
     controls: [text('children', 'Text', 'New glaze'), pick('place', 'Place', ['edge', 'corner', 'flag']), pick('look', 'Look', ['ink', 'plain', 'bad'])],
     show: ({ children, ...v }) => (
-      <Card className="w-56" media={<Tile id="alfama" className="block w-full" />}>
+      <Card className="w-56" media={<Tile id="kinta" className="block w-full" />}>
         <Ribbon {...v}>{String(children)}</Ribbon>
-        <h3 className="font-[560]">Alfama arc</h3>
-        <p className="text-ink-2">€5.50 each</p>
+        <h3 className="font-[560]">Kinta arc</h3>
+        <p className="text-ink-2">RM5.50 each</p>
       </Card>
     ),
-    code: ({ children, ...v }) => `<Card media={<Tile id="alfama" className="block w-full" />}>\n  <Ribbon${props(v, { place: 'edge', look: 'ink' })}>${children}</Ribbon>\n  <h3 className="font-[560]">Alfama arc</h3>\n</Card>`,
+    code: ({ children, ...v }) => `<Card media={<Tile id="kinta" className="block w-full" />}>\n  <Ribbon${props(v, { place: 'edge', look: 'ink' })}>${children}</Ribbon>\n  <h3 className="font-[560]">Kinta arc</h3>\n</Card>`,
   },
   examples: [
     { show: 'InASet', title: 'One in a set', wide: true },
@@ -36,14 +36,14 @@ export const page: Page = {
 }
 
 export function InASet() {
-  const range: TileId[] = ['belem', 'tejo', 'rossio']
+  const range: TileId[] = ['kenanga', 'sireh', 'telaga']
   return (
     <div className="grid gap-4 sm:grid-cols-3">
       {range.map((id) => (
         <Card key={id} media={<Tile id={id} className="block w-full" />}>
-          {id === 'tejo' && <Ribbon>New glaze</Ribbon>}
+          {id === 'sireh' && <Ribbon>New glaze</Ribbon>}
           <h3 className="font-[560]">{tiles[id].name}</h3>
-          <p className="text-ink-2">€{tiles[id].price.toFixed(2)} each</p>
+          <p className="text-ink-2">RM{tiles[id].price.toFixed(2)} each</p>
         </Card>
       ))}
     </div>
@@ -53,9 +53,9 @@ export function InASet() {
 export function Places() {
   return (
     <div className="grid gap-4 sm:grid-cols-3">
-      <Card media={<Tile id="forno" className="block w-full" />}><Ribbon look="plain">Last batch</Ribbon>Edge</Card>
-      <Card media={<Tile id="alfama" className="block w-full" />}><Ribbon place="corner">New</Ribbon>Corner</Card>
-      <Card media={<Tile id="rossio" className="block w-full" />}><Ribbon place="flag">Best seller</Ribbon>Flag</Card>
+      <Card media={<Tile id="senja" className="block w-full" />}><Ribbon look="plain">Last batch</Ribbon>Edge</Card>
+      <Card media={<Tile id="kinta" className="block w-full" />}><Ribbon place="corner">New</Ribbon>Corner</Card>
+      <Card media={<Tile id="telaga" className="block w-full" />}><Ribbon place="flag">Best seller</Ribbon>Flag</Card>
     </div>
   )
 }

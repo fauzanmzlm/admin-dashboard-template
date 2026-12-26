@@ -4,8 +4,8 @@ import { Button } from '@/ui/button'
 import { toast } from '@/ui/toast'
 
 const box: { id: TileId; turn: number }[] = [
-  { id: 'belem', turn: 0 }, { id: 'alfama', turn: 1 }, { id: 'tejo', turn: 1 },
-  { id: 'forno', turn: 2 }, { id: 'rossio', turn: 0 }, { id: 'alfama', turn: 2 },
+  { id: 'kenanga', turn: 0 }, { id: 'kinta', turn: 1 }, { id: 'sireh', turn: 1 },
+  { id: 'senja', turn: 2 }, { id: 'telaga', turn: 0 }, { id: 'kinta', turn: 2 },
 ]
 
 export function Offer() {

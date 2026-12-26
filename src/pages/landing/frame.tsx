@@ -31,7 +31,7 @@ export function LandingFrame({ page, links, actions, children }: Props) {
     <div className="min-h-dvh overflow-x-clip text-[0.9375rem]">
       <header className="sticky top-0 z-20 bg-bg">
         <div className={cx(wide, 'flex h-16 items-center gap-2')}>
-          <Link to={`/landing/${page}`} className="me-auto flex h-9 items-center gap-2.5 rounded-lg text-lg font-[620] lg:me-6"><Tile id="alfama" size={28} className="rounded-md" />Metadata</Link>
+          <Link to={`/landing/${page}`} className="me-auto flex h-9 items-center gap-2.5 rounded-lg text-lg font-[620] lg:me-6"><Tile id="kinta" size={28} className="rounded-md" />Metadata</Link>
           <nav aria-label={tr('On this page')} className="me-auto flex gap-1 max-lg:hidden">{jump('rounded-lg px-3 py-2 hover:bg-fill')}</nav>
           {actions}
           <Offcanvas title={tr('Menu')} open={open} onOpenChange={setOpen} trigger={<Button look="quiet" icon aria-label={tr('Open menu')} className="lg:hidden"><ListIcon /></Button>}>
@@ -44,7 +44,7 @@ export function LandingFrame({ page, links, actions, children }: Props) {
         <div className={cx(wide, 'grid gap-10 py-12 sm:grid-cols-[1fr_auto_auto] sm:gap-16')}>
           <div>
             <p className="text-lg font-[620]">Metadata</p>
-            <p className="mt-1 text-ink-2">{tr('Rua do Forno 18, 4000 Porto')}<br />hello@metadata.example</p>
+            <p className="mt-1 text-ink-2">18 Jalan Tanur, 30000 Ipoh<br />hello@metadata.example</p>
           </div>
           <nav aria-label={tr('Example pages')} className="grid content-start gap-2">
             {landingPages.map((p) => <Link key={p.slug} to={`/landing/${p.slug}`} aria-current={p.slug === page ? 'page' : undefined} className="rounded underline-offset-4 hover:underline aria-[current]:font-[560]">{p.name}</Link>)}

@@ -8,7 +8,7 @@ const weights: Record<string, string> = { regular: 'font-[450]', medium: 'font-[
 export const page: Page = {
   when: 'Pick from this scale before inventing a size. Use weight before size to show what matters, and keep lines of text under about 70 characters.',
   bench: {
-    controls: [text('words', 'Text', 'Glazed by hand in Porto'), pick('size', 'Size', Object.keys(sizes), 'title'), pick('weight', 'Weight', Object.keys(weights), 'medium')],
+    controls: [text('words', 'Text', 'Glazed by hand in Ipoh'), pick('size', 'Size', Object.keys(sizes), 'title'), pick('weight', 'Weight', Object.keys(weights), 'medium')],
     show: (v) => <p className={`${sizes[String(v.size)]} ${weights[String(v.weight)]} text-center text-balance`}>{v.words}</p>,
     code: (v) => `<p${props({ className: `${sizes[String(v.size)]} ${weights[String(v.weight)]}` })}>\n  ${v.words}\n</p>`,
   },
@@ -55,14 +55,14 @@ export function LongText() {
       </ul>
       <blockquote className="mt-6 border-s-2 border-ink ps-4 text-lg leading-snug text-ink">
         Nobody notices a perfect floor. They notice that the room feels finished.
-        <footer className="mt-1.5 text-[0.8125rem] text-ink-2">Inês Matos, workshop lead</footer>
+        <footer className="mt-1.5 text-[0.8125rem] text-ink-2">Aisyah Rahman, workshop lead</footer>
       </blockquote>
     </article>
   )
 }
 
 export function Numbers() {
-  const rows = [['October', '49,000', '€268,120'], ['November', '58,000', '€317,411'], ['December', '61,000', '€331,874']] as const
+  const rows = [['October', '49,000', 'RM268,120'], ['November', '58,000', 'RM317,411'], ['December', '61,000', 'RM331,874']] as const
   return (
     <table className="w-full max-w-md">
       <caption className="sr-only">Tiles sold by month</caption>
@@ -90,7 +90,7 @@ export function CutOff() {
   const [open, setOpen] = useState(false)
   return (
     <div className="grid max-w-sm gap-4">
-      <p className="truncate" title="Restaurante Cantina do Largo e Filhos, Évora">Restaurante Cantina do Largo e Filhos, Évora</p>
+      <p className="truncate" title="Restaurante Kopitiam Dataran e Filhos, Melaka">Restaurante Kopitiam Dataran e Filhos, Melaka</p>
       <div>
         <p className={open ? undefined : 'line-clamp-2'}>
           Please leave the pallets by the side door. The front step was tiled last week and is still setting, so nothing heavy can go over it until Monday. Ring twice, as the workshop is noisy.

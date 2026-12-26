@@ -13,7 +13,7 @@ type Props = {
   /** Which value names each row, such as the month. */
   x: string
   height?: number
-  /** Writes a value for people, such as €40. */
+  /** Writes a value for people, such as RM40. */
   format?: (n: number) => string
   /** A fixed line to compare against. */
   goal?: { value: number; name: string }

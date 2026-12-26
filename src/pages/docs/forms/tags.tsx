@@ -38,7 +38,7 @@ export const page: Page = {
 }
 
 export function Emails() {
-  const [emails, setEmails] = useState(['marta@metadata.example'])
+  const [emails, setEmails] = useState(['farah@metadata.example'])
   return (
     <TagField
       className="w-full max-w-md"

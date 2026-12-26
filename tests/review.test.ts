@@ -27,12 +27,12 @@ const start = () =>
     p('Breakages are paid back.'),
     node('bulletList').create(null, [li(p('White tin')), li(p('Cobalt blue'), node('bulletList').create(null, [li(p('Two coats'))])), li(p('Ochre'))]),
     node('horizontalRule').create(),
-    node('table').create(null, [node('tableRow').create(null, [cell('Tile'), cell('Price')]), node('tableRow').create(null, [cell('Alfama arc'), cell('5.50')])]),
+    node('table').create(null, [node('tableRow').create(null, [cell('Tile'), cell('Price')]), node('tableRow').create(null, [cell('Kinta arc'), cell('5.50')])]),
     node('blockquote').create(null, p('Kept for ten years.')),
-    p('Signed in Porto.'),
+    p('Signed in Ipoh.'),
   ])
 
-function editor(doc = start(), who = 'Inês Matos') {
+function editor(doc = start(), who = 'Aisyah Rahman') {
   let state = EditorState.create({ doc })
   const ed = {
     who,
@@ -87,11 +87,11 @@ describe('one change at a time', () => {
     const e = editor()
     e.select(e.find('sends') + 5)
     e.type(' blue')
-    e.who = 'Joost van Rijn'
+    e.who = 'Suresh Kumar'
     e.type(' wall')
-    const joost = new Set<string>()
-    e.state.doc.descendants((x) => x.marks.forEach((k) => String(k.attrs.id).startsWith('Joost') && joost.add(String(k.attrs.id))))
-    const tr = settle(e.state.tr, false, joost)
+    const suresh = new Set<string>()
+    e.state.doc.descendants((x) => x.marks.forEach((k) => String(k.attrs.id).startsWith('Suresh') && suresh.add(String(k.attrs.id))))
+    const tr = settle(e.state.tr, false, suresh)
     expect(text(settled(tr.doc, true))).toContain('sends blue tiles')
   })
   test('accepting one formatting change leaves the others open', () => {
@@ -123,10 +123,10 @@ describe('one change at a time', () => {
   test('rows, columns and whole tables', () => {
     for (const command of [addRowAfter, addColumnAfter, deleteRow, deleteColumn, deleteTable] as Command[]) {
       const plain = editor()
-      let state = plain.state.apply(plain.state.tr.setSelection(TextSelection.create(plain.state.doc, plain.find('Alfama'))))
+      let state = plain.state.apply(plain.state.tr.setSelection(TextSelection.create(plain.state.doc, plain.find('Kinta'))))
       command(state, (tr) => { state = state.apply(tr) })
       const e = editor()
-      e.select(e.find('Alfama'))
+      e.select(e.find('Kinta'))
       e.run(command)
       expect(settled(e.state.doc, true).toJSON()).toEqual(state.doc.toJSON())
       expect(settled(e.state.doc, false).toJSON()).toEqual(start().toJSON())
@@ -187,7 +187,7 @@ describe('any mix of edits', () => {
       for (let i = 0; i < 8; i++) {
         const from = pick(e.state.doc.content.size)
         const to = next() < 0.5 ? from : Math.min(e.state.doc.content.size, from + pick(60))
-        e.who = next() < 0.6 ? 'Inês Matos' : 'Joost van Rijn'
+        e.who = next() < 0.6 ? 'Aisyah Rahman' : 'Suresh Kumar'
         e.select(from, to)
         const name = next() < 0.35 ? 'type' : (names[pick(names.length)] as string)
         done.push(`${name}@${e.state.selection.from}-${e.state.selection.to}`)

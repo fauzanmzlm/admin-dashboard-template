@@ -43,7 +43,7 @@ export function ExamIntro() {
           </ul>
           <LinkButton size="large" className="mt-7" to={`/exams/mine/${e.id}/take`}>{going ? tr('Go on where you stopped') : tr('Start the exam')}</LinkButton>
         </>
-      ) : <p className="mt-7">{isOpen(e) ? tr('You have used every try. Ask Joost if you need another.') : tr('This exam is closed.')}</p>}
+      ) : <p className="mt-7">{isOpen(e) ? tr('You have used every try. Ask Suresh if you need another.') : tr('This exam is closed.')}</p>}
       {mine.length > 0 && (
         <section aria-labelledby="tries" className="mt-10">
           <h2 id="tries">{tr('Your tries')}</h2>

@@ -2,8 +2,7 @@ import type { ReactNode } from 'react'
 import { Link, useLocation } from 'react-router'
 import { cx } from '@/lib/cx'
 import { Brand } from '@/shell/brand'
-import { OfficialBanner, OfficialFooter } from '@/shell/official'
-import { LanguageLinks } from '@/ui/place-fields'
+import { LanguageLinks } from '@/ui/language-field'
 import { authScreens, type AuthSlug } from './list'
 import { Side } from './side'
 
@@ -34,9 +33,7 @@ export function AuthFrame({ title, intro, art, children, footer }: Props) {
   const split = !useCentred()
   const start = authScreens.findIndex((s) => pathname.startsWith(`/${s.slug}`))
   return (
-    <>
-    <OfficialBanner />
-    <main className={cx('min-h-dvh', split ? 'grid grid-rows-[auto_1fr] lg:grid-cols-[minmax(0,1fr)_minmax(0,1.15fr)] lg:grid-rows-1' : 'grid place-items-center')}>
+    <main className={cx('min-h-dvh', split ? 'grid grid-cols-[minmax(0,1fr)] grid-rows-[auto_1fr] lg:grid-cols-[minmax(0,1fr)_minmax(0,1.15fr)] lg:grid-rows-1' : 'grid place-items-center')}>
       <div className={cx('flex w-full flex-col p-6 sm:p-10', split ? 'max-lg:row-start-2' : 'max-w-md gap-10 soft:sm:rounded-2xl soft:sm:bg-panel soft:sm:ring-1 soft:sm:ring-line')}>
         <div className="flex flex-wrap items-center justify-between gap-3"><Brand /><LanguageLinks /></div>
         <div className={cx('w-full', split && 'my-auto max-w-sm self-center py-8')}>
@@ -49,7 +46,5 @@ export function AuthFrame({ title, intro, art, children, footer }: Props) {
       </div>
       {split && <Side start={Math.max(0, start)} />}
     </main>
-    <OfficialFooter />
-    </>
   )
 }

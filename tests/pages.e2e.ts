@@ -2,10 +2,10 @@ import { expect, test } from '@playwright/test'
 
 test('settings save, undo and guard the account', async ({ page }) => {
   await page.goto('/settings/you')
-  await page.getByLabel('Name', { exact: true }).fill('Inês M.')
+  await page.getByLabel('Name', { exact: true }).fill('Aisyah M.')
   await expect(page.getByText('You have changes to save')).toBeVisible()
   await page.getByRole('button', { name: 'Undo changes' }).click()
-  await expect(page.getByLabel('Name', { exact: true })).toHaveValue('Inês Matos')
+  await expect(page.getByLabel('Name', { exact: true })).toHaveValue('Aisyah Rahman')
   await page.goto('/settings/billing')
   await page.getByRole('button', { name: 'Close account' }).click()
   const last = page.getByRole('alertdialog').getByRole('button', { name: 'Close account' })
@@ -39,8 +39,8 @@ test('help finds an answer, or offers a person', async ({ page }) => {
 
 test('prices change with how people pay', async ({ page }) => {
   await page.goto('/pricing')
-  await expect(page.getByText('€39', { exact: true })).toBeVisible()
+  await expect(page.getByText('RM39', { exact: true })).toBeVisible()
   await page.getByRole('radio', { name: /Each year/ }).click()
-  await expect(page.getByText('€32', { exact: true })).toBeVisible()
-  await expect(page.getByText('€384 once a year')).toBeVisible()
+  await expect(page.getByText('RM32', { exact: true })).toBeVisible()
+  await expect(page.getByText('RM384 once a year')).toBeVisible()
 })

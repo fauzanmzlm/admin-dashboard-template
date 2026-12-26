@@ -1,7 +1,6 @@
 import { addDays, weekday } from '@/lib/dates'
 import { day } from '@/lib/format'
 import { tr } from '@/lib/i18n'
-import { land } from './names'
 import { shipped } from './data'
 
 /** Tiles shipped, in thousands of pieces a year ago and now. */
@@ -22,22 +21,22 @@ const plan = [20, 100, 190, 300, 420, 540, 660, 780, 890, 980, 1040, 1040, 1040,
 export const firing = heat.map((n, i) => ({ hour: `${i} h`, heat: n, plan: plan[i] ?? 0 }))
 
 export const places = [
-  { country: tr(land('Portugal')), orders: 46 }, { country: tr(land('United Kingdom')), orders: 31 }, { country: tr(land('Spain')), orders: 22 },
-  { country: tr(land('France')), orders: 18 }, { country: tr(land('Netherlands')), orders: 14 }, { country: tr(land('Sweden')), orders: 9 }, { country: tr(land('United States')), orders: 5 },
+  { country: tr('Malaysia'), orders: 46 }, { country: tr('Singapore'), orders: 31 }, { country: tr('Indonesia'), orders: 22 },
+  { country: tr('Brunei'), orders: 18 }, { country: tr('Thailand'), orders: 14 }, { country: tr('Vietnam'), orders: 9 }, { country: tr('Australia'), orders: 5 },
 ]
 
 /** What a tile costs to make, in cents. */
 export const costs = [
-  { tile: 'Alfama', clay: 62, glaze: 88, firing: 74, work: 121 },
-  { tile: 'Belem', clay: 62, glaze: 134, firing: 74, work: 178 },
-  { tile: 'Tejo', clay: 62, glaze: 117, firing: 74, work: 163 },
-  { tile: 'Rossio', clay: 62, glaze: 109, firing: 74, work: 152 },
-  { tile: 'Forno', clay: 71, glaze: 96, firing: 112, work: 149 },
+  { tile: 'Kinta', clay: 62, glaze: 88, firing: 74, work: 121 },
+  { tile: 'Kenanga', clay: 62, glaze: 134, firing: 74, work: 178 },
+  { tile: 'Sireh', clay: 62, glaze: 117, firing: 74, work: 163 },
+  { tile: 'Telaga', clay: 62, glaze: 109, firing: 74, work: 152 },
+  { tile: 'Senja', clay: 71, glaze: 96, firing: 112, work: 149 },
 ]
 
 /** Tested in the workshop, scored out of 10. */
 export const scores = [
-  { score: tr('Wear'), glazed: 6, stone: 9 }, { score: tr('Grip'), glazed: 4, stone: 8 }, { score: tr('Frost'), glazed: 5, stone: 10 },
+  { score: tr('Wear'), glazed: 6, stone: 9 }, { score: tr('Grip'), glazed: 4, stone: 8 }, { score: tr('Heat'), glazed: 5, stone: 10 },
   { score: tr('Easy to clean'), glazed: 9, stone: 6 }, { score: tr('Colours'), glazed: 10, stone: 5 }, { score: tr('Price'), glazed: 7, stone: 5 },
 ]
 
@@ -80,7 +79,7 @@ export const visitors = {
   ],
 }
 
-/** Where €331,874 of December sales went. */
+/** Where RM331,874 of December sales went. */
 export const spending = {
   nodes: [
     { id: 'sales', name: tr('Sales'), column: 0 },
@@ -108,9 +107,9 @@ export const gas = closes.map((close, i) => {
 
 /** Days each pattern takes from order to van. */
 export const waits = [
-  { name: 'Alfama', values: [6, 7, 7, 8, 8, 8, 9, 9, 10, 10, 11, 12, 19] }, { name: 'Belem', values: [9, 10, 11, 12, 12, 13, 13, 14, 15, 15, 16, 18] },
-  { name: 'Tejo', values: [8, 9, 9, 10, 11, 11, 12, 12, 13, 14, 15] }, { name: 'Rossio', values: [7, 8, 9, 9, 10, 10, 10, 11, 11, 12, 13, 20, 22] },
-  { name: 'Forno', values: [11, 13, 14, 15, 17, 18, 18, 19, 21, 22, 24] },
+  { name: 'Kinta', values: [6, 7, 7, 8, 8, 8, 9, 9, 10, 10, 11, 12, 19] }, { name: 'Kenanga', values: [9, 10, 11, 12, 12, 13, 13, 14, 15, 15, 16, 18] },
+  { name: 'Sireh', values: [8, 9, 9, 10, 11, 11, 12, 12, 13, 14, 15] }, { name: 'Telaga', values: [7, 8, 9, 9, 10, 10, 10, 11, 11, 12, 13, 20, 22] },
+  { name: 'Senja', values: [11, 13, 14, 15, 17, 18, 18, 19, 21, 22, 24] },
 ]
 
 /** December's visitors, from the first look to the order. */
@@ -129,7 +128,7 @@ export const toProfit = [{ name: tr('Sales'), change: 331874 }, { name: tr('Clay
 
 /** Each pattern's share of the tiles shipped, in 2025 and in 2026. */
 export const shares = [
-  { name: 'Alfama', from: 41, to: 34 }, { name: 'Belem', from: 17, to: 22, strong: true }, { name: 'Tejo', from: 19, to: 18 }, { name: 'Rossio', from: 15, to: 14 }, { name: 'Forno', from: 8, to: 12 },
+  { name: 'Kinta', from: 41, to: 34 }, { name: 'Kenanga', from: 17, to: 22, strong: true }, { name: 'Sireh', from: 19, to: 18 }, { name: 'Telaga', from: 15, to: 14 }, { name: 'Senja', from: 8, to: 12 },
 ]
 
 /** Orders on each of the last 120 days. */

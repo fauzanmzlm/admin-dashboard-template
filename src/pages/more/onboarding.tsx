@@ -25,7 +25,7 @@ export function Onboarding() {
   }
   return (
     <div className="mx-auto max-w-2xl">
-      <h1 className="mt-4">{next ? tr('Set up your workshop, Inês') : tr('Your workshop is ready')}</h1>
+      <h1 className="mt-4">{next ? tr('Set up your workshop, Aisyah') : tr('Your workshop is ready')}</h1>
       <p className="mt-1.5 mb-6 text-ink-2">{next ? tr('Do these in any order. You can start taking orders before you finish.') : tr('You can change all of this in Settings.')}</p>
       <Progress label={tr('Set up')} hideLabel value={(done.length / jobs.length) * 100} detail={tr('{n} of {n2} done', { n: done.length, n2: jobs.length })} />
       <p className="mt-2 text-[0.8125rem] text-ink-2">{tr('{n} of {n2} done', { n: done.length, n2: jobs.length })}</p>

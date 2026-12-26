@@ -35,7 +35,7 @@ export function Instructions() {
 }
 
 export function Show() {
-  return <Markdown top={3}>{'**Rita** wants the last 725 rings.\n\n1. Ring the van\n2. Pack them flat\n\n> Before New Year, please.'}</Markdown>
+  return <Markdown top={3}>{'**Rohana** wants the last 725 rings.\n\n1. Ring the van\n2. Pack them flat\n\n> Before New Year, please.'}</Markdown>
 }
 
 export function Missing() {

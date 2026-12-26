@@ -69,7 +69,7 @@ test('it keeps clear of save bars, messages and boxes to write in', async ({ pag
   await page.goto('/settings/you')
   await free(page.getByRole('button', { name: 'Save', exact: true }))
   await page.goto('/chat')
-  await page.getByRole('link', { name: /Rita Brandão/ }).click()
+  await page.getByRole('link', { name: /Rohana Hassan/ }).click()
   await free(page.getByRole('button', { name: 'Send', exact: true }))
   // On pages as tall as the window it fits in the margin, and smaller screens leave it out.
   expect(await button(page).evaluate((b) => { const { width, right } = b.getBoundingClientRect(); return [width, innerWidth - right] })).toEqual([36, 2])

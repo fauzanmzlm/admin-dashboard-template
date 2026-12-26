@@ -12,8 +12,8 @@ export const page: Page = {
   when: 'Use it for details, filters or a menu, when people should keep their place on the page. If they must decide before going on, use a modal.',
   bench: {
     controls: [pick('side', 'Side', ['end', 'start', 'top', 'bottom']), flag('beside', 'Page stays usable')],
-    show: (v) => <Offcanvas key={String(v.beside)} {...v} title="Kiln 2" trigger={<Button look="secondary">Open panel</Button>}>Firing Tejo leaf. Ready at 15:45.</Offcanvas>,
-    code: (v) => `<Offcanvas${props(v, { side: 'end' })}\n  title="Kiln 2"\n  trigger={<Button look="secondary">Open panel</Button>}\n>\n  Firing Tejo leaf. Ready at 15:45.\n</Offcanvas>`,
+    show: (v) => <Offcanvas key={String(v.beside)} {...v} title="Kiln 2" trigger={<Button look="secondary">Open panel</Button>}>Firing Sireh leaf. Ready at 15:45.</Offcanvas>,
+    code: (v) => `<Offcanvas${props(v, { side: 'end' })}\n  title="Kiln 2"\n  trigger={<Button look="secondary">Open panel</Button>}\n>\n  Firing Sireh leaf. Ready at 15:45.\n</Offcanvas>`,
   },
   examples: [
     { show: 'OrderDetails', title: 'Order details' },
@@ -35,18 +35,18 @@ export function OrderDetails() {
   return (
     <Offcanvas
       title="Order 48209"
-      intro="Hotel Brisa, due 29 December"
+      intro="Hotel Bayu, due 29 December"
       trigger={<Button look="secondary">See order 48209</Button>}
       actions={<OffcanvasClose render={<Button onClick={() => toast('Order 48209 shipped')}>Mark as shipped</Button>} />}
     >
       <div className="flex items-center gap-3 rounded-xl bg-fill p-3">
-        <Tile id="rossio" size={48} className="rounded-lg" />
-        <div><p className="font-[560]">Rossio ring</p><p className="text-ink-2">2,900 tiles</p></div>
+        <Tile id="telaga" size={48} className="rounded-lg" />
+        <div><p className="font-[560]">Telaga ring</p><p className="text-ink-2">2,900 tiles</p></div>
       </div>
       <dl className="mt-3 grid grid-cols-[6rem_minmax(0,1fr)] gap-y-3">
         <dt className="text-ink-2">Status</dt><dd><StatusMark status="Packing" /></dd>
-        <dt className="text-ink-2">Total</dt><dd>€18,560</dd>
-        <dt className="text-ink-2">Deliver to</dt><dd>Rua das Flores 212, Porto</dd>
+        <dt className="text-ink-2">Total</dt><dd>RM18,560</dd>
+        <dt className="text-ink-2">Deliver to</dt><dd>212 Jalan Bunga Raya, Ipoh</dd>
       </dl>
     </Offcanvas>
   )

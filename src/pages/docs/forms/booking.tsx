@@ -29,7 +29,7 @@ export function Visit() {
   const [day, setDay] = useState('2026-12-30')
   const [time, setTime] = useState<string>()
   const [name, setName] = useState('')
-  const [phone, setPhone] = useState<Phone>({ country: 'PT', number: '' })
+  const [phone, setPhone] = useState<Phone>({ country: 'MY', number: '' })
   const [tried, setTried] = useState(false)
   const [busy, setBusy] = useState(false)
 

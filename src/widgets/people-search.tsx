@@ -9,7 +9,7 @@ import { Fetched } from '@/ui/fetched'
 import { TextField } from '@/ui/field'
 import { toast } from '@/ui/toast'
 
-/** Ignores accents, so "ines" finds Inês. */
+/** Ignores accents, so "aisyah" finds Aisyah. */
 const plain = (s: string) => s.normalize('NFD').replace(/\p{M}/gu, '').toLowerCase()
 
 function Search({ team }: { team: Person[] }) {

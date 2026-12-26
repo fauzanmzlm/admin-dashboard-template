@@ -38,16 +38,16 @@ test('changing a question asks again from there', async ({ page }) => {
 })
 
 test('a conversation is renamed, deleted and brought back', async ({ page }) => {
-  await page.goto('/assistant/brisa')
+  await page.goto('/assistant/bayu')
   await page.getByRole('button', { name: 'More for this conversation' }).click()
   await page.getByRole('menuitem', { name: 'Change the name' }).click()
-  await page.getByRole('dialog').getByLabel('Name').fill('Brisa lobby')
+  await page.getByRole('dialog').getByLabel('Name').fill('Bayu lobby')
   await page.getByRole('button', { name: 'Save' }).click()
   await page.getByRole('button', { name: 'More for this conversation' }).click()
   await page.getByRole('menuitem', { name: 'Delete' }).click()
-  await expect(page.getByRole('link', { name: 'Brisa lobby' })).toHaveCount(0)
+  await expect(page.getByRole('link', { name: 'Bayu lobby' })).toHaveCount(0)
   await page.getByRole('button', { name: 'Undo', exact: true }).click()
-  await expect(page.getByRole('link', { name: 'Brisa lobby' })).toBeVisible()
+  await expect(page.getByRole('link', { name: 'Bayu lobby' })).toBeVisible()
 })
 
 test('the limit stops new questions when it should', async ({ page }) => {

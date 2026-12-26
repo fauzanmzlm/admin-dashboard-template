@@ -20,7 +20,7 @@ export const page: Page = {
           aside={<Button look="secondary" size="small" onClick={() => toast('Open your own form here')}><PencilSimpleIcon aria-hidden />Change</Button>}
           footer={v.footer ? <Button size="small" onClick={() => toast('Driver booked')}>Book the driver</Button> : undefined}
         >
-          <Details items={[{ name: 'Address', value: 'Rua das Flores 212, Porto' }, { name: 'Signed by', value: 'Rita Brandão' }]} />
+          <Details items={[{ name: 'Address', value: '212 Jalan Bunga Raya, Ipoh' }, { name: 'Signed by', value: 'Rohana Hassan' }]} />
         </Section>
       </div>
     ),
@@ -48,16 +48,16 @@ export const page: Page = {
 export function Folding() {
   return (
     <div className="grid gap-3">
-      <Section level={3} title="Order 48209" words="Hotel Brisa, 22 December" fold="open" remember="example-order">2,900 Rossio ring, on four pallets.</Section>
+      <Section level={3} title="Order 48209" words="Hotel Bayu, 22 December" fold="open" remember="example-order">2,900 Telaga ring, on four pallets.</Section>
       <Section level={3} title="In the warehouse" icon={<WarehouseIcon />} fold="closed" remember="example-warehouse">Rack 12, beside the loading door. Two people are needed to move it.</Section>
     </div>
   )
 }
 
 export function WithMistakes() {
-  const [vat, setVat] = useState('')
+  const [sst, setSst] = useState('')
   const [tried, setTried] = useState(false)
-  const error = /^[A-Z]{2}\w{8,12}$/.test(vat) ? undefined : 'Two letters, then 8 to 12 numbers, like PT501442600.'
+  const error = /^[A-Z]\d{2}-\d{4}-\d{8}$/.test(sst) ? undefined : 'A letter and 14 digits, like W10-1808-32000123.'
   const save = (e: FormEvent) => {
     e.preventDefault()
     setTried(true)
@@ -65,8 +65,8 @@ export function WithMistakes() {
   }
   return (
     <form noValidate onSubmit={save} className="grid max-w-lg gap-3">
-      <Section level={3} title="Company"><TextField label="Company name" defaultValue="Hotel Brisa" autoComplete="off" /></Section>
-      <Section level={3} title="Tax" fold="closed" wrong={tried && error ? 1 : 0}><TextField label="VAT number" autoComplete="off" value={vat} onValueChange={setVat} error={tried ? error : undefined} /></Section>
+      <Section level={3} title="Company"><TextField label="Company name" defaultValue="Hotel Bayu" autoComplete="off" /></Section>
+      <Section level={3} title="Tax" fold="closed" wrong={tried && error ? 1 : 0}><TextField label="SST number" autoComplete="off" value={sst} onValueChange={setSst} error={tried ? error : undefined} /></Section>
       <Button type="submit" className="justify-self-start">Save</Button>
     </form>
   )

@@ -17,11 +17,11 @@ test('an address belongs to the closest part of the app', () => {
 })
 test('a form needs more than seeing the list', () => {
   expect(needs('/products/new')?.action).toBe('add')
-  expect(needs('/products/alfama-iron/edit')?.action).toBe('change')
+  expect(needs('/products/kinta-iron/edit')?.action).toBe('change')
   expect(needs('/products/bin')?.action).toBe('delete')
-  expect(needs('/products/alfama-iron')?.action).toBe('see')
+  expect(needs('/products/kinta-iron')?.action).toBe('see')
   expect(opens(role('maker'), '/products/new')).toBe(false)
-  expect(opens(role('maker'), '/products/alfama-iron/edit')).toBe(true)
+  expect(opens(role('maker'), '/products/kinta-iron/edit')).toBe(true)
 })
 test('owners can do everything, and someone without a role nothing', () => {
   for (const a of areas) for (const x of a.actions) {

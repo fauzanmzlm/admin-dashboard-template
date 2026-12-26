@@ -5,7 +5,7 @@ import { tr } from '@/lib/i18n'
 import { Select } from './select'
 
 type NumberProps = {
-  /** What is being changed, such as "Alfama, Price". */
+  /** What is being changed, such as "Kinta, Price". */
   name: string
   value: number
   show: (n: number) => string
@@ -29,7 +29,7 @@ export function EditCell({ name, value, show, check, onSave, onDown }: NumberPro
 
   const save = () => {
     if (draft === undefined) return true
-    const n = Number(draft.replace(/[\s,%€]|RM/gi, ''))
+    const n = Number(draft.replace(/[\s,%RM]|RM/gi, ''))
     const wrong = !draft.trim() || Number.isNaN(n) ? tr('Type a number') : check(n)
     setProblem(wrong)
     if (wrong) return false

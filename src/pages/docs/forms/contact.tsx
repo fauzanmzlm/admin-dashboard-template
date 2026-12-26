@@ -12,8 +12,8 @@ export const page: Page = {
 }
 
 const topics = [
-  { value: 'order', label: 'An order', hint: 'Marta answers within a day' },
-  { value: 'fitting', label: 'Laying tiles', hint: 'Rui answers within two days' },
+  { value: 'order', label: 'An order', hint: 'Farah answers within a day' },
+  { value: 'fitting', label: 'Laying tiles', hint: 'Hafiz answers within two days' },
   { value: 'other', label: 'Something else', hint: 'We answer within three days' },
 ]
 

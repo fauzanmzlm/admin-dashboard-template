@@ -29,14 +29,14 @@ export const page: Page = {
     ['label', 'Always needed.'],
     ['value, onChange', 'One number, or two for a range.'],
     ['min, max, step', 'The ends of the line, and how far each move goes.', '0, 100 and 1'],
-    ['format', 'Writes the number for people, such as €40. Screen readers say it too.', 'the plain number'],
+    ['format', 'Writes the number for people, such as RM40. Screen readers say it too.', 'the plain number'],
     ['marks', 'Values to write under the line.', 'none'],
   ],
 }
 
 export function PriceRange() {
   const [price, setPrice] = useState<[number, number]>([4, 7])
-  return <Slider className="max-w-sm" label="Price for one tile" min={2} max={12} step={0.5} format={(n) => `€${n.toFixed(2)}`} value={price} onChange={setPrice} />
+  return <Slider className="max-w-sm" label="Price for one tile" min={2} max={12} step={0.5} format={(n) => `RM${n.toFixed(2)}`} value={price} onChange={setPrice} />
 }
 
 export function Marks() {

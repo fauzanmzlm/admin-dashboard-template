@@ -18,7 +18,7 @@ export const page: Page = {
     ['data, x', 'The rows, and which value names each one.'],
     ['bars', 'Which values to draw: key, name and an optional colour.'],
     ['goal', 'A line to compare against.', 'none'],
-    ['format', 'Writes the number for people, such as €40.', '1,200'],
+    ['format', 'Writes the number for people, such as RM40.', '1,200'],
   ],
 }
 

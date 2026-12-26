@@ -1,7 +1,7 @@
 import { mayTake, type Past, type Seat, type State, type Step, take } from '@/lib/approvals'
 import { record } from '@/lib/audit'
 import { addDays, isWeekend } from '@/lib/dates'
-import { here, tr } from '@/lib/i18n'
+import { tr } from '@/lib/i18n'
 import { createStore } from '@/lib/store'
 import { today } from './data'
 
@@ -48,14 +48,14 @@ export type Application = {
 
 /** The three people of the demo. In your app it is whoever is signed in, and src/access.ts says what they can do. */
 export const seats: Record<Seat, { name: string; job: string }> = {
-  applicant: { name: tr('Inês Matos'), job: tr('Applicant') },
-  officer: { name: tr('Teresa Quintela'), job: tr('Officer') },
-  manager: { name: tr('Marta Sá'), job: tr('Manager') },
+  applicant: { name: 'Aisyah Rahman', job: tr('Applicant') },
+  officer: { name: 'Michelle Tan', job: tr('Officer') },
+  manager: { name: 'Farah Idris', job: tr('Manager') },
 }
 export const seat = createStore<Seat>('applicant')
 
 const [me, officer, manager] = [seats.applicant.name, seats.officer.name, seats.manager.name]
-const number = (n: number) => `${here.country === 'MY' ? 'MBI' : 'CMP'}-2026-${String(n).padStart(4, '0')}`
+const number = (n: number) => `MBI-2026-${String(n).padStart(4, '0')}`
 const p = (step: Step, who: string, day: string, time: string, note?: string): Past => ({ step, who, day, time, note })
 const files = (kind: KindId, all?: boolean): AppliedFile[] => kindOf(kind).files.filter((f) => all || f.need).map((f, i) => ({ id: f.id, name: `${f.id}.pdf`, size: 420_000 + i * 310_000 }))
 
@@ -65,21 +65,21 @@ const make = ({ n, ...row }: Row): Application => ({
   ticked: ['Waiting for a decision', 'Approved', 'Turned down'].includes(row.state) ? kindOf(row.kind).checks.map((c) => c.id) : [], ...row,
 })
 const rows: Row[] = [
-  { n: 412, kind: 'space', title: tr('Tile market in the old station'), state: 'Being checked', applicant: tr('Ade Oduya'), company: tr('Studio Oduya'), place: tr('Old station, platform 1'), from: '2027-02-13', past: [p('send', tr('Ade Oduya'), '2026-12-23', '16:20')] },
-  { n: 411, kind: 'grant', title: tr('A second kiln'), state: 'Waiting for a decision', applicant: tr('Clara Nogueira'), company: tr('Clara Nogueira'), place: tr('Workshop, Rua do Forno 22'), amount: 8500, why: tr('Our only kiln is full until March. A second one lets us take on two apprentices.'), past: [p('send', tr('Clara Nogueira'), '2026-12-10', '09:14'), p('pass', officer, '2026-12-22', '11:40', tr('Everything is there. They have traded since 2019.'))] },
-  { n: 410, kind: 'sign', title: tr('Painted sign over the door'), state: 'Sent back', applicant: me, company: 'Metadata', place: tr('Rua do Forno 18, 4000 Porto'), past: [p('send', me, '2026-12-18', '10:02'), p('return', officer, '2026-12-21', '15:31', tr('The drawing has no height. Please add it, and send it again.'))] },
-  { n: 409, kind: 'sign', title: tr('Lit sign for the bakery'), state: 'Being checked', applicant: tr('Mikkel Holm'), company: tr('Nordhavn Bakery'), place: tr('Market square 4'), past: [p('send', tr('Mikkel Holm'), '2026-12-14', '08:45')] },
-  { n: 408, kind: 'space', title: tr('Open day on the pavement'), state: 'Waiting for a decision', applicant: me, company: 'Metadata', place: tr('Rua do Forno, in front of 18'), from: '2027-01-23', past: [p('send', me, '2026-12-11', '14:10'), p('pass', officer, '2026-12-17', '09:25')] },
-  { n: 407, kind: 'sign', title: tr('Banner for the winter sale'), state: 'Turned down', applicant: tr('Rita Brandão'), company: tr('Hotel Brisa'), place: tr('Avenida do Mar 7'), past: [p('send', tr('Rita Brandão'), '2026-12-07', '12:00'), p('pass', officer, '2026-12-09', '10:30', tr('It covers part of a listed front. Please decide.')), p('reject', manager, '2026-12-10', '17:05', tr('Banners can’t cover the front of a listed building. A flag beside the door would be fine.'))] },
-  { n: 406, kind: 'grant', title: tr('Training for four tilers'), state: 'Approved', applicant: tr('Duarte Ferreira'), company: tr('Ferreira & Filhos'), place: tr('On site'), amount: 3200, past: [p('send', tr('Duarte Ferreira'), '2026-11-30', '11:11'), p('pass', officer, '2026-12-04', '13:20'), p('approve', manager, '2026-12-08', '09:00')] },
-  { n: 405, kind: 'space', title: tr('Filming a short film'), state: 'Approved', applicant: tr('Camille Moreau'), company: tr('Atelier Moreau'), place: tr('Fountain garden'), from: '2027-01-09', past: [p('send', tr('Camille Moreau'), '2026-11-27', '10:40'), p('pass', officer, '2026-12-02', '16:15'), p('approve', manager, '2026-12-03', '11:50')] },
-  { n: 404, kind: 'sign', title: tr('House number in blue tiles'), state: 'Approved', applicant: me, company: 'Metadata', place: tr('Rua do Forno 18, 4000 Porto'), past: [p('send', me, '2026-11-25', '09:30'), p('pass', officer, '2026-11-26', '14:00'), p('approve', manager, '2026-11-30', '10:20', tr('A lovely piece of work.'))] },
-  { n: 403, kind: 'grant', title: tr('New delivery van'), state: 'Withdrawn', applicant: tr('Hannah Marlow'), company: tr('Marlow & Finch Interiors'), place: tr('Company car park'), amount: 15000, past: [p('send', tr('Hannah Marlow'), '2026-11-20', '15:45'), p('withdraw', tr('Hannah Marlow'), '2026-11-24', '09:05')] },
+  { n: 412, kind: 'space', title: tr('Tile market in the old station'), state: 'Being checked', applicant: 'Adam Yusof', company: 'Studio Yusof', place: tr('Old station, platform 1'), from: '2027-02-13', past: [p('send', 'Adam Yusof', '2026-12-23', '16:20')] },
+  { n: 411, kind: 'grant', title: tr('A second kiln'), state: 'Waiting for a decision', applicant: 'Clara Fernandez', company: 'Clara Fernandez', place: tr('Workshop, 22 Jalan Tanur'), amount: 8500, why: tr('Our only kiln is full until March. A second one lets us take on two apprentices.'), past: [p('send', 'Clara Fernandez', '2026-12-10', '09:14'), p('pass', officer, '2026-12-22', '11:40', tr('Everything is there. They have traded since 2019.'))] },
+  { n: 410, kind: 'sign', title: tr('Painted sign over the door'), state: 'Sent back', applicant: me, company: 'Metadata', place: '18 Jalan Tanur, 30000 Ipoh', past: [p('send', me, '2026-12-18', '10:02'), p('return', officer, '2026-12-21', '15:31', tr('The drawing has no height. Please add it, and send it again.'))] },
+  { n: 409, kind: 'sign', title: tr('Lit sign for the bakery'), state: 'Being checked', applicant: 'Miguel Reyes', company: 'Northam Bakery', place: tr('Market square 4'), past: [p('send', 'Miguel Reyes', '2026-12-14', '08:45')] },
+  { n: 408, kind: 'space', title: tr('Open day on the pavement'), state: 'Waiting for a decision', applicant: me, company: 'Metadata', place: tr('Jalan Tanur, in front of 18'), from: '2027-01-23', past: [p('send', me, '2026-12-11', '14:10'), p('pass', officer, '2026-12-17', '09:25')] },
+  { n: 407, kind: 'sign', title: tr('Banner for the year-end sale'), state: 'Turned down', applicant: 'Rohana Hassan', company: 'Hotel Bayu', place: '7 Jalan Pantai', past: [p('send', 'Rohana Hassan', '2026-12-07', '12:00'), p('pass', officer, '2026-12-09', '10:30', tr('It covers part of a listed front. Please decide.')), p('reject', manager, '2026-12-10', '17:05', tr('Banners can’t cover the front of a listed building. A flag beside the door would be fine.'))] },
+  { n: 406, kind: 'grant', title: tr('Training for four tilers'), state: 'Approved', applicant: 'Danial Firdaus', company: 'Firdaus & Sons', place: tr('On site'), amount: 3200, past: [p('send', 'Danial Firdaus', '2026-11-30', '11:11'), p('pass', officer, '2026-12-04', '13:20'), p('approve', manager, '2026-12-08', '09:00')] },
+  { n: 405, kind: 'space', title: tr('Filming a short film'), state: 'Approved', applicant: 'Camelia Murni', company: 'Atelier Murni', place: tr('Fountain garden'), from: '2027-01-09', past: [p('send', 'Camelia Murni', '2026-11-27', '10:40'), p('pass', officer, '2026-12-02', '16:15'), p('approve', manager, '2026-12-03', '11:50')] },
+  { n: 404, kind: 'sign', title: tr('House number in blue tiles'), state: 'Approved', applicant: me, company: 'Metadata', place: '18 Jalan Tanur, 30000 Ipoh', past: [p('send', me, '2026-11-25', '09:30'), p('pass', officer, '2026-11-26', '14:00'), p('approve', manager, '2026-11-30', '10:20', tr('A lovely piece of work.'))] },
+  { n: 403, kind: 'grant', title: tr('New delivery van'), state: 'Withdrawn', applicant: 'Grace Wong', company: 'Wong & Lee Interiors', place: tr('Company car park'), amount: 15000, past: [p('send', 'Grace Wong', '2026-11-20', '15:45'), p('withdraw', 'Grace Wong', '2026-11-24', '09:05')] },
 ]
 export const applications = createStore<Application[]>(rows.map(make))
 let last = 412
 
-export const blank = (kind: KindId): Application => ({ id: number(last + 1), kind, title: '', applicant: me, company: 'Metadata', email: 'ines@metadata.example', place: '', why: '', files: [], ticked: [], state: 'Draft', past: [] })
+export const blank = (kind: KindId): Application => ({ id: number(last + 1), kind, title: '', applicant: me, company: 'Metadata', email: 'aisyah@metadata.example', place: '', why: '', files: [], ticked: [], state: 'Draft', past: [] })
 
 const time = '14:24'
 /** Adds a new application, or writes over the one with the same number. */

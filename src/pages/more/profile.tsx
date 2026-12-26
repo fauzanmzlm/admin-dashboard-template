@@ -17,16 +17,16 @@ export function Profile() {
   const { name } = useParams()
   const person = team.find((p) => p.name.toLowerCase().split(' ')[0] === name) ?? team[0]
   if (!person) return null
-  const you = person.name === tr('Inês Matos')
+  const you = person.name === 'Aisyah Rahman'
   const next = upcoming.filter((u) => u.people.includes(person.name))
   const first = person.name.split(' ')[0]
   return (
     <>
-      <div aria-hidden className="h-32 overflow-hidden rounded-2xl" style={{ background: tiles.alfama.ground }}>
+      <div aria-hidden className="h-32 overflow-hidden rounded-2xl" style={{ background: tiles.kinta.ground }}>
         <svg width="100%" height="128">
           <defs>
             <pattern id="banner" width="256" height="128" patternUnits="userSpaceOnUse">
-              {[0, 3, 2, 1, 2, 1, 0, 3].map((turn, i) => <g key={i} transform={`translate(${(i % 4) * 64} ${i > 3 ? 64 : 0}) scale(1.6) rotate(${turn * 90} 20 20)`}>{tiles.alfama.art}</g>)}
+              {[0, 3, 2, 1, 2, 1, 0, 3].map((turn, i) => <g key={i} transform={`translate(${(i % 4) * 64} ${i > 3 ? 64 : 0}) scale(1.6) rotate(${turn * 90} 20 20)`}>{tiles.kinta.art}</g>)}
             </pattern>
           </defs>
           <rect width="100%" height="128" fill="url(#banner)" />

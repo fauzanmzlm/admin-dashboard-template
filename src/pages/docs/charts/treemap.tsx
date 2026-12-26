@@ -13,7 +13,7 @@ export const page: Page = {
   ],
   options: [
     ['parts', 'A name and a value for each. Give a part its own parts, and people can look inside.'],
-    ['format', 'Writes the value for people, such as €40.', '1,200'],
+    ['format', 'Writes the value for people, such as RM40.', '1,200'],
     ['height', 'How tall the chart is, in pixels.', '300'],
   ],
 }

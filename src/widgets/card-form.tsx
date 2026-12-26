@@ -10,8 +10,8 @@ import { Panel } from '@/ui/panel'
 import { toast } from '@/ui/toast'
 
 const lines = [
-  { tile: 'alfama', count: 60 },
-  { tile: 'tejo', count: 30 },
+  { tile: 'kinta', count: 60 },
+  { tile: 'sireh', count: 30 },
 ] as const
 const delivery = 40
 const total = lines.reduce((sum, l) => sum + l.count * tiles[l.tile].price, delivery)

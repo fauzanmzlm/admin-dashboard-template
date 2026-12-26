@@ -1,7 +1,7 @@
 import { Extension } from '@tiptap/core'
 import type { Mark, Node } from '@tiptap/pm/model'
 import { type EditorState, TextSelection, type Transaction } from '@tiptap/pm/state'
-import { here } from '@/lib/i18n'
+import { language } from '@/lib/i18n'
 
 export type Case = 'lower' | 'upper' | 'sentence' | 'title'
 
@@ -16,7 +16,7 @@ const closes = /["'”’»)\]]/u
  * Changes the case of `text`. `before` is what stands in front of it on the same line: a word that began there isn't new.
  * Some languages have rules of their own, such as Turkish with its two kinds of i, so give the language of the text.
  */
-export function changeCase(text: string, to: Case, { before = '', lang = here.language as string } = {}) {
+export function changeCase(text: string, to: Case, { before = '', lang = language as string } = {}) {
   if (to === 'upper') return text.toLocaleUpperCase(lang)
   const small = text.toLocaleLowerCase(lang)
   if (to === 'lower') return small
@@ -54,7 +54,7 @@ export function changeCase(text: string, to: Case, { before = '', lang = here.la
 const near = (chars: string[], i: number) => chars[i] ?? ' '
 
 /** What Shift F3 does next: lower case, Capitalised, UPPER CASE, and round again. */
-export function nextCase(text: string, lang = here.language as string): Case {
+export function nextCase(text: string, lang = language as string): Case {
   if (text === text.toLocaleUpperCase(lang) && text !== text.toLocaleLowerCase(lang)) return 'lower'
   return text === text.toLocaleLowerCase(lang) ? 'title' : 'upper'
 }

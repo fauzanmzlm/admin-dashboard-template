@@ -14,10 +14,10 @@ export const page: Page = {
     show: (v) => (
       <figure className="w-full max-w-64">
         <img src={floor} alt="A floor of blue and white arc tiles" className={`w-full object-cover ${ratio[String(v.shape)]} ${corner[String(v.corners)]}`} />
-        {v.caption && <figcaption className="mt-2 text-[0.8125rem] text-ink-2">Alfama arc, every second tile turned</figcaption>}
+        {v.caption && <figcaption className="mt-2 text-[0.8125rem] text-ink-2">Kinta arc, every second tile turned</figcaption>}
       </figure>
     ),
-    code: (v) => `<figure>\n  <img\n    src={floor}\n    alt="A floor of blue and white arc tiles"\n    className="w-full object-cover ${ratio[String(v.shape)]} ${corner[String(v.corners)]}"\n  />${v.caption ? '\n  <figcaption className="mt-2 text-[0.8125rem] text-ink-2">\n    Alfama arc, every second tile turned\n  </figcaption>' : ''}\n</figure>`,
+    code: (v) => `<figure>\n  <img\n    src={floor}\n    alt="A floor of blue and white arc tiles"\n    className="w-full object-cover ${ratio[String(v.shape)]} ${corner[String(v.corners)]}"\n  />${v.caption ? '\n  <figcaption className="mt-2 text-[0.8125rem] text-ink-2">\n    Kinta arc, every second tile turned\n  </figcaption>' : ''}\n</figure>`,
   },
   examples: [
     { show: 'Avatars', title: 'Avatars', note: 'Initials stand in when there is no photo, or it fails.' },
@@ -37,25 +37,25 @@ export const page: Page = {
 export function Avatars() {
   return (
     <div className="flex flex-wrap items-center justify-center gap-4">
-      <Avatar name="Inês Matos" size="small" />
-      <Avatar name="Ade Oduya" online />
-      <Avatar name="Greta Lindqvist" src="/missing.jpg" />
-      <Avatar name="Hotel Brisa" square />
-      <Avatar name="Teresa Quintela" size="large" src={floor} />
+      <Avatar name="Aisyah Rahman" size="small" />
+      <Avatar name="Adam Yusof" online />
+      <Avatar name="Linh Tran" src="/missing.jpg" />
+      <Avatar name="Hotel Bayu" square />
+      <Avatar name="Michelle Tan" size="large" src={floor} />
     </div>
   )
 }
 
 export function Group() {
-  return <AvatarGroup people={['Inês Matos', 'Ade Oduya', 'Greta Lindqvist', 'Joost van Rijn', 'Teresa Quintela', 'Ines Vidal'].map((name) => ({ name }))} />
+  return <AvatarGroup people={['Aisyah Rahman', 'Adam Yusof', 'Linh Tran', 'Suresh Kumar', 'Michelle Tan', 'Intan Wijaya'].map((name) => ({ name }))} />
 }
 
 export function Mosaic() {
   return (
     <div className="mx-auto grid max-w-lg grid-cols-3 gap-2">
-      <img src={floor} alt="A finished floor of Alfama arc tiles" className="col-span-2 row-span-2 size-full rounded-s-xl object-cover" />
-      <Tile id="belem" className="block w-full rounded-se-xl" />
-      <Tile id="tejo" className="block w-full rounded-ee-xl" />
+      <img src={floor} alt="A finished floor of Kinta arc tiles" className="col-span-2 row-span-2 size-full rounded-s-xl object-cover" />
+      <Tile id="kenanga" className="block w-full rounded-se-xl" />
+      <Tile id="sireh" className="block w-full rounded-ee-xl" />
     </div>
   )
 }
@@ -65,9 +65,9 @@ export function Fallback() {
   return (
     <div className="aspect-video w-full max-w-64 overflow-hidden rounded-xl bg-fill">
       {failed ? (
-        <p className="grid size-full place-items-center p-4 text-center text-ink-2">Photo of the Lagoa pool didn't load</p>
+        <p className="grid size-full place-items-center p-4 text-center text-ink-2">Photo of the Lagun pool didn't load</p>
       ) : (
-        <img src="/missing.jpg" alt="The Lagoa pool" onError={() => setFailed(true)} className="size-full object-cover" />
+        <img src="/missing.jpg" alt="The Lagun pool" onError={() => setFailed(true)} className="size-full object-cover" />
       )}
     </div>
   )

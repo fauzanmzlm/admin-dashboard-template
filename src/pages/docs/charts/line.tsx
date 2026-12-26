@@ -27,5 +27,5 @@ export function Plan() {
 }
 
 export function Jumps() {
-  return <AxisChart label="Price of one Alfama tile" data={priceList} x="year" height={200} range={[3, 6]} steps format={(n) => `€${n.toFixed(2)}`} lines={[{ key: 'price', name: 'Price' }]} />
+  return <AxisChart label="Price of one Kinta tile" data={priceList} x="year" height={200} range={[3, 6]} steps format={(n) => `RM${n.toFixed(2)}`} lines={[{ key: 'price', name: 'Price' }]} />
 }

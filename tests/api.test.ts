@@ -15,8 +15,8 @@ const answer = (status: number, body = '') => {
 
 test('a change goes to the server as JSON, and an empty answer is fine', async () => {
   const fetch = answer(204)
-  expect(await send('PATCH', '/people/1', { name: 'Ana' })).toBeUndefined()
-  expect(fetch).toHaveBeenCalledWith('https://api.example.com/people/1', { method: 'PATCH', headers: { 'Content-Type': 'application/json' }, body: '{"name":"Ana"}' })
+  expect(await send('PATCH', '/people/1', { name: 'Priya' })).toBeUndefined()
+  expect(fetch).toHaveBeenCalledWith('https://api.example.com/people/1', { method: 'PATCH', headers: { 'Content-Type': 'application/json' }, body: '{"name":"Priya"}' })
   answer(200, '{"id":1}')
   expect(await send('POST', '/people', {})).toEqual({ id: 1 })
 })

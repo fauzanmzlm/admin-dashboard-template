@@ -24,7 +24,7 @@ test('a month is picked by keyboard, after jumping to another year', async ({ pa
 
 test('later quarters are refused, and a week is taken whole', async ({ page }) => {
   await page.goto('/forms/month-and-year')
-  const quarter = page.getByRole('button', { name: /^VAT return/ })
+  const quarter = page.getByRole('button', { name: /^Sales report/ })
   await quarter.click()
   expect((await new AxeBuilder({ page }).include('[role=dialog]').analyze()).violations.map((v) => v.id)).toEqual([])
   await page.getByRole('button', { name: 'Q4 2026 Oct to Dec' }).click()
@@ -78,13 +78,13 @@ test('times are typed, refused and picked', async ({ page }) => {
   const time = box.getByRole('textbox', { name: 'Time' })
   await time.fill('7pm')
   await time.blur()
-  await expect(box.getByText('Choose 17:00 or earlier')).toBeVisible()
+  await expect(box.getByText('Choose 5:00 pm or earlier')).toBeVisible()
   await box.getByRole('button', { name: 'Open times for Time' }).click()
-  await expect(page.getByRole('option', { name: '09:00' })).toBeFocused()
+  await expect(page.getByRole('option', { name: '9:00 am' })).toBeFocused()
   expect((await new AxeBuilder({ page }).include('[role=dialog]').analyze()).violations.map((v) => v.id)).toEqual([])
   await page.keyboard.press('ArrowDown')
   await page.keyboard.press('Enter')
-  await expect(box.getByText('Tuesday 29 December 2026 at 09:30')).toBeVisible()
+  await expect(box.getByText('Tuesday 29 December 2026 at 9:30 am')).toBeVisible()
 })
 
 test('the calendar app jumps to a month from its title', async ({ page }) => {

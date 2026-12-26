@@ -19,7 +19,7 @@ export function Documents() {
   const waiting = rows.filter((d) => d.changes || d.comments).length
   const add = () => {
     const id = crypto.randomUUID().slice(0, 8)
-    documents.set((list) => [{ id, title: tr('Untitled'), about: tr('Note'), status: 'Draft', owner: tr('Inês Matos'), edited: demoNow().toISOString(), content: '<p></p>', threads: [], versions: [] }, ...list])
+    documents.set((list) => [{ id, title: tr('Untitled'), about: tr('Note'), status: 'Draft', owner: 'Aisyah Rahman', edited: demoNow().toISOString(), content: '<p></p>', threads: [], versions: [] }, ...list])
     void go(`/documents/${id}`)
   }
   const remove = (d: Doc) => {

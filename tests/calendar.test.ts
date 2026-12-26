@@ -3,7 +3,7 @@ import type { CalendarEvent } from '../src/demo/calendar'
 import { layDays } from '../src/lib/spans'
 import { apply, busy, daysOf, remove } from '../src/pages/calendar/events'
 
-const base: CalendarEvent = { id: 'a', title: 'A', calendar: 'team', day: '2026-01-31', from: 9, to: 10, people: ['Rui'] }
+const base: CalendarEvent = { id: 'a', title: 'A', calendar: 'team', day: '2026-01-31', from: 9, to: 10, people: ['Hafiz'] }
 const weekly: CalendarEvent = { ...base, day: '2026-12-01', repeat: 'weekly' }
 
 test('repeats fall on the right days', () => {
@@ -25,8 +25,8 @@ test('one, later and all change different days', () => {
   expect(remove([weekly], 'a', '2026-12-15', 'all')).toEqual([])
 })
 test('people cannot be in two places', () => {
-  expect(busy([weekly], { day: '2026-12-08', from: 9.5, to: 11, people: ['Rui'] })).toEqual({ who: 'Rui', title: 'A' })
-  expect(busy([weekly], { day: '2026-12-08', from: 10, to: 11, people: ['Rui'] })).toBeUndefined()
+  expect(busy([weekly], { day: '2026-12-08', from: 9.5, to: 11, people: ['Hafiz'] })).toEqual({ who: 'Hafiz', title: 'A' })
+  expect(busy([weekly], { day: '2026-12-08', from: 10, to: 11, people: ['Hafiz'] })).toBeUndefined()
 })
 test('long plans keep one row and never overlap', () => {
   const week = ['2026-12-28', '2026-12-29', '2026-12-30', '2026-12-31', '2027-01-01', '2027-01-02', '2027-01-03']

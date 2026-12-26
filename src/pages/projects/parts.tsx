@@ -127,7 +127,7 @@ export function ProjectForm({ project, close }: { project?: Project; close: () =
   const [about, setAbout] = useState(project?.about ?? '')
   const [lead, setLead] = useState(project?.lead ?? me.name)
   const [due, setDue] = useState<string | undefined>(project?.due)
-  const [tile, setTile] = useState<TileId>(project?.tile ?? 'alfama')
+  const [tile, setTile] = useState<TileId>(project?.tile ?? 'kinta')
   const [tried, setTried] = useState(false)
   const same = projects.get().some((p) => p.id !== project?.id && p.name.toLowerCase() === name.trim().toLowerCase())
   const wrong = { name: !name.trim() ? tr('Give the project a name.') : same ? tr('You already have a project with this name.') : undefined, due: due ? undefined : tr('Choose a day.') }

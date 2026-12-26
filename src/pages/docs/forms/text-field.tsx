@@ -25,7 +25,7 @@ export const page: Page = {
   states: [
     { name: 'Normal', show: <TextField label="Order reference" defaultValue="AZ-482" /> },
     { name: 'Focused', like: 'focused', show: <TextField label="Order reference" defaultValue="AZ-482" /> },
-    { name: 'Looks good', show: <TextField label="Email" defaultValue="ade@oduya.example" good="We know this address" /> },
+    { name: 'Looks good', show: <TextField label="Email" defaultValue="adam@yusof.example" good="We know this address" /> },
     { name: 'Error', show: <TextField label="Order reference" defaultValue="482" error="Start with AZ" /> },
     { name: 'Read only', show: <TextField label="Order reference" readOnly defaultValue="AZ-482" /> },
     { name: 'Disabled', show: <TextField label="Order reference" disabled defaultValue="AZ-482" /> },
@@ -64,7 +64,7 @@ export function Password() {
 }
 
 export function Checked() {
-  const [email, setEmail] = useState('ade@oduya')
+  const [email, setEmail] = useState('adam@yusof')
   const [left, setLeft] = useState(true)
   const wrong = left && !/^\S+@\S+\.\S+$/.test(email)
   return (
@@ -95,7 +95,7 @@ export function Marks() {
   return (
     <div className="grid w-full max-w-xs gap-4">
       <TextField mark="required" label="Company" autoComplete="organization" />
-      <TextField mark="optional" label="VAT number" autoComplete="off" />
+      <TextField mark="optional" label="SST number" autoComplete="off" />
     </div>
   )
 }
@@ -107,7 +107,7 @@ export function Good() {
 }
 
 export function Cleared() {
-  const [words, setWords] = useState('Tejo leaf')
+  const [words, setWords] = useState('Sireh leaf')
   return <TextField className="w-full max-w-xs" label="Find a tile" before={<MagnifyingGlassIcon aria-hidden />} value={words} onValueChange={setWords} onClear={() => setWords('')} />
 }
 

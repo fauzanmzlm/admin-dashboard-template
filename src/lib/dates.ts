@@ -1,4 +1,4 @@
-import { here, locale, tr, weekend } from './i18n'
+import { language, locale, tr, weekend } from './i18n'
 
 /** Dates are plain "2026-12-28" strings, worked out in UTC, so no time zone can move them by a day. */
 const at = (iso: string) => new Date(`${iso}T00:00:00Z`)
@@ -92,7 +92,7 @@ export function todayIso() {
 }
 
 const english = ['jan', 'feb', 'mar', 'apr', 'may', 'jun', 'jul', 'aug', 'sep', 'oct', 'nov', 'dec']
-const own = english.map((_, i) => new Date(Date.UTC(2026, i, 1)).toLocaleDateString(here.language, { month: 'long', timeZone: 'UTC' }).toLowerCase())
+const own = english.map((_, i) => new Date(Date.UTC(2026, i, 1)).toLocaleDateString(language, { month: 'long', timeZone: 'UTC' }).toLowerCase())
 /** "Dec", "December", and the same in the chosen language. */
 const monthNumber = (typed: string) => (english.indexOf(typed.slice(0, 3)) + 1 || own.findIndex((m) => m.startsWith(typed)) + 1)
 

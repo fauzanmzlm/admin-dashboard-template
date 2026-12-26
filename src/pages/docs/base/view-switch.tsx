@@ -41,7 +41,7 @@ export const page: Page = {
 
 export function GridOrList() {
   const [view, setView] = useState('grid')
-  const shown: TileId[] = ['alfama', 'belem', 'tejo', 'rossio']
+  const shown: TileId[] = ['kinta', 'kenanga', 'sireh', 'telaga']
   return (
     <div className="grid gap-4">
       <div className="flex items-center justify-between"><p className="font-[560]">Tiles</p><Segments icons label="Show as" value={view} onChange={setView} options={[{ value: 'grid', label: 'Grid', icon: <SquaresFourIcon /> }, { value: 'list', label: 'List', icon: <ListIcon /> }]} /></div>
@@ -59,7 +59,7 @@ export function WithIcons() {
 
 export function Range() {
   const [range, setRange] = useState('month')
-  const sold: Record<string, string> = { week: '€18,240', month: '€84,910', year: '€912,300' }
+  const sold: Record<string, string> = { week: 'RM18,240', month: 'RM84,910', year: 'RM912,300' }
   return (
     <div className="w-full max-w-xs rounded-xl p-5 ring-1 ring-line">
       <div className="flex items-center justify-between gap-3"><p className="text-ink-2">Sold</p><Segments size="small" label="Period" value={range} onChange={setRange} options={[{ value: 'week', label: 'Week' }, { value: 'month', label: 'Month' }, { value: 'year', label: 'Year' }]} /></div>

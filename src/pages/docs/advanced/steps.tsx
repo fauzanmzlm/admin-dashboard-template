@@ -29,7 +29,7 @@ export function Down() {
   return (
     <div className="w-full max-w-sm">
       <StepsDown label="Set up your shop" at={at} steps={[
-        { name: 'Add your first tile', words: 'Alfama arc is on sale.' },
+        { name: 'Add your first tile', words: 'Kinta arc is on sale.' },
         { name: 'Say where you deliver', words: 'Pick countries and set a price for each.', children: next('Set up delivery') },
         { name: 'Connect a bank account', words: 'So you can get paid.', children: next('Connect') },
       ]} />

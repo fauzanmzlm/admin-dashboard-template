@@ -1,8 +1,9 @@
 import { CheckIcon, PauseIcon, PlayIcon, TruckIcon } from '@phosphor-icons/react'
 import { useEffect, useState } from 'react'
-import europe from '@/demo/maps/europe-wide.json'
+import malaysia from '@/demo/maps/malaysia.json'
 import { road, stops } from '@/demo/places'
 import { cx } from '@/lib/cx'
+import { clock as time } from '@/lib/format'
 import type { Spot } from '@/lib/place'
 import { Button } from '@/ui/button'
 import { Slider } from '@/ui/slider'
@@ -19,10 +20,10 @@ export const page: Page = {
 }
 
 const end = stops.at(-1)?.hour ?? 0
-const days = ['Mon', 'Tue', 'Wed']
+const days = ['Mon', 'Tue']
 const clock = (hour: number) => {
   const minutes = Math.round((hour + 8) * 4) * 15
-  return `${days[Math.floor(minutes / 1440)]} ${String(Math.floor((minutes % 1440) / 60)).padStart(2, '0')}:${String(minutes % 60).padStart(2, '0')}`
+  return `${days[Math.floor(minutes / 1440)]} ${time((minutes % 1440) / 60)}`
 }
 function where(hour: number): Spot {
   const next = road.findIndex((p) => p.hour >= hour)
@@ -34,7 +35,7 @@ function where(hour: number): Spot {
 const line = (spots: Spot[]) => spots.map((s) => s.join()).join(' ')
 
 export function Delivery() {
-  const [hour, setHour] = useState(33)
+  const [hour, setHour] = useState(8)
   const [playing, setPlaying] = useState(false)
   useEffect(() => {
     if (!playing) return
@@ -48,8 +49,8 @@ export function Delivery() {
     <div className="grid w-full gap-5 lg:grid-cols-[minmax(0,1fr)_16rem]">
       <div>
         <ZoomMap
-          map={europe}
-          label="Route from Porto to Copenhagen"
+          map={malaysia}
+          label="Route from Ipoh to Kuantan"
           fit={road.map((p) => p.spot)}
           className="h-105"
           lines={
@@ -73,7 +74,7 @@ export function Delivery() {
       </div>
       <div>
         <p className="text-lg font-[520]">{next ? `Next stop, ${next.name}` : 'Delivered'}</p>
-        <p className="mt-0.5 text-ink-2">{next ? `Due ${next.time}` : `Copenhagen, ${stops.at(-1)?.time}`}</p>
+        <p className="mt-0.5 text-ink-2">{next ? `Due ${next.time}` : `Kuantan, ${stops.at(-1)?.time}`}</p>
         <ol className="mt-5">
           {stops.map((s, i) => {
             const done = s.hour <= hour

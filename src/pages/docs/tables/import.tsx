@@ -26,7 +26,7 @@ export const page: Page = {
 }
 
 type Part = { code: string; name: string; pieces: number; price: number }
-const number = (v: string) => Number(v.replace(/[€\s]/g, '').replace(',', '.'))
+const number = (v: string) => Number(v.replace(/[RM\s]/g, '').replace(',', '.'))
 const fields: ImportField[] = [
   { id: 'code', name: 'Code', need: true, same: ['sku', 'article'], tidy: (v) => v.toUpperCase(), check: (v) => (/^[A-Z]{3}-\d{2}$/.test(v) ? undefined : 'Like GRT-01.') },
   { id: 'name', name: 'Name', need: true, same: ['title', 'product'] },

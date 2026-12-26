@@ -6,7 +6,7 @@ import { pretend } from '@/demo/upload'
 import { mayTake } from '@/lib/approvals'
 import { addDays, longDate } from '@/lib/dates'
 import { money } from '@/lib/format'
-import { currencySign, tr } from '@/lib/i18n'
+import { tr } from '@/lib/i18n'
 import { Breadcrumb, Empty } from '@/ui/bits'
 import { Button, LinkButton } from '@/ui/button'
 import { Checkbox } from '@/ui/checkbox'
@@ -99,7 +99,7 @@ function Form({ old }: { old?: Application }) {
               <TextField label={tr('Short name')} hint={tr('So you can find it again')} autoComplete="off" value={a.title} onValueChange={(title) => set({ title })} error={problems.title} />
               <TextField label={tr('Where')} autoComplete="off" value={a.place} onValueChange={(place) => set({ place })} error={problems.place} />
               {a.kind === 'space' && <DateField className="max-w-60" label={tr('First day')} hint={tr('At least three weeks from now')} today={today} min={addDays(today, 21)} value={a.from} onChange={(from) => set({ from })} error={problems.from} />}
-              {a.kind === 'grant' && <TextField className="max-w-60" label={tr('Amount')} inputMode="numeric" before={currencySign} value={a.amount ? String(a.amount) : ''} onValueChange={(v) => set({ amount: Number(v.replace(/\D/g, '')) || undefined })} error={problems.amount} />}
+              {a.kind === 'grant' && <TextField className="max-w-60" label={tr('Amount')} inputMode="numeric" before="RM" value={a.amount ? String(a.amount) : ''} onValueChange={(v) => set({ amount: Number(v.replace(/\D/g, '')) || undefined })} error={problems.amount} />}
               <TextArea label={tr('Why')} hint={tr('A sentence or two is enough')} value={a.why} onChange={(why) => set({ why })} error={problems.why} limit={600} />
             </>
           )}

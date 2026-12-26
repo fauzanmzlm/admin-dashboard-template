@@ -19,7 +19,7 @@ type Row = { tile: TileId; price: number; stock: number; low: number }
 type Key = 'price' | 'stock' | 'low'
 const start: Row[] = tileIds.map((tile, i) => ({ tile, price: tiles[tile].price, stock: [4120, 2650, 860, 1310, 980, 2400][i] ?? 0, low: 1000 }))
 const columns: { key: Key; name: string; show: (n: number) => string; check: (n: number) => string | undefined }[] = [
-  { key: 'price', name: 'Price', show: price, check: (n) => (n > 0 && n < 100 ? undefined : 'Between €0.01 and €99.99') },
+  { key: 'price', name: 'Price', show: price, check: (n) => (n > 0 && n < 100 ? undefined : 'Between RM0.01 and RM99.99') },
   { key: 'stock', name: 'In stock', show: count, check: (n) => (Number.isInteger(n) && n >= 0 ? undefined : 'A whole number') },
   { key: 'low', name: 'Warn below', show: count, check: (n) => (Number.isInteger(n) && n >= 0 ? undefined : 'A whole number') },
 ]
@@ -73,7 +73,7 @@ export function PriceList() {
   )
 }
 
-const makers = ['Nuno Faria', 'Rosa Lima', 'Tomás Reis'] as const
+const makers = ['Daniel Lim', 'Priya Nair', 'Hafiz Osman'] as const
 type Line = { tile: TileId; maker: (typeof makers)[number]; firing: number; shop: boolean }
 
 export function InTheRow() {

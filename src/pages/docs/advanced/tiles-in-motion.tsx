@@ -22,13 +22,13 @@ export const page: Page = {
 }
 
 export function Laying() {
-  const [tile, setTile] = useState<TileId>('alfama')
+  const [tile, setTile] = useState<TileId>('kinta')
   const [again, setAgain] = useState(0)
   return (
     <div className="grid w-full max-w-xl justify-items-center gap-5">
       <LaidFloor key={`${tile}${again}`} tile={tile} className="w-full rounded-xl bg-fill" />
       <div className="flex flex-wrap justify-center gap-3">
-        <Segments label="Tile" value={tile} onChange={setTile} options={(['alfama', 'tejo', 'forno'] as const).map((id) => ({ value: id as TileId, label: tiles[id].name }))} />
+        <Segments label="Tile" value={tile} onChange={setTile} options={(['kinta', 'sireh', 'senja'] as const).map((id) => ({ value: id as TileId, label: tiles[id].name }))} />
         <Button look="secondary" onClick={() => setAgain(again + 1)}><ArrowClockwiseIcon aria-hidden />Lay it again</Button>
       </div>
     </div>
@@ -39,8 +39,8 @@ export function Turning() {
   const [flipped, setFlipped] = useState(false)
   return (
     <div className="grid w-full max-w-xl justify-items-center gap-5">
-      <TurningFloor front="rossio" back="belem" flipped={flipped} className="w-full rounded-xl" />
-      <Button look="secondary" onClick={() => setFlipped(!flipped)}>Show {flipped ? tiles.rossio.name : tiles.belem.name}</Button>
+      <TurningFloor front="telaga" back="kenanga" flipped={flipped} className="w-full rounded-xl" />
+      <Button look="secondary" onClick={() => setFlipped(!flipped)}>Show {flipped ? tiles.telaga.name : tiles.kenanga.name}</Button>
     </div>
   )
 }

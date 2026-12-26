@@ -88,7 +88,7 @@ test('charts are read with the arrow keys', async ({ page }) => {
   await page.goto('/charts/polar-area')
   await part(page, 'With colours').getByRole('application').focus()
   await page.keyboard.press('ArrowRight')
-  await expect(part(page, 'With colours').getByText('Summer: 960')).toBeVisible()
+  await expect(part(page, 'With colours').getByText('April to June: 960')).toBeVisible()
 })
 
 test('the live chart starts paused for people who want less motion', async ({ page }) => {

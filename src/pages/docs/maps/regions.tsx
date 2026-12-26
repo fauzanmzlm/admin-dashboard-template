@@ -1,19 +1,20 @@
 import { useState } from 'react'
-import europe from '@/demo/maps/europe-wide.json'
+import malaysia from '@/demo/maps/malaysia.json'
 import world from '@/demo/maps/world.json'
 import { countries } from '@/demo/widgets'
 import { cx } from '@/lib/cx'
 import { count } from '@/lib/format'
 import { place } from '@/lib/place'
+import { states } from '@/malaysia'
 import { CountryMap } from '@/ui/map'
 import { ZoomMap } from '@/ui/zoom-map'
 import type { Page } from '../types'
 
 export const page: Page = {
-  when: 'Use it to compare whole countries. Large countries look more important than they are, so list the numbers beside the map.',
+  when: 'Use it to compare whole countries or states. Large ones look more important than they are, so list the numbers beside the map.',
   examples: [
     { show: 'World', title: 'The world in steps', note: 'Four steps are easier to match with the key than a smooth scale.', wide: true },
-    { show: 'Market', title: 'Picking countries', note: 'Choose where you deliver. The map follows.', wide: true },
+    { show: 'Market', title: 'Picking states', note: 'Choose where you deliver. The map follows.', wide: true },
   ],
   options: [['colour', 'Gets the name of a country and returns a colour.', 'grey'], ['onPoint', 'Tells you which country the pointer is on.', 'nothing happens']],
 }
@@ -45,19 +46,17 @@ export function World() {
   )
 }
 
-const choices = ['Portugal', 'Spain', 'France', 'United Kingdom', 'Ireland', 'Belgium', 'Netherlands', 'Germany', 'Denmark', 'Sweden']
-
 export function Market() {
-  const [on, setOn] = useState(['Portugal', 'Spain', 'France', 'United Kingdom', 'Netherlands', 'Sweden'])
+  const [on, setOn] = useState(['Perak', 'Kuala Lumpur', 'Selangor', 'Putrajaya', 'Pulau Pinang', 'Johor', 'Sarawak'])
   return (
     <div className="w-full">
-      <div role="group" aria-label="Countries you deliver to" className="mb-4 flex flex-wrap gap-2">
-        {choices.map((c) => {
+      <div role="group" aria-label="States you deliver to" className="mb-4 flex flex-wrap gap-2">
+        {states.map(({ name: c }) => {
           const active = on.includes(c)
           return <button key={c} type="button" aria-pressed={active} onClick={() => setOn(active ? on.filter((o) => o !== c) : [...on, c])} className={cx('h-9 rounded-lg px-3 font-[450] ring-1 ring-inset', active ? 'bg-act text-on-act ring-act' : 'ring-line hover:bg-fill')}>{c}</button>
         })}
       </div>
-      <ZoomMap map={europe} label={`Delivering to ${on.length} countries`} fit={[place(-9, 37), place(20, 61)]} colour={(name) => (on.includes(name) ? paint(55) : undefined)} />
+      <ZoomMap map={malaysia} label={`Delivering to ${on.length} states`} fit={[place(99.8, 1.2), place(119, 7)]} colour={(name) => (on.includes(name) ? paint(55) : undefined)} />
     </div>
   )
 }

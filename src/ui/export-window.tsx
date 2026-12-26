@@ -41,7 +41,7 @@ export function ExportWindow({ columns, start, rows, onSave, onClose }: Props) {
       <div className="grid gap-5 pb-1">
         {options.length > 1 && <RadioPick label={tr('Rows')} value={which} onChange={setWhich} options={options} />}
         <CheckboxList all search={columns.length > 10} columns={2} label={tr('Columns')} options={columns.map((c) => ({ value: c.id, label: c.header }))} value={chosen} onChange={setChosen} error={chosen.length ? undefined : tr('Choose at least one.')} />
-        <Select label={tr('Made for')} value={between} onChange={setBetween} options={[{ value: ',', label: tr('Most programs, with commas') }, { value: ';', label: tr('Excel in much of Europe, with semicolons') }]} />
+        <Select label={tr('Made for')} value={between} onChange={setBetween} options={[{ value: ',', label: tr('Most programs, with commas') }, { value: ';', label: tr('Excel set to use semicolons') }]} />
       </div>
     </Dialog>
   )

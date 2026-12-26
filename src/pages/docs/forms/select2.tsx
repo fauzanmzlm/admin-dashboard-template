@@ -9,13 +9,15 @@ import { search } from '../keys'
 import { flag, type Page, text } from '../types'
 
 const cities: Pick2[] = Object.entries({
-  Portugal: ['Aveiro', 'Braga', 'Coimbra', 'Évora', 'Faro', 'Lisbon', 'Porto'],
-  Spain: ['Barcelona', 'Madrid', 'Seville', 'Valencia'],
-  'Northern Europe': ['Aarhus', 'Bristol', 'Galway', 'Leipzig', 'Malmö', 'Rotterdam', 'Utrecht'],
+  North: ['Ipoh', 'George Town', 'Alor Setar', 'Kangar', 'Langkawi'],
+  Centre: ['Kuala Lumpur', 'Shah Alam', 'Petaling Jaya', 'Putrajaya', 'Seremban'],
+  South: ['Melaka', 'Johor Bahru', 'Muar'],
+  'East Coast': ['Kuantan', 'Kuala Terengganu', 'Kota Bharu'],
+  'Sabah and Sarawak': ['Kota Kinabalu', 'Kuching', 'Miri', 'Sibu'],
 }).flatMap(([group, names]) => names.map((n) => ({ value: n, label: n, group })))
 
 function City({ label, error, disabled }: { label: string; error: string; disabled: boolean }) {
-  const [city, setCity] = useState<Pick2 | undefined>(cities[6])
+  const [city, setCity] = useState<Pick2 | undefined>(cities[0])
   return <Select2 className="w-full max-w-xs" label={label} error={error || undefined} disabled={disabled} placeholder="Choose a city" options={cities} value={city} onChange={setCity} />
 }
 
@@ -24,21 +26,21 @@ export const page: Page = {
   bench: {
     controls: [text('label', 'Label', 'Deliver to'), text('error', 'Error', ''), flag('disabled', 'Disabled')],
     show: (v) => <City label={String(v.label)} error={String(v.error)} disabled={!!v.disabled} />,
-    code: (v) => `<Select2\n  label="${v.label}"${v.error ? `\n  error="${v.error}"` : ''}${v.disabled ? '\n  disabled' : ''}\n  placeholder="Choose a city"\n  options={[\n    { value: 'porto', label: 'Porto', group: 'Portugal' },\n    { value: 'madrid', label: 'Madrid', group: 'Spain' },\n  ]}\n  value={city}\n  onChange={setCity}\n/>`,
+    code: (v) => `<Select2\n  label="${v.label}"${v.error ? `\n  error="${v.error}"` : ''}${v.disabled ? '\n  disabled' : ''}\n  placeholder="Choose a city"\n  options={[\n    { value: 'ipoh', label: 'Ipoh', group: 'North' },\n    { value: 'melaka', label: 'Melaka', group: 'South' },\n  ]}\n  value={city}\n  onChange={setCity}\n/>`,
   },
   examples: [
     { show: 'Several', title: 'Several, with a limit', note: 'Choose up to three. Backspace takes the last one away.' },
     { show: 'Pictures', title: 'Pictures, notes and closed choices', note: 'Tiles that are sold out stay in view, but nobody can choose them.' },
     { show: 'Server', title: 'From a server', note: 'Type two letters, such as “ho”. Scroll down to load the next page, or type “offline” to see it fail.' },
     { show: 'AddYourOwn', title: 'Add your own', note: 'Type a room that isn’t there, then press Enter.' },
-    { show: 'WithForm', title: 'Add one with a form', note: 'Type “Ana”, then choose New customer. The name is filled in, and the new customer is chosen when you save.' },
+    { show: 'WithForm', title: 'Add one with a form', note: 'Type “Priya”, then choose New customer. The name is filled in, and the new customer is chosen when you save.' },
   ],
   states: [
-    { name: 'Normal', show: <Select2 label="City" value={{ value: 'Porto', label: 'Porto' }} onChange={() => {}} options={[{ value: 'Porto', label: 'Porto' }]} /> },
-    { name: 'Pointed at', like: 'pointed', show: <Select2 label="City" value={{ value: 'Porto', label: 'Porto' }} onChange={() => {}} options={[{ value: 'Porto', label: 'Porto' }]} /> },
-    { name: 'Focused', like: 'focused', show: <Select2 label="City" value={{ value: 'Porto', label: 'Porto' }} onChange={() => {}} options={[{ value: 'Porto', label: 'Porto' }]} /> },
-    { name: 'Error', show: <Select2 label="City" error="Choose a city" onChange={() => {}} options={[{ value: 'Porto', label: 'Porto' }]} /> },
-    { name: 'Disabled', show: <Select2 disabled label="City" value={{ value: 'Porto', label: 'Porto' }} onChange={() => {}} options={[{ value: 'Porto', label: 'Porto' }]} /> },
+    { name: 'Normal', show: <Select2 label="City" value={{ value: 'Ipoh', label: 'Ipoh' }} onChange={() => {}} options={[{ value: 'Ipoh', label: 'Ipoh' }]} /> },
+    { name: 'Pointed at', like: 'pointed', show: <Select2 label="City" value={{ value: 'Ipoh', label: 'Ipoh' }} onChange={() => {}} options={[{ value: 'Ipoh', label: 'Ipoh' }]} /> },
+    { name: 'Focused', like: 'focused', show: <Select2 label="City" value={{ value: 'Ipoh', label: 'Ipoh' }} onChange={() => {}} options={[{ value: 'Ipoh', label: 'Ipoh' }]} /> },
+    { name: 'Error', show: <Select2 label="City" error="Choose a city" onChange={() => {}} options={[{ value: 'Ipoh', label: 'Ipoh' }]} /> },
+    { name: 'Disabled', show: <Select2 disabled label="City" value={{ value: 'Ipoh', label: 'Ipoh' }} onChange={() => {}} options={[{ value: 'Ipoh', label: 'Ipoh' }]} /> },
   ],
   keys: search,
   options: [
@@ -57,13 +59,13 @@ export const page: Page = {
 }
 
 export function Several() {
-  const [chosen, setChosen] = useState<Pick2[]>(cities.filter((c) => ['Lisbon', 'Malmö'].includes(c.value)))
+  const [chosen, setChosen] = useState<Pick2[]>(cities.filter((c) => ['Kuala Lumpur', 'Kuching'].includes(c.value)))
   return <Select2Many className="w-full max-w-sm" label="Showrooms" placeholder="Type a city" most={3} options={cities} value={chosen} onChange={setChosen} />
 }
 
 export function Pictures() {
   const [tile, setTile] = useState<Pick2>()
-  const soldOut = ['plain', 'forno']
+  const soldOut = ['plain', 'senja']
   return (
     <Select2
       className="w-full max-w-sm"
@@ -71,7 +73,7 @@ export function Pictures() {
       placeholder="Choose a tile"
       options={tileIds.map((id) => ({
         value: id, label: tiles[id].name, disabled: soldOut.includes(id),
-        note: soldOut.includes(id) ? 'Sold out until February' : `€${tiles[id].price.toFixed(2)} each`,
+        note: soldOut.includes(id) ? 'Sold out until February' : `RM${tiles[id].price.toFixed(2)} each`,
         art: <Tile id={id} size={24} className="shrink-0 rounded-sm" />,
       }))}
       value={tile}
@@ -118,7 +120,7 @@ export function AddYourOwn() {
 }
 
 export function WithForm() {
-  const [people, setPeople] = useState<Pick2[]>([{ value: 'rita', label: 'Rita Brandão', note: 'rita@hotel-brisa.example' }, { value: 'ade', label: 'Ade Oduya', note: 'ade@oduya.example' }])
+  const [people, setPeople] = useState<Pick2[]>([{ value: 'rohana', label: 'Rohana Hassan', note: 'rohana@hotel-bayu.example' }, { value: 'adam', label: 'Adam Yusof', note: 'adam@yusof.example' }])
   const [person, setPerson] = useState<Pick2>()
   return (
     <Select2

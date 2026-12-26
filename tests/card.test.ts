@@ -2,7 +2,7 @@ import { expect, test } from 'vitest'
 import { adds, check, slashed, spaced } from '../src/lib/card'
 
 const today = new Date(2026, 11, 24)
-const good = { number: '4242 4242 4242 4242', name: 'Ana Reis', expiry: '08/28', code: '123' }
+const good = { number: '4242 4242 4242 4242', name: 'Priya Nair', expiry: '08/28', code: '123' }
 
 test('tidies what is typed', () => {
   expect(spaced('42424242')).toBe('4242 4242')

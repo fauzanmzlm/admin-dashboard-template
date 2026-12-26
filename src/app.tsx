@@ -1,5 +1,3 @@
-// Local names for the demo. It comes first, so the demo data is made with them.
-import './demo/names'
 import { type ReactNode, StrictMode } from 'react'
 import { createRoot } from 'react-dom/client'
 import { createBrowserRouter, createMemoryRouter } from 'react-router'

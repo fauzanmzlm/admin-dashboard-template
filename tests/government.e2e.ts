@@ -2,7 +2,7 @@ import AxeBuilder from '@axe-core/playwright'
 import { expect, type Page, test } from '@playwright/test'
 
 const settings = (page: Page, s: object) => page.addInitScript((v) => localStorage.setItem('metadata-settings', v), JSON.stringify({ theme: 'light', ...s }))
-const place = (page: Page, language: string, country: string) => page.addInitScript((v) => localStorage.setItem('language-and-country', v), JSON.stringify({ language, country }))
+const read = (page: Page, language: string) => page.addInitScript((v) => localStorage.setItem('language', v), language)
 const faults = async (page: Page) => (await new AxeBuilder({ page }).analyze()).violations.map((v) => `${v.id}: ${v.nodes.map((n) => n.target).join(' | ')}`)
 const sitAs = (page: Page, seat: string) => page.getByRole('radio', { name: seat }).click()
 
@@ -11,8 +11,8 @@ test('every page has its own name in the tab', async ({ page }) => {
   await expect(page).toHaveTitle(/^Orders \| Metadata/)
   await page.getByRole('navigation', { name: 'Main' }).getByRole('link', { name: 'Invoices' }).click()
   await expect(page).toHaveTitle(/^Invoices \| Metadata/)
-  await page.goto('/customers/hotel-brisa')
-  await expect(page).toHaveTitle(/^Hotel Brisa/)
+  await page.goto('/customers/hotel-bayu')
+  await expect(page).toHaveTitle(/^Hotel Bayu/)
   await page.goto('/sign-in')
   await expect(page).toHaveTitle(/^Sign in/)
 })
@@ -50,7 +50,7 @@ test('text size and stronger contrast change the page and are remembered', async
 
 test('nothing spills sideways with the largest text', async ({ page }) => {
   test.setTimeout(90_000)
-  await settings(page, { text: 'larger', contrast: true, official: true })
+  await settings(page, { text: 'larger', contrast: true })
   for (const width of [360, 1280])
     for (const path of ['/', '/orders', '/applications', '/applications/new', '/reports', '/audit', '/calendar', '/chat', '/sign-in']) {
       await page.setViewportSize({ width, height: 900 })
@@ -60,30 +60,14 @@ test('nothing spills sideways with the largest text', async ({ page }) => {
     }
 })
 
-test('the government banner is off until someone turns on the example', async ({ page }) => {
-  await page.goto('/orders')
-  await expect(page.getByText('Official website of the Government of Malaysia')).toHaveCount(0)
-  await page.getByRole('button', { name: 'Layout and preview' }).first().click()
-  await page.getByRole('switch', { name: 'Government banner' }).click()
-  await page.keyboard.press('Escape')
-  await expect(page.getByText('Example:')).toBeVisible()
-  await page.getByRole('button', { name: 'How to check' }).click()
-  await expect(page.getByText(/Only government bodies/)).toBeVisible()
-  expect(await faults(page)).toEqual([])
-})
-
-test('MyDigital ID is offered in Malaysia only', async ({ page }) => {
-  await page.goto('/sign-in')
-  await expect(page.getByRole('button', { name: 'Sign in', exact: true })).toBeVisible()
-  await expect(page.getByRole('button', { name: /MyDigital ID/ })).toHaveCount(0)
-  await place(page, 'en', 'MY')
+test('MyDigital ID is offered on the sign-in page', async ({ page }) => {
   await page.goto('/sign-in')
   await page.getByRole('button', { name: 'Continue with MyDigital ID' }).click()
   await expect(page.getByText('This button is a design', { exact: false }).first()).toBeVisible()
 })
 
 test('all of the menu and the page follow the chosen language', async ({ page }) => {
-  await place(page, 'ms', 'MY')
+  await read(page, 'ms')
   await page.goto('/applications')
   await expect(page.getByRole('heading', { level: 1, name: 'Permohonan saya' })).toBeVisible()
   await expect(page.getByRole('link', { name: 'Pesanan', exact: true })).toBeVisible()
@@ -122,7 +106,7 @@ test('an application goes from the applicant to the officer to the manager', asy
   await page.getByRole('dialog').getByRole('button', { name: 'Cancel' }).click()
   await page.getByRole('button', { name: 'Approve' }).click()
   await page.getByRole('dialog').getByRole('button', { name: 'Approve' }).click()
-  await expect(page.getByText('Approved by Marta Sá').first()).toBeVisible()
+  await expect(page.getByText('Approved by Farah Idris').first()).toBeVisible()
   await page.getByRole('link', { name: 'Open the letter' }).first().click()
   await expect(page.getByRole('article')).toContainText('We are glad to say yes.')
 
@@ -136,7 +120,7 @@ test('a report prints on paper without the menu', async ({ page }) => {
   await page.getByLabel('Remarks').fill('Checked by hand.')
   await expect(page.getByRole('article')).toContainText('Checked by hand.')
   await page.getByRole('switch', { name: 'Letterhead' }).click()
-  await expect(page.getByRole('article')).not.toContainText('Rua do Forno 18')
+  await expect(page.getByRole('article')).not.toContainText('Rua do Senja 18')
   await page.emulateMedia({ media: 'print' })
   await expect(page.getByRole('navigation', { name: 'Main' })).toBeHidden()
   await expect(page.getByRole('button', { name: 'Print or save as PDF' })).toBeHidden()
@@ -145,8 +129,8 @@ test('a report prints on paper without the menu', async ({ page }) => {
 
 test('the audit log shows what a value was before', async ({ page }) => {
   await page.goto('/audit')
-  await page.getByPlaceholder('Person, thing or value').fill('Hotel Brisa')
-  await page.getByRole('button', { name: 'Hotel Brisa' }).click()
-  await expect(page.getByRole('dialog')).toContainText('+351 220 000 101')
+  await page.getByPlaceholder('Person, thing or value').fill('Hotel Bayu')
+  await page.getByRole('button', { name: 'Hotel Bayu' }).click()
+  await expect(page.getByRole('dialog')).toContainText('+60 5-200 0101')
   await expect(page.getByRole('button', { name: /Delete/ })).toHaveCount(0)
 })

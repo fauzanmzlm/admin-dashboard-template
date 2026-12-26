@@ -8,7 +8,11 @@ import { type Spot, spots } from './toast'
 /** "Top left" where people read from left to right, and "Top right" for the same spot where they don't. */
 export function spotName(spot: Spot, dir: 'ltr' | 'rtl') {
   const [edge, side] = spot.split('-')
-  return `${edge === 'top' ? tr('Top') : tr('Bottom')} ${!side ? 'middle' : (side === 'start') === (dir === 'ltr') ? 'left' : 'right'}`
+  const at = !side ? 'middle' : (side === 'start') === (dir === 'ltr') ? 'left' : 'right'
+  return {
+    top: { left: tr('Top left'), middle: tr('Top middle'), right: tr('Top right') },
+    bottom: { left: tr('Bottom left'), middle: tr('Bottom middle'), right: tr('Bottom right') },
+  }[edge === 'top' ? 'top' : 'bottom'][at]
 }
 
 /** A small screen to choose where messages appear. */

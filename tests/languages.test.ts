@@ -1,5 +1,5 @@
 import { expect, test } from 'vitest'
-import { countries, languages } from '@/countries'
+import { firstLanguage, languages, sst, states, yourState } from '@/malaysia'
 
 const files = import.meta.glob<{ default: Record<string, string> }>('../src/languages/*.ts', { eager: true })
 const holes = (text: string) => (text.match(/\{\w+\}/g) ?? []).sort().join(' ')
@@ -14,10 +14,12 @@ test('translations keep every {value} of the English', () => {
   }
 })
 
-test('every country has what the app needs', () => {
-  for (const c of Object.values(countries)) {
-    expect(() => new Intl.NumberFormat('en', { style: 'currency', currency: c.currency })).not.toThrow()
-    expect(c.tax.rates.some((r) => r.rate === c.tax.usual)).toBe(true)
-    expect(c.weekend.every((d) => d >= 0 && d < 7)).toBe(true)
-  }
+test('SST and the states have what the app needs', () => {
+  expect(sst.rates.some((r) => r.rate === sst.usual)).toBe(true)
+  expect(states.map((s) => s.id)).toContain(yourState)
+  expect(states).toHaveLength(16)
+})
+
+test('people start in Malay', () => {
+  expect(firstLanguage).toBe('ms')
 })

@@ -5,7 +5,7 @@ export const people: Person[] = [
   { id: 'p1', name: 'Sam Rivera', email: 'sam@example.com', team: 'Product', joined: '2025-02-03' },
   { id: 'p2', name: 'Noor Haddad', email: 'noor@example.com', team: 'Support', joined: '2025-04-14' },
   { id: 'p3', name: 'Lena Fischer', email: 'lena@example.com', team: 'Sales', joined: '2025-09-01' },
-  { id: 'p4', name: 'Tomás Aguilar', email: 'tomas@example.com', team: 'Sales', joined: '2026-01-12' },
+  { id: 'p4', name: 'Tan Wei Ming', email: 'weiming@example.com', team: 'Sales', joined: '2026-01-12' },
   { id: 'p5', name: 'Priya Nair', email: 'priya@example.com', team: 'Product', joined: '2026-05-18' },
   { id: 'p6', name: 'Emeka Obi', email: 'emeka@example.com', team: 'Support', joined: '2026-10-05' },
 ]

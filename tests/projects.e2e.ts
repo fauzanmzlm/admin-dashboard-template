@@ -1,6 +1,6 @@
 import { expect, type Page, test } from '@playwright/test'
 
-const terrace = '/projects/hotel-brisa-terrace'
+const terrace = '/projects/hotel-bayu-terrace'
 const column = (page: Page, name: string) => page.getByRole('region', { name, exact: true })
 const drag = async (page: Page, from: { x: number; y: number }, to: { x: number; y: number }) => {
   await page.mouse.move(from.x, from.y)
@@ -95,8 +95,8 @@ test('a task keeps its steps, comments and what it waits for', async ({ page }) 
   await expect(page.getByRole('link', { name: 'Plan the days for laying' })).toBeVisible()
   await expect(page.getByText('It starts before Agree on the pattern')).toHaveCount(0)
   await page.getByRole('button', { name: 'Mark as done' }).click()
-  await expect(page.getByText('Inês Matos moved it to Done.')).toBeVisible()
-  await page.getByRole('link', { name: 'Hotel Brisa terrace' }).click()
+  await expect(page.getByText('Aisyah Rahman moved it to Done.')).toBeVisible()
+  await page.getByRole('link', { name: 'Hotel Bayu terrace' }).click()
   await expect(column(page, 'Done').getByText('Order clay for both loads')).toBeVisible()
 })
 
@@ -105,15 +105,15 @@ test('tasks are moved together from the list, and a viewer only looks', async ({
   await page.getByRole('checkbox', { name: /Pack and deliver/ }).click()
   await page.getByRole('checkbox', { name: /Second load/ }).click()
   await page.getByRole('button', { name: 'Give to' }).click()
-  await page.getByRole('menuitem', { name: 'Inês Matos' }).click()
-  await expect(page.getByText('2 tasks are now with Inês Matos')).toBeVisible()
+  await page.getByRole('menuitem', { name: 'Aisyah Rahman' }).click()
+  await expect(page.getByText('2 tasks are now with Aisyah Rahman')).toBeVisible()
   await page.getByRole('navigation', { name: 'Main' }).getByRole('button', { name: 'Team' }).click()
   await page.getByRole('link', { name: 'Roles', exact: true }).click()
   await page.getByRole('link', { name: /^Viewer/ }).click()
   await page.getByRole('button', { name: 'See the app as Viewer' }).click()
   await page.getByRole('navigation', { name: 'Main' }).getByRole('link', { name: 'Projects' }).click()
   await expect(page.getByRole('button', { name: 'New project' })).toHaveCount(0)
-  await page.getByRole('link', { name: 'Hotel Brisa terrace' }).click()
+  await page.getByRole('link', { name: 'Hotel Bayu terrace' }).click()
   await column(page, 'Checking').getByRole('button', { name: /Glaze test/ }).click()
   await expect(page.getByRole('heading', { name: 'Glaze test for salt and sun' })).toBeVisible()
   await expect(page.getByRole('button', { name: 'Mark as done' })).toHaveCount(0)

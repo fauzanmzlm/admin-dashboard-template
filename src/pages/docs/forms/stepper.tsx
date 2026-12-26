@@ -47,12 +47,12 @@ export function InOrder() {
   const [boxes, setBoxes] = useState(3)
   return (
     <div className="flex w-full max-w-md flex-wrap items-center gap-x-4 gap-y-3">
-      <Tile id="alfama" className="size-12 rounded-md" />
+      <Tile id="kinta" className="size-12 rounded-md" />
       <div className="flex-1">
-        <p className="font-[560]">Alfama arc</p>
+        <p className="font-[560]">Kinta arc</p>
         <p className="text-ink-2">25 tiles in a box</p>
       </div>
-      <Stepper hideLabel label="Boxes of Alfama arc" value={boxes} onChange={setBoxes} />
+      <Stepper hideLabel label="Boxes of Kinta arc" value={boxes} onChange={setBoxes} />
       <output className="w-20 text-end font-[560]">{price(boxes * 25 * 5.5)}</output>
     </div>
   )
@@ -60,5 +60,5 @@ export function InOrder() {
 
 export function Stock() {
   const [boxes, setBoxes] = useState(5)
-  return <Stepper label="Boxes of Tejo leaf" max={6} hint={boxes === 6 ? 'That is all we have until 12 January' : '6 in stock'} value={boxes} onChange={setBoxes} />
+  return <Stepper label="Boxes of Sireh leaf" max={6} hint={boxes === 6 ? 'That is all we have until 12 January' : '6 in stock'} value={boxes} onChange={setBoxes} />
 }

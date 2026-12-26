@@ -4,7 +4,7 @@ import { submit } from '@/demo/e-invoices'
 import { change, customerPath, invoices, nameOf, send, standingOf } from '@/demo/invoices'
 import { useAccess } from '@/lib/access'
 import { shortDate } from '@/lib/dates'
-import { here, tr } from '@/lib/i18n'
+import { tr } from '@/lib/i18n'
 import { Breadcrumb, Empty } from '@/ui/bits'
 import { Button, LinkButton } from '@/ui/button'
 import { TextLink } from '@/ui/text-link'
@@ -13,8 +13,6 @@ import { toast } from '@/ui/toast'
 import { EInvoicePanel } from './e-invoice'
 import { Paper } from './paper'
 import { InvoiceMark, sendReminders, settle } from './parts'
-
-const malaysian = here.country === 'MY'
 
 export function InvoicePage() {
   // The Ready pages menu shows this one as an example.
@@ -42,7 +40,7 @@ export function InvoicePage() {
             <>
               {can('invoices', 'delete') && <Button look="danger" onClick={() => { const undo = change((all) => all.filter((x) => x.id !== i.id)); void go('/invoices'); toast(tr('Draft deleted'), { undo }) }}><TrashIcon aria-hidden />{tr('Delete')}</Button>}
               {can('invoices', 'change') && <><LinkButton look="secondary" to={`/invoices/${i.id}/edit`}><PencilSimpleIcon aria-hidden />{tr('Change')}</LinkButton>
-              <Button onClick={() => { const number = send(i.id); if (malaysian) submit(number); void go(`/invoices/${number}`, { replace: true }); toast(tr('Invoice {number} sent to {customer}', { number, customer: i.customer })) }}><PaperPlaneTiltIcon aria-hidden />{tr('Send')}</Button></>}
+              <Button onClick={() => { const number = send(i.id); submit(number); void go(`/invoices/${number}`, { replace: true }); toast(tr('Invoice {number} sent to {customer}', { number, customer: i.customer })) }}><PaperPlaneTiltIcon aria-hidden />{tr('Send')}</Button></>}
             </>
           )}
           {i.state === 'Sent' && can('invoices', 'change') && (
@@ -56,7 +54,7 @@ export function InvoicePage() {
       <div className="grid grid-cols-[minmax(0,1fr)] items-start gap-x-10 gap-y-8 xl:grid-cols-[minmax(0,56rem)_16rem]">
         <Paper invoice={i} />
         <aside aria-label={tr('What happened')} className="print:hidden">
-          {malaysian && <EInvoicePanel invoice={i} />}
+          <EInvoicePanel invoice={i} />
           <h2 className="mb-4">{tr('What happened')}</h2>
           <Timeline label={tr('What happened')} moments={story} />
           <p className="mt-6 border-t border-line pt-4"><TextLink to={customerPath(i.customer)}>{tr('See {customer}', { customer: i.customer })}</TextLink></p>

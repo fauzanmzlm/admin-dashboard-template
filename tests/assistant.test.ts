@@ -42,12 +42,12 @@ test('it does not tell what a role may not see', async () => {
 
 const reply = (pieces: Uint8Array[], status = 200) => vi.fn(async () => new Response(new ReadableStream({ start(c) { for (const p of pieces) c.enqueue(p); c.close() } }), { status }))
 test('a real answer survives being cut anywhere, also inside a letter', async () => {
-  const bytes = new TextEncoder().encode('{"kind":"text","text":"Olá Inês"}\n\n{"kind":"text","text":" 🙂"}')
+  const bytes = new TextEncoder().encode('{"kind":"text","text":"Olá Aisyah"}\n\n{"kind":"text","text":" 🙂"}')
   for (let cut = 1; cut < bytes.length; cut++) {
     vi.stubGlobal('fetch', reply([bytes.slice(0, cut), bytes.slice(cut)]))
     const got: Part[] = []
     for await (const p of stream<Part>('/assistant', {}, signal())) got.push(p)
-    expect(got).toEqual([{ kind: 'text', text: 'Olá Inês' }, { kind: 'text', text: ' 🙂' }])
+    expect(got).toEqual([{ kind: 'text', text: 'Olá Aisyah' }, { kind: 'text', text: ' 🙂' }])
   }
 })
 test('a refusal from the server is a failure, not an empty answer', async () => {

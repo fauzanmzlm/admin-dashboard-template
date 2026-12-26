@@ -2,7 +2,7 @@ import { ClockIcon } from '@phosphor-icons/react'
 import { useEffect, useRef, useState } from 'react'
 import { cx } from '@/lib/cx'
 import { readTime } from '@/lib/dates'
-import { country, time, tr } from '@/lib/i18n'
+import { time, tr } from '@/lib/i18n'
 import { Button } from './button'
 import { DateField } from './date-field'
 import { type FieldLook, TextField } from './field'
@@ -39,7 +39,7 @@ export function TimeField({ label, value, onChange, hint, error, disabled, class
   const settle = () => {
     if (draft === undefined) return
     const typed = readTime(draft)
-    const wrong = !draft.trim() ? undefined : !typed ? tr('Type a time such as 14:30') : typed < min ? tr('Choose {min} or later', { min }) : typed > max ? tr('Choose {max} or earlier', { max }) : undefined
+    const wrong = !draft.trim() ? undefined : !typed ? tr('Type a time such as 14:30') : typed < min ? tr('Choose {min} or later', { min: time(min) }) : typed > max ? tr('Choose {max} or earlier', { max: time(max) }) : undefined
     setProblem(wrong)
     onChange(wrong ? undefined : typed)
     if (!wrong) setDraft(undefined)
@@ -50,7 +50,7 @@ export function TimeField({ label, value, onChange, hint, error, disabled, class
       hint={hint}
       error={problem ?? error}
       {...{ size, mark, good, disabled, className }}
-      placeholder={country.twelveHours ? time('09:00') : tr('HH:MM')}
+      placeholder={time('09:00')}
       autoComplete="off"
       value={draft ?? (value ? time(value) : '')}
       onValueChange={(typed) => {

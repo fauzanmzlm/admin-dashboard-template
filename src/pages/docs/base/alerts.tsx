@@ -38,9 +38,9 @@ export function Tones() {
   return (
     <div className="grid gap-3">
       <Alert title="Prices change on 1 January">Orders placed before then keep the old price.</Alert>
-      <Alert tone="good" title="Hotel Brisa has paid">€18,560 arrived this morning. The order can ship.</Alert>
-      <Alert tone="warn" title="Tejo leaf is running low">860 left, which is about four days of sales.</Alert>
-      <Alert tone="bad" title="The payment didn't go through">Greta Lindqvist's bank refused €571. Ask for another card.</Alert>
+      <Alert tone="good" title="Hotel Bayu has paid">RM18,560 arrived this morning. The order can ship.</Alert>
+      <Alert tone="warn" title="Sireh leaf is running low">860 left, which is about four days of sales.</Alert>
+      <Alert tone="bad" title="The payment didn't go through">Linh Tran's bank refused RM571. Ask for another card.</Alert>
     </div>
   )
 }
@@ -57,7 +57,7 @@ export function WithActions() {
         </>
       }
     >
-      They are due in Lyon on Tuesday.
+      They are due in Bandar Seri Begawan on Tuesday.
     </Alert>
   )
 }

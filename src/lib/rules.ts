@@ -20,8 +20,8 @@ export const isGroup = (r: Rule | RuleGroup): r is RuleGroup => 'match' in r
 export const newRule = (column: string, kind: Kind): Rule => ({ id: crypto.randomUUID(), column, test: tests[kind][0]?.[0] ?? 'has' })
 export const newGroup = (rules: RuleGroup['rules'] = [], match: RuleGroup['match'] = 'all'): RuleGroup => ({ id: crypto.randomUUID(), match, rules })
 
-/** Reads a number as people type it, such as 1,200 or €500. */
-const number = (typed = '') => (typed.trim() ? Number(typed.replace(/[\s,%€]|RM/gi, '')) : Number.NaN)
+/** Reads a number as people type it, such as 1,200 or RM500. */
+const number = (typed = '') => (typed.trim() ? Number(typed.replace(/[\s,%RM]|RM/gi, '')) : Number.NaN)
 
 /** Whether a rule has what it needs. Half-written rules are left out, so the table doesn't go empty while someone types. */
 export function whole(r: Rule, kind: Kind) {

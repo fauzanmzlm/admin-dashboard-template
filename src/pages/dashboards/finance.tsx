@@ -71,7 +71,7 @@ function MoneyOwed() {
     { id: 'total', header: tr('Amount'), width: 100, number: true, value: (o) => o.total, cell: (o) => money(o.total) },
   ]
   return (
-    <Panel title={tr('Money people owe you')} aside={<span className="text-ink-2">{tr('Before VAT, {groups}', { groups: money(groups.reduce((s, g) => s + g.sum, 0)) })}</span>}>
+    <Panel title={tr('Money people owe you')} aside={<span className="text-ink-2">{tr('Before SST, {groups}', { groups: money(groups.reduce((s, g) => s + g.sum, 0)) })}</span>}>
       <div role="group" aria-label={tr('How late')} className="mb-6">
         <div aria-hidden className="flex h-4 gap-0.5">{groups.filter((g) => g.sum).map((g) => <i key={g.age} className={cx('rounded-[3px] transition-opacity', age && age !== g.age && 'opacity-30')} style={{ flexGrow: g.sum, background: shades[g.age] }} />)}</div>
         <div className="mt-3 grid grid-cols-2 gap-2 sm:grid-cols-4">
@@ -110,7 +110,7 @@ export function Finance() {
     <>
       <div className="mb-6">
         <h1>{tr('{bank} in the bank', { bank: money(now?.bank ?? 0) })}</h1>
-        {lowest && <p className="mt-1 text-ink-2">{tr('It will dip to about {bank} in', { bank: money(lowest.bank) })} {names[lowest.month]}{tr(', when less is sold and the winter gas bill comes.')}</p>}
+        {lowest && <p className="mt-1 text-ink-2">{tr('It will dip to about {bank} in', { bank: money(lowest.bank) })} {names[lowest.month]}{tr(', when less is sold and the big gas bill comes.')}</p>}
       </div>
       <SummaryCards
         className="mb-5" label={tr('At a glance')}

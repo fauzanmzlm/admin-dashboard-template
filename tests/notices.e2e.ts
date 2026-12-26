@@ -37,16 +37,16 @@ test('one can be done, put back, saved and brought back later', async ({ page })
   await page.getByRole('button', { name: 'More for Payment refused' }).click()
   await page.getByRole('menuitem', { name: 'Remind me later' }).click()
   await page.getByRole('menuitem', { name: 'Tomorrow morning' }).click()
-  await expect(page.getByText('Back tomorrow at 08:00')).toBeVisible()
+  await expect(page.getByText('Back tomorrow at 8:00 am')).toBeVisible()
   await page.getByRole('tab', { name: /Later/ }).click()
-  await expect(line(page, 'Payment refused')).toContainText('back tomorrow at 08:00')
+  await expect(line(page, 'Payment refused')).toContainText('back tomorrow at 8:00 am')
 })
 
 test('a request is answered on the spot', async ({ page }) => {
-  await page.getByRole('main').getByRole('button', { name: 'Approve: Rui Teles asks for a day off' }).click()
-  await expect(line(page, 'Rui Teles')).toContainText('Approved')
+  await page.getByRole('main').getByRole('button', { name: 'Approve: Hafiz Osman asks for a day off' }).click()
+  await expect(line(page, 'Hafiz Osman')).toContainText('Approved')
   await page.getByRole('button', { name: 'Undo' }).click()
-  await expect(page.getByRole('main').getByRole('button', { name: 'Approve: Rui Teles asks for a day off' })).toBeVisible()
+  await expect(page.getByRole('main').getByRole('button', { name: 'Approve: Hafiz Osman asks for a day off' })).toBeVisible()
 })
 
 test('repeats open, and ticking the line ticks them all', async ({ page }) => {
@@ -74,7 +74,7 @@ test('search and kind narrow the list', async ({ page }) => {
 })
 
 test('turning a kind off changes the settings, and stops new ones', async ({ page }) => {
-  await page.getByRole('button', { name: 'More for Studio Oduya placed an order' }).click()
+  await page.getByRole('button', { name: 'More for Studio Yusof placed an order' }).click()
   await page.getByRole('menuitem', { name: 'Turn off ones like this' }).click()
   await page.getByRole('link', { name: 'Notification settings' }).click()
   await expect(page.getByRole('combobox', { name: 'How often: New orders' })).toContainText('Never')

@@ -2,7 +2,7 @@ import AxeBuilder from '@axe-core/playwright'
 import { expect, type Page, test } from '@playwright/test'
 
 test.use({ viewport: { width: 1440, height: 1000 } })
-const text = (page: Page) => page.getByRole('textbox', { name: 'Supply terms for Hotel Brisa' })
+const text = (page: Page) => page.getByRole('textbox', { name: 'Supply terms for Hotel Bayu' })
 const notes = (page: Page) => page.getByRole('complementary', { name: 'Notes' })
 const note = (page: Page, words: string | RegExp) => notes(page).getByRole('article').filter({ hasText: words })
 const choose = async (page: Page, button: string | RegExp, item: string) => {
@@ -31,7 +31,7 @@ const select = async (page: Page, words: string) => {
 }
 
 test.beforeEach(async ({ page }) => {
-  await page.goto('/documents/hotel-brisa')
+  await page.goto('/documents/hotel-bayu')
   await expect(note(page, 'Replaced fourteen with ten')).toBeVisible()
 })
 
@@ -80,12 +80,12 @@ test('bold and headings are changes of their own', async ({ page }) => {
 })
 
 test('a new table row is one change, and editing directly leaves none', async ({ page }) => {
-  await text(page).getByText('Tejo leaf, terrace').click()
+  await text(page).getByText('Sireh leaf, terrace').click()
   await choose(page, /^Table$/, 'Row above')
   await expect(note(page, 'New row')).toHaveCount(2)
   await expect(text(page).locator('tr')).toHaveCount(5)
   await choose(page, /way of working/, 'Editing')
-  await text(page).getByText('Rossio ring, stairs').click()
+  await text(page).getByText('Telaga ring, stairs').click()
   await page.keyboard.press('End')
   await page.keyboard.type(' and hall')
   await expect(text(page)).toContainText('stairs and hall')
@@ -97,10 +97,10 @@ test('comments can be written, answered with a mention, resolved and opened agai
   await page.getByRole('button', { name: 'Comment', exact: true }).click()
   const box = notes(page).getByRole('article', { name: 'New comment' })
   await expect(box.getByRole('textbox')).toBeFocused()
-  await page.keyboard.type('Who signs for us? @rit')
+  await page.keyboard.type('Who signs for us? @roh')
   await page.keyboard.press('Enter')
   await box.getByRole('button', { name: 'Comment' }).click()
-  const made = note(page, 'Who signs for us? @Rita Brandão')
+  const made = note(page, 'Who signs for us? @Rohana Hassan')
   await expect(made).toBeVisible()
   await made.getByRole('textbox', { name: 'Reply' }).fill('I will.')
   await made.getByRole('button', { name: 'Reply' }).click()
@@ -118,11 +118,11 @@ test('comments can be written, answered with a mention, resolved and opened agai
 })
 
 test('each role can do its own part', async ({ page }) => {
-  await as(page, /^Joost/)
+  await as(page, /^Suresh/)
   await expect(note(page, 'Replaced fourteen').getByRole('button', { name: /^Accept/ })).toHaveCount(0)
   await note(page, 'Took out Under no').getByRole('button', { name: 'Take back' }).click()
   await expect(text(page).locator('del', { hasText: 'Under no' })).toHaveCount(0)
-  await as(page, /^Rita/)
+  await as(page, /^Rohana/)
   await expect(page.getByRole('group', { name: 'Formatting' })).toHaveCount(0)
   await text(page).getByText('These terms').click()
   await page.keyboard.type('xx')
@@ -131,7 +131,7 @@ test('each role can do its own part', async ({ page }) => {
   await page.getByRole('button', { name: 'Comment', exact: true }).click()
   await page.keyboard.type('Looks good')
   await notes(page).getByRole('article', { name: 'New comment' }).getByRole('button', { name: 'Comment' }).click()
-  await expect(note(page, 'Looks good')).toContainText('Rita Brandão')
+  await expect(note(page, 'Looks good')).toContainText('Rohana Hassan')
 })
 
 test('versions show what changed, and come back', async ({ page }) => {
@@ -183,7 +183,7 @@ test('a document is approved only when nothing is open', async ({ page }) => {
   await expect(page.getByText('so nobody can change it')).toBeVisible()
   await expect(text(page)).toHaveAttribute('contenteditable', 'false')
   await page.getByRole('link', { name: 'Documents' }).last().click()
-  await expect(page.getByRole('row', { name: /Hotel Brisa/ })).toContainText('Approved')
+  await expect(page.getByRole('row', { name: /Hotel Bayu/ })).toContainText('Approved')
 })
 
 test('on a phone, notes come up from the bottom', async ({ page }) => {

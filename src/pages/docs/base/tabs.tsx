@@ -20,7 +20,7 @@ export const page: Page = {
           label="Order"
           look={v.look as 'line'}
           vertical={!!v.vertical}
-          tabs={[{ value: 'items', label: 'Items', panel: '2,900 Rossio ring, on four pallets.' }, { value: 'delivery', label: 'Delivery', panel: 'Rua das Flores 212, Porto. Side entrance.' }, { value: 'payment', label: 'Payment', panel: '€18,560, paid this morning.' }]}
+          tabs={[{ value: 'items', label: 'Items', panel: '2,900 Telaga ring, on four pallets.' }, { value: 'delivery', label: 'Delivery', panel: '212 Jalan Bunga Raya, Ipoh. Side entrance.' }, { value: 'payment', label: 'Payment', panel: 'RM18,560, paid this morning.' }]}
         />
       </div>
     ),
@@ -103,7 +103,7 @@ export function InTheLink() {
         label="Order 48212"
         value={tab}
         onChange={(next) => setTab(next as typeof tab)}
-        tabs={[{ value: 'items', label: 'Items', panel: '360 Tejo leaf, on one pallet.' }, { value: 'delivery', label: 'Delivery', panel: 'To Lisbon, on Tuesday.' }, { value: 'payment', label: 'Payment', panel: '€2,412, paid by card.' }]}
+        tabs={[{ value: 'items', label: 'Items', panel: '360 Sireh leaf, on one pallet.' }, { value: 'delivery', label: 'Delivery', panel: 'To Kuala Lumpur, on Tuesday.' }, { value: 'payment', label: 'Payment', panel: 'RM2,412, paid by card.' }]}
       />
     </div>
   )

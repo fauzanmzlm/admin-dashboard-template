@@ -18,7 +18,7 @@ const columns: Column<Order>[] = [
 ]
 
 export const page: Page = {
-  when: 'Use it when people ask questions that a few filters can\'t answer, such as "large and late, or anything from Porto". For one question at a time, the filters in the headings are quicker.',
+  when: 'Use it when people ask questions that a few filters can\'t answer, such as "large and late, or anything from Ipoh". For one question at a time, the filters in the headings are quicker.',
   examples: [
     { show: 'InATable', title: 'In a data table', note: 'Press Rules to change them. The first view here is made of rules, and people can save their own.', wide: true },
     { show: 'OnItsOwn', title: 'On its own', note: 'The rules are plain data. Save them, or send them to your server.', wide: true },
@@ -35,12 +35,12 @@ const late: RuleGroup = {
   id: 'late', match: 'any',
   rules: [
     { id: 'big', match: 'all', rules: [{ id: 'a', column: 'total', test: 'from', value: '5000' }, { id: 'b', column: 'status', test: 'any', any: ['Payment late'] }] },
-    { id: 'c', column: 'city', test: 'any', any: ['Porto'] },
+    { id: 'c', column: 'city', test: 'any', any: ['Ipoh'] },
   ],
 }
 
 export function InATable() {
-  const [views, setViews] = useState<TableView[]>([{ name: 'Large and late, or Porto', fixed: true, rules: late }, { name: 'All', fixed: true }])
+  const [views, setViews] = useState<TableView[]>([{ name: 'Large and late, or Ipoh', fixed: true, rules: late }, { name: 'All', fixed: true }])
   return <DataTable label="Orders with rules" rows={orders} columns={columns} getId={(o) => o.id} pageSize={6} rules={{ today }} views={views} onViews={setViews} search="Customer or tile" />
 }
 

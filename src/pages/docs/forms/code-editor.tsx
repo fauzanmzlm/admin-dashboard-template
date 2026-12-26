@@ -19,7 +19,7 @@ export const page: Page = {
 }
 
 export function Json() {
-  const [code, setCode] = useState('{\n  "kiln": 2,\n  "heat": 980,\n  "tiles": ["alfama", "tejo"],\n  "email_when_done": true\n}')
+  const [code, setCode] = useState('{\n  "kiln": 2,\n  "heat": 980,\n  "tiles": ["kinta", "sireh"],\n  "email_when_done": true\n}')
   return <CodeEditor className="mx-auto max-w-2xl" label="Kiln settings" hint="Press Esc, then Tab, to leave with the keyboard." check={checkJson} value={code} onChange={setCode} />
 }
 

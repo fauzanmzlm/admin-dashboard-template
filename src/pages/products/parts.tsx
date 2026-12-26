@@ -49,7 +49,7 @@ export function putBack(list: Binned<Product>[]) {
   erase(list)
   toast(tr('{list} {x} back', { list: these(list), x: list.length === 1 ? tr('is') : tr('are') }))
 }
-/** The first free address: "alfama-cobalt-2" when "alfama-cobalt" is taken. */
+/** The first free address: "kinta-cobalt-2" when "kinta-cobalt" is taken. */
 export function freeId(wanted: string) {
   const taken = new Set([...products.get(), ...bin.get()].map((p) => p.id))
   let id = wanted

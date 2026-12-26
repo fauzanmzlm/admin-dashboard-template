@@ -4,11 +4,12 @@ import { useNavigate, useParams } from 'react-router'
 import { customers } from '@/demo/customers'
 import { CustomerForm } from '../customers/form'
 import { today } from '@/demo/data'
-import { change, type Invoice, invoices, type Line, lineTotal, send, sums, usual, vatFor } from '@/demo/invoices'
+import { change, type Invoice, invoices, type Line, lineTotal, send, sums, usual, sstFor } from '@/demo/invoices'
 import { products } from '@/demo/products'
 import { Tile, type TileId, tileIds, tiles } from '@/demo/tiles'
 import { price } from '@/lib/format'
-import { country, currencySign, locale, tr } from '@/lib/i18n'
+import { locale, tr } from '@/lib/i18n'
+import { sst } from '@/malaysia'
 import { amount } from '@/lib/masks'
 import { Breadcrumb, Empty } from '@/ui/bits'
 import { Button, LinkButton } from '@/ui/button'
@@ -21,12 +22,12 @@ import { toast } from '@/ui/toast'
 
 /** Numbers stay as text while someone types them. */
 type Row = Omit<Line, 'pieces' | 'price'> & { pieces: string; price: string }
-type Draft = { customer: string; day: string; days: number; rows: Row[]; delivery: string; discount: string; vat: number; note: string }
+type Draft = { customer: string; day: string; days: number; rows: Row[]; delivery: string; discount: string; sst: number; note: string }
 const num = (typed: string) => Number(typed.replaceAll(',', '')) || 0
 let made = 0
 const empty = (): Row => ({ id: `new${++made}`, what: '', where: '', pieces: '', price: '' })
 const draftOf = (i?: Invoice): Draft => ({
-  customer: i?.customer ?? '', day: i?.day ?? today, days: i?.days ?? 30, delivery: i ? amount(i.delivery.toFixed(2)) : '', discount: i?.discount ? String(i.discount) : '', vat: i?.vat ?? country.tax.usual, note: i?.note ?? usual,
+  customer: i?.customer ?? '', day: i?.day ?? today, days: i?.days ?? 30, delivery: i ? amount(i.delivery.toFixed(2)) : '', discount: i?.discount ? String(i.discount) : '', sst: i?.sst ?? sst.usual, note: i?.note ?? usual,
   rows: i?.lines.map((l) => ({ ...l, pieces: amount(String(l.pieces)), price: amount(l.price.toFixed(2)) })) ?? [empty()],
 })
 const whole = (typed: string) => amount(typed.replaceAll('.', ''))
@@ -44,7 +45,7 @@ function LineRow({ row, tried, onChange, onRemove }: { row: Row; tried: boolean;
         ? <TextField label={tr('Describe it')} className="max-lg:col-span-2" autoComplete="off" placeholder={tr('Sample box')} value={row.what} onValueChange={(what) => onChange({ what })} error={tried && !row.what.trim() ? tr('Say what it is.') : undefined} />
         : <TextField label={tr('Where it goes')} className="max-lg:col-span-2" autoComplete="off" placeholder={tr('Optional')} value={row.where} onValueChange={(where) => onChange({ where })} />}
       <MaskedField label={tr('Pieces')} inputMode="numeric" tidy={whole} value={row.pieces} onChange={(pieces) => onChange({ pieces })} error={tried && !num(row.pieces) ? tr('How many?') : undefined} />
-      <MaskedField label={tr('Each')} inputMode="decimal" tidy={amount} before={currencySign} value={row.price} onChange={(p) => onChange({ price: p })} error={tried && !num(row.price) ? tr('How much?') : undefined} />
+      <MaskedField label={tr('Each')} inputMode="decimal" tidy={amount} before="RM" value={row.price} onChange={(p) => onChange({ price: p })} error={tried && !num(row.price) ? tr('How much?') : undefined} />
       <p className="lg:text-end"><span className="block font-[560] lg:mb-1.5">{tr('Total')}</span><output className="flex h-10 items-center lg:justify-end">{price(lineTotal({ pieces: num(row.pieces), price: num(row.price) }))}</output></p>
       <Button look="quiet" icon aria-label={tr('Remove {what}', { what: row.what || tr('this line') })} disabled={!onRemove} onClick={onRemove} className="mt-7 justify-self-end"><XIcon aria-hidden /></Button>
     </li>
@@ -61,8 +62,8 @@ function Form({ invoice }: { invoice?: Invoice }) {
   const set = (part: Partial<Draft>) => setD((now) => ({ ...now, ...part }))
   const setRow = (id: string, part: Partial<Row>) => setD((now) => ({ ...now, rows: now.rows.map((r) => (r.id === id ? { ...r, ...part } : r)) }))
   const lines: Line[] = d.rows.map((r) => ({ ...r, what: r.what.trim(), where: r.where.trim(), pieces: num(r.pieces), price: num(r.price) }))
-  const parts = { lines, delivery: num(d.delivery), discount: Math.min(100, num(d.discount)), vat: d.vat }
-  const { goods, off, vat, total } = sums(parts)
+  const parts = { lines, delivery: num(d.delivery), discount: Math.min(100, num(d.discount)), sst: d.sst }
+  const { goods, off, sst: tax, total } = sums(parts)
 
   // Says so when a line asks for more tiles than there are.
   const all = products.use()
@@ -88,7 +89,7 @@ function Form({ invoice }: { invoice?: Invoice }) {
     toast(sending ? tr('Invoice {at} sent to {customer}', { at, customer: d.customer }) : tr('Draft saved'))
   }
   const back = invoice ? `/invoices/${invoice.id}` : '/invoices'
-  const totals: [string, number][] = [[tr('Goods'), goods], ...(off ? [[tr('Discount'), -off] as [string, number]] : []), [tr('Delivery'), parts.delivery], [tr('VAT, {vat}%', { vat: d.vat }), vat]]
+  const totals: [string, number][] = [[tr('Goods'), goods], ...(off ? [[tr('Discount'), -off] as [string, number]] : []), [tr('Delivery'), parts.delivery], [tr('SST, {sst}%', { sst: d.sst }), tax]]
 
   return (
     <>
@@ -101,7 +102,7 @@ function Form({ invoice }: { invoice?: Invoice }) {
               label={tr('Customer')} placeholder={tr('Choose a customer')} className="sm:max-lg:col-span-2" error={tried && !d.customer ? tr('Choose a customer.') : undefined}
               options={customers.use().map((c) => ({ value: c.name, label: c.name, note: [c.city, c.country].filter(Boolean).join(', ') }))}
               value={d.customer ? { value: d.customer, label: d.customer } : undefined}
-              onChange={(c) => set({ customer: c?.value ?? '', ...(c && { vat: vatFor(c.value) }) })}
+              onChange={(c) => set({ customer: c?.value ?? '', ...(c && { sst: sstFor(c.value) }) })}
               form={{ label: tr('New customer'), show: (words, done) => <CustomerForm start={words} onDone={(made) => done(made && { value: made.name, label: made.name })} /> }}
             />
             <DateField label={tr('Date')} today={today} value={d.day || undefined} onChange={(day = '') => set({ day })} error={tried && !d.day ? tr('Choose a date.') : undefined} />
@@ -116,9 +117,9 @@ function Form({ invoice }: { invoice?: Invoice }) {
             <div role="status" className="mt-4 grid gap-1 text-warn empty:hidden">{short.map((s) => <p key={s} className="flex items-center gap-1.5"><WarningCircleIcon weight="fill" aria-hidden className="shrink-0" />{s}</p>)}</div>
           </section>
           <section aria-label={tr('Extras')} className="grid items-start gap-4 sm:grid-cols-3">
-            <MaskedField label={tr('Delivery')} inputMode="decimal" tidy={amount} before={currencySign} placeholder="0" value={d.delivery} onChange={(delivery) => set({ delivery })} />
+            <MaskedField label={tr('Delivery')} inputMode="decimal" tidy={amount} before="RM" placeholder="0" value={d.delivery} onChange={(delivery) => set({ delivery })} />
             <TextField label={tr('Discount')} inputMode="numeric" after="%" placeholder="0" value={d.discount} onValueChange={(v) => { const n = v.replace(/\D/g, '').slice(0, 3); set({ discount: Number(n) > 100 ? '100' : n }) }} />
-            <Select label={tr('VAT')} value={String(d.vat)} onChange={(v) => set({ vat: Number(v) })} options={country.tax.rates.map((r) => ({ value: String(r.rate), label: tr(r.name) }))} />
+            <Select label={tr('SST')} value={String(d.sst)} onChange={(v) => set({ sst: Number(v) })} options={sst.rates.map((r) => ({ value: String(r.rate), label: tr(r.name) }))} />
             <TextArea label={tr('Note')} className="sm:col-span-3" rows={2} value={d.note} onChange={(note) => set({ note })} />
           </section>
         </div>

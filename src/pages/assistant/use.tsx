@@ -36,7 +36,7 @@ const columns: Column<Person>[] = [
 
 function ChangeLimit({ close }: { close: () => void }) {
   const now = limit.get()
-  const [most, setMost] = useState<Money>({ currency: 'EUR', amount: String(now.most) })
+  const [most, setMost] = useState<Money>({ currency: 'MYR', amount: String(now.most) })
   const [stop, setStop] = useState(now.stop)
   const value = readMoney(most)
   const wrong = value === undefined || Number.isNaN(value) || value <= 0
@@ -49,7 +49,7 @@ function ChangeLimit({ close }: { close: () => void }) {
   return (
     <Dialog open onOpenChange={(open) => !open && close()} title={tr('Change the limit')} intro={tr('It counts from the first day of each month.')} actions={<><Button look="secondary" onClick={close}>{tr('Cancel')}</Button><Button disabled={wrong} onClick={save}>{tr('Save')}</Button></>}>
       <div className="grid gap-5 pb-1">
-        <MoneyField label={tr('The most to spend in a month')} currencies={['EUR']} value={most} onChange={setMost} />
+        <MoneyField label={tr('The most to spend in a month')} currencies={['MYR']} value={most} onChange={setMost} />
         <Switch checked={stop} onCheckedChange={setStop} hint={tr('When it\'s off, everyone can go on asking.')}>{tr('Stop answering at the limit')}</Switch>
       </div>
     </Dialog>
@@ -90,7 +90,7 @@ export function AssistantUse() {
         {figures.map(([name, value]) => <div key={name}><dt className="text-ink-2">{name}</dt><dd className="text-xl font-[540] tracking-tight">{value}</dd></div>)}
       </dl>
       <div className="mt-8 grid grid-cols-[minmax(0,1fr)] items-start gap-6 xl:grid-cols-[minmax(0,1fr)_21rem]">
-        <Panel title={days === '90' ? tr('Cost each week, in euros') : tr('Cost each day, in euros')}>
+        <Panel title={days === '90' ? tr('Cost each week, in ringgit') : tr('Cost each day, in ringgit')}>
           <AxisChart label={days === '90' ? tr('Cost each week') : tr('Cost each day')} data={bars} x="day" stacked format={price} bars={models.map((m) => ({ key: m.id, name: m.name }))} />
         </Panel>
         <div className="grid gap-6">

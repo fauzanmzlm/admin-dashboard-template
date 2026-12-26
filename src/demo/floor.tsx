@@ -3,9 +3,9 @@ import { type TileId, tiles } from './tiles'
 
 /** How each tile is turned, so neighbours meet in a pattern. */
 const lay: Partial<Record<TileId, (row: number, col: number) => number>> = {
-  alfama: (r, c) => (r % 2 ? 3 - (c % 2) : c % 2),
-  tejo: (r, c) => (r + c) % 2,
-  forno: (r, c) => (r % 2 ? 3 - (c % 2) : c % 2),
+  kinta: (r, c) => (r % 2 ? 3 - (c % 2) : c % 2),
+  sireh: (r, c) => (r + c) % 2,
+  senja: (r, c) => (r % 2 ? 3 - (c % 2) : c % 2),
 }
 export const turnAt = (tile: TileId, row: number, col: number) => lay[tile]?.(row, col) ?? 0
 

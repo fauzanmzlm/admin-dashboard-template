@@ -1,5 +1,5 @@
 import type { ReactNode } from 'react'
-import { brand, Mark, official } from '@/brand'
+import { brand, Mark } from '@/brand'
 import { cx } from '@/lib/cx'
 import { tr } from '@/lib/i18n'
 
@@ -21,7 +21,7 @@ type Props = {
 
 /** A page of paper: letterhead, text and room for signatures. It looks the same on screen and printed, on A4. */
 export function Letter({ label, title, facts = [], letterhead = true, sender, signers = [], end, children }: Props) {
-  const from = sender ?? { name: official.on ? official.owner : brand.name, address: official.on ? official.address : tr('Rua do Forno 18, 4000 Porto') }
+  const from = sender ?? { name: brand.name, address: '18 Jalan Tanur, 30000 Ipoh' }
   return (
     <article aria-label={label} className="letter mx-auto w-full max-w-[50rem] rounded-xl bg-panel p-6 ring-1 ring-line sm:p-12 print:max-w-none print:rounded-none print:p-0 print:ring-0">
       {letterhead && (

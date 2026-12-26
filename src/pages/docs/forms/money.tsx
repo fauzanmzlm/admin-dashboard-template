@@ -4,7 +4,7 @@ import { search } from '../keys'
 import { flag, type Page, pick, text } from '../types'
 
 function Try({ label, size, disabled }: { label: string; size: 'small' | 'medium' | 'large'; disabled: boolean }) {
-  const [money, setMoney] = useState<Money>({ currency: 'EUR', amount: '1,240.50' })
+  const [money, setMoney] = useState<Money>({ currency: 'MYR', amount: '1,240.50' })
   return <MoneyField className="w-full max-w-xs" {...{ label, size, disabled }} value={money} onChange={setMoney} />
 }
 
@@ -13,17 +13,17 @@ export const page: Page = {
   bench: {
     controls: [text('label', 'Label', 'Price'), pick('size', 'Size', ['small', 'medium', 'large'], 'medium'), flag('disabled', 'Disabled')],
     show: (v) => <Try label={String(v.label)} size={v.size as 'medium'} disabled={!!v.disabled} />,
-    code: (v) => `const [money, setMoney] = useState<Money>({ currency: 'EUR', amount: '' })\n\n<MoneyField\n  label="${v.label}"${v.size === 'medium' ? '' : `\n  size="${v.size}"`}${v.disabled ? '\n  disabled' : ''}\n  value={money}\n  onChange={setMoney}\n/>`,
+    code: (v) => `const [money, setMoney] = useState<Money>({ currency: 'MYR', amount: '' })\n\n<MoneyField\n  label="${v.label}"${v.size === 'medium' ? '' : `\n  size="${v.size}"`}${v.disabled ? '\n  disabled' : ''}\n  value={money}\n  onChange={setMoney}\n/>`,
   },
   examples: [
     { show: 'Refund', title: 'With a limit', note: 'Say what the most is before people go over it.' },
     { show: 'Yen', title: 'Currencies without cents', note: 'Yen have none, so the field takes whole numbers only.' },
   ],
   states: [
-    { name: 'Normal', show: <MoneyField label="Price" value={{ currency: 'EUR', amount: '1,240.50' }} onChange={() => {}} /> },
-    { name: 'Focused', like: 'focused', show: <MoneyField label="Price" value={{ currency: 'EUR', amount: '1,240.50' }} onChange={() => {}} /> },
-    { name: 'Error', show: <MoneyField label="Price" error="Enter a price" value={{ currency: 'EUR', amount: '' }} onChange={() => {}} /> },
-    { name: 'Disabled', show: <MoneyField label="Price" disabled value={{ currency: 'EUR', amount: '1,240.50' }} onChange={() => {}} /> },
+    { name: 'Normal', show: <MoneyField label="Price" value={{ currency: 'MYR', amount: '1,240.50' }} onChange={() => {}} /> },
+    { name: 'Focused', like: 'focused', show: <MoneyField label="Price" value={{ currency: 'MYR', amount: '1,240.50' }} onChange={() => {}} /> },
+    { name: 'Error', show: <MoneyField label="Price" error="Enter a price" value={{ currency: 'MYR', amount: '' }} onChange={() => {}} /> },
+    { name: 'Disabled', show: <MoneyField label="Price" disabled value={{ currency: 'MYR', amount: '1,240.50' }} onChange={() => {}} /> },
   ],
   keys: search,
   options: [
@@ -35,9 +35,9 @@ export const page: Page = {
 }
 
 export function Refund() {
-  const [money, setMoney] = useState<Money>({ currency: 'EUR', amount: '600' })
+  const [money, setMoney] = useState<Money>({ currency: 'MYR', amount: '600' })
   const amount = readMoney(money) ?? 0
-  return <MoneyField className="w-full max-w-xs" label="Give back" currencies={['EUR']} hint="Up to €571" error={amount > 571 ? 'They paid €571, so that is the most' : undefined} value={money} onChange={setMoney} />
+  return <MoneyField className="w-full max-w-xs" label="Give back" currencies={['MYR']} hint="Up to RM571" error={amount > 571 ? 'They paid RM571, so that is the most' : undefined} value={money} onChange={setMoney} />
 }
 
 export function Yen() {

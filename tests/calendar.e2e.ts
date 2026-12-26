@@ -28,20 +28,20 @@ test('views, days and calendars switch', async ({ page }) => {
   await expect(page).toHaveURL(/day\/2027-01-07$/)
   await expect(plan(page, /^School visit/)).toBeVisible()
   await page.getByRole('link', { name: 'List' }).click()
-  await page.getByRole('textbox', { name: 'Search events' }).fill('lisbon')
-  await expect(page.getByRole('button', { name: /Lisbon fair/ })).toBeVisible()
+  await page.getByRole('textbox', { name: 'Search events' }).fill('KUALA lumpur')
+  await expect(page.getByRole('button', { name: /Kuala Lumpur fair/ })).toBeVisible()
 })
 
 test('drawing over the hours adds an event', async ({ page }) => {
   await page.goto('/calendar/week/2026-12-29')
   await expect(page.getByRole('heading', { level: 1 })).toHaveText('28 Dec 2026 to 3 Jan 2027')
   const packing = await middle(page, /^Pack samples/)
-  // Two hours on Thursday, from 13:00.
+  // Two hours on Thursday, from 1:00 pm.
   const top = packing.y - 1 + 4 * 52
   await drag(page, [packing.cx, top + 3], [packing.cx, top + 104])
   const form = page.getByRole('dialog', { name: 'New event' })
-  await expect(form.getByRole('combobox', { name: 'From' })).toHaveText('13:00')
-  await expect(form.getByRole('combobox', { name: 'To' })).toHaveText('15:00')
+  await expect(form.getByRole('combobox', { name: 'From' })).toHaveText('1:00 pm')
+  await expect(form.getByRole('combobox', { name: 'To' })).toHaveText('3:00 pm')
   await form.getByRole('button', { name: 'Add', exact: true }).click()
   await expect(form.getByText('Give it a name.')).toBeVisible()
   await form.getByRole('textbox', { name: 'Name' }).fill('Tidy the yard')
@@ -59,14 +59,14 @@ test('events are dragged, stretched and moved by keyboard', async ({ page }) => 
   const day = await page.locator('[data-day="2027-01-01"]').boundingBox()
   if (!day) throw new Error('No Friday')
   await drag(page, [packing.cx, packing.cy], [day.x + day.width / 2, packing.cy + 52])
-  await expect(page.getByText('Pack samples is now on Friday 1 January 2027, 10:00 to 12:00')).toBeVisible()
+  await expect(page.getByText('Pack samples is now on Friday 1 January 2027, 10:00 am to 12:00 pm')).toBeVisible()
   const moved = await middle(page, /^Pack samples/)
   await drag(page, [moved.cx, moved.y + moved.height - 2], [moved.cx, moved.y + moved.height + 50])
-  await expect(page.getByText('Pack samples is now on Friday 1 January 2027, 10:00 to 13:00')).toBeVisible()
+  await expect(page.getByText('Pack samples is now on Friday 1 January 2027, 10:00 am to 1:00 pm')).toBeVisible()
   await expect(page.getByRole('dialog', { name: 'Pack samples', exact: true })).toHaveCount(0)
   await plan(page, /^Pack samples/).focus()
   await page.keyboard.press('Alt+ArrowUp')
-  await expect(page.getByText('Pack samples is now on Friday 1 January 2027, 09:45 to 12:45')).toBeVisible()
+  await expect(page.getByText('Pack samples is now on Friday 1 January 2027, 9:45 am to 12:45 pm')).toBeVisible()
 })
 
 test('a repeating event asks which ones to change and delete', async ({ page }) => {
@@ -99,7 +99,7 @@ test('the month moves an event to another day, and holidays stay put', async ({ 
   if (!sunday) throw new Error('No Sunday')
   const to: [number, number] = [sunday.x + sunday.width / 2, sunday.y + sunday.height / 2]
   await drag(page, await at(/^Unload kiln 3/), to)
-  await expect(page.getByText('Unload kiln 3 is now on Sunday 20 December 2026, 08:00 to 09:30')).toBeVisible()
+  await expect(page.getByText('Unload kiln 3 is now on Sunday 20 December 2026, 8:00 am to 9:30 am')).toBeVisible()
   await drag(page, await at(/^Christmas Day, /), to)
   await expect(page.getByRole('alert').getByText("Christmas Day can't be moved")).toBeVisible()
 })
@@ -107,16 +107,16 @@ test('the month moves an event to another day, and holidays stay put', async ({ 
 test('the form warns when someone is busy', async ({ page }) => {
   await page.goto('/calendar/day/2027-01-04')
   await page.getByRole('button', { name: 'New event' }).click()
-  await page.getByRole('combobox', { name: 'People' }).fill('joost')
-  await page.getByRole('option', { name: /Joost van Rijn/ }).click()
-  await expect(page.getByText('Joost van Rijn is at “Kiln 2 service” then.')).toBeVisible()
+  await page.getByRole('combobox', { name: 'People' }).fill('suresh')
+  await page.getByRole('option', { name: /Suresh Kumar/ }).click()
+  await expect(page.getByText('Suresh Kumar is at “Kiln 2 service” then.')).toBeVisible()
 })
 
 test('a phone shows dots, and the chosen day under the month', async ({ page }) => {
   await page.setViewportSize({ width: 390, height: 844 })
   await page.goto('/calendar')
   await page.getByRole('button', { name: /^Tuesday 29 December 2026/ }).click()
-  await expect(page.getByRole('region', { name: 'Tuesday 29 December 2026' }).getByRole('button', { name: /Hotel Brisa leaves/ })).toBeVisible()
+  await expect(page.getByRole('region', { name: 'Tuesday 29 December 2026' }).getByRole('button', { name: /Hotel Bayu leaves/ })).toBeVisible()
 })
 
 test('the year shows what is on a day, and opens its month', async ({ page }) => {
@@ -152,7 +152,7 @@ test('the year shows what is on a day, and opens its month', async ({ page }) =>
   await expect(page.getByRole('heading', { level: 1 })).toHaveText('2027')
   await page.getByRole('button', { name: 'Open March 2027' }).click()
   await expect(page).toHaveURL(/month\/2027-03-01$/)
-  await expect(page.getByRole('button', { name: /^Lisbon fair/ }).first()).toBeVisible()
+  await expect(page.getByRole('button', { name: /^Kuala Lumpur fair/ }).first()).toBeVisible()
 })
 
 test('ready-made events are dragged onto a day or an hour, or pressed', async ({ page }) => {
@@ -165,10 +165,10 @@ test('ready-made events are dragged onto a day or an hour, or pressed', async ({
     return [box.x + box.width / 2, box.y + box.height / 2] as [number, number]
   }
   const packing = await middle(page, /^Pack samples/)
-  // Pack samples starts at 09:00, so this is 13:00.
+  // Pack samples starts at 9:00 am, so this is 1:00 pm.
   await drag(page, await centre('Meeting'), [packing.cx, packing.y + 4 * 52])
   await expect(page.getByText('Meeting added on Thursday 31 December 2026')).toBeVisible()
-  await expect(plan(page, /^Meeting ?13:00 to 14:00/)).toBeVisible()
+  await expect(plan(page, /^Meeting ?1:00 pm to 2:00 pm/)).toBeVisible()
   await page.getByRole('button', { name: 'Undo' }).click()
   await expect(plan(page, /^Meeting/)).toHaveCount(0)
 
@@ -185,7 +185,7 @@ test('ready-made events are dragged onto a day or an hour, or pressed', async ({
 test('the next events are listed, from now', async ({ page }) => {
   await page.goto('/calendar')
   const next = page.getByRole('region', { name: 'Coming up' })
-  await expect(next.getByRole('button').first()).toHaveText(/Interviews for the kiln job.*Today, 15:00/)
+  await expect(next.getByRole('button').first()).toHaveText(/Interviews for the kiln job.*Today, 3:00 pm/)
   await expect(next.getByRole('button')).toHaveCount(4)
   await next.getByRole('button').first().click()
   await expect(page.getByRole('dialog', { name: 'Interviews for the kiln job' })).toBeVisible()

@@ -49,7 +49,7 @@ export function Orders() {
   )
 }
 
-const shades: Record<string, TileId[]> = { all: tileIds, blue: ['alfama', 'belem', 'rossio'], warm: ['belem', 'forno'], calm: ['tejo', 'plain'] }
+const shades: Record<string, TileId[]> = { all: tileIds, blue: ['kinta', 'kenanga', 'telaga'], warm: ['kenanga', 'senja'], calm: ['sireh', 'plain'] }
 
 export function Shelf() {
   const [shade, setShade] = useState('all')

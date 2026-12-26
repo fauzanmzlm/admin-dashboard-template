@@ -99,7 +99,7 @@ export function WhileItRuns() {
 
 export function Failed() {
   return (
-    <Button look="secondary" onClick={() => toast("The invoice wasn't sent", { bad: true, detail: 'greta@lindqvist.example bounced. Check the address.' })}>
+    <Button look="secondary" onClick={() => toast("The invoice wasn't sent", { bad: true, detail: 'linh@post.example bounced. Check the address.' })}>
       Send invoice
     </Button>
   )
@@ -118,7 +118,7 @@ export function Several() {
 export function Told() {
   return (
     <div className="flex flex-wrap justify-center gap-2">
-      <Button look="secondary" onClick={() => void tell('Order sent', { detail: 'Hotel Brisa gets an email with the delivery day.' })}>Done</Button>
+      <Button look="secondary" onClick={() => void tell('Order sent', { detail: 'Hotel Bayu gets an email with the delivery day.' })}>Done</Button>
       <Button look="secondary" onClick={() => void tell('Glaze is running low', { kind: 'warning', detail: 'There is enough cobalt for two more firings.' })}>Warning</Button>
       <Button look="secondary" onClick={() => void tell("The payment didn't go through", { kind: 'bad', detail: 'The bank said no. Try another card, or call them.' })}>Error</Button>
       <Button look="secondary" onClick={() => void tell('The workshop closes at 13:00', { kind: 'info', detail: 'Orders packed after that leave on Monday.' })}>Information</Button>
@@ -159,8 +159,8 @@ export function Typed() {
     if (name) toast(`Saved as ${name}`)
   }
   const close = async () => {
-    const typed = await askText('Close the Lisbon shop?', { detail: 'Its orders and stock go too.', label: 'Type Lisbon to confirm', yes: 'Close shop', danger: true, check: (n) => (n === 'Lisbon' ? undefined : 'That is not the name of the shop') })
-    if (typed) toast('The Lisbon shop is closed')
+    const typed = await askText('Close the Kuala Lumpur shop?', { detail: 'Its orders and stock go too.', label: 'Type Kuala Lumpur to confirm', yes: 'Close shop', danger: true, check: (n) => (n === 'Kuala Lumpur' ? undefined : 'That is not the name of the shop') })
+    if (typed) toast('The Kuala Lumpur shop is closed')
   }
   return (
     <div className="flex flex-wrap justify-center gap-2">
@@ -191,16 +191,16 @@ export function Working() {
 }
 
 export function ByItself() {
-  return <Button look="secondary" onClick={() => void tell('Invoice sent', { detail: 'Hotel Brisa has it now.', closeIn: 4 })}>Send with a countdown</Button>
+  return <Button look="secondary" onClick={() => void tell('Invoice sent', { detail: 'Hotel Bayu has it now.', closeIn: 4 })}>Send with a countdown</Button>
 }
 
 export function WithPicture() {
   const floor = (
     <div className="grid w-32 grid-cols-4 overflow-hidden rounded-lg">
-      {Array.from({ length: 8 }, (_, i) => <Tile key={i} id="alfama" turn={i % 4} />)}
+      {Array.from({ length: 8 }, (_, i) => <Tile key={i} id="kinta" turn={i % 4} />)}
     </div>
   )
-  return <Button look="secondary" onClick={() => void tell('Your floor is on its way', { art: floor, detail: '96 Alfama arcs arrive on Tuesday.', button: 'See you Tuesday' })}>Finish order</Button>
+  return <Button look="secondary" onClick={() => void tell('Your floor is on its way', { art: floor, detail: '96 Kinta arcs arrive on Tuesday.', button: 'See you Tuesday' })}>Finish order</Button>
 }
 
 export function InTurn() {

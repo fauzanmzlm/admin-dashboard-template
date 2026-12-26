@@ -1,29 +1,8 @@
-import { tr } from '@/lib/i18n'
-
 /** Your name and logo. The menu, sign-in screens and settings all read them from here. */
 export const brand = { name: 'Your app' }
 
 /** The round button at the bottom of the page where people pick their own colours. Turn it on to offer it. */
 export const themeButton: boolean = false
-
-/**
- * The banner at the top and the footer that a Malaysian government site needs. Turn it on only for a real one:
- * the banner tells people that they can trust the page. It can be tried from Settings, and then says "Example".
- */
-export const official = {
-  on: false as boolean,
-  words: tr('Official website of the Government of Malaysia'),
-  ending: '.gov.my',
-  owner: tr('Name of your ministry or agency'),
-  address: tr('Street, postcode and city'),
-  updated: tr('24 December 2026'),
-  links: [
-    { name: tr('Privacy'), to: '/' },
-    { name: tr('Security'), to: '/' },
-    { name: tr('Accessibility'), to: '/' },
-    { name: tr('Contact us'), to: '/' },
-  ],
-}
 
 /** The MyDigital ID button on the sign-in page. It needs your own agreement and server before it works. */
 export const digitalId: boolean = false

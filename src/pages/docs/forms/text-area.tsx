@@ -53,7 +53,7 @@ export function Comment() {
         setWords('')
       }}
     >
-      <Avatar name="Inês Matos" decorative />
+      <Avatar name="Aisyah Rahman" decorative />
       <div className="grid flex-1 gap-2">
         <TextArea hideLabel label="Comment" placeholder="Write a comment" rows={2} value={words} onChange={setWords} />
         <Button type="submit" className="justify-self-end" disabled={!words.trim()}>Comment</Button>

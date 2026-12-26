@@ -21,8 +21,8 @@ export function Try() {
   const [heat, setHeat] = useState(1040)
   return (
     <div className="grid justify-items-center gap-6">
-      <Gauge label="Kiln 4" value={heat} max={1300} limit={1100} format={(n) => `${n.toLocaleString('en-GB')} °C`} note={heat > 1100 ? 'Too hot, turn it down' : 'Safe up to 1,100 °C'} />
-      <Slider className="w-64" label="Heat" min={0} max={1300} step={10} format={(n) => `${n.toLocaleString('en-GB')} °C`} value={heat} onChange={setHeat} />
+      <Gauge label="Kiln 4" value={heat} max={1300} limit={1100} format={(n) => `${n.toLocaleString('en-MY')} °C`} note={heat > 1100 ? 'Too hot, turn it down' : 'Safe up to 1,100 °C'} />
+      <Slider className="w-64" label="Heat" min={0} max={1300} step={10} format={(n) => `${n.toLocaleString('en-MY')} °C`} value={heat} onChange={setHeat} />
     </div>
   )
 }

@@ -88,7 +88,7 @@ export function WithForm() {
 }
 
 export function Long() {
-  const parts = [['Ordering', 'An order is agreed when we confirm the date. Colours vary a little between firings.'], ['Delivery', 'We deliver to the kerb. Someone needs to be there to sign and count the boxes.'], ['Breakages', 'Tell us within three days and send a photo. We replace anything broken on the way.'], ['Returns', 'Unopened boxes can come back within 30 days. Tiles made to order cannot.'], ['Payment', 'Trade accounts have 30 days. All other orders are paid before they ship.'], ['Samples', 'The first three samples are free. More cost €2 each, taken off your next order.']] as const
+  const parts = [['Ordering', 'An order is agreed when we confirm the date. Colours vary a little between firings.'], ['Delivery', 'We deliver to the kerb. Someone needs to be there to sign and count the boxes.'], ['Breakages', 'Tell us within three days and send a photo. We replace anything broken on the way.'], ['Returns', 'Unopened boxes can come back within 30 days. Tiles made to order cannot.'], ['Payment', 'Trade accounts have 30 days. All other orders are paid before they ship.'], ['Samples', 'The first three samples are free. More cost RM2 each, taken off your next order.']] as const
   return (
     <Dialog long title="Terms of sale" trigger={<Button look="secondary">Read the terms</Button>} actions={<DialogClose render={<Button>Done</Button>} />}>
       <div className="grid gap-5">

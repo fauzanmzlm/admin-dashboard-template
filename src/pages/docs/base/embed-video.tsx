@@ -24,7 +24,7 @@ export const page: Page = {
 export function OwnFile() {
   return (
     <div className="w-full max-w-xl">
-      <Video title="Laying a floor of Alfama arc tiles" src={floorVideo} poster={poster} captions={captions} />
+      <Video title="Laying a floor of Kinta arc tiles" src={floorVideo} poster={poster} captions={captions} />
     </div>
   )
 }

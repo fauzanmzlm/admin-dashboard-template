@@ -1,4 +1,4 @@
-import europe from '@/demo/maps/europe-wide.json'
+import malaysia from '@/demo/maps/malaysia.json'
 import { type Drop, drops } from '@/demo/places'
 import { ZoomMap } from '@/ui/zoom-map'
 import type { Page } from '../types'
@@ -25,7 +25,7 @@ function gather(all: Drop[], zoom: number, reach = 44) {
 
 export function Orders() {
   return (
-    <ZoomMap map={europe} label="December orders in Europe" fit={drops.map((d) => d.spot)} className="h-120">
+    <ZoomMap map={malaysia} label="December orders in Malaysia" fit={drops.map((d) => d.spot)} className="h-120">
       {(at, zoom, show) =>
         gather(drops, zoom).map((group) => {
           const [first] = group

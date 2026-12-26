@@ -283,7 +283,7 @@ export function FilesPage() {
       </div>
 
       <section aria-label={title} className="relative flex min-w-0 flex-1 flex-col lg:px-4">
-        <div className="grid gap-3 pb-3">
+        <div className="grid grid-cols-[minmax(0,1fr)] gap-3 pb-3">
           {folder && (
             <nav aria-label={tr('Breadcrumb')}><ol className="flex flex-wrap items-center gap-1 text-ink-2">
               {[{ id: 'all', name: tr('All files') }, ...above(all, folder)].map((e, i) => <li key={e.id} className="flex items-center gap-1">{i > 0 && <CaretRightIcon size={12} aria-hidden className="text-ink-3 rtl:-scale-x-100" />}<Link to={pathOf(e.id)} data-drop={e.id} className={cx('-mx-1 rounded-md px-1.5 py-1 hover:bg-fill hover:text-ink', over === e.id && 'bg-fill-strong ring-2 ring-act ring-inset')}>{e.name}</Link></li>)}

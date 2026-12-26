@@ -27,7 +27,7 @@ export function Price() {
   const [boxes, setBoxes] = useState(8)
   return (
     <div className="flex flex-wrap items-center justify-center gap-x-8 gap-y-5">
-      <Tile id="alfama" size={72} className="rounded-xl" />
+      <Tile id="kinta" size={72} className="rounded-xl" />
       <Stepper label="Boxes" min={1} max={99} value={boxes} onChange={setBoxes} />
       <p><span className="text-ink-2">Total</span><br /><Rolling value={boxes * 137.5} format={price} className="text-2xl font-[560] tracking-tight" /></p>
     </div>
@@ -44,7 +44,7 @@ export function Year() {
   )
 }
 
-const answer = 'Kiln 2 is free from 15:45 today, so Tejo leaf could go in then. It needs 1,180 °C and a little over eight hours, which means it would be ready to unload just after midnight. If you would rather unload in the morning, start it at 22:00 instead.'
+const answer = 'Kiln 2 is free from 15:45 today, so Sireh leaf could go in then. It needs 1,180 °C and a little over eight hours, which means it would be ready to unload just after midnight. If you would rather unload in the morning, start it at 22:00 instead.'
 
 export function Answer() {
   const [turn, setTurn] = useState(0)

@@ -1,6 +1,6 @@
 import { expect, test } from 'vitest'
 import { addDays, addMonths, longDate, readDate, weekday, weeks } from '../src/lib/dates'
-import { amount, iban, phone, retype } from '../src/lib/masks'
+import { account, amount, phone, retype } from '../src/lib/masks'
 
 test('moves dates across months and leap years', () => {
   expect(addDays('2026-12-31', 1)).toBe('2027-01-01')
@@ -25,12 +25,12 @@ test('reads dates the way people type them', () => {
 })
 
 test('formats numbers', () => {
-  expect(phone('351912345678')).toBe('+351 912 345 678')
+  expect(phone('60123456789')).toBe('+60 12-345 6789')
   expect(phone('')).toBe('')
   expect(amount('1234567.899')).toBe('1,234,567.89')
   expect(amount('0012')).toBe('12')
   expect(amount('.5')).toBe('0.5')
-  expect(iban('pt50 00020123')).toBe('PT50 0002 0123')
+  expect(account('5123-45678901')).toBe('5123 4567 8901')
 })
 
 test('keeps the cursor beside the digit being edited', () => {

@@ -27,9 +27,9 @@ export function CardSwap() {
   return (
     <div className="grid w-full max-w-60 justify-items-center gap-4">
       {ready ? (
-        <Card className="w-full" media={<Tile id="rossio" className="block w-full" />}>
-          <h3 className="leading-5 font-[560]">Rossio ring</h3>
-          <p className="mt-1 leading-5 text-ink-2">€6.40 each</p>
+        <Card className="w-full" media={<Tile id="telaga" className="block w-full" />}>
+          <h3 className="leading-5 font-[560]">Telaga ring</h3>
+          <p className="mt-1 leading-5 text-ink-2">RM6.40 each</p>
         </Card>
       ) : (
         <Loading what="tile">

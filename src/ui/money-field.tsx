@@ -20,7 +20,7 @@ const places = (code: string) => new Intl.NumberFormat(locale, { style: 'currenc
 
 export const readMoney = (value: Money) => (value.amount ? Number(value.amount.replaceAll(',', '')) : undefined)
 
-export function MoneyField({ value, onChange, currencies = ['EUR', 'GBP', 'USD', 'CHF', 'SEK', 'JPY', 'MYR'], ...rest }: Props) {
+export function MoneyField({ value, onChange, currencies = ['MYR', 'SGD', 'USD', 'EUR', 'GBP', 'JPY', 'CNY'], ...rest }: Props) {
   const options: Inside[] = currencies.map((c) => ({ value: c, label: names.of(c) ?? c, short: sign(c) === c ? c : `${c} ${sign(c)}`, note: c }))
   return (
     <MaskedField

@@ -10,12 +10,12 @@ test.describe('with motion', () => {
     await page.goto('/advanced/moving-lists')
     await example(page, 'Rows of a table').getByRole('button', { name: 'Hottest first' }).click()
     expect(await example(page, 'Rows of a table').locator('tbody tr').evaluateAll((rows) => rows.filter((r) => r.getAnimations().length).length)).toBeGreaterThan(3)
-    await expect(example(page, 'Rows of a table').locator('tbody tr').first()).toContainText('Tejo leaf')
+    await expect(example(page, 'Rows of a table').locator('tbody tr').first()).toContainText('Sireh leaf')
     const box = example(page, 'Sort, add and remove')
     await box.getByRole('button', { name: 'Add order' }).click()
     await expect(names(page)).toHaveCount(6)
-    await box.getByRole('button', { name: /^Remove Studio Oduya/ }).click()
-    await box.getByRole('button', { name: /^Remove Marlow/ }).click()
+    await box.getByRole('button', { name: /^Remove Studio Yusof/ }).click()
+    await box.getByRole('button', { name: /^Remove Wong/ }).click()
     await expect(names(page)).toHaveCount(4)
     // The fading copies are gone too.
     await expect(box.locator('ul > *')).toHaveCount(4)
@@ -24,11 +24,11 @@ test.describe('with motion', () => {
   test('a card grows into its page, and the keyboard goes along', async ({ page }) => {
     await page.goto('/advanced/open-and-change')
     const box = example(page, 'A card that grows into its page')
-    await box.getByRole('button', { name: 'Belem star' }).press('Enter')
-    await expect(box.getByRole('heading', { name: 'Belem star' })).toBeVisible()
+    await box.getByRole('button', { name: 'Kenanga star' }).press('Enter')
+    await expect(box.getByRole('heading', { name: 'Kenanga star' })).toBeVisible()
     await expect(box.getByRole('button', { name: 'All tiles' })).toBeFocused()
     await page.keyboard.press('Enter')
-    await expect(box.getByRole('button', { name: 'Belem star' })).toBeFocused()
+    await expect(box.getByRole('button', { name: 'Kenanga star' })).toBeFocused()
   })
 
   test('the save button says how it went', async ({ page }) => {

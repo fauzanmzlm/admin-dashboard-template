@@ -13,9 +13,10 @@ type Props = FieldLook & Pick<ComponentProps<typeof MaskedField>, 'label' | 'hin
 const names = new Intl.DisplayNames(locale, { type: 'region' })
 const countries: Inside[] = getCountries()
   .map((c) => ({ value: c, label: names.of(c) ?? c, short: `${c} +${getCountryCallingCode(c)}`, note: `+${getCountryCallingCode(c)}` }))
-  .sort((a, b) => a.label.localeCompare(b.label))
+  // Malaysia first, then by name.
+  .sort((a, b) => Number(b.value === 'MY') - Number(a.value === 'MY') || a.label.localeCompare(b.label))
 
-/** The number to store and to call, such as +351912345678. Nothing when it can't be a real number. */
+/** The number to store and to call, such as +60123456789. Nothing when it can't be a real number. */
 export function readPhone({ country, number }: Phone) {
   const found = parsePhoneNumberFromString(number, country)
   return found?.isValid() ? found.number : undefined

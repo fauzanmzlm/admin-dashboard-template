@@ -24,5 +24,5 @@ export function Patterns() {
 }
 
 export function Deposit() {
-  return <Donut whole label="What Hotel Brisa has paid" format={money} parts={[{ name: 'Paid', value: 13920 }, { name: 'To pay', value: 4640, colour: 'var(--edge)' }]} />
+  return <Donut whole label="What Hotel Bayu has paid" format={money} parts={[{ name: 'Paid', value: 13920 }, { name: 'To pay', value: 4640, colour: 'var(--edge)' }]} />
 }

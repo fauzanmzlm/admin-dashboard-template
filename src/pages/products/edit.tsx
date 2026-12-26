@@ -7,7 +7,7 @@ import { colours, Pattern } from '@/demo/pattern'
 import { change, type Photo, type Place, places, type Product, products, sizeFacts, type SizeName, sizeNames, type State } from '@/demo/products'
 import { Tile, type TileId, tileIds, tiles } from '@/demo/tiles'
 import { price } from '@/lib/format'
-import { currencySign, tr } from '@/lib/i18n'
+import { tr } from '@/lib/i18n'
 import { amount } from '@/lib/masks'
 import { Breadcrumb, Empty } from '@/ui/bits'
 import { Button, LinkButton } from '@/ui/button'
@@ -24,7 +24,7 @@ type Draft = { name: string; about: string; shape: TileId; ground: string; ink: 
 
 const digits = (typed: string) => typed.replace(/\D/g, '').slice(0, 6)
 const draftOf = (p?: Product): Draft => ({
-  name: p?.name ?? '', about: p?.about ?? '', shape: p?.shape ?? 'alfama', ground: p?.ground ?? '#F6F5EF', ink: p?.ink ?? '#1F3FB5', places: p?.places ?? [], photos: p?.photos ?? [],
+  name: p?.name ?? '', about: p?.about ?? '', shape: p?.shape ?? 'kinta', ground: p?.ground ?? '#F6F5EF', ink: p?.ink ?? '#1F3FB5', places: p?.places ?? [], photos: p?.photos ?? [],
   sizes: Object.fromEntries(sizeNames.map((n) => {
     const s = p?.sizes.find((x) => x.name === n)
     return [n, { on: s ? true : !p && n === '14 cm', code: s?.code ?? '', price: s ? s.price.toFixed(2) : '', stock: String(s?.stock ?? 0), low: String(s?.low ?? 100) }]
@@ -82,7 +82,7 @@ function Form({ product }: { product?: Product }) {
           <div className="grid gap-10">
             <section aria-labelledby="what" className="grid gap-4">
               <h2 id="what">{tr('What it is')}</h2>
-              <TextField label={tr('Name')} placeholder={tr('Alfama arc, cobalt')} autoComplete="off" className="max-w-md" value={d.name} onValueChange={(name) => set({ name })} error={tried ? wrong.name : undefined} />
+              <TextField label={tr('Name')} placeholder={tr('Kinta arc, cobalt')} autoComplete="off" className="max-w-md" value={d.name} onValueChange={(name) => set({ name })} error={tried ? wrong.name : undefined} />
               <TextArea label={tr('A line or two about it')} className="max-w-prose" rows={2} limit={160} value={d.about} onChange={(about) => set({ about })} />
               <fieldset><legend className="mb-2 font-[560]">{tr('Good for')}</legend><div className="flex flex-wrap gap-x-6 gap-y-2">{places.map((w) => <Checkbox key={w} checked={d.places.includes(w)} onCheckedChange={(yes) => set({ places: places.filter((x) => (x === w ? yes : d.places.includes(x))) })}>{w}</Checkbox>)}</div></fieldset>
             </section>
@@ -112,7 +112,7 @@ function Form({ product }: { product?: Product }) {
                       <div className="flex min-h-10 items-center"><Checkbox checked={s.on} onCheckedChange={(yes) => setSize(n, { on: yes })}><span className="font-[560]">{n}</span></Checkbox></div>
                       {s.on ? (
                         <div role="group" aria-label={n} className="grid grid-cols-2 items-start gap-3 md:grid-cols-4">
-                          <MaskedField label={tr('Price each')} inputMode="decimal" tidy={amount} before={currencySign} value={s.price} onChange={(v) => setSize(n, { price: v })} error={tried ? wrong.price(n) : undefined} />
+                          <MaskedField label={tr('Price each')} inputMode="decimal" tidy={amount} before="RM" value={s.price} onChange={(v) => setSize(n, { price: v })} error={tried ? wrong.price(n) : undefined} />
                           <TextField label={tr('In stock')} inputMode="numeric" value={s.stock} onValueChange={(v) => setSize(n, { stock: digits(v) })} hint={tr('{box} in a box', { box: sizeFacts[n].box })} />
                           <TextField label={tr('Warn me under')} inputMode="numeric" value={s.low} onValueChange={(v) => setSize(n, { low: digits(v) })} />
                           <TextField label={tr('Code')} placeholder={tr('Made for you')} autoComplete="off" value={s.code} onValueChange={(v) => setSize(n, { code: v.toUpperCase() })} />

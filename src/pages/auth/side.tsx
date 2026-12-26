@@ -4,9 +4,9 @@ import { tr } from '@/lib/i18n'
 import { Button } from '@/ui/button'
 
 const patterns: { tile: TileId; turn: (row: number, col: number) => number }[] = [
-  { tile: 'alfama', turn: (r, c) => (r % 2 ? 3 - (c % 2) : c % 2) },
-  { tile: 'tejo', turn: (r, c) => (r + c) % 2 },
-  { tile: 'forno', turn: (r, c) => (r % 2 ? 3 - (c % 2) : c % 2) },
+  { tile: 'kinta', turn: (r, c) => (r % 2 ? 3 - (c % 2) : c % 2) },
+  { tile: 'sireh', turn: (r, c) => (r + c) % 2 },
+  { tile: 'senja', turn: (r, c) => (r % 2 ? 3 - (c % 2) : c % 2) },
 ]
 
 /** What sits beside the sign-in form. Press a tile to turn it. Swap all of this for your own picture. */

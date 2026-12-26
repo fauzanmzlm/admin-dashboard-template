@@ -5,7 +5,7 @@ import { guess } from '@/ui/import-window'
 
 const kinds = { name: 'words', total: 'number', placed: 'date', city: 'choice' } as const
 const kind = (id: string) => kinds[id as keyof typeof kinds]
-const row: Record<string, string | number> = { name: 'Hotel Brisa', total: 1200, placed: '2026-12-20', city: 'Porto' }
+const row: Record<string, string | number> = { name: 'Hotel Bayu', total: 1200, placed: '2026-12-20', city: 'Ipoh' }
 const ask = (group: RuleGroup, r = row) => meets(group, { kind, value: (id) => r[id] ?? '', today: '2026-12-24' })
 const rule = (column: string, t: Test, value?: string, more: Partial<Rule> = {}): Rule => ({ id: `${column}-${t}`, column, test: t, value, ...more })
 const all = (...rules: RuleGroup['rules']): RuleGroup => ({ id: 'g', match: 'all', rules })
@@ -13,16 +13,16 @@ const any = (...rules: RuleGroup['rules']): RuleGroup => ({ id: 'h', match: 'any
 
 describe('rules', () => {
   test.each<[Rule, boolean]>([
-    [rule('name', 'has', 'brisa'), true], [rule('name', 'hasNot', 'BRISA'), false], [rule('name', 'starts', 'hotel'), true], [rule('name', 'is', 'hotel'), false], [rule('name', 'filled'), true], [rule('name', 'empty'), false],
-    [rule('total', 'from', '€1,200'), true], [rule('total', 'to', '1199'), false], [rule('total', 'between', '2000', { to: '1000' }), true], [rule('total', 'isNot', '1200'), false],
+    [rule('name', 'has', 'bayu'), true], [rule('name', 'hasNot', 'BAYU'), false], [rule('name', 'starts', 'hotel'), true], [rule('name', 'is', 'hotel'), false], [rule('name', 'filled'), true], [rule('name', 'empty'), false],
+    [rule('total', 'from', 'RM1,200'), true], [rule('total', 'to', '1199'), false], [rule('total', 'between', '2000', { to: '1000' }), true], [rule('total', 'isNot', '1200'), false],
     [rule('placed', 'last', '4'), false], [rule('placed', 'last', '5'), true], [rule('placed', 'is', '2026-12-20'), true], [rule('placed', 'between', '2026-12-01', { to: '2026-12-19' }), false],
-    [rule('city', 'any', undefined, { any: ['Porto', 'Faro'] }), true], [rule('city', 'none', undefined, { any: ['Porto'] }), false],
+    [rule('city', 'any', undefined, { any: ['Ipoh', 'Johor Bahru'] }), true], [rule('city', 'none', undefined, { any: ['Ipoh'] }), false],
   ])('%o', (r, answer) => expect(ask(all(r))).toBe(answer))
 
   test('groups mix and with or', () => {
     const late = all(rule('total', 'from', '5000'), rule('name', 'has', 'hotel'))
-    expect(ask(any(late, rule('city', 'any', undefined, { any: ['Porto'] })))).toBe(true)
-    expect(ask(any(late, rule('city', 'any', undefined, { any: ['Faro'] })))).toBe(false)
+    expect(ask(any(late, rule('city', 'any', undefined, { any: ['Ipoh'] })))).toBe(true)
+    expect(ask(any(late, rule('city', 'any', undefined, { any: ['Johor Bahru'] })))).toBe(false)
   })
   test('unfinished rules are left out', () => {
     const half = any(rule('total', 'from', ''), rule('total', 'between', '1'), rule('city', 'any'), rule('gone', 'has', 'x'), all())

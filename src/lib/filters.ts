@@ -27,7 +27,7 @@ export function passes(value: Value, f: Filter) {
   return (!f.from || String(value) >= f.from) && (!f.to || String(value) <= f.to)
 }
 
-/** Says a filter in words, such as "Amount: from €100 to €500". */
+/** Says a filter in words, such as "Amount: from RM100 to RM500". */
 export function sayFilter(name: string, f: Filter, write: (v: Value) => string = (v) => (f.kind === 'date' ? shortDate(String(v)) : typeof v === 'number' ? count(v) : v)) {
   if (f.kind === 'words') return `${name}: ${f.words.trim()}`
   if (f.kind === 'choice') return `${name}: ${f.any.length > 2 ? tr('{n} chosen', { n: f.any.length }) : new Intl.ListFormat(locale, { type: 'disjunction' }).format(f.any.map((v) => tr(write(v))))}`

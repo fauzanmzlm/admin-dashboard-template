@@ -23,7 +23,7 @@ export const page: Page = {
   bench: {
     controls: [pick('look', 'Look', ['lines', 'striped', 'boxed']), flag('dense', 'Dense')],
     show: (v) => <div className="w-full max-w-md"><Prices look={v.look as Look} dense={!!v.dense} /></div>,
-    code: (v) => `<Table caption="Price list"${props(v, { look: 'lines' })}>\n  <thead>\n    <tr>\n      <th scope="col">Tile</th>\n      <NumberHead>Each</NumberHead>\n    </tr>\n  </thead>\n  <tbody>\n    <tr>\n      <td>Alfama arc</td>\n      <NumberCell>€5.50</NumberCell>\n    </tr>\n  </tbody>\n</Table>`,
+    code: (v) => `<Table caption="Price list"${props(v, { look: 'lines' })}>\n  <thead>\n    <tr>\n      <th scope="col">Tile</th>\n      <NumberHead>Each</NumberHead>\n    </tr>\n  </thead>\n  <tbody>\n    <tr>\n      <td>Kinta arc</td>\n      <NumberCell>RM5.50</NumberCell>\n    </tr>\n  </tbody>\n</Table>`,
   },
   examples: [
     { show: 'WithTotals', title: 'With totals', note: 'A line sets the total apart. Numbers line up on their last digit.', wide: true },
@@ -41,9 +41,9 @@ export const page: Page = {
 }
 
 export function WithTotals() {
-  const lines: { tile: TileId; pieces: number }[] = [{ tile: 'alfama', pieces: 1240 }, { tile: 'belem', pieces: 180 }, { tile: 'plain', pieces: 400 }]
+  const lines: { tile: TileId; pieces: number }[] = [{ tile: 'kinta', pieces: 1240 }, { tile: 'kenanga', pieces: 180 }, { tile: 'plain', pieces: 400 }]
   const sum = lines.reduce((all, l) => all + l.pieces * tiles[l.tile].price, 0)
-  const tax = sum * 0.23
+  const tax = sum * 0.1
   return (
     <Table caption="Invoice 1048" showCaption>
       <thead><tr><th scope="col">Tile</th><NumberHead>Pieces</NumberHead><NumberHead>Each</NumberHead><NumberHead>Total</NumberHead></tr></thead>
@@ -51,7 +51,7 @@ export function WithTotals() {
         {lines.map((l) => <tr key={l.tile}><td>{tiles[l.tile].name}</td><NumberCell>{count(l.pieces)}</NumberCell><NumberCell>{price(tiles[l.tile].price)}</NumberCell><NumberCell>{price(l.pieces * tiles[l.tile].price)}</NumberCell></tr>)}
       </tbody>
       <tfoot>
-        <tr><th scope="row" colSpan={3} className="font-[450]!">VAT, 23%</th><NumberCell className="font-[450]!">{price(tax)}</NumberCell></tr>
+        <tr><th scope="row" colSpan={3} className="font-[450]!">SST, 10%</th><NumberCell className="font-[450]!">{price(tax)}</NumberCell></tr>
         <tr><th scope="row" colSpan={3}>To pay</th><NumberCell>{price(sum + tax)}</NumberCell></tr>
       </tfoot>
     </Table>
@@ -101,7 +101,7 @@ export function Stacked() {
     <Table caption="Deliveries">
       <thead className="max-sm:sr-only"><tr><th scope="col">Going to</th><th scope="col">Leaves</th><th scope="col">Carrier</th><NumberHead>Pallets</NumberHead></tr></thead>
       <tbody>
-        {[['Hotel Brisa, Porto', '29 Dec', 'Own van', 4], ['Marlow & Finch, Bristol', '4 Jan', 'Rangel', 2], ['Nordhavn Bakery, Aarhus', '5 Jan', 'DSV', 1]].map(([to, leaves, carrier, pallets]) => (
+        {[['Hotel Bayu, Ipoh', '29 Dec', 'Own van', 4], ['Wong & Lee, Tampines', '4 Jan', 'Pos Laju', 2], ['Northam Bakery, Cebu', '5 Jan', 'J&T', 1]].map(([to, leaves, carrier, pallets]) => (
           <tr key={to} className="max-sm:grid max-sm:py-3">
             <td className="font-[560] max-sm:px-0! max-sm:py-0.5!">{to}</td>
             <td data-name="Leaves" className={cell}>{leaves}</td>

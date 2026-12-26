@@ -30,8 +30,8 @@ export const page: Page = {
   ],
 }
 
-const people: Reviewer[] = [{ name: 'Inês Matos', can: 'edit' }, { name: 'Teresa Quintela', can: 'suggest' }]
-const change = 'Teresa Quintela|2026-12-24T10:05:00.000Z|1'
+const people: Reviewer[] = [{ name: 'Aisyah Rahman', can: 'edit' }, { name: 'Michelle Tan', can: 'suggest' }]
+const change = 'Michelle Tan|2026-12-24T10:05:00.000Z|1'
 const letter = `<p>Dear customer,</p><p>Your tiles leave our kiln <del data-id="${change}">soon</del><ins data-id="${change}">on Tuesday</ins>. We will call you the day before the van comes.</p>`
 
 const addOns = [importWord(), exportWord(), exportPdf(), changeCase()]

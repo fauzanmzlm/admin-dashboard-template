@@ -10,7 +10,7 @@ export const page: Page = {
 }
 
 export function ShopWindow() {
-  const [items, setItems] = useState((['belem', 'alfama', 'rossio', 'tejo'] as TileId[]).map((id) => ({ id, name: tiles[id].name })))
+  const [items, setItems] = useState((['kenanga', 'kinta', 'telaga', 'sireh'] as TileId[]).map((id) => ({ id, name: tiles[id].name })))
   return (
     <div className="w-full max-w-sm">
       <SortableList label="Tiles in the shop window" items={items} onChange={setItems}>

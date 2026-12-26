@@ -33,15 +33,15 @@ function Floor({ id }: { id: TileId }) {
 export function Collection() {
   return (
     <Carousel label="Winter collection">
-      <Floor id="belem" />
-      <Floor id="tejo" />
-      <Floor id="rossio" />
+      <Floor id="kenanga" />
+      <Floor id="sireh" />
+      <Floor id="telaga" />
     </Carousel>
   )
 }
 
 export function WithThumbs() {
-  const range: TileId[] = ['forno', 'belem', 'tejo', 'rossio']
+  const range: TileId[] = ['senja', 'kenanga', 'sireh', 'telaga']
   return (
     <Carousel label="Tile patterns" thumbs={range.map((id) => ({ name: tiles[id].name, art: <Tile id={id} className="block size-full" /> }))}>
       {range.map((id) => <Floor key={id} id={id} />)}
@@ -55,7 +55,7 @@ export function SeveralInView() {
       {tileIds.map((id) => (
         <Card key={id} className="m-px" media={<Tile id={id} className="block w-full" />}>
           <h3 className="font-[560]">{tiles[id].name}</h3>
-          <p className="text-ink-2">€{tiles[id].price.toFixed(2)} each</p>
+          <p className="text-ink-2">RM{tiles[id].price.toFixed(2)} each</p>
         </Card>
       ))}
     </Carousel>

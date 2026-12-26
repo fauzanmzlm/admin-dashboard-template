@@ -43,7 +43,7 @@ const text: BlockKind<Of<'text'>> = {
   show: (b) => <Markdown top={4}>{b.text}</Markdown>,
 }
 const picture: BlockKind<Of<'picture'>> = {
-  label: 'Picture', icon: <ImageIcon aria-hidden />, blank: () => ({ tile: 'tejo', about: '' }), about: (b) => b.about || tiles[b.tile].name, wrong: (b) => Number(!b.about.trim()),
+  label: 'Picture', icon: <ImageIcon aria-hidden />, blank: () => ({ tile: 'sireh', about: '' }), about: (b) => b.about || tiles[b.tile].name, wrong: (b) => Number(!b.about.trim()),
   edit: (b, set) => (
     <div className="grid items-start gap-4 sm:grid-cols-2">
       <Select label="Tile" value={b.tile} onChange={(tile) => set({ tile })} options={tileIds.map((id) => ({ value: id, label: tiles[id].name }))} />
@@ -75,10 +75,10 @@ const button: BlockKind<Of<'button'>> = {
 
 export function Story() {
   const [blocks, setBlocks] = useState<Block[]>([
-    { id: 'a', kind: 'heading', text: 'The tile from the kitchen in Alfama' },
-    { id: 'b', kind: 'text', text: 'Teresa found the pattern under **four layers** of paint. We copied it by hand, arc by arc.' },
-    { id: 'c', kind: 'picture', tile: 'alfama', about: 'A floor of blue arcs that meet in waves' },
-    { id: 'd', kind: 'quote', text: 'You can turn each one and get a new floor.', who: 'Teresa Quintela, painter' },
+    { id: 'a', kind: 'heading', text: 'The tile from the kitchen in Kinta' },
+    { id: 'b', kind: 'text', text: 'Michelle found the pattern under **four layers** of paint. We copied it by hand, arc by arc.' },
+    { id: 'c', kind: 'picture', tile: 'kinta', about: 'A floor of blue arcs that meet in waves' },
+    { id: 'd', kind: 'quote', text: 'You can turn each one and get a new floor.', who: 'Michelle Tan, painter' },
   ])
   const [check, setCheck] = useState(false)
   const save = () => {

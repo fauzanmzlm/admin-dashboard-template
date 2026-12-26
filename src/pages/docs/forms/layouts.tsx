@@ -1,4 +1,5 @@
 import { useState } from 'react'
+import { states } from '@/malaysia'
 import { Button } from '@/ui/button'
 import { TextArea, TextField } from '@/ui/field'
 import { Select } from '@/ui/select'
@@ -26,14 +27,14 @@ export function OneColumn() {
     <form onSubmit={save('Customer added')} className="grid w-full max-w-sm gap-4">
       <TextField label="Name" autoComplete="name" />
       <TextField label="Email" type="email" autoComplete="email" />
-      <TextField label="VAT number" hint="Only for companies" className="max-w-48" />
+      <TextField label="SST number" hint="Only for companies" className="max-w-48" />
       <Button type="submit" className="mt-2 justify-self-start">Add customer</Button>
     </form>
   )
 }
 
 export function Paired() {
-  const [country, setCountry] = useState('pt')
+  const [state, setState] = useState('perak')
   return (
     <form onSubmit={save('Address saved')} className="grid w-full max-w-xl gap-4 sm:grid-cols-6">
       <TextField className="sm:col-span-3" label="First name" autoComplete="given-name" />
@@ -41,7 +42,7 @@ export function Paired() {
       <TextField className="sm:col-span-6" label="Street and number" autoComplete="street-address" />
       <TextField className="sm:col-span-2" label="Postcode" autoComplete="postal-code" />
       <TextField className="sm:col-span-4" label="City" autoComplete="address-level2" />
-      <Select className="sm:col-span-3" label="Country" value={country} onChange={setCountry} options={[{ value: 'pt', label: 'Portugal' }, { value: 'es', label: 'Spain' }, { value: 'uk', label: 'United Kingdom' }]} />
+      <Select className="sm:col-span-3" label="State" value={state} onChange={setState} options={states.map((s) => ({ value: s.id, label: s.name }))} />
       <div className="flex gap-2 sm:col-span-6">
         <Button type="submit">Save address</Button>
         <Button type="reset" look="quiet">Clear</Button>
@@ -51,7 +52,7 @@ export function Paired() {
 }
 
 export function Settings() {
-  const [about, setAbout] = useState('Hand-glazed tiles from Porto, made to order since 1987.')
+  const [about, setAbout] = useState('Hand-glazed tiles from Ipoh, made to order since 1987.')
   const row = 'grid gap-x-8 gap-y-4 py-6 first:pt-0 md:grid-cols-[14rem_minmax(0,1fr)]'
   return (
     <form onSubmit={save('Settings saved')} className="divide-y divide-line">

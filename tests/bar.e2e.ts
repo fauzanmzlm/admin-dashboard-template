@@ -32,7 +32,7 @@ test('what someone tabs to is never behind the bar', async ({ page }) => {
 
 test('the tools of a document stop below the bar', async ({ page }) => {
   await page.setViewportSize({ width: 1280, height: 600 })
-  await page.goto('/documents/hotel-brisa')
+  await page.goto('/documents/hotel-bayu')
   const tools = page.getByRole('button', { name: /Suggesting/ }).first()
   await expect(tools).toBeVisible()
   await page.evaluate(() => scrollTo(0, 500))

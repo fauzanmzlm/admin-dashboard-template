@@ -11,7 +11,7 @@ export const page: Page = {
     { show: 'Profit', title: 'From sales to profit', wide: true },
     { show: 'Stock', title: 'Up and down', note: 'Tiles in the warehouse this month.', wide: true },
   ],
-  options: [['steps', 'A name and how much it changes. Leave change out for a total.'], ['format', 'Writes the amount for people, such as €40.', '1,200']],
+  options: [['steps', 'A name and how much it changes. Leave change out for a total.'], ['format', 'Writes the amount for people, such as RM40.', '1,200']],
 }
 
 export function Profit() {

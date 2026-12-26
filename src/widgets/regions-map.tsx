@@ -1,10 +1,9 @@
 import { useState } from 'react'
 import asia from '@/demo/maps/asia.json'
-import europe from '@/demo/maps/europe.json'
 import type { Region } from '@/demo/widgets'
 import { cx } from '@/lib/cx'
 import { money } from '@/lib/format'
-import { here, tr } from '@/lib/i18n'
+import { tr } from '@/lib/i18n'
 import { Fetched } from '@/ui/fetched'
 import { CountryMap } from '@/ui/map'
 import { Panel } from '@/ui/panel'
@@ -18,8 +17,8 @@ function Regions({ regions }: { regions: Region[] }) {
   return (
     <div className="grid items-center gap-6 sm:grid-cols-2">
       <CountryMap
-        map={here.country === 'MY' ? asia : europe}
-        label={here.country === 'MY' ? tr('Map of Southeast Asia, darker where sales are higher') : tr('Map of Europe, darker where sales are higher')}
+        map={asia}
+        label={tr('Map of Southeast Asia, darker where sales are higher')}
         onPoint={(country) => setFocus(find(country)?.name)}
         colour={(country) => {
           const region = find(country)

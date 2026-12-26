@@ -14,23 +14,23 @@ export const page: Page = {
 }
 
 export function Files() {
-  const [picked, setPicked] = useState('brisa-floor')
+  const [picked, setPicked] = useState('bayu-floor')
   const folder = <FolderIcon weight="fill" aria-hidden className="text-ink-3" />
   const branches: Branch[] = [
     { id: 'projects', name: 'Projects', icon: folder, children: [
-      { id: 'brisa', name: 'Hotel Brisa', icon: folder, children: [{ id: 'brisa-floor', name: 'Floor plan.pdf', icon: <FileIcon aria-hidden /> }, { id: 'brisa-photo', name: 'Lobby.jpg', icon: <ImageIcon aria-hidden /> }] },
-      { id: 'lagoa', name: 'Lagoa pool house', icon: folder, children: [{ id: 'lagoa-plan', name: 'Pool edge.pdf', icon: <FileIcon aria-hidden /> }] },
+      { id: 'bayu', name: 'Hotel Bayu', icon: folder, children: [{ id: 'bayu-floor', name: 'Floor plan.pdf', icon: <FileIcon aria-hidden /> }, { id: 'bayu-photo', name: 'Lobby.jpg', icon: <ImageIcon aria-hidden /> }] },
+      { id: 'lagun', name: 'Lagun pool house', icon: folder, children: [{ id: 'lagun-plan', name: 'Pool edge.pdf', icon: <FileIcon aria-hidden /> }] },
     ] },
     { id: 'glazes', name: 'Glaze recipes', icon: folder, children: [{ id: 'cobalt', name: 'Cobalt.xlsx', icon: <FileIcon aria-hidden /> }, { id: 'celadon', name: 'Celadon.xlsx', icon: <FileIcon aria-hidden /> }] },
     { id: 'prices', name: 'Price list 2027.pdf', icon: <FileIcon aria-hidden /> },
   ]
-  return <div className="w-full max-w-xs"><Tree label="Files" branches={branches} startOpen={['projects', 'brisa']} picked={picked} onPick={(b) => !b.children && setPicked(b.id)} /></div>
+  return <div className="w-full max-w-xs"><Tree label="Files" branches={branches} startOpen={['projects', 'bayu']} picked={picked} onPick={(b) => !b.children && setPicked(b.id)} /></div>
 }
 
 export function Teams() {
   const branches: Branch[] = [
-    { id: 'porto', name: 'Porto', aside: 5, children: [{ id: 'kilns', name: 'Kilns', aside: 2 }, { id: 'design', name: 'Design', aside: 1 }, { id: 'office', name: 'Office and packing', aside: 2 }] },
-    { id: 'lisbon', name: 'Lisbon', aside: 2, children: [{ id: 'sales', name: 'Sales', aside: 1 }, { id: 'showroom', name: 'Showroom', aside: 1 }] },
+    { id: 'ipoh', name: 'Ipoh', aside: 5, children: [{ id: 'kilns', name: 'Kilns', aside: 2 }, { id: 'design', name: 'Design', aside: 1 }, { id: 'office', name: 'Office and packing', aside: 2 }] },
+    { id: 'kuala-lumpur', name: 'Kuala Lumpur', aside: 2, children: [{ id: 'sales', name: 'Sales', aside: 1 }, { id: 'showroom', name: 'Showroom', aside: 1 }] },
   ]
-  return <div className="w-full max-w-xs"><Tree label="People by place" branches={branches} startOpen={['porto', 'lisbon']} /></div>
+  return <div className="w-full max-w-xs"><Tree label="People by place" branches={branches} startOpen={['ipoh', 'kuala-lumpur']} /></div>
 }

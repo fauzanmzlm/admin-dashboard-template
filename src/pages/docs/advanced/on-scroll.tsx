@@ -19,7 +19,7 @@ export const page: Page = {
 }
 
 const parts: [string, string][] = [
-  ['Digging', 'The clay comes from a field outside Coimbra. We let it rest under wet cloth for three weeks, because clay that is rushed cracks in the kiln.'],
+  ['Digging', 'The clay comes from a field outside Shah Alam. We let it rest under wet cloth for three weeks, because clay that is rushed cracks in the kiln.'],
   ['Pressing', 'Each tile is pressed by hand into a wooden frame, then turned out to dry. On a damp day that takes twice as long, and nobody can hurry it.'],
   ['Glazing', 'The white ground is tin. The blue is cobalt, and it looks grey until it has been through the fire, so painters work from memory.'],
   ['Firing', 'The kiln climbs for five hours, holds its heat, then cools overnight. We open it in the morning. After thirty years, someone still holds their breath.'],
@@ -43,7 +43,7 @@ export function Story() {
   )
 }
 
-const rooms: [TileId, string][] = [['rossio', 'A bakery in Aarhus'], ['tejo', 'A pool in Braga'], ['forno', 'A fireplace in Leeds'], ['belem', 'A kitchen in Bari']]
+const rooms: [TileId, string][] = [['telaga', 'A bakery in Cebu'], ['sireh', 'A pool in Langkawi'], ['senja', 'A fireplace in Jurong'], ['kenanga', 'A kitchen in Siem Reap']]
 
 export function Pictures() {
   return (

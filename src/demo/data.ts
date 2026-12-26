@@ -1,4 +1,3 @@
-import { tr } from '@/lib/i18n'
 import { months } from './months'
 import { type TileId, tiles } from './tiles'
 
@@ -23,22 +22,22 @@ export type Order = {
 export type Firing = { id: string; kiln: number; tile: TileId; start: number; end: number }
 
 const customers: [string, string][] = [
-  [tr('Marlow & Finch Interiors'), tr('Bristol')], [tr('Studio Oduya'), tr('Lisbon')], [tr('Hotel Brisa'), tr('Porto')],
-  [tr('Greta Lindqvist'), tr('Malmö')], [tr('Cantina do Largo'), tr('Évora')], ['Baan Nok Architects', tr('Rotterdam')],
-  [tr('Clara Nogueira'), tr('Coimbra')], [tr('Kessler Bäder'), tr('Leipzig')], [tr('Ferreira & Filhos'), tr('Faro')],
-  ['The Copper Kettle', tr('Galway')], [tr('Atelier Moreau'), tr('Lyon')], [tr('Ines Vidal'), tr('Valencia')],
-  [tr('Nordhavn Bakery'), tr('Aarhus')], [tr('Pousada da Ria'), tr('Aveiro')], [tr('Okafor Build'), tr('Leeds')],
-  [tr('Casa Tramonto'), tr('Bari')], [tr('Pim Dekker'), tr('Utrecht')], [tr('Lagoa Swim Club'), tr('Braga')],
+  ['Wong & Lee Interiors', 'Tampines'], ['Studio Yusof', 'Kuala Lumpur'], ['Hotel Bayu', 'Ipoh'],
+  ['Linh Tran', 'Da Nang'], ['Kopitiam Dataran', 'Melaka'], ['Baan Nok Architects', 'Bangkok'],
+  ['Clara Fernandez', 'Shah Alam'], ['Mori Bathrooms', 'Osaka'], ['Firdaus & Sons', 'Johor Bahru'],
+  ['The Copper Kettle', 'Wellington'], ['Atelier Murni', 'Bandar Seri Begawan'], ['Intan Wijaya', 'Surabaya'],
+  ['Northam Bakery', 'Cebu'], ['Chalet Muara', 'Kuantan'], ['Ong Build', 'Jurong'],
+  ['Casa Sokha', 'Siem Reap'], ['Pim Suda', 'Chiang Mai'], ['Lagun Swim Club', 'Langkawi'],
 ]
 
 const known: Order[] = [
-  { id: '48213', customer: tr('Marlow & Finch Interiors'), city: tr('Bristol'), tile: 'alfama', pieces: 1240, total: 6820, placed: '2026-12-24', status: 'In kiln' },
-  { id: '48212', customer: tr('Studio Oduya'), city: tr('Lisbon'), tile: 'tejo', pieces: 360, total: 2412, placed: '2026-12-24', status: 'In kiln' },
-  { id: '48211', customer: tr('Atelier Moreau'), city: tr('Lyon'), tile: 'belem', pieces: 520, total: 3744, placed: '2026-12-23', status: 'New' },
-  { id: '48210', customer: tr('Clara Nogueira'), city: tr('Coimbra'), tile: 'plain', pieces: 220, total: 682, placed: '2026-12-23', status: 'New' },
-  { id: '48209', customer: tr('Hotel Brisa'), city: tr('Porto'), tile: 'rossio', pieces: 2900, total: 18560, placed: '2026-12-22', status: 'Packing' },
-  { id: '48208', customer: tr('Nordhavn Bakery'), city: tr('Aarhus'), tile: 'alfama', pieces: 410, total: 2255, placed: '2026-12-22', status: 'Packing' },
-  { id: '48207', customer: tr('Greta Lindqvist'), city: tr('Malmö'), tile: 'forno', pieces: 84, total: 571, placed: '2026-12-21', status: 'Payment late' },
+  { id: '48213', customer: 'Wong & Lee Interiors', city: 'Tampines', tile: 'kinta', pieces: 1240, total: 6820, placed: '2026-12-24', status: 'In kiln' },
+  { id: '48212', customer: 'Studio Yusof', city: 'Kuala Lumpur', tile: 'sireh', pieces: 360, total: 2412, placed: '2026-12-24', status: 'In kiln' },
+  { id: '48211', customer: 'Atelier Murni', city: 'Bandar Seri Begawan', tile: 'kenanga', pieces: 520, total: 3744, placed: '2026-12-23', status: 'New' },
+  { id: '48210', customer: 'Clara Fernandez', city: 'Shah Alam', tile: 'plain', pieces: 220, total: 682, placed: '2026-12-23', status: 'New' },
+  { id: '48209', customer: 'Hotel Bayu', city: 'Ipoh', tile: 'telaga', pieces: 2900, total: 18560, placed: '2026-12-22', status: 'Packing' },
+  { id: '48208', customer: 'Northam Bakery', city: 'Cebu', tile: 'kinta', pieces: 410, total: 2255, placed: '2026-12-22', status: 'Packing' },
+  { id: '48207', customer: 'Linh Tran', city: 'Da Nang', tile: 'senja', pieces: 84, total: 571, placed: '2026-12-21', status: 'Payment late' },
 ]
 
 /** Same numbers on every load: a small seeded generator instead of Math.random. */
@@ -53,7 +52,7 @@ function seeded(seed: number) {
 function olderOrders(n: number): Order[] {
   const next = seeded(7)
   const pick = <T,>(list: readonly T[]) => list[Math.floor(next() * list.length)] as T
-  const mix: TileId[] = ['alfama', 'alfama', 'alfama', 'belem', 'belem', 'tejo', 'tejo', 'rossio', 'forno', 'plain']
+  const mix: TileId[] = ['kinta', 'kinta', 'kinta', 'kenanga', 'kenanga', 'sireh', 'sireh', 'telaga', 'senja', 'plain']
   return Array.from({ length: n }, (_, i) => {
     const [customer, city] = pick(customers)
     const tile = pick(mix)
@@ -68,13 +67,13 @@ function olderOrders(n: number): Order[] {
 export const orders: Order[] = [...known, ...olderOrders(141)]
 
 export const firings: Firing[] = [
-  { id: 'f1', kiln: 1, tile: 'alfama', start: 6, end: 11.5 },
-  { id: 'f2', kiln: 1, tile: 'belem', start: 12, end: 20 },
-  { id: 'f3', kiln: 2, tile: 'tejo', start: 7.5, end: 15.75 },
+  { id: 'f1', kiln: 1, tile: 'kinta', start: 6, end: 11.5 },
+  { id: 'f2', kiln: 1, tile: 'kenanga', start: 12, end: 20 },
+  { id: 'f3', kiln: 2, tile: 'sireh', start: 7.5, end: 15.75 },
   { id: 'f4', kiln: 3, tile: 'plain', start: 6, end: 9.25 },
-  { id: 'f5', kiln: 3, tile: 'forno', start: 10.5, end: 17 },
-  { id: 'f6', kiln: 3, tile: 'alfama', start: 18.5, end: 24 },
-  { id: 'f7', kiln: 4, tile: 'rossio', start: 12, end: 21.5 },
+  { id: 'f5', kiln: 3, tile: 'senja', start: 10.5, end: 17 },
+  { id: 'f6', kiln: 3, tile: 'kinta', start: 18.5, end: 24 },
+  { id: 'f7', kiln: 4, tile: 'telaga', start: 12, end: 21.5 },
 ]
 
 const thisYear = [31, 34, 29, 38, 42, 40, 47, 45, 52, 49, 58, 61]
@@ -88,6 +87,6 @@ export const shipped = months.map((month, i) => ({
 
 /** Share of tiles shipped in December. Adds up to 100. */
 export const mix: { tile: TileId; share: number }[] = [
-  { tile: 'alfama', share: 34 }, { tile: 'belem', share: 22 }, { tile: 'tejo', share: 18 },
-  { tile: 'rossio', share: 14 }, { tile: 'forno', share: 12 },
+  { tile: 'kinta', share: 34 }, { tile: 'kenanga', share: 22 }, { tile: 'sireh', share: 18 },
+  { tile: 'telaga', share: 14 }, { tile: 'senja', share: 12 },
 ]

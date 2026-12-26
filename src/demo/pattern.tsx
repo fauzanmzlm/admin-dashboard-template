@@ -10,11 +10,11 @@ export const colours = [
 ]
 
 const shapes: Record<TileId, (ink: string) => ReactNode> = {
-  alfama: (ink) => <path d="M0 0h28a28 28 0 0 1-28 28zM40 40H26a14 14 0 0 1 14-14z" fill={ink} stroke={ink} />,
-  belem: (ink) => <path d="M20 0l6 14 14 6-14 6-6 14-6-14L0 20l14-6z" fill={ink} />,
-  tejo: (ink) => <path d="M0 0c22 0 40 18 40 40C18 40 0 22 0 0z" fill={ink} />,
-  rossio: (ink) => <circle cx="20" cy="20" r="13" fill="none" stroke={ink} strokeWidth="7" />,
-  forno: (ink) => <path d="M-2-2h44L-2 42z" fill={ink} />,
+  kinta: (ink) => <path d="M0 0h28a28 28 0 0 1-28 28zM40 40H26a14 14 0 0 1 14-14z" fill={ink} stroke={ink} />,
+  kenanga: (ink) => <path d="M20 0l6 14 14 6-14 6-6 14-6-14L0 20l14-6z" fill={ink} />,
+  sireh: (ink) => <path d="M0 0c22 0 40 18 40 40C18 40 0 22 0 0z" fill={ink} />,
+  telaga: (ink) => <circle cx="20" cy="20" r="13" fill="none" stroke={ink} strokeWidth="7" />,
+  senja: (ink) => <path d="M-2-2h44L-2 42z" fill={ink} />,
   plain: () => <rect width="40" height="40" fill="none" stroke="#000" strokeOpacity="0.16" strokeWidth="1.5" />,
 }
 

@@ -74,7 +74,7 @@ export function ColumnFilter({ column, value, onChange, choices, named }: Props)
 
 function Numbers({ header, value, onChange }: { header: string; value: Extract<Filter, { kind: 'number' }>; onChange: (f: Filter) => void }) {
   const [typed, setTyped] = useState({ from: value.from?.toString() ?? '', to: value.to?.toString() ?? '' })
-  const read = (text: string) => (text.trim() ? Number(text.replace(/[\s,%€]|RM/gi, '')) : undefined)
+  const read = (text: string) => (text.trim() ? Number(text.replace(/[\s,%RM]|RM/gi, '')) : undefined)
   const [from, to] = [read(typed.from), read(typed.to)]
   const wrong = [from, to].some(Number.isNaN) ? tr('Type numbers only.') : from !== undefined && to !== undefined && from > to ? tr('The first number should be the smaller one.') : undefined
   const change = (part: Partial<typeof typed>) => {

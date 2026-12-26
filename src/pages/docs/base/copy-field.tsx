@@ -33,7 +33,7 @@ export function Secret() {
 export function Bank() {
   return (
     <div className="grid w-full max-w-sm gap-4">
-      <CopyField label="Pay to" value="PT50 0002 0123 1234 5678 9015 4" />
+      <CopyField label="Pay to" value="5123 4567 8901" />
       <CopyField label="Mention" value="2026-0912" />
     </div>
   )

@@ -9,14 +9,14 @@ import { TextLink } from '@/ui/text-link'
 import { toast } from '@/ui/toast'
 import { type Page, pick, props } from '../types'
 
-const few = [{ name: 'Contact', value: 'Rita Brandão' }, { name: 'Email', value: 'rita@hotel-brisa.example', copy: 'rita@hotel-brisa.example' }, { name: 'Phone' }, { name: 'Customer since', value: '22 May 2017' }]
+const few = [{ name: 'Contact', value: 'Rohana Hassan' }, { name: 'Email', value: 'rohana@hotel-bayu.example', copy: 'rohana@hotel-bayu.example' }, { name: 'Phone' }, { name: 'Customer since', value: '22 May 2017' }]
 
 export const page: Page = {
   when: 'Use it on the page of one thing: an order, a customer, a tile. Don\'t show a form with every field switched off instead, because grey fields are hard to read and copy from.',
   bench: {
     controls: [pick('look', 'Look', ['side', 'lines', 'above'])],
     show: (v) => <div className="w-full max-w-lg"><Details look={v.look as 'side'} items={few} /></div>,
-    code: (v) => `<Details${props(v, { look: 'side' })}\n  items={[\n    { name: 'Contact', value: 'Rita Brandão' },\n    { name: 'Email', value: email, copy: email },\n    { name: 'Phone', value: phone },\n  ]}\n/>`,
+    code: (v) => `<Details${props(v, { look: 'side' })}\n  items={[\n    { name: 'Contact', value: 'Rohana Hassan' },\n    { name: 'Email', value: email, copy: email },\n    { name: 'Phone', value: phone },\n  ]}\n/>`,
   },
   examples: [
     { show: 'WholeOrder', title: 'A whole order', note: 'Values can be a status, a picture, people, badges or a link.', wide: true },
@@ -35,11 +35,11 @@ export function WholeOrder() {
       <Details
         look="above"
         items={[
-          { name: 'Customer', value: <TextLink to="/customers/hotel-brisa">Hotel Brisa</TextLink> },
+          { name: 'Customer', value: <TextLink to="/customers/hotel-bayu">Hotel Bayu</TextLink> },
           { name: 'Status', value: <StatusMark status="Packing" /> },
           { name: 'Order number', value: '48209', copy: '48209' },
-          { name: 'Tile', value: <span className="flex items-center gap-2"><Tile id="rossio" size={24} className="rounded-sm" />Rossio ring</span>, hint: '2,900 pieces' },
-          { name: 'Packed by', value: <AvatarGroup people={[{ name: 'Joost van Rijn' }, { name: 'Marta Sá' }]} /> },
+          { name: 'Tile', value: <span className="flex items-center gap-2"><Tile id="telaga" size={24} className="rounded-sm" />Telaga ring</span>, hint: '2,900 pieces' },
+          { name: 'Packed by', value: <AvatarGroup people={[{ name: 'Suresh Kumar' }, { name: 'Farah Idris' }]} /> },
           { name: 'Good to know', value: <span className="flex flex-wrap gap-1.5"><Badge>Side entrance</Badge><Badge>Two people</Badge></span> },
           { name: 'Driver' },
           { name: 'Note', wide: true, value: 'Ring twice. The workshop is noisy before noon.' },

@@ -18,12 +18,12 @@ test('the headline and the gap sentence follow the schedule', () => {
   expect(headline(firings, now)).toBe('All four kilns are firing')
   expect(headline(firings.filter((f) => f.kiln === 2), now)).toBe('One kiln is firing')
   expect(headline([], now)).toBe('No kilns are firing')
-  expect(nextGap(firings, now)).toBe('Kiln 2 is free from 15:45 for the rest of the day.')
+  expect(nextGap(firings, now)).toBe('Kiln 2 is free from 3:45 pm for the rest of the day.')
   expect(nextGap(firings.filter((f) => f.kiln !== 2), now)).toBe('Kiln 2 is free now for the rest of the day.')
 })
 
 test('demo data agrees with itself', () => {
   expect(new Set(orders.map((o) => o.id)).size).toBe(148)
   expect(mix.reduce((sum, m) => sum + m.share, 0)).toBe(100)
-  expect(clock(now)).toBe('14:24')
+  expect(clock(now)).toBe('2:24 pm')
 })

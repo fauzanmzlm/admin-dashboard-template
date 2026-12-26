@@ -9,8 +9,8 @@ export const page: Page = {
   when: 'Use a link to go somewhere, and a button to do something. Say where the link goes: "See all orders" works, "click here" does not.',
   bench: {
     controls: [text('children', 'Text', 'See all orders'), flag('alone', 'Stands alone', true), flag('quiet', 'Quiet'), flag('external', 'Another website')],
-    show: ({ children, external, ...v }) => <TextLink {...v} {...(external ? { href: 'https://en.wikipedia.org/wiki/Azulejo' } : { to: '/orders' })}>{children}</TextLink>,
-    code: ({ children, external, ...v }) => `<TextLink ${external ? 'href="https://en.wikipedia.org/wiki/Azulejo"' : 'to="/orders"'}${props(v)}>\n  ${children}\n</TextLink>`,
+    show: ({ children, external, ...v }) => <TextLink {...v} {...(external ? { href: 'https://en.wikipedia.org/wiki/Tile' } : { to: '/orders' })}>{children}</TextLink>,
+    code: ({ children, external, ...v }) => `<TextLink ${external ? 'href="https://en.wikipedia.org/wiki/Tile"' : 'to="/orders"'}${props(v)}>\n  ${children}\n</TextLink>`,
   },
   examples: [
     { show: 'InText', title: 'Inside text', note: 'Always underlined, so nobody has to rely on colour to find it.' },
@@ -36,7 +36,7 @@ export function InText() {
   return (
     <p className="max-w-md text-ink-2">
       Three payments are more than a week late. Check them in <TextLink to="/orders">Orders</TextLink>, or read how{' '}
-      <TextLink href="https://en.wikipedia.org/wiki/Azulejo">painted tiles</TextLink> got their name.
+      <TextLink href="https://en.wikipedia.org/wiki/Tile">painted tiles</TextLink> got their name.
     </p>
   )
 }
@@ -51,9 +51,9 @@ export function Back() {
 
 export function WholeCard() {
   return (
-    <Card row className="w-full max-w-sm has-[a:hover]:bg-side" media={<Tile id="belem" className="block size-full" />}>
+    <Card row className="w-full max-w-sm has-[a:hover]:bg-side" media={<Tile id="kenanga" className="block size-full" />}>
       <h3 className="font-[560]">
-        <Link to="/orders" className="after:absolute after:inset-0">Belem star</Link>
+        <Link to="/orders" className="after:absolute after:inset-0">Kenanga star</Link>
       </h3>
       <p className="mt-0.5 text-ink-2">22% of December sales</p>
     </Card>

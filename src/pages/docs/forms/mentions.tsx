@@ -44,7 +44,7 @@ export function Problem() {
 }
 
 export function Shown() {
-  const text = '@Joost van Rijn kiln 2 is ready to unload. @Marta Sá the customer can come by after 15:45.'
+  const text = '@Suresh Kumar kiln 2 is ready to unload. @Farah Idris the customer can come by after 15:45.'
   const names = new RegExp(`(@(?:${people.map((p) => p.name).join('|')}))`)
   return <p className="max-w-md">{text.split(names).map((part, i) => (i % 2 ? <b key={i} className="rounded-sm bg-fill px-1 py-0.5 font-[560]">{part}</b> : part))}</p>
 }

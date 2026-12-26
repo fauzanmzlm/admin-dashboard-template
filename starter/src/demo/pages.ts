@@ -2,7 +2,7 @@
 export const about = { phone: '', job: '' }
 export const quiet = 'Security alerts always come through.'
 export const plan = {
-  name: 'Team', price: '€39 a month, without VAT', to: '', people: 10, next: 'Next bill on 1 January.', bills: 'We also send them by email.',
+  name: 'Team', price: 'RM39 a month, without SST', to: '', people: 10, next: 'Next bill on 1 January.', bills: 'We also send them by email.',
   uses: [{ label: 'People', value: 60, detail: '6 of 10' }],
   closing: 'Everyone loses access today. After 30 days, all data is deleted for good.',
 }

@@ -55,8 +55,8 @@ export function WithArt() {
         value={way}
         onChange={setWay}
         options={[
-          { value: 'truck', label: 'Deliver it', note: 'Four to six days, €40', art: <TruckIcon size={22} aria-hidden /> },
-          { value: 'shop', label: 'Collect from Porto', note: 'Ready on 28 December, free', art: <StorefrontIcon size={22} aria-hidden /> },
+          { value: 'truck', label: 'Deliver it', note: 'Four to six days, RM40', art: <TruckIcon size={22} aria-hidden /> },
+          { value: 'shop', label: 'Collect from Ipoh', note: 'Ready on 28 December, free', art: <StorefrontIcon size={22} aria-hidden /> },
         ]}
       />
     </div>

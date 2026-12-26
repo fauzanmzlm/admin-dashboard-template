@@ -27,7 +27,7 @@ export function DocumentPage() {
 }
 
 function Open({ doc }: { doc: Doc }) {
-  const [name, setName] = useState(tr('Inês Matos'))
+  const [name, setName] = useState('Aisyah Rahman')
   const [renaming, setRenaming] = useState<string>()
   const me = reviewers.find((r) => r.name === name) ?? (reviewers[0] as Reviewer)
   const approve = () => {

@@ -180,9 +180,11 @@ export function CalendarPage() {
             <Button look="quiet" icon aria-label={tr('Later')} onClick={() => step(1)}><CaretRightIcon aria-hidden className="rtl:-scale-x-100" /></Button>
           </span>
           <Button look="secondary" icon aria-label={tr('Go to a day, and calendars')} className="xl:hidden" onClick={() => setSide(true)}><SlidersHorizontalIcon aria-hidden /></Button>
-          <ButtonGroup label={tr('View')}>
-            {views.map((v) => <LinkButton key={v} look="secondary" to={at(v, day)} aria-current={v === view ? 'page' : undefined} className="aria-[current]:bg-fill-strong max-sm:px-2.5">{names[v]}</LinkButton>)}
-          </ButtonGroup>
+          <div className="-m-1 max-w-[calc(100%+0.5rem)] overflow-x-auto p-1">
+            <ButtonGroup label={tr('View')}>
+              {views.map((v) => <LinkButton key={v} look="secondary" to={at(v, day)} aria-current={v === view ? 'page' : undefined} className="aria-[current]:bg-fill-strong max-sm:px-2.5">{names[v]}</LinkButton>)}
+            </ButtonGroup>
+          </div>
           <span className="xl:hidden max-sm:hidden">{add}</span>
           <Button icon aria-label={tr('New event')} className="sm:hidden" onClick={() => create(day, 9)}><PlusIcon aria-hidden /></Button>
         </div>

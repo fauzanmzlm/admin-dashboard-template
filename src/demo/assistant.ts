@@ -50,7 +50,7 @@ function kiln(): Reply {
   const [first] = free
   return {
     steps: ['Looked at today’s firings'],
-    text: `**Kiln ${first?.n} is the first one free**${(first?.from ?? 0) <= now ? ', and nothing is in it now.' : `, at ${clock(first?.from ?? 0)}.`}\n\n${free.map(line).join('\n')}\n\nTejo leaf needs ${String(tiles.tejo.hours).replace('.25', '¼').replace('.5', '½')} hours, so check the finish time before you start one this late.`,
+    text: `**Kiln ${first?.n} is the first one free**${(first?.from ?? 0) <= now ? ', and nothing is in it now.' : `, at ${clock(first?.from ?? 0)}.`}\n\n${free.map(line).join('\n')}\n\nTejo leaf needs ${String(tiles.sireh.hours).replace('.25', '¼').replace('.5', '½')} hours, so check the finish time before you start one this late.`,
     extra: [{ kind: 'source', source: { name: 'Production dashboard', about: 'Firings today', to: '/' } }],
     next: ['Which tiles are running out?'],
   }
@@ -102,7 +102,7 @@ function reminder(name: string): Reply {
   if (!c || !one) return { needs: 'invoices', what: 'invoices', steps: [`Looked for late invoices from ${name}`], text: `${name} has no late invoices, so there is nothing to remind them of.`, next: ['Who still has to pay us?'] }
   return {
     needs: 'invoices', what: 'invoices', steps: [`Read the late invoices from ${name}`],
-    text: `Here is a friendly one. Change what you like before you send it.\n\n> Dear ${c.contact.split(' ')[0]},\n>\n> Invoice ${one.id} for ${money(sums(one).total)} was due on ${day(dueOn(one))}, and we haven't seen the payment yet. Could you check it for us?\n>\n> If you have paid in the last few days, please ignore this.\n>\n> Kind regards,\n> Inês Matos`,
+    text: `Here is a friendly one. Change what you like before you send it.\n\n> Dear ${c.contact.split(' ')[0]},\n>\n> Invoice ${one.id} for ${money(sums(one).total)} was due on ${day(dueOn(one))}, and we haven't seen the payment yet. Could you check it for us?\n>\n> If you have paid in the last few days, please ignore this.\n>\n> Kind regards,\n> Aisyah Rahman`,
     extra: [{ kind: 'source', source: { name: `Invoice ${one.id}`, about: name, to: `/invoices/${one.id}` } }, { kind: 'source', source: { name: `Write to ${name}`, about: 'Mail', to: `/mail/drafts?to=${encodeURIComponent(c.email)}` } }],
     next: [`Tell me about ${name}`],
   }
@@ -159,13 +159,13 @@ export const talks = createStore<Talk[]>([
   past('late', 'Who still has to pay', 0, 'Who still has to pay us?', { pinned: true }),
   past('year', 'How 2026 went', 0, 'How did we do this year?', { model: 'careful' }),
   past('stock', 'Tiles running out', 2, 'Which tiles are running out?'),
-  past('brisa', tr('About Hotel Brisa'), 5, tr('Tell me about Hotel Brisa')),
+  past('bayu', tr('About Hotel Bayu'), 5, tr('Tell me about Hotel Bayu')),
   past('kiln', 'A free kiln', 12, 'When is a kiln free today?'),
 ])
 
 /** One person's questions to one model on one day. */
 export type Use = { day: string; who: string; model: string; questions: number; read: number; wrote: number }
-const askers = [[tr('Inês Matos'), 7], [tr('Marta Sá'), 9], [tr('Teresa Quintela'), 5], [tr('Joost van Rijn'), 3], [tr('Rui Teles'), 2]] as const
+const askers = [['Aisyah Rahman', 7], ['Farah Idris', 9], ['Michelle Tan', 5], ['Suresh Kumar', 3], ['Hafiz Osman', 2]] as const
 export const use = createStore<Use[]>(
   Array.from({ length: 90 }, (_, back) => {
     const date = addDays(today, -back)
@@ -177,5 +177,5 @@ export const use = createStore<Use[]>(
     })
   }).flat(),
 )
-/** The most to spend in a month, in euros, and whether to stop there. */
+/** The most to spend in a month, in ringgit, and whether to stop there. */
 export const limit = createStore({ most: 20, stop: false })

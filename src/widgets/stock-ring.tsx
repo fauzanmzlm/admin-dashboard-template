@@ -7,7 +7,7 @@ import { Fetched } from '@/ui/fetched'
 import { Panel } from '@/ui/panel'
 
 const colours: Record<TileId, string> = {
-  alfama: 'var(--chart-1)', belem: 'var(--chart-2)', tejo: 'var(--chart-3)', forno: 'var(--chart-4)', rossio: '#A9BFEA', plain: 'var(--edge)',
+  kinta: 'var(--chart-1)', kenanga: 'var(--chart-2)', sireh: 'var(--chart-3)', senja: 'var(--chart-4)', telaga: '#A9BFEA', plain: 'var(--edge)',
 }
 
 function Stock({ stock }: { stock: { tile: TileId; count: number }[] }) {

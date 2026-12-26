@@ -23,10 +23,10 @@ export const page: Page = {
   ],
 }
 
-const facts: Record<'alfama' | 'tejo' | 'rossio', { thick: string; slip: string; frost: boolean; pool: boolean; heavy: number; wait: number }> = {
-  alfama: { thick: '11 mm', slip: 'R10', frost: true, pool: false, heavy: 24, wait: 12 },
-  tejo: { thick: '11 mm', slip: 'R11', frost: true, pool: true, heavy: 24, wait: 18 },
-  rossio: { thick: '14 mm', slip: 'R11', frost: true, pool: false, heavy: 31, wait: 15 },
+const facts: Record<'kinta' | 'sireh' | 'telaga', { thick: string; slip: string; rain: boolean; pool: boolean; heavy: number; wait: number }> = {
+  kinta: { thick: '11 mm', slip: 'R10', rain: true, pool: false, heavy: 24, wait: 12 },
+  sireh: { thick: '11 mm', slip: 'R11', rain: true, pool: true, heavy: 24, wait: 18 },
+  telaga: { thick: '14 mm', slip: 'R11', rain: true, pool: false, heavy: 31, wait: 15 },
 }
 const shown = Object.keys(facts) as (keyof typeof facts)[]
 const sales = (id: TileId) => range.find((r) => r.tile === id)
@@ -49,7 +49,7 @@ export function Products() {
         ] },
         { name: 'Where it can go', rows: [
           { name: 'Grip when wet', value: (id) => facts[id].slip },
-          { name: 'Outdoors in frost', value: (id) => facts[id].frost },
+          { name: 'Outdoors in the rain', value: (id) => facts[id].rain },
           { name: 'In a pool', value: (id) => facts[id].pool },
         ] },
       ]}
@@ -72,7 +72,7 @@ export function Plans() {
       head={(p) => (
         <>
           <span className="block font-[560]">{p.name}</span>
-          <span className="mt-1 block"><span className="text-xl font-[560]">€{p.month}</span> <span className="text-ink-2">a month</span></span>
+          <span className="mt-1 block"><span className="text-xl font-[560]">RM{p.month}</span> <span className="text-ink-2">a month</span></span>
           <span className="mt-3 block">{p.name === mine ? <Button look="secondary" disabled className="w-full">Your plan</Button> : <Button look="secondary" aria-label={`Choose ${p.name}`} className="w-full" onClick={() => { setMine(p.name); toast(`You are on ${p.name} now`) }}>Choose</Button>}</span>
         </>
       )}

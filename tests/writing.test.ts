@@ -65,7 +65,7 @@ describe('changing case', () => {
   })
   test('becomes a suggestion', () => {
     const s = state(doc(p(t('white tin glaze'))), 7, 10)
-    const after = s.apply(suggest(s, setCase(s, 'upper') as NonNullable<ReturnType<typeof setCase>>, { who: 'Inês', at: new Date('2026-12-24T14:24:00Z') }))
+    const after = s.apply(suggest(s, setCase(s, 'upper') as NonNullable<ReturnType<typeof setCase>>, { who: 'Aisyah', at: new Date('2026-12-24T14:24:00Z') }))
     expect(settled(after.doc, true).textContent).toBe('white TIN glaze')
     expect(settled(after.doc, false).textContent).toBe('white tin glaze')
   })
@@ -138,8 +138,8 @@ describe('saving for Word', () => {
     const d = doc(p(t('Ten '), t('days', note('a')), t(' at most')))
     const at = '2026-12-24T10:00:00.000Z'
     const { blob, lost } = await toWord(d, { title: 'x', changes: true, picture, threads: [
-      { id: 'a', who: 'Rita Brandão', at, text: 'Working days?', replies: [{ id: 'r', who: 'Inês', at, text: 'Yes' }], resolved: { who: 'Inês', at } },
-      { id: 'b', who: 'Joost', at, text: 'Lost', replies: [] },
+      { id: 'a', who: 'Rohana Hassan', at, text: 'Working days?', replies: [{ id: 'r', who: 'Aisyah', at, text: 'Yes' }], resolved: { who: 'Aisyah', at } },
+      { id: 'b', who: 'Suresh', at, text: 'Lost', replies: [] },
     ] })
     await keep('comments', blob)
     const read = await open(blob)
@@ -154,9 +154,9 @@ describe('saving for Word', () => {
     let seed = 7
     const random = (n: number) => { seed = (seed * 48271) % 2147483647; return seed % n }
     for (let round = 0; round < 200; round++) {
-      let state = EditorState.create({ doc: doc(h(2, 'Supply terms'), p(t('The workshop sends '), t('tiles', 'bold'), t(' within ten days.')), p(t('Breakages are paid back.')), ul(li(p(t('White tin'))), li(p(t('Cobalt blue')))), { type: 'table', content: [tr(td('Tile'), td('Price')), tr(td('Alfama arc'), td('5.50')), tr(td('Tejo leaf'), td('6.70'))] }, p(t('A line between')), { type: 'horizontalRule' }, { type: 'image', attrs: { src: 'x' } }, p(t('Signed in Porto.'))) })
+      let state = EditorState.create({ doc: doc(h(2, 'Supply terms'), p(t('The workshop sends '), t('tiles', 'bold'), t(' within ten days.')), p(t('Breakages are paid back.')), ul(li(p(t('White tin'))), li(p(t('Cobalt blue')))), { type: 'table', content: [tr(td('Tile'), td('Price')), tr(td('Kinta arc'), td('5.50')), tr(td('Sireh leaf'), td('6.70'))] }, p(t('A line between')), { type: 'horizontalRule' }, { type: 'image', attrs: { src: 'x' } }, p(t('Signed in Ipoh.'))) })
       for (let step = 0; step < 14; step++) {
-        const who = ['Inês Matos', 'Joost van Rijn'][random(2)] as string
+        const who = ['Aisyah Rahman', 'Suresh Kumar'][random(2)] as string
         const [a, b] = [random(state.doc.content.size), random(14)]
         state = state.apply(state.tr.setSelection(TextSelection.between(state.doc.resolve(a), state.doc.resolve(Math.min(a + (random(3) ? b : 0), state.doc.content.size)))))
         const bold = schema.marks.bold

@@ -45,7 +45,7 @@ type Common = FieldLook & {
 type Group = { value: string; items: Pick2[] }
 
 const NEW = '\u0000new'
-/** Ignores capitals and accents, so "malmo" finds Malmö. */
+/** Ignores capitals and accents, so "malmo" finds Da Nang. */
 const plain = (text: string) => text.normalize('NFD').replace(/\p{M}/gu, '').toLowerCase()
 const same = (a: Pick2, b: Pick2) => a.value === b.value
 

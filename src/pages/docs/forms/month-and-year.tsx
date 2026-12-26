@@ -6,7 +6,7 @@ import { PeriodField, PeriodRange } from '@/ui/period-field'
 import { PeriodGrid } from '@/ui/period-grid'
 import { flag, type Page, pick, text } from '../types'
 
-const labels: Record<Period, string> = { week: 'Kiln week', month: 'Report month', quarter: 'VAT quarter', year: 'Accounts for' }
+const labels: Record<Period, string> = { week: 'Kiln week', month: 'Report month', quarter: 'Sales quarter', year: 'Accounts for' }
 
 function One({ unit, error, steps, disabled }: { unit: Period; error: string; steps: boolean; disabled: boolean }) {
   const [day, setDay] = useState<string>()
@@ -57,7 +57,7 @@ export function Year() {
 
 export function Quarter() {
   const [quarter, setQuarter] = useState('2026-07-01')
-  return <PeriodField className="w-full max-w-60" label="VAT return" hint="Due in the month after the quarter ends" unit="quarter" max={today} today={today} value={quarter} onChange={setQuarter} />
+  return <PeriodField className="w-full max-w-60" label="Sales report" hint="Ready in the month after the quarter ends" unit="quarter" max={today} today={today} value={quarter} onChange={setQuarter} />
 }
 
 export function Week() {

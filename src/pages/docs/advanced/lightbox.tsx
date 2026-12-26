@@ -14,10 +14,10 @@ export const page: Page = {
 }
 
 const floors: { id: TileId; where: string; turns: (x: number, y: number) => number }[] = [
-  { id: 'alfama', where: 'Hotel Brisa, lobby', turns: (x, y) => (x + y) % 4 },
-  { id: 'belem', where: 'Nordhavn Bakery, counter', turns: () => 0 },
-  { id: 'tejo', where: 'Studio Oduya, courtyard', turns: (x, y) => (x % 2 ? 1 : 0) + (y % 2 ? 2 : 0) },
-  { id: 'forno', where: 'Our showroom in Lisbon', turns: (x, y) => (x % 2) + 2 * (y % 2) },
+  { id: 'kinta', where: 'Hotel Bayu, lobby', turns: (x, y) => (x + y) % 4 },
+  { id: 'kenanga', where: 'Northam Bakery, counter', turns: () => 0 },
+  { id: 'sireh', where: 'Studio Yusof, courtyard', turns: (x, y) => (x % 2 ? 1 : 0) + (y % 2 ? 2 : 0) },
+  { id: 'senja', where: 'Our showroom in Kuala Lumpur', turns: (x, y) => (x % 2) + 2 * (y % 2) },
 ]
 
 /** A floor drawn from one tile, so the demo needs no photos. Use an <img> here instead. */

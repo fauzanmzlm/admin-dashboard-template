@@ -11,7 +11,7 @@ test('marks each kind of question', () => {
   expect(mark({ ...base, kind: 'number', right: 1180, off: 10, unit: '' }, '1172,5')).toBe(2)
   expect(mark({ ...base, kind: 'number', right: 1180, off: 10, unit: '' }, '1169')).toBe(0)
   expect(mark({ ...base, kind: 'number', right: 5, off: 0, unit: '' }, 'five')).toBe(0)
-  expect(mark({ ...base, kind: 'short', right: ['Malmö'] }, '  malmo. ')).toBe(2)
+  expect(mark({ ...base, kind: 'short', right: ['Café'] }, '  cafe. ')).toBe(2)
   expect(mark({ ...base, kind: 'order', choices }, ['a', 'b', 'c', 'd'])).toBe(2)
   expect(mark({ ...base, kind: 'order', choices }, ['b', 'a', 'c', 'd'])).toBe(0)
   expect(mark({ ...base, kind: 'match', pairs: [{ id: '1', left: 'x', right: 'X' }, { id: '2', left: 'y', right: 'Y' }] }, { 1: 'X', 2: 'X' })).toBe(1)

@@ -1,6 +1,6 @@
 import { FactoryIcon, StorefrontIcon, XIcon } from '@phosphor-icons/react'
 import { useState } from 'react'
-import europe from '@/demo/maps/europe-wide.json'
+import malaysia from '@/demo/maps/malaysia.json'
 import { shops } from '@/demo/places'
 import { cx } from '@/lib/cx'
 import { Button } from '@/ui/button'
@@ -11,7 +11,7 @@ export const page: Page = {
   when: 'Use it for a handful of places people may visit or compare. Put a list beside the map, so nobody has to hunt for a pin.',
   examples: [{ show: 'Shops', title: 'Places with details', note: 'Pick a pin or a name. Drag to move, and hold Ctrl or Cmd to zoom with the wheel.', wide: true }],
   options: [
-    ['map', 'The shapes to draw. The template has the world and Europe, and a script that makes more.'],
+    ['map', 'The shapes to draw. The template has the world, Southeast Asia and Malaysia with its states, and a script that makes more.'],
     ['fit', 'Spots that must be in view when the map opens.'],
     ['target', 'Moves the map here when it changes.', 'it stays put'],
     ['children', 'Pins and cards. You get a function that turns a spot into a position.'],
@@ -34,7 +34,7 @@ export function Shops() {
           </li>
         ))}
       </ul>
-      <ZoomMap map={europe} label="Where to find Metadata tiles" fit={shops.map((s) => s.spot)} target={shop?.spot} className="h-120">
+      <ZoomMap map={malaysia} label="Where to find Metadata tiles" fit={shops.map((s) => s.spot)} target={shop?.spot} className="h-120">
         {(at) => (
           <>
             {shops.map((s) => (

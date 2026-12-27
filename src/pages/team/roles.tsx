@@ -102,7 +102,7 @@ function OneRole({ role }: { role: Role }) {
   const mayChange = can('roles', 'change') && !role.all
   const same = (a: Area) => (rights[a.id] ?? []).join() === (role.rights[a.id] ?? []).join()
   const changed = areas.filter((a) => !same(a)).length
-  const { guard } = useLeaveGuard(changed > 0)
+  useLeaveGuard(changed > 0)
   const all = (pick: (a: Area) => Area['actions']) => setRights(Object.fromEntries(areas.map((a) => [a.id, pick(a)])))
   const save = () => {
     const before = role.rights
@@ -112,7 +112,6 @@ function OneRole({ role }: { role: Role }) {
   }
   return (
     <section aria-labelledby="role">
-      {guard}
       <div className="flex flex-wrap items-start gap-x-3 gap-y-4">
         <div className="me-auto min-w-0 max-sm:basis-full"><h2 id="role" className="text-lg [overflow-wrap:anywhere]">{role.name}</h2><p className="mt-0.5 text-ink-2">{role.about || tr('No description yet.')}</p></div>
         {!role.all && <Button look="secondary" onClick={() => { void go('/'); tryRole(role.id) }} disabled={changed > 0}><EyeIcon aria-hidden />{tr('See the app as {name}', { name: role.name })}</Button>}

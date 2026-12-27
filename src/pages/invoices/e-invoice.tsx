@@ -34,7 +34,7 @@ export function EInvoicePanel({ invoice: i }: { invoice: Invoice }) {
         <Button
           look="secondary" className="mt-4"
           onClick={async () => {
-            if (!(await ask(tr('Cancel this e-invoice?'), { detail: tr('The tax office marks it as cancelled, and you can’t undo that. Write a new invoice if the customer still has to pay.'), yes: tr('Cancel e-invoice'), no: tr('Keep it'), danger: true }))) return
+            if (!(await ask(tr('Cancel this e-invoice?'), { detail: tr('The tax office marks it as cancelled, and you can’t undo that. Write a new invoice if the customer still has to pay.'), yes: tr('Cancel e-invoice'), no: tr('Keep it'), kind: 'warning', danger: true }))) return
             cancel(i.id)
             toast(tr('e-Invoice cancelled'))
           }}

@@ -3,7 +3,7 @@ import { tr } from '@/lib/i18n'
 import type { ButtonProps } from './button'
 import { Later } from './later'
 
-export type AlertKind = 'good' | 'warning' | 'bad' | 'info' | 'question'
+export type AlertKind = 'good' | 'warning' | 'bad' | 'info' | 'question' | 'delete'
 export type Words = string | { title: string; detail?: string }
 type Choice = { id: string; label: string; look?: ButtonProps['look'] }
 
@@ -60,8 +60,8 @@ export async function tell(title: string, { button = 'OK', kind = 'good', ...res
 }
 
 /** Asks before doing something: if (await ask('Delete this order?', { yes: 'Delete order', danger: true })) … */
-export async function ask(title: string, { yes = tr('Yes'), no = tr('Cancel'), danger, kind = danger ? 'warning' : 'question', ...rest }: Look & Partial<Work> & { yes?: string; no?: string; danger?: boolean } = {}) {
-  return (await show({ title, kind, no, danger, choices: [{ id: 'yes', label: yes, look: danger ? 'danger' : 'primary' }], ...rest })) === 'yes'
+export async function ask(title: string, { yes = tr('Yes'), no = tr('Cancel'), danger, kind = danger ? 'delete' : 'question', detail = danger ? tr('Are you sure you want to do this?') : undefined, ...rest }: Look & Partial<Work> & { yes?: string; no?: string; danger?: boolean } = {}) {
+  return (await show({ title, kind, detail, no, danger, choices: [{ id: 'yes', label: yes, look: danger ? 'danger' : 'primary' }], ...rest })) === 'yes'
 }
 
 /** Offers a few ways on, the main one last. Gives back the id of the one pressed, or nothing. */

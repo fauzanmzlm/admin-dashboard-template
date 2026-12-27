@@ -58,7 +58,7 @@ function Form({ invoice }: { invoice?: Invoice }) {
   const [d, setD] = useState(first)
   const [tried, setTried] = useState(false)
   const box = useRef<HTMLFormElement>(null)
-  const { guard, letGo } = useLeaveGuard(d !== first)
+  const { letGo } = useLeaveGuard(d !== first)
   const set = (part: Partial<Draft>) => setD((now) => ({ ...now, ...part }))
   const setRow = (id: string, part: Partial<Row>) => setD((now) => ({ ...now, rows: now.rows.map((r) => (r.id === id ? { ...r, ...part } : r)) }))
   const lines: Line[] = d.rows.map((r) => ({ ...r, what: r.what.trim(), where: r.where.trim(), pieces: num(r.pieces), price: num(r.price) }))
@@ -135,7 +135,6 @@ function Form({ invoice }: { invoice?: Invoice }) {
           </div>
         </aside>
       </form>
-      {guard}
     </>
   )
 }

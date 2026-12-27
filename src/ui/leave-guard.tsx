@@ -2,8 +2,7 @@ import { useEffect, useRef } from 'react'
 import { useBlocker } from 'react-router'
 import { tr } from '@/lib/i18n'
 import { ranOut } from '@/lib/session'
-import { Button } from './button'
-import { Dialog } from './dialog'
+import { ask } from './center-alert'
 
 /** Asks before someone leaves a form with changes in it. Call the function it returns right before you save and move on. */
 export function useLeaveGuard(changed: boolean) {
@@ -15,14 +14,15 @@ export function useLeaveGuard(changed: boolean) {
     window.addEventListener('beforeunload', stop)
     return () => window.removeEventListener('beforeunload', stop)
   }, [changed])
-  const guard = (
-    <Dialog
-      open={block.state === 'blocked'}
-      onOpenChange={(open) => !open && block.reset?.()}
-      title={tr('Leave without saving?')}
-      intro={tr('What you changed here will be lost.')}
-      actions={<><Button look="danger" onClick={() => block.proceed?.()}>{tr('Leave')}</Button><Button onClick={() => block.reset?.()}>{tr('Keep editing')}</Button></>}
-    />
-  )
-  return { guard, letGo: () => { done.current = true } }
+  const { state } = block
+  const answer = useRef(block)
+  useEffect(() => {
+    answer.current = block
+  })
+  useEffect(() => {
+    if (state !== 'blocked') return
+    void ask(tr('Leave without saving?'), { detail: tr('What you changed here will be lost.'), kind: 'warning', yes: tr('Leave'), no: tr('Keep editing'), danger: true })
+      .then((leave) => (leave ? answer.current.proceed?.() : answer.current.reset?.()))
+  }, [state])
+  return { letGo: () => { done.current = true } }
 }

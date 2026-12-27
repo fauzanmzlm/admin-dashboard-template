@@ -53,7 +53,7 @@ function Form({ old }: { old?: Application }) {
   const heading = useRef<HTMLHeadingElement>(null)
   const form = useRef<HTMLFormElement>(null)
   const moved = useRef(false)
-  const { guard, letGo } = useLeaveGuard(a !== start)
+  const { letGo } = useLeaveGuard(a !== start)
   const kind = kindOf(a.kind)
 
   const set = (part: Partial<Application>) => { setA((now) => ({ ...now, ...part })); setProblems({}) }
@@ -81,7 +81,6 @@ function Form({ old }: { old?: Application }) {
 
   return (
     <>
-      {guard}
       <Breadcrumb items={[{ label: tr('Applications'), to: '/applications' }, { label: old ? old.id : tr('New') }]} />
       <h1 className="mt-4">{old ? tr('Change your application') : tr('New application')}</h1>
       <form ref={form} noValidate className="mt-7 grid max-w-2xl gap-8" onSubmit={(e) => { e.preventDefault(); next() }}>

@@ -81,7 +81,7 @@ function Staff({ on }: { on: Values }) {
     toast(gone.length === 1 ? `${gone[0]?.name} deleted` : `${gone.length} people deleted`, { undo: () => setPeople(people) })
   }
   const askFirst = async (p: Person) => {
-    if (await ask(`Delete ${p.name}?`, { yes: 'Delete', danger: true })) remove([p])
+    if (await ask(`Delete ${p.name}`, { yes: 'Delete', danger: true })) remove([p])
   }
   const columns: Column<Person>[] = [
     { id: 'id', header: 'Staff no.', width: 100, value: (p) => p.id, hidden: true },

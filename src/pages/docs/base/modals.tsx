@@ -1,5 +1,6 @@
 import { useState } from 'react'
 import { Button } from '@/ui/button'
+import { ask } from '@/ui/center-alert'
 import { Dialog, DialogClose } from '@/ui/dialog'
 import { TextField } from '@/ui/field'
 import { toast } from '@/ui/toast'
@@ -40,19 +41,10 @@ export const page: Page = {
 }
 
 export function Remove() {
-  return (
-    <Dialog
-      title="Delete order 48204?"
-      intro="The order and its notes will be gone for good. The customer is not told."
-      trigger={<Button look="danger">Delete order</Button>}
-      actions={
-        <>
-          <DialogClose render={<Button look="secondary">Keep order</Button>} />
-          <DialogClose render={<Button look="danger" onClick={() => toast('Order 48204 deleted')}>Delete order</Button>} />
-        </>
-      }
-    />
-  )
+  const remove = async () => {
+    if (await ask('Delete order 48204', { detail: 'The order and its notes will be gone for good. The customer is not told.', yes: 'Delete order', no: 'Keep order', danger: true })) toast('Order 48204 deleted')
+  }
+  return <Button look="danger" onClick={() => void remove()}>Delete order</Button>
 }
 
 export function WithForm() {

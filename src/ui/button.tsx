@@ -9,6 +9,7 @@ const looks = {
   secondary: 'bg-panel text-ink ring-1 ring-inset ring-line hover:bg-fill',
   quiet: 'text-ink hover:bg-fill',
   danger: 'bg-bad-fill text-bad hover:ring-1 hover:ring-inset hover:ring-bad',
+  erase: 'bg-[#b3261e] text-white hover:bg-[#921c16]',
 }
 const sizes = { small: 'h-8 px-2.5 text-[0.8125rem]', medium: 'h-9 px-3.5', large: 'h-11 px-5 text-[0.9375rem]' }
 

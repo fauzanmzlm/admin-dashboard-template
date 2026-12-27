@@ -1,29 +1,32 @@
 import { AlertDialog as Base } from '@base-ui/react/alert-dialog'
-import { type FormEvent, type ReactNode, type RefObject, useEffect, useRef, useState } from 'react'
+import { CheckIcon, XIcon } from '@phosphor-icons/react'
+import { type FormEvent, type RefObject, useEffect, useRef, useState } from 'react'
 import { cx } from '@/lib/cx'
 import { tr } from '@/lib/i18n'
 import { Button } from './button'
 import type { AlertKind, Item, Words } from './center-alert'
 import { TextField } from './field'
 
-const marks: Record<AlertKind, { tone: string; ring: ReactNode; lines?: string; dot?: number }> = {
-  good: { tone: 'text-good', ring: <circle cx="24" cy="24" r="20" pathLength="1" />, lines: 'M15.5 24.8l6 6 11.5-13' },
-  bad: { tone: 'text-bad', ring: <circle cx="24" cy="24" r="20" pathLength="1" />, lines: 'M17.5 17.5l13 13M30.5 17.5l-13 13' },
-  warning: { tone: 'text-warn', ring: <path d="M24 5.5l20 35.5H4z" pathLength="1" />, lines: 'M24 19v10.5', dot: 35 },
-  info: { tone: 'text-chart-1', ring: <circle cx="24" cy="24" r="20" pathLength="1" />, lines: 'M24 22.5V33', dot: 15.5 },
-  question: { tone: 'text-ink', ring: <circle cx="24" cy="24" r="20" pathLength="1" />, lines: 'M18.8 19.4a5.3 5.3 0 1 1 8.3 4.3c-2.1 1.4-3.1 2.4-3.1 4.6', dot: 34 },
+const marks: Record<AlertKind, { tone: string; lines: string; dot?: number }> = {
+  good: { tone: 'bg-good-fill text-good', lines: 'M13 25l7.5 7.5L35 16' },
+  bad: { tone: 'bg-bad-fill text-bad', lines: 'M15 15l18 18M33 15L15 33' },
+  warning: { tone: 'bg-warn-fill text-warn', lines: 'M24 7l18.5 32h-37zM24 19v9', dot: 33.5 },
+  info: { tone: 'bg-chart-1/12 text-chart-1', lines: 'M24 21.5V36', dot: 13 },
+  question: { tone: 'bg-fill-strong text-ink', lines: 'M17 18.2a7 7 0 1 1 10.9 5.8c-2.7 1.8-3.9 3-3.9 5.8', dot: 36 },
+  delete: { tone: 'bg-bad-fill text-bad', lines: 'M9 14h30M18 14v-3a3 3 0 0 1 3-3h6a3 3 0 0 1 3 3v3M13 14l1.4 22.3a3.5 3.5 0 0 0 3.5 3.2h12.2a3.5 3.5 0 0 0 3.5-3.2L35 14M20.5 21v11.5M27.5 21v11.5' },
 }
 
-/** Draws itself once, the outline first. */
+/** Draws itself once, in a pale circle. */
 function Mark({ kind }: { kind: AlertKind }) {
-  const { tone, ring, lines, dot } = marks[kind]
+  const { tone, lines, dot } = marks[kind]
   return (
-    <svg viewBox="0 0 48 48" width="64" height="64" fill="none" stroke="currentColor" strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true" data-mark={kind} className={tone}>
-      <g className="*:draw">{ring}</g>
-      {/* Each stroke is its own path, so all of them draw at the same time. */}
-      <g className="*:draw *:[animation-delay:220ms]">{lines?.split(/(?=M)/).map((d) => <path key={d} d={d} pathLength="1" />)}</g>
-      {dot && <circle cx="24" cy={dot} r="1.8" fill="currentColor" stroke="none" className="dot-in" />}
-    </svg>
+    <span data-mark={kind} className={cx('grid size-16 shrink-0 place-items-center rounded-full', tone)}>
+      <svg viewBox="0 0 48 48" width="32" height="32" fill="none" stroke="currentColor" strokeWidth="3" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+        {/* Each stroke is its own path, so all of them draw at the same time. */}
+        <g className="*:draw">{lines.split(/(?=M)/).map((d) => <path key={d} d={d} pathLength="1" />)}</g>
+        {dot && <circle cx="24" cy={dot} r="2" fill="currentColor" stroke="none" className="dot-in" />}
+      </svg>
+    </span>
   )
 }
 
@@ -102,17 +105,18 @@ function Box({ item, close, setBusy }: { item: Item; close: (answer?: string) =>
   }
 
   const many = choices.length > 1
-  const wide = many ? 'grow sm:basis-24' : 'grow basis-24'
+  const wide = many ? 'grow sm:basis-24' : 'min-w-fit flex-1'
   const buttons = (
     <div className={cx('mt-6 flex w-full gap-2', many ? 'flex-col-reverse sm:flex-row' : 'flex-row flex-wrap')}>
-      {no && <Button ref={out} look="secondary" size="large" className={wide} disabled={stage === 'busy'} onClick={() => close()}>{no}</Button>}
+      {no && <Button ref={out} look="secondary" size="large" className={wide} disabled={stage === 'busy'} onClick={() => close()}>{!many && <XIcon aria-hidden weight="bold" className="text-ink-3" />}{no}</Button>}
       {choices.map((c, i) => {
         const isMain = i === choices.length - 1
         return (
           <Button
-            key={c.id} ref={isMain ? main : undefined} size="large" className={wide} look={c.look ?? (isMain ? 'primary' : 'secondary')}
+            key={c.id} ref={isMain ? main : undefined} size="large" className={wide} look={c.look === 'danger' ? 'erase' : c.look ?? (isMain ? 'primary' : 'secondary')}
             busy={stage === 'busy'} type={item.field ? 'submit' : 'button'} onClick={item.field ? undefined : () => void press(c.id)}
           >
+            {no && !many && stage !== 'busy' && <CheckIcon aria-hidden weight="bold" />}
             {c.label}
           </Button>
         )
@@ -126,6 +130,9 @@ function Box({ item, close, setBusy }: { item: Item; close: (answer?: string) =>
       initialFocus={() => (item.field ? box.current?.querySelector('input') : item.danger && out.current ? out.current : main.current) ?? true}
       className="relative flex max-h-full w-full max-w-sm flex-col overflow-hidden rounded-2xl bg-pop shadow-pop outline-none transition-[opacity,scale] duration-200 ease-out data-ending-style:scale-97 data-ending-style:opacity-0 data-starting-style:scale-95 data-starting-style:opacity-0"
     >
+      {no && (
+        <Button look="quiet" icon aria-label={tr('Close')} disabled={stage === 'busy'} className="absolute end-3 top-3 z-1 text-ink-3" onClick={() => close()}><XIcon aria-hidden /></Button>
+      )}
       <div className="flex min-h-0 flex-col items-center overflow-y-auto p-6 pt-8 text-center">
         {(over || !item.art) && kind ? <Mark key={kind} kind={kind} /> : item.art}
         <div aria-live="polite" className="mt-5 max-w-full wrap-anywhere">

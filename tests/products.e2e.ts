@@ -66,7 +66,7 @@ test('a product is added with a photo, and leaving halfway asks first', async ({
   await expect(page.getByText(/^notes.txt wasn't added/)).toBeVisible()
   await expect(page.getByRole('button', { name: 'Move floor.svg', exact: true })).toBeVisible()
   await page.getByRole('link', { name: 'Cancel' }).click()
-  await page.getByRole('dialog', { name: 'Leave without saving?' }).getByRole('button', { name: 'Keep editing' }).click()
+  await page.getByRole('alertdialog', { name: 'Leave without saving?' }).getByRole('button', { name: 'Keep editing' }).click()
   await page.getByRole('button', { name: 'Put on sale' }).click()
   await expect(page).toHaveURL(/products\/telaga-ring-celadon$/)
   await expect(page.getByRole('row', { name: /14 cm/ })).toContainText('RM6.90')

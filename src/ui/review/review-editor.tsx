@@ -141,7 +141,7 @@ export function ReviewEditor({ label, value, onChange, people, me, start = 'sugg
     if (!ids) toast(tr('Every change {x}', { x: accept ? tr('accepted') : tr('rejected') }), { undo: () => editor.commands.undo() })
   }
   const decide = async (accept: boolean, ids?: Set<string>) => {
-    if (accept || !losesWords(editor.state.doc, ids) || (await ask(tr('Reject this layout change?'), { detail: tr('Some of these words were written or accepted after it. They will go too.'), yes: tr('Reject it'), danger: true }))) settleThem(accept, ids)
+    if (accept || !losesWords(editor.state.doc, ids) || (await ask(tr('Reject this layout change?'), { detail: tr('Some of these words were written or accepted after it. They will go too.'), yes: tr('Reject it'), kind: 'warning', danger: true }))) settleThem(accept, ids)
   }
 
   const thread = (id: string, next: (t: Thread) => Thread) => {

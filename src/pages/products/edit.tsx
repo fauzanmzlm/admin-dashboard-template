@@ -37,7 +37,7 @@ function Form({ product }: { product?: Product }) {
   const [d, setD] = useState(first)
   const [tried, setTried] = useState(false)
   const box = useRef<HTMLFormElement>(null)
-  const { guard, letGo } = useLeaveGuard(d !== first)
+  const { letGo } = useLeaveGuard(d !== first)
   const set = (part: Partial<Draft>) => setD((now) => ({ ...now, ...part }))
   const setSize = (n: SizeName, part: Partial<Row>) => setD((now) => ({ ...now, sizes: { ...now.sizes, [n]: { ...now.sizes[n], ...part } } }))
   const on = sizeNames.filter((n) => d.sizes[n].on)
@@ -131,7 +131,6 @@ function Form({ product }: { product?: Product }) {
           </aside>
         </div>
       </form>
-      {guard}
     </>
   )
 }

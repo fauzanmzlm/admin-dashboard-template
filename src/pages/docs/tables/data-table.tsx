@@ -74,7 +74,7 @@ export function Users() {
     toast(gone.length === 1 ? `${gone[0]?.name} deleted` : `${gone.length} users deleted`, { undo: () => setUsers(users) })
   }
   const askFirst = async (u: User) => {
-    if (await ask(`Delete ${u.name}?`, { yes: 'Delete', danger: true })) remove([u])
+    if (await ask(`Delete ${u.name}`, { yes: 'Delete', danger: true })) remove([u])
   }
   const columns: Column<User>[] = [
     { id: 'name', header: 'Name', width: 146, always: true, value: (u) => u.name },
@@ -148,7 +148,12 @@ export function MyTable() {
     toast(gone.length === 1 ? tr('{name} deleted', { name: gone[0]?.name ?? '' }) : tr('{n} users deleted', { n: gone.length }), { undo: () => setUsers(users) })
   }
   const askFirst = async (u: User) => {
-    if (await ask(tr('Delete {name}?', { name: u.name }), { yes: tr('Delete'), danger: true })) remove([u])
+    if (await ask(tr('Delete {name}', { name: u.name }), { yes: tr('Delete'), danger: true })) remove([u])
+  }
+  const askAll = async (list: User[]) => {
+    const yes = await ask(list.length === 1 ? tr('Delete {name}', { name: list[0]?.name ?? '' }) : tr('Delete {n} users', { n: list.length }), { yes: tr('Delete'), danger: true })
+    if (yes) remove(list)
+    return yes
   }
   const edit = (u: User) => toast(tr('Open your form for {name} here', { name: u.name }))
   const columns: Column<User>[] = [
@@ -198,7 +203,7 @@ export function MyTable() {
             }}
           />
         )}
-        actions={(rows, clear) => <Button look="danger" onClick={() => { remove(rows); clear() }}>{tr('Delete')}</Button>}
+        actions={(rows, clear) => <Button look="danger" onClick={() => void askAll(rows).then((yes) => yes && clear())}>{tr('Delete')}</Button>}
       />
       {viewing && (
         <UserPanel

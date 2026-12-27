@@ -136,7 +136,7 @@ function Editor({ exam }: { exam?: Exam }) {
   const [checked, setChecked] = useState(false)
   const side = useRef<HTMLDivElement>(null)
   const goTo = useRef(false)
-  const { guard, letGo } = useLeaveGuard(d !== first)
+  const { letGo } = useLeaveGuard(d !== first)
   const taken = tries.use().filter((t) => t.exam === d.id).length
   const set = (part: Partial<Exam>) => setD((now) => ({ ...now, ...part }))
   const at = d.questions.findIndex((q) => q.id === on)
@@ -232,7 +232,6 @@ function Editor({ exam }: { exam?: Exam }) {
       {taken > 0 && <div className="mb-6"><Alert tone="warn" title={tr('{taken} people have taken this exam', { taken })}>{tr('If you change a right answer or its points, their scores change too.')}</Alert></div>}
       <TextField className="mb-6 max-w-xl" label={tr('Name')} autoComplete="off" value={d.title} onValueChange={(title) => set({ title })} error={checked && !d.title.trim() ? tr('Give the exam a name') : undefined} />
       <Tabs label={tr('Parts of the exam')} value={tab} onChange={setTab} tabs={[{ value: 'questions', label: tr('Questions'), count: d.questions.length, panel: questions }, { value: 'rules', label: tr('Rules'), panel: rules }]} />
-      {guard}
     </>
   )
 }

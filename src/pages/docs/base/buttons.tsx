@@ -33,7 +33,7 @@ export const page: Page = {
   ],
   keys: press,
   options: [
-    ['look', 'primary, secondary, quiet or danger.', 'primary'],
+    ['look', 'primary, secondary, quiet, danger, or erase for the last step before something is deleted.', 'primary'],
     ['size', 'small, medium or large.', 'medium'],
     ['busy', 'Shows a spinner and ignores presses.'],
     ['icon', 'Makes it square, for a single icon. Add an aria-label.'],

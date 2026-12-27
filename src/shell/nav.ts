@@ -37,7 +37,7 @@ export const nav: NavGroup[] = [
   {
     label: tr('Apps'),
     items: [
-      { label: tr('Experiment'), icon: FlaskIcon, children: experiments.map((e) => ({ label: e.name, to: `/experiment/${e.slug}` })) },
+      { label: tr('Experiment'), icon: FlaskIcon, children: experiments.map((e) => ({ label: tr(e.name), to: `/experiment/${e.slug}` })) },
       { label: tr('Assistant'), icon: LightbulbIcon, children: [{ label: tr('Ask'), to: '/assistant' }, { label: tr('Use and cost'), to: '/assistant/use' }] },
       { label: tr('Projects'), icon: KanbanIcon, to: '/projects' },
       { label: tr('Chat'), icon: ChatCircleIcon, to: '/chat' },

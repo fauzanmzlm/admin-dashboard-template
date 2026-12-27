@@ -4,6 +4,7 @@ import { type Order, orders, type Status, statuses } from '@/demo/data'
 import { StatusMark } from '@/demo/status'
 import { tiles } from '@/demo/tiles'
 import { day, money } from '@/lib/format'
+import { tr } from '@/lib/i18n'
 import { Button } from '@/ui/button'
 import { ask } from '@/ui/center-alert'
 import { type Column, DataTable } from '@/ui/data-table'
@@ -64,7 +65,7 @@ export const page: Page = {
 
 type User = { name: string; email: string; team: string; verified: boolean }
 const names = ['Aina Yusof', 'Benjamin Teoh', 'Chong Wei Ling', 'Devi Raman', 'Ezra Jalil', 'Fatin Hamzah', 'Gopal Krishnan', 'Hana Zulkifli', 'Irfan Salleh', 'Jasmine Goh', 'Kavita Menon', 'Lokman Hakim']
-const everyone = names.map((name, i): User => ({ name, email: `${name.split(' ')[0]?.toLowerCase()}@metadata.example`, team: ['Shop', 'Kiln', 'Office'][i % 3] ?? '', verified: i % 4 !== 1 }))
+const everyone = names.map((name, i): User => ({ name, email: `${name.split(' ')[0]?.toLowerCase()}@meta.example`, team: ['Shop', 'Kiln', 'Office'][i % 3] ?? '', verified: i % 4 !== 1 }))
 
 export function Users() {
   const [users, setUsers] = useState(everyone)
@@ -115,17 +116,19 @@ export function Users() {
   )
 }
 
+const teams = ['Shop', 'Kiln', 'Office']
 const userFields: ImportField[] = [
-  { id: 'name', name: 'Name', need: true, same: ['full name'] },
-  { id: 'email', name: 'Email', need: true, same: ['email address', 'mail'], tidy: (v) => v.toLowerCase(), check: (v) => (/^\S+@\S+\.\S+$/.test(v) ? undefined : 'Like aina@example.com.') },
-  { id: 'team', name: 'Team', check: (v) => (['Shop', 'Kiln', 'Office'].includes(v) ? undefined : 'Shop, Kiln or Office.') },
+  { id: 'name', name: tr('Name'), need: true, same: ['full name'] },
+  { id: 'email', name: tr('Email'), need: true, same: ['email address', 'mail', tr('Email address')], tidy: (v) => v.toLowerCase(), check: (v) => (/^\S+@\S+\.\S+$/.test(v) ? undefined : tr('Like aina@example.com.')) },
+  // A file may name the team in either language. It is kept in English, and shown in the chosen one.
+  { id: 'team', name: tr('Team'), tidy: (v) => teams.find((t) => tr(t).toLowerCase() === v.toLowerCase()) ?? v, check: (v) => (teams.includes(v) ? undefined : tr('One of {names}.', { names: teams.map((t) => tr(t)).join(', ') })) },
 ]
 const userExample = `Full name,Email address,Team
 Amirul Hafiz,amirul@metadata.example,Kiln
 Grace Lim,grace@metadata.example,Shop
 Priya Nair,priya.metadata.example,Office`
 
-// Change anything in here. The experiment page shows this table too, and no other page does.
+// Change anything in here. Words inside tr() change with the language: add their Malay to src/languages/ms.ts. The experiment page shows this table too, and no other page does.
 export function MyTable() {
   const [users, setUsers] = useState(everyone)
   // Who the panel shows, and the list it steps through.
@@ -133,26 +136,26 @@ export function MyTable() {
   const [open, setOpen] = useState(false)
   const remove = (gone: User[]) => {
     setUsers(users.filter((u) => !gone.includes(u)))
-    toast(gone.length === 1 ? `${gone[0]?.name} deleted` : `${gone.length} users deleted`, { undo: () => setUsers(users) })
+    toast(gone.length === 1 ? tr('{name} deleted', { name: gone[0]?.name ?? '' }) : tr('{n} users deleted', { n: gone.length }), { undo: () => setUsers(users) })
   }
   const askFirst = async (u: User) => {
-    if (await ask(`Delete ${u.name}?`, { yes: 'Delete', danger: true })) remove([u])
+    if (await ask(tr('Delete {name}?', { name: u.name }), { yes: tr('Delete'), danger: true })) remove([u])
   }
-  const edit = (u: User) => toast(`Open your form for ${u.name} here`)
+  const edit = (u: User) => toast(tr('Open your form for {name} here', { name: u.name }))
   const columns: Column<User>[] = [
-    { id: 'name', header: 'Name', width: 140, always: true, value: (u) => u.name },
-    { id: 'email', header: 'Email address', width: 200, value: (u) => u.email },
-    { id: 'team', header: 'Team', width: 100, value: (u) => u.team, filter: 'choice', hidden: true },
-    { id: 'verified', header: 'Verified', width: 90, value: (u) => (u.verified ? 'Yes' : 'No'), cell: (u) => <YesNo yes={u.verified} words={['Verified', 'Not verified']} />, filter: 'choice' },
+    { id: 'name', header: tr('Name'), width: 134, always: true, value: (u) => u.name },
+    { id: 'email', header: tr('Email address'), width: 180, value: (u) => u.email },
+    { id: 'team', header: tr('Team'), width: 100, value: (u) => tr(u.team), filter: 'choice', hidden: true },
+    { id: 'verified', header: tr('Verified'), width: 90, value: (u) => (u.verified ? tr('Yes') : tr('No')), cell: (u) => <YesNo yes={u.verified} words={[tr('Verified'), tr('Not verified')]} />, filter: 'choice' },
     {
-      id: 'do', header: 'Actions', width: 253, small: 152, buttons: true, value: () => '',
+      id: 'do', header: tr('Actions'), width: 282, small: 152, buttons: true, value: () => '',
       cell: (u, inOrder) => (
         <RowActions
           of={u.name}
           items={[
-            { label: 'View', icon: <EyeIcon aria-hidden />, quiet: true, run: () => { setViewing({ email: u.email, list: inOrder() }); setOpen(true) } },
-            { label: 'Edit', icon: <PencilSimpleIcon aria-hidden />, run: () => edit(u) },
-            { label: 'Delete', icon: <TrashIcon aria-hidden />, danger: true, run: () => void askFirst(u) },
+            { label: tr('View'), icon: <EyeIcon aria-hidden />, quiet: true, run: () => { setViewing({ email: u.email, list: inOrder() }); setOpen(true) } },
+            { label: tr('Edit'), icon: <PencilSimpleIcon aria-hidden />, run: () => edit(u) },
+            { label: tr('Delete'), icon: <TrashIcon aria-hidden />, danger: true, run: () => void askFirst(u) },
           ]}
         />
       ),
@@ -161,10 +164,10 @@ export function MyTable() {
   return (
     <>
       <DataTable
-        title="Users"
-        about="Everyone who has signed up for the app."
-        add={<Button onClick={() => toast('Open your form for a new user here')}><UserPlusIcon aria-hidden /> New user</Button>}
-        label="My users"
+        title={tr('Users')}
+        about={tr('Everyone who has signed up for the app.')}
+        add={<Button onClick={() => toast(tr('Open your form for a new user here'))}><UserPlusIcon aria-hidden /> {tr('New user')}</Button>}
+        label={tr('My users')}
         rows={users}
         columns={columns}
         getId={(u) => u.email}
@@ -173,22 +176,22 @@ export function MyTable() {
         pageSize={5}
         sizes={[5, 10, 25]}
         groups={['team', 'verified']}
-        search="Search"
+        search={tr('Search')}
         rules
         choose
         file="users"
         fileButtons="words"
         importer={(button) => (
           <ImportWindow
-            trigger={button} title="Import users" names={['user', 'users']} fields={userFields} example={userExample}
-            checkRow={(row, others) => (users.some((u) => u.email === row.email) || others.find((o) => o.email === row.email) !== row ? { field: 'email', problem: 'This email is taken.' } : undefined)}
+            trigger={button} title={tr('Import users')} names={[tr('user'), tr('users')]} fields={userFields} example={userExample}
+            checkRow={(row, others) => (users.some((u) => u.email === row.email) || others.find((o) => o.email === row.email) !== row ? { field: 'email', problem: tr('This email is taken.') } : undefined)}
             onAdd={(rows) => {
               setUsers([...users, ...rows.map((r): User => ({ name: r.name ?? '', email: r.email ?? '', team: r.team || 'Office', verified: false }))])
-              toast(`${rows.length} ${rows.length === 1 ? 'user' : 'users'} added`, { undo: () => setUsers(users) })
+              toast(rows.length === 1 ? tr('1 user added') : tr('{n} users added', { n: rows.length }), { undo: () => setUsers(users) })
             }}
           />
         )}
-        actions={(rows, clear) => <Button look="danger" onClick={() => { remove(rows); clear() }}>Delete</Button>}
+        actions={(rows, clear) => <Button look="danger" onClick={() => { remove(rows); clear() }}>{tr('Delete')}</Button>}
       />
       {viewing && (
         <UserPanel
@@ -214,21 +217,21 @@ function UserPanel({ email, list, open, onOpenChange, onStep, onEdit, onDelete }
       actions={
         <>
           <span className="me-auto flex items-center gap-1">
-            <Button look="quiet" icon aria-label="Previous person" title="Previous person" disabled={!before} onClick={() => before && onStep(before.email)}><CaretLeftIcon aria-hidden className="rtl:rotate-180" /></Button>
-            <span role="status" className="text-ink-2 tabular-nums"><bdi>{at + 1} of {list.length}</bdi></span>
-            <Button look="quiet" icon aria-label="Next person" title="Next person" disabled={!after} onClick={() => after && onStep(after.email)}><CaretRightIcon aria-hidden className="rtl:rotate-180" /></Button>
+            <Button look="quiet" icon aria-label={tr('Previous person')} title={tr('Previous person')} disabled={!before} onClick={() => before && onStep(before.email)}><CaretLeftIcon aria-hidden className="rtl:rotate-180" /></Button>
+            <span role="status" className="whitespace-nowrap text-ink-2 tabular-nums"><bdi aria-hidden>{at + 1} / {list.length}</bdi><span className="sr-only">{tr('{n} of {total}', { n: at + 1, total: list.length })}</span></span>
+            <Button look="quiet" icon aria-label={tr('Next person')} title={tr('Next person')} disabled={!after} onClick={() => after && onStep(after.email)}><CaretRightIcon aria-hidden className="rtl:rotate-180" /></Button>
           </span>
-          <Button look="danger" onClick={() => onDelete(user)}>Delete</Button>
-          <Button onClick={() => onEdit(user)}>Edit</Button>
+          <Button look="danger" onClick={() => onDelete(user)}>{tr('Delete')}</Button>
+          <Button onClick={() => onEdit(user)}>{tr('Edit')}</Button>
         </>
       }
     >
       <Details
         look="above"
         items={[
-          { name: 'Email address', value: user.email, copy: user.email, wide: true },
-          { name: 'Team', value: user.team },
-          { name: 'Verified', value: <span className="flex items-center gap-2"><span aria-hidden className="flex"><YesNo yes={user.verified} /></span>{user.verified ? 'Yes' : 'Not yet'}</span> },
+          { name: tr('Email address'), value: user.email, copy: user.email, wide: true },
+          { name: tr('Team'), value: tr(user.team) },
+          { name: tr('Verified'), value: <span className="flex items-center gap-2"><span aria-hidden className="flex"><YesNo yes={user.verified} /></span>{user.verified ? tr('Yes') : tr('Not yet')}</span> },
         ]}
       />
     </Offcanvas>

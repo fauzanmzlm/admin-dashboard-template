@@ -35,11 +35,11 @@ export function TableTop({ title, about, add, main }: TopProps) {
 }
 
 /** A choice with its name in front, in one block. */
-export function NamedSelect({ label, value, options, onChange, small, className }: { label: string; value: string; options: { value: string; label: string }[]; onChange: (value: string) => void; small?: boolean; className?: string }) {
+export function NamedSelect({ label, value, options, onChange, className }: { label: string; value: string; options: { value: string; label: string }[]; onChange: (value: string) => void; className?: string }) {
   return (
     <div className="flex max-w-full">
       <span aria-hidden className="-me-px flex shrink-0 items-center rounded-s-lg px-3 text-ink-2 ring-1 ring-edge/70 ring-inset">{label}</span>
-      <Select hideLabel size={small ? 'small' : 'medium'} label={label} value={value} onChange={onChange} options={options} className={cx('[&_[role=combobox]]:rounded-s-none', className)} />
+      <Select hideLabel label={label} value={value} onChange={onChange} options={options} className={cx('[&_[role=combobox]]:rounded-s-none', className)} />
     </div>
   )
 }
@@ -60,7 +60,7 @@ export function TableFoot({ label, page, size, n, onPage, sizes, onSize }: FootP
   return (
     <div className="flex flex-wrap items-center justify-between gap-x-6 gap-y-3">
       <p role="status" className="text-ink-2">{tr('Showing {from} to {to} of {n} results', { from: count(n && (page - 1) * size + 1), to: count(Math.min(page * size, n)), n: count(n) })}</p>
-      {sizes && onSize && <NamedSelect small label={tr('Per page')} className="w-20" value={String(size)} onChange={(v) => onSize(Number(v))} options={sizes.map((s) => ({ value: String(s), label: String(s) }))} />}
+      {sizes && onSize && <NamedSelect label={tr('Per page')} className="w-20" value={String(size)} onChange={(v) => onSize(Number(v))} options={sizes.map((s) => ({ value: String(s), label: String(s) }))} />}
       {pages > 1 && <Pagination look="joined" label={tr('{label}, pages', { label })} page={page} pages={pages} onChange={onPage} />}
     </div>
   )

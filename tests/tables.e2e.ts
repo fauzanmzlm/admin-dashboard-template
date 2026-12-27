@@ -337,6 +337,8 @@ test('buttons and fields on one row are the same height', async ({ page }) => {
     await page.setViewportSize({ width, height: 900 })
     for (const name of ['New user', 'Import', 'Export', 'Filters', 'Columns']) expect(await tall(name), name).toBe(high)
     expect(await tall('Search my users', 'textbox')).toBe(high)
+    expect(await tall('Next page')).toBe(high)
+    expect(Math.round((await page.getByRole('combobox', { name: 'Per page' }).boundingBox())!.height)).toBe(high)
     await page.getByRole('button', { name: /^Delete, / }).first().click()
     const box = page.getByRole('alertdialog')
     await expect(box.getByRole('button', { name: 'Cancel' })).toBeFocused()

@@ -4,7 +4,7 @@ import type { ComponentProps, ReactNode } from 'react'
 import { Link } from 'react-router'
 import { cx } from '@/lib/cx'
 
-const looks = {
+export const looks = {
   primary: 'bg-act text-on-act hover:bg-act-hover',
   secondary: 'bg-panel text-ink ring-1 ring-inset ring-line hover:bg-fill',
   quiet: 'text-ink hover:bg-fill',

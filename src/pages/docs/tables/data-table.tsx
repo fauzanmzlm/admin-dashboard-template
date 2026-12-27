@@ -178,8 +178,8 @@ export function MyTable() {
         <RowActions
           of={u.name}
           items={[
-            { label: tr('View'), icon: <EyeIcon aria-hidden />, quiet: true, run: () => { setViewing({ email: u.email, list: inOrder() }); setOpen(true) } },
-            { label: tr('Edit'), icon: <PencilSimpleIcon aria-hidden />, run: () => openForm(u) },
+            { label: tr('View'), icon: <EyeIcon aria-hidden />, look: 'info', run: () => { setViewing({ email: u.email, list: inOrder() }); setOpen(true) } },
+            { label: tr('Edit'), icon: <PencilSimpleIcon aria-hidden />, look: 'warning', run: () => openForm(u) },
             { label: tr('Delete'), icon: <TrashIcon aria-hidden />, danger: true, run: () => void askFirst(u) },
           ]}
         />
@@ -274,7 +274,7 @@ function UserPanel({ email, list, open, onOpenChange, onStep, onEdit, onDelete }
             <Button look="quiet" icon aria-label={tr('Next person')} title={tr('Next person')} disabled={!after} onClick={() => after && onStep(after.email)}><CaretRightIcon aria-hidden className="rtl:rotate-180" /></Button>
           </span>
           <Button look="danger" onClick={() => onDelete(user)}>{tr('Delete')}</Button>
-          <Button onClick={() => onEdit(user)}>{tr('Edit')}</Button>
+          <Button look="warning" onClick={() => onEdit(user)}>{tr('Edit')}</Button>
         </>
       }
     >

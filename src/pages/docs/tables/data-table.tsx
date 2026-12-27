@@ -127,9 +127,19 @@ Amirul Hafiz,amirul@metadata.example,Kiln
 Grace Lim,grace@metadata.example,Shop
 Priya Nair,priya.metadata.example,Office`
 
+// 120 people, so every choice of rows per page has something to show.
+const sample: [string, string[]][] = [
+  ['Adam Aina Amir Anis Azlan Balqis Danish Farah Fatin Hafiz Hana Haziq Idris Iman Irfan Izzah Khairul Laila Lokman Nadia Najwa Nurul Osman Puteri Rahim Rosli Sofea Umar Yasmin Zainab', ['Yusof', 'Hamzah']],
+  ['Alvin Benjamin Chloe Daniel Elaine Grace Jasmine Jason Kelvin Michelle Nicole Ryan Shirley Vincent Wendy', ['Teoh', 'Goh']],
+  ['Anand Deepa Devi Ganesh Gopal Kavita Kumar Meena Priya Rajesh Ravi Shanti Suresh Uma Vimala', ['Raman', 'Menon']],
+]
+const people = sample.flatMap(([first, last]) => last.flatMap((l, j) => first.split(' ').map((f, i): User => ({
+  name: `${f} ${l}`, email: `${f.toLowerCase()}${j || ''}@meta.example`, team: teams[(i + j) % 3] ?? '', verified: (i + j) % 4 !== 2,
+}))))
+
 // Change anything in here. Words inside tr() change with the language: add their Malay to src/languages/ms.ts. The experiment page shows this table too, and no other page does.
 export function MyTable() {
-  const [users, setUsers] = useState(everyone)
+  const [users, setUsers] = useState(people)
   // Who the panel shows, and the list it steps through.
   const [viewing, setViewing] = useState<{ email: string; list: User[] }>()
   const [open, setOpen] = useState(false)
@@ -172,8 +182,7 @@ export function MyTable() {
         getId={(u) => u.email}
         nameRow={(u) => u.name}
         sort={{ id: 'name' }}
-        pageSize={5}
-        sizes={[5, 10, 25]}
+        sizes={[10, 25, 50, 100]}
         search={tr('Search')}
         choose
         file="users"

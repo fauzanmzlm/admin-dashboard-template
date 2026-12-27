@@ -23,7 +23,7 @@ test('your own table is all in Malay when Malay is chosen', async ({ page }) => 
   await expect(table.getByRole('button', { name: 'Sunting, Aina Yusof' })).toBeVisible()
   await expect(table.getByRole('button', { name: 'Padam, Aina Yusof' })).toBeVisible()
   await table.getByRole('button', { name: 'Lihat, Aina Yusof' }).click()
-  await expect(page.getByRole('dialog', { name: 'Aina Yusof' })).toContainText('Kedai')
+  await expect(page.getByRole('dialog', { name: 'Aina Yusof' })).toContainText('Tanur')
   await page.keyboard.press('Escape')
   await page.getByRole('button', { name: 'Tapisan', exact: true }).click()
   await expect(page.getByRole('button', { name: 'Gunakan tapisan' })).toBeVisible()

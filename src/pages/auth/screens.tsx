@@ -290,7 +290,7 @@ function Invite() {
   return (
     <AuthFrame art={<div className="flex -space-x-2 rtl:space-x-reverse *:rounded-full *:ring-2 *:ring-bg">{[me.name, 'Suresh Kumar', 'Hafiz Osman'].map((n) => <Avatar key={n} name={n} decorative />)}</div>} title={tr('Join {name}', { name: brand.name })} intro={tr('{name} invited you to the team. Choose a password, and you\'re in.', { name: me.name })} footer={<>{tr('Not expecting this? You can close the page, and nothing happens.')}</>}>
       <form onSubmit={submit} noValidate className="grid gap-5">
-        <TextField label={tr('Email')} value={tr("ana@example.com")} readOnly hint={tr('The invite was sent to this address.')} />
+        <TextField label={tr('Email')} value="ana@example.com" readOnly hint={tr('The invite was sent to this address.')} />
         <TextField label={tr('Your name')} autoComplete="name" error={errors.name?.message} {...register('name')} />
         <div className="grid gap-2.5">
           <PasswordField label={tr('Choose a password')} autoComplete="new-password" error={errors.password?.message} {...register('password')} />

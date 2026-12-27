@@ -270,6 +270,10 @@ const Languages = () => (
       <p>Put it in <File>tr</File>. The English is the key, so a text without a translation still reads well. Keep whole sentences together, because other languages use another word order.</p>
       <CodeBlock name="In a page" code={"import { tr } from '@/lib/i18n'\n\n<h1>{tr('Orders')}</h1>\n<p>{tr('{n} orders are late', { n: late.length })}</p>"} />
     </Part>
+    <Part title="Find what has no translation yet">
+      <p>This lists every text in <File>tr</File> that a language file has no line for, and lines where a gap such as <File>{'{name}'}</File> is missing. Run it after you add a page.</p>
+      <CodeBlock name="Terminal" code="npm run words" />
+    </Part>
     <Part title="Add a language">
       <p>Add it to <File>languages</File> in <File>src/malaysia.ts</File> and its flag to <File>src/ui/flag.tsx</File>, then make a file with the same name in <File>src/languages</File>. Copy <File>ms.ts</File> and change the right side. Each language downloads only for the people who choose it.</p>
       <CodeBlock name="src/languages/zh.ts" code={"export default {\n  'Orders': '订单',\n  '{n} orders are late': '{n} 个订单迟了',\n}"} />

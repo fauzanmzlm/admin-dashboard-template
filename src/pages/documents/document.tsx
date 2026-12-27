@@ -58,7 +58,7 @@ function Open({ doc }: { doc: Doc }) {
           {/* Only for the demo. In your app this is whoever is signed in. */}
           <Select label={tr('Try it as')} className="w-56" value={me.name} onChange={setName} options={reviewers.map((r) => ({ value: r.name, label: `${r.name}, ${{ edit: 'editor', suggest: 'reviewer', comment: 'guest' }[r.can]}`, art: <Avatar name={r.name} size="small" decorative /> }))} />
           {me.can === 'edit' && doc.status === 'Draft' && <Button onClick={() => { change(doc.id, { status: 'In review' }); toast(tr('Sent for review'), { undo: () => change(doc.id, { status: 'Draft' }) }) }}><PaperPlaneTiltIcon aria-hidden />{tr('Send for review')}</Button>}
-          {me.can === 'edit' && doc.status === 'In review' && <Button onClick={approve}><CheckIcon aria-hidden />{tr('Approve')}</Button>}
+          {me.can === 'edit' && doc.status === 'In review' && <Button look="success" onClick={approve}><CheckIcon aria-hidden />{tr('Approve')}</Button>}
           {me.can === 'edit' && doc.status === 'Approved' && <Button look="secondary" onClick={() => change(doc.id, { status: 'In review' })}><LockSimpleOpenIcon aria-hidden />{tr('Open again')}</Button>}
         </div>
       </div>

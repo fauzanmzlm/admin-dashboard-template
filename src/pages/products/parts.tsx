@@ -29,7 +29,7 @@ const these = (list: Product[]) => (list.length === 1 ? (list[0]?.name ?? '') : 
 export function setState(list: Product[], state: State) {
   const ids = new Set(list.map((p) => p.id))
   const undo = change((all) => all.map((p) => (ids.has(p.id) ? { ...p, state } : p)))
-  toast(tr('{list} {x} now {x2}', { list: these(list), x: list.length === 1 ? tr('is') : tr('are'), x2: state === 'Draft' ? tr('a draft') : tr(state).toLowerCase() }), { undo })
+  toast(tr(list.length === 1 ? '{list} is now {x2}' : '{list} are now {x2}', { list: these(list), x2: state === 'Draft' ? tr('a draft') : tr(state).toLowerCase() }), { undo })
 }
 /** Deleted products wait here, so nothing is lost by a slip. */
 export const KEEP = 30
@@ -47,7 +47,7 @@ export function erase(list: Product[]) {
 export function putBack(list: Binned<Product>[]) {
   change((all) => [...list, ...all])
   erase(list)
-  toast(tr('{list} {x} back', { list: these(list), x: list.length === 1 ? tr('is') : tr('are') }))
+  toast(tr(list.length === 1 ? '{list} is back' : '{list} are back', { list: these(list) }))
 }
 /** The first free address: "kinta-cobalt-2" when "kinta-cobalt" is taken. */
 export function freeId(wanted: string) {

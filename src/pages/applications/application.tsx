@@ -39,7 +39,7 @@ function TakeStep({ a, what, close }: { a: Application; what: Step; close: () =>
     <Dialog
       open onOpenChange={(open) => !open && close()} title={words.ask ?? words.button}
       intro={what === 'withdraw' ? tr('Nobody will look at it any more. This can’t be undone.') : what === 'approve' || what === 'reject' ? tr('This is final. {name} gets a letter with your name on it.', { name: a.applicant }) : undefined}
-      actions={<><Button look="secondary" onClick={close}>{tr('Cancel')}</Button><Button look={what === 'reject' || what === 'withdraw' ? 'danger' : 'primary'} onClick={go}>{words.button}</Button></>}
+      actions={<><Button look="secondary" onClick={close}>{tr('Cancel')}</Button><Button look={what === 'reject' || what === 'withdraw' ? 'danger' : what === 'approve' ? 'success' : 'primary'} onClick={go}>{words.button}</Button></>}
     >
       {words.label && <TextArea label={words.label} mark={why ? undefined : 'optional'} value={note} onChange={setNote} error={error} limit={400} />}
     </Dialog>
@@ -124,7 +124,7 @@ export function ApplicationPage() {
               {own ? <p className="text-ink-2">{tr('You wrote this one, so somebody else has to look at it.')}</p> : (
                 <div className="grid gap-2">
                   {checking && unticked > 0 && <p className="mb-1 text-ink-2">{unticked === 1 ? tr('1 check left to tick.') : tr('{n} checks left to tick.', { n: unticked })}</p>}
-                  {[...free].reverse().map((s, i) => <Button key={s} look={i === 0 && now !== 'applicant' ? 'primary' : s === 'reject' ? 'danger' : 'secondary'} disabled={s === 'pass' && unticked > 0} onClick={() => setAsking(s)}>{stepWords[s].button}</Button>)}
+                  {[...free].reverse().map((s, i) => <Button key={s} look={s === 'approve' ? 'success' : i === 0 && now !== 'applicant' ? 'primary' : s === 'reject' ? 'danger' : 'secondary'} disabled={s === 'pass' && unticked > 0} onClick={() => setAsking(s)}>{stepWords[s].button}</Button>)}
                 </div>
               )}
             </Section>

@@ -21,7 +21,7 @@ const may = (list: Person[]) => list.filter((p) => !fixed(p))
 
 export function giveRole(list: Person[], role: string) {
   const some = may(list)
-  if (some.length) toast(tr('{some} {x} now {role}', { some: these(some), x: some.length === 1 ? tr('is') : tr('are'), role: roleName(role) }), { undo: edit(some, { role }) })
+  if (some.length) toast(tr(some.length === 1 ? '{some} is now {role}' : '{some} are now {role}', { some: these(some), role: roleName(role) }), { undo: edit(some, { role }) })
 }
 export function pause(list: Person[], paused: boolean) {
   const some = may(list).filter((p) => p.state === (paused ? tr('Active') : tr('Paused')))

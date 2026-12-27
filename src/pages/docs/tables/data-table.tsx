@@ -1,5 +1,6 @@
 import { CaretLeftIcon, CaretRightIcon, EyeIcon, PackageIcon, PencilSimpleIcon, TrashIcon, TruckIcon, UserPlusIcon } from '@phosphor-icons/react'
 import { useEffect, useState } from 'react'
+import { useForm } from 'react-hook-form'
 import { type Order, orders, type Status, statuses } from '@/demo/data'
 import { StatusMark } from '@/demo/status'
 import { tiles } from '@/demo/tiles'
@@ -9,9 +10,12 @@ import { Button } from '@/ui/button'
 import { ask } from '@/ui/center-alert'
 import { type Column, DataTable } from '@/ui/data-table'
 import { Details } from '@/ui/details'
+import { Dialog, DialogClose } from '@/ui/dialog'
+import { TextField } from '@/ui/field'
 import { type ImportField, ImportWindow } from '@/ui/import-window'
 import { Offcanvas } from '@/ui/offcanvas'
 import { Select } from '@/ui/select'
+import { Switch } from '@/ui/switch'
 import { RowActions, YesNo } from '@/ui/table-box'
 import { toast } from '@/ui/toast'
 import type { Page } from '../types'
@@ -143,6 +147,14 @@ export function MyTable() {
   // Who the panel shows, and the list it steps through.
   const [viewing, setViewing] = useState<{ email: string; list: User[] }>()
   const [open, setOpen] = useState(false)
+  // Who the form changes. Nobody means a new user. `n` starts a fresh form each time.
+  const [form, setForm] = useState<{ user?: User; open: boolean; n: number }>({ open: false, n: 0 })
+  const openForm = (user?: User) => setForm({ user, open: true, n: form.n + 1 })
+  const save = (next: User) => {
+    setUsers(form.user ? users.map((u) => (u === form.user ? next : u)) : [...users, next])
+    setForm({ ...form, open: false })
+    toast(form.user ? tr('{name} saved', { name: next.name }) : tr('{name} added', { name: next.name }), { undo: () => setUsers(users) })
+  }
   const remove = (gone: User[]) => {
     setUsers(users.filter((u) => !gone.includes(u)))
     toast(gone.length === 1 ? tr('{name} deleted', { name: gone[0]?.name ?? '' }) : tr('{n} users deleted', { n: gone.length }), { undo: () => setUsers(users) })
@@ -155,7 +167,6 @@ export function MyTable() {
     if (yes) remove(list)
     return yes
   }
-  const edit = (u: User) => toast(tr('Open your form for {name} here', { name: u.name }))
   const columns: Column<User>[] = [
     { id: 'name', header: tr('Name'), width: 134, always: true, value: (u) => u.name },
     { id: 'email', header: tr('Email address'), width: 180, value: (u) => u.email },
@@ -168,7 +179,7 @@ export function MyTable() {
           of={u.name}
           items={[
             { label: tr('View'), icon: <EyeIcon aria-hidden />, quiet: true, run: () => { setViewing({ email: u.email, list: inOrder() }); setOpen(true) } },
-            { label: tr('Edit'), icon: <PencilSimpleIcon aria-hidden />, run: () => edit(u) },
+            { label: tr('Edit'), icon: <PencilSimpleIcon aria-hidden />, run: () => openForm(u) },
             { label: tr('Delete'), icon: <TrashIcon aria-hidden />, danger: true, run: () => void askFirst(u) },
           ]}
         />
@@ -180,7 +191,7 @@ export function MyTable() {
       <DataTable
         title={tr('Users')}
         about={tr('Everyone who has signed up for the app.')}
-        add={<Button onClick={() => toast(tr('Open your form for a new user here'))}><UserPlusIcon aria-hidden /> {tr('New user')}</Button>}
+        add={<Button onClick={() => openForm()}><UserPlusIcon aria-hidden /> {tr('New user')}</Button>}
         label={tr('My users')}
         rows={users}
         columns={columns}
@@ -208,11 +219,40 @@ export function MyTable() {
       {viewing && (
         <UserPanel
           {...viewing} open={open} onOpenChange={setOpen} onStep={(email) => setViewing({ ...viewing, email })}
-          onEdit={(u) => { setOpen(false); edit(u) }}
+          onEdit={(u) => { setOpen(false); openForm(u) }}
           onDelete={(u) => { setOpen(false); void askFirst(u) }}
         />
       )}
+      <UserForm key={form.n} user={form.user} open={form.open} onOpenChange={(o) => setForm({ ...form, open: o })} taken={(email) => users.some((u) => u !== form.user && u.email === email)} onSave={save} />
     </>
+  )
+}
+
+type FormProps = { user?: User; open: boolean; onOpenChange: (open: boolean) => void; taken: (email: string) => boolean; onSave: (user: User) => void }
+
+// What "New user" and "Edit" open. For another field, add it to User and to the form below.
+function UserForm({ user, open, onOpenChange, taken, onSave }: FormProps) {
+  const { register, handleSubmit, formState: { errors } } = useForm({ defaultValues: { name: user?.name ?? '', email: user?.email ?? '' } })
+  const [team, setTeam] = useState(user?.team ?? teams[0] ?? '')
+  const [verified, setVerified] = useState(user?.verified ?? false)
+  const save = handleSubmit((typed) => onSave({ name: typed.name.trim(), email: typed.email.trim().toLowerCase(), team, verified }))
+  const checkEmail = (typed: string) => {
+    const email = typed.trim().toLowerCase()
+    if (!/^\S+@\S+\.\S+$/.test(email)) return tr('Enter an email address, like aisyah@metadata.example')
+    return taken(email) ? tr('This email is taken.') : true
+  }
+  return (
+    <Dialog
+      open={open} onOpenChange={onOpenChange} title={user ? tr('Edit {name}', { name: user.name }) : tr('New user')}
+      actions={<><DialogClose render={<Button look="secondary" />}>{tr('Cancel')}</DialogClose><Button type="submit" form="user-form">{user ? tr('Save changes') : tr('Add user')}</Button></>}
+    >
+      <form id="user-form" noValidate onSubmit={save} className="grid gap-4">
+        <TextField label={tr('Name')} autoComplete="off" error={errors.name?.message} {...register('name', { validate: (v) => !!v.trim() || tr('Enter a name') })} />
+        <TextField label={tr('Email address')} type="email" autoComplete="off" error={errors.email?.message} {...register('email', { validate: checkEmail })} />
+        <Select label={tr('Team')} value={team} onChange={setTeam} options={teams.map((t) => ({ value: t, label: tr(t) }))} />
+        <Switch checked={verified} onCheckedChange={setVerified} hint={tr('They have confirmed their email address.')}>{tr('Verified')}</Switch>
+      </form>
+    </Dialog>
   )
 }
 

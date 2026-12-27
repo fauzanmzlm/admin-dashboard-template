@@ -46,7 +46,7 @@ export function InvoicePage() {
           {i.state === 'Sent' && can('invoices', 'change') && (
             <>
               <Button look={standing === 'Late' ? 'primary' : 'secondary'} onClick={() => sendReminders([i])}><BellIcon aria-hidden />{tr('Send reminder')}</Button>
-              <Button look={standing === 'Late' ? 'secondary' : 'primary'} onClick={() => settle([i])}><CheckIcon aria-hidden />{tr('Mark as paid')}</Button>
+              <Button look={standing === 'Late' ? 'success-pale' : 'success'} onClick={() => settle([i])}><CheckIcon aria-hidden />{tr('Mark as paid')}</Button>
             </>
           )}
         </div>

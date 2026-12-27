@@ -31,7 +31,7 @@ The **Guide** in the menu explains each step, with code to copy. In short:
 - **Menu:** `src/shell/nav.ts`. Nest `children` as deep as you need.
 - **Real data:** set `VITE_API_URL`. `src/demo/api.ts` lists the paths your server should answer.
 - **Sign in:** connect your own service in `src/pages/auth/screens.tsx`, in place of each `wait()`. The demo accepts any valid entry, and the code 482913.
-- **Language and state:** the template is made for Malaysia, in Bahasa Melayu and English. `src/malaysia.ts` holds the first language, your state (for weekends and holidays) and the SST rates. Words live in `src/languages`. Ask a native speaker to read the Malay before you launch.
+- **Language and state:** the template is made for Malaysia, in Bahasa Melayu and English. `src/malaysia.ts` holds the first language, your state (for weekends and holidays) and the SST rates. Words live in `src/languages`, and `npm run words` lists the ones without a translation. Ask a native speaker to read the Malay before you launch.
 - **Roles:** `src/access.ts` lists the parts of the app and what each role can do. Your server has to check the same.
 - **Assistant:** set `VITE_API_URL` and answer `POST /assistant`. The guide shows the format. Keep your AI key on the server.
 - **Start clean:** `npm run starter` makes a version without the demo pages, in `dist-starter`.

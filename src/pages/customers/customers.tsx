@@ -62,7 +62,7 @@ const fields: ImportField[] = [
   { id: 'kind', name: tr('Kind'), same: ['type', 'group'], tidy: oneOf(kinds), check: (v) => (kinds.some((k) => k === v) ? undefined : `${new Intl.ListFormat(locale, { type: 'disjunction' }).format(kinds.map((k) => tr(k)))}.`) },
   { id: 'owner', name: tr('Looked after by'), same: ['owner', 'seller', 'manager'], tidy: oneOf(sellers.map((s) => s.name)), check: (v) => (sellers.some((s) => s.name === v) ? undefined : tr('Nobody has this name.')) },
 ]
-const example = tr(`Company;Type;Town;E-mail;Manager
+const example = `Company;Type;Town;E-mail;Manager
 Vila Damai;Hotel;Langkawi;hai@vila-damai.example;Farah Idris
 Lim & Co;Architect;Muar;post@lim.example;Zulaikha Noor
 Hotel Bayu;Hotel;Ipoh;rohana@hotel-bayu.example;Aisyah Rahman
@@ -70,7 +70,7 @@ Laman Hijau;Shop;Klang;hai.laman-hijau.example;Farah Idris
 Bilik Air Baharu;Shops;Seremban;info@bilik-air.example;Zulaikha Noor
 Studio Putih;Studio;Miri;hai@studio-putih.example;Farah Idris
 "Musa, Raj & Rakan";Architect;Sibu;hello@musaraj.example;
-Bukit Tinggi;Hotel;;tempahan@bukit-tinggi.example;Aisyah Rahman`)
+Bukit Tinggi;Hotel;;tempahan@bukit-tinggi.example;Aisyah Rahman`
 
 function ImportCustomers({ button }: { button: ReactElement }) {
   const have = new Set(customers.use().map((c) => c.id))

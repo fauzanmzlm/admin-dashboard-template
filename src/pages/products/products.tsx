@@ -90,7 +90,7 @@ export function Products() {
       <div className="mb-6 flex flex-wrap items-end justify-between gap-4">
         <div>
           <h1>{tr('Products')}</h1>
-          <p className="mt-1 text-ink-2">{tr('{n} tiles. {x}.', { n: all.length, x: [low && tr('{low} {x} running low', { low, x: low === 1 ? tr('is') : tr('are') }), out && tr('{out} {x} sold out', { out, x: out === 1 ? tr('is') : tr('are') })].filter(Boolean).join(tr(', and ')) || tr('All are in stock') })}</p>
+          <p className="mt-1 text-ink-2">{tr('{n} tiles. {x}.', { n: all.length, x: [low && tr(low === 1 ? '{low} is running low' : '{low} are running low', { low }), out && tr(out === 1 ? '{out} is sold out' : '{out} are sold out', { out })].filter(Boolean).join(tr(', and ')) || tr('All are in stock') })}</p>
         </div>
         <div className="flex gap-2">
           {can('products', 'delete') && <LinkButton look="secondary" to="/products/bin"><TrashIcon aria-hidden />{tr('Bin')}{binned > 0 && <span className="text-ink-2">{binned}</span>}</LinkButton>}

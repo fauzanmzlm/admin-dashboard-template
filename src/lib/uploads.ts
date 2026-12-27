@@ -42,7 +42,7 @@ export function sift<F extends Pick<File, 'name' | 'size'>>(files: F[], have: { 
   const over = Math.max(0, fresh.length - Math.max(0, room))
   const notes = [
     twice.length === 1 ? tr('{name} is here already.', { name: twice[0]?.name }) : twice.length ? tr('{n} files are here already.', { n: twice.length }) : '',
-    over ? (rules.many ? tr('{most} files is the most, so {over} {x} left out.', { most: rules.most, over, x: over === 1 ? tr('was') : tr('were') }) : tr('Only one file fits here, so the first was taken.')) : '',
+    over ? (rules.many ? tr(over === 1 ? '{most} files is the most, so {over} was left out.' : '{most} files is the most, so {over} were left out.', { most: rules.most, over }) : tr('Only one file fits here, so the first was taken.')) : '',
   ].filter(Boolean)
   return { fresh: fresh.slice(0, fresh.length - over), notes }
 }

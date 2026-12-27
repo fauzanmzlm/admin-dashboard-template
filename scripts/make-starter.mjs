@@ -4,7 +4,7 @@ import { cpSync, readFileSync, rmSync, writeFileSync } from 'node:fs'
 
 const out = 'dist-starter'
 const shared = [
-  'src/lib', 'src/ui', 'src/shell', 'src/pages/auth', 'src/pages/settings', 'src/pages/team', 'src/pages/theme.tsx', 'src/pages/notifications.tsx', 'src/pages/audit.tsx', 'src/main.tsx', 'src/app.tsx', 'src/malaysia.ts', 'src/languages', 'src/styles.css', 'src/theme.ts',
+  'src/lib', 'src/ui', 'src/shell', 'src/pages/auth', 'src/pages/settings', 'src/pages/team', 'src/pages/theme.tsx', 'src/pages/notifications.tsx', 'src/pages/audit.tsx', 'src/main.tsx', 'src/app.tsx', 'src/malaysia.ts', 'src/languages', 'src/styles.css', 'src/theme.ts', 'scripts/find-words.mjs',
   'tests/theme.test.ts', 'tests/api.test.ts', 'tests/malaysia.test.ts', 'tests/setup.ts', 'vitest.config.ts', '.gitignore', 'playwright.config.ts', 'tsconfig.json', 'vite.config.ts',
 ]
 rmSync(out, { recursive: true, force: true })

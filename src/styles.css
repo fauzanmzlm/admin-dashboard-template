@@ -43,6 +43,7 @@
   --bad-fill: #fbeeec;
   --good: #1e6b4f;
   --warn: #85570a;
+  --info: #0a5f82;
   --focus: #1f3fb5;
   --chart-1: #2848c2;
   --chart-2: #c58410;
@@ -71,6 +72,7 @@
   --bad-fill: #3a2424;
   --good: #8fcdb0;
   --warn: #ecc069;
+  --info: #8fcbe6;
   --focus: #94abf7;
   --chart-1: #6f8bf0;
   --chart-2: #c08a20;
@@ -109,6 +111,7 @@
   --color-bad-fill: var(--bad-fill);
   --color-good: var(--good);
   --color-warn: var(--warn);
+  --color-info: var(--info);
   --color-link: var(--link);
   --color-good-fill: var(--good-fill);
   --color-warn-fill: var(--warn-fill);
@@ -398,7 +401,7 @@ html:has([data-bar] [data-offline]) {
   .print-table :is(th, td) { padding: 1.6mm 2mm; border-bottom: 1px solid var(--line); text-align: start; vertical-align: top; overflow-wrap: anywhere; }
   .print-table th { background: var(--fill); font-weight: 600; }
   .print-table .end { text-align: end; font-variant-numeric: tabular-nums; }
-  :root[data-theme] { --bg: #fff; --side: #fff; --panel: #fff; --ink: #000; --ink-2: #333; --ink-3: #444; --line: #bbb; --edge: #777; --text: #333; --fill: #f1f3f7; --fill-strong: #e3e7ee; --link: #1d4ed8; --bad: #b3261e; --good: #1c6b48; --warn: #855300; color-scheme: light; }
+  :root[data-theme] { --bg: #fff; --side: #fff; --panel: #fff; --ink: #000; --ink-2: #333; --ink-3: #444; --line: #bbb; --edge: #777; --text: #333; --fill: #f1f3f7; --fill-strong: #e3e7ee; --link: #1d4ed8; --bad: #b3261e; --good: #1c6b48; --warn: #855300; --info: #0a5f82; color-scheme: light; }
   main { max-width: none !important; padding: 0 !important; }
   .letter thead { display: table-header-group; }
   .letter :is(th, td) { padding-block: 0.1875rem !important; }

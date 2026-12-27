@@ -10,6 +10,12 @@ const looks = {
   quiet: 'text-ink hover:bg-fill',
   danger: 'bg-bad-fill text-bad hover:ring-1 hover:ring-inset hover:ring-bad',
   erase: 'bg-[#b3261e] text-white hover:bg-[#921c16]',
+  success: 'bg-[#1c6b48] text-white hover:bg-[#145538]',
+  'success-pale': 'bg-good/12 text-good hover:ring-1 hover:ring-inset hover:ring-good',
+  warning: 'bg-[#f3bd3c] text-[#2b1d00] hover:bg-[#e2a81f]',
+  'warning-pale': 'bg-warn/12 text-warn hover:ring-1 hover:ring-inset hover:ring-warn',
+  info: 'bg-[#0a6c93] text-white hover:bg-[#085573]',
+  'info-pale': 'bg-info/12 text-info hover:ring-1 hover:ring-inset hover:ring-info',
 }
 const sizes = { small: 'h-(--small) px-2.5 text-[0.8125rem]', medium: 'h-(--medium) px-3.5', large: 'h-(--large) px-5 text-[0.9375rem]' }
 

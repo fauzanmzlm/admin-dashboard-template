@@ -12,6 +12,7 @@
     "typecheck": "tsc",
     "test:e2e": "playwright test",
     "starter": "node scripts/make-starter.mjs",
+    "words": "node scripts/find-words.mjs",
     "licences": "node scripts/list-licences.mjs"
   },
   "license": "UNLICENSED",

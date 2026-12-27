@@ -56,8 +56,8 @@ export type Column<T> = {
   header: string
   /** What to sort, search and export. */
   value: (row: T) => string | number
-  /** How to draw it. The value itself is used when this is left out. */
-  cell?: (row: T) => ReactNode
+  /** How to draw it. The value itself is used when this is left out. `inOrder` gives every row that matches, as sorted now. */
+  cell?: (row: T, inOrder: () => T[]) => ReactNode
   /** Lines numbers up on the far side. */
   number?: boolean
   width?: number
@@ -195,6 +195,9 @@ const Bars = () => <svg aria-hidden viewBox="0 0 18 18" fill="currentColor"><rec
 const FileButton = ({ label, words, children, ...rest }: Omit<ButtonProps, 'look' | 'icon'> & { label: string; words?: boolean }) =>
   words ? <Button look="secondary" {...rest}>{children} {label}</Button> : <Button look="secondary" icon aria-label={label} title={label} {...rest}>{children}</Button>
 
+/** Keeps a cell in place when the columns are written anew, so its buttons keep their focus. */
+const Drawn = ({ draw }: { draw: () => ReactNode }) => draw()
+
 const narrow = '(max-width: 40rem)'
 /** Columns grow with the text size people choose. */
 const rem = (px: number) => `${px / 16}rem`
@@ -251,7 +254,6 @@ export function DataTable<T extends object>({ label, rows, columns, getId, nameR
             const [x, y] = [c.value(a.original), c.value(b.original)]
             return typeof x === 'number' && typeof y === 'number' ? x - y : compare(String(x), String(y))
           },
-          cell: (info) => c.cell?.(info.row.original) ?? (typeof c.value(info.row.original) === 'number' ? count(Number(c.value(info.row.original))) : c.value(info.row.original)),
         }),
       ),
     )
@@ -486,10 +488,15 @@ export function DataTable<T extends object>({ label, rows, columns, getId, nameR
         )}
         {row.getVisibleCells().map((c) => {
           const painted = lookOf(c.column.id, row.original)
-          const end = byId.get(c.column.id)?.number
+          const from = byId.get(c.column.id)
+          const end = from?.number
+          const drawn = () => {
+            const value = c.getValue()
+            return from?.cell?.(row.original, () => table.getSortedRowModel().rows.map((r) => r.original)) ?? (typeof value === 'number' ? count(value) : String(value ?? ''))
+          }
           return (
           <td key={c.id} style={painted?.ground ? { ...pinStyle(c.column), background: painted.ground } : pinStyle(c.column)} className={cx('truncate', pad, cell, dropLook(c.column.id), end && 'text-end tabular-nums', c.column.getIsPinned() && cx(pinLook(c.column), solid))}>
-            {painted ? <Painted look={painted} end={end}><table.FlexRender cell={c} /></Painted> : <table.FlexRender cell={c} />}
+            {painted ? <Painted look={painted} end={end}><Drawn draw={drawn} /></Painted> : <Drawn draw={drawn} />}
           </td>
           )
         })}

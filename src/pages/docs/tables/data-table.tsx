@@ -1,4 +1,4 @@
-import { PackageIcon, PencilSimpleIcon, TrashIcon, TruckIcon, UserPlusIcon } from '@phosphor-icons/react'
+import { CaretLeftIcon, CaretRightIcon, EyeIcon, PackageIcon, PencilSimpleIcon, TrashIcon, TruckIcon, UserPlusIcon } from '@phosphor-icons/react'
 import { useEffect, useState } from 'react'
 import { type Order, orders, type Status, statuses } from '@/demo/data'
 import { StatusMark } from '@/demo/status'
@@ -7,7 +7,9 @@ import { day, money } from '@/lib/format'
 import { Button } from '@/ui/button'
 import { ask } from '@/ui/center-alert'
 import { type Column, DataTable } from '@/ui/data-table'
+import { Details } from '@/ui/details'
 import { type ImportField, ImportWindow } from '@/ui/import-window'
+import { Offcanvas } from '@/ui/offcanvas'
 import { Select } from '@/ui/select'
 import { RowActions, YesNo } from '@/ui/table-box'
 import { toast } from '@/ui/toast'
@@ -126,6 +128,9 @@ Priya Nair,priya.metadata.example,Office`
 // Change anything in here. The experiment page shows this table too, and no other page does.
 export function MyTable() {
   const [users, setUsers] = useState(everyone)
+  // Who the panel shows, and the list it steps through.
+  const [viewing, setViewing] = useState<{ email: string; list: User[] }>()
+  const [open, setOpen] = useState(false)
   const remove = (gone: User[]) => {
     setUsers(users.filter((u) => !gone.includes(u)))
     toast(gone.length === 1 ? `${gone[0]?.name} deleted` : `${gone.length} users deleted`, { undo: () => setUsers(users) })
@@ -133,18 +138,20 @@ export function MyTable() {
   const askFirst = async (u: User) => {
     if (await ask(`Delete ${u.name}?`, { yes: 'Delete', danger: true })) remove([u])
   }
+  const edit = (u: User) => toast(`Open your form for ${u.name} here`)
   const columns: Column<User>[] = [
-    { id: 'name', header: 'Name', width: 146, always: true, value: (u) => u.name },
-    { id: 'email', header: 'Email address', width: 229, value: (u) => u.email },
+    { id: 'name', header: 'Name', width: 140, always: true, value: (u) => u.name },
+    { id: 'email', header: 'Email address', width: 200, value: (u) => u.email },
     { id: 'team', header: 'Team', width: 100, value: (u) => u.team, filter: 'choice', hidden: true },
-    { id: 'verified', header: 'Verified', width: 95, value: (u) => (u.verified ? 'Yes' : 'No'), cell: (u) => <YesNo yes={u.verified} words={['Verified', 'Not verified']} />, filter: 'choice' },
+    { id: 'verified', header: 'Verified', width: 90, value: (u) => (u.verified ? 'Yes' : 'No'), cell: (u) => <YesNo yes={u.verified} words={['Verified', 'Not verified']} />, filter: 'choice' },
     {
-      id: 'do', header: 'Actions', width: 186, small: 110, buttons: true, value: () => '',
-      cell: (u) => (
+      id: 'do', header: 'Actions', width: 253, small: 152, buttons: true, value: () => '',
+      cell: (u, inOrder) => (
         <RowActions
           of={u.name}
           items={[
-            { label: 'Edit', icon: <PencilSimpleIcon aria-hidden />, run: () => toast(`Open your form for ${u.name} here`) },
+            { label: 'View', icon: <EyeIcon aria-hidden />, quiet: true, run: () => { setViewing({ email: u.email, list: inOrder() }); setOpen(true) } },
+            { label: 'Edit', icon: <PencilSimpleIcon aria-hidden />, run: () => edit(u) },
             { label: 'Delete', icon: <TrashIcon aria-hidden />, danger: true, run: () => void askFirst(u) },
           ]}
         />
@@ -152,36 +159,79 @@ export function MyTable() {
     },
   ]
   return (
-    <DataTable
-      title="Users"
-      about="Everyone who has signed up for the app."
-      add={<Button onClick={() => toast('Open your form for a new user here')}><UserPlusIcon aria-hidden /> New user</Button>}
-      label="My users"
-      rows={users}
-      columns={columns}
-      getId={(u) => u.email}
-      nameRow={(u) => u.name}
-      sort={{ id: 'name' }}
-      pageSize={5}
-      sizes={[5, 10, 25]}
-      groups={['team', 'verified']}
-      search="Search"
-      rules
-      choose
-      file="users"
-      fileButtons="words"
-      importer={(button) => (
-        <ImportWindow
-          trigger={button} title="Import users" names={['user', 'users']} fields={userFields} example={userExample}
-          checkRow={(row, others) => (users.some((u) => u.email === row.email) || others.find((o) => o.email === row.email) !== row ? { field: 'email', problem: 'This email is taken.' } : undefined)}
-          onAdd={(rows) => {
-            setUsers([...users, ...rows.map((r): User => ({ name: r.name ?? '', email: r.email ?? '', team: r.team || 'Office', verified: false }))])
-            toast(`${rows.length} ${rows.length === 1 ? 'user' : 'users'} added`, { undo: () => setUsers(users) })
-          }}
+    <>
+      <DataTable
+        title="Users"
+        about="Everyone who has signed up for the app."
+        add={<Button onClick={() => toast('Open your form for a new user here')}><UserPlusIcon aria-hidden /> New user</Button>}
+        label="My users"
+        rows={users}
+        columns={columns}
+        getId={(u) => u.email}
+        nameRow={(u) => u.name}
+        sort={{ id: 'name' }}
+        pageSize={5}
+        sizes={[5, 10, 25]}
+        groups={['team', 'verified']}
+        search="Search"
+        rules
+        choose
+        file="users"
+        fileButtons="words"
+        importer={(button) => (
+          <ImportWindow
+            trigger={button} title="Import users" names={['user', 'users']} fields={userFields} example={userExample}
+            checkRow={(row, others) => (users.some((u) => u.email === row.email) || others.find((o) => o.email === row.email) !== row ? { field: 'email', problem: 'This email is taken.' } : undefined)}
+            onAdd={(rows) => {
+              setUsers([...users, ...rows.map((r): User => ({ name: r.name ?? '', email: r.email ?? '', team: r.team || 'Office', verified: false }))])
+              toast(`${rows.length} ${rows.length === 1 ? 'user' : 'users'} added`, { undo: () => setUsers(users) })
+            }}
+          />
+        )}
+        actions={(rows, clear) => <Button look="danger" onClick={() => { remove(rows); clear() }}>Delete</Button>}
+      />
+      {viewing && (
+        <UserPanel
+          {...viewing} open={open} onOpenChange={setOpen} onStep={(email) => setViewing({ ...viewing, email })}
+          onEdit={(u) => { setOpen(false); edit(u) }}
+          onDelete={(u) => { setOpen(false); void askFirst(u) }}
         />
       )}
-      actions={(rows, clear) => <Button look="danger" onClick={() => { remove(rows); clear() }}>Delete</Button>}
-    />
+    </>
+  )
+}
+
+type PanelProps = { email: string; list: User[]; open: boolean; onOpenChange: (open: boolean) => void; onStep: (email: string) => void; onEdit: (u: User) => void; onDelete: (u: User) => void }
+
+// What "View" opens. Add a line to `items` for anything else you keep about a person.
+function UserPanel({ email, list, open, onOpenChange, onStep, onEdit, onDelete }: PanelProps) {
+  const at = list.findIndex((u) => u.email === email)
+  const [user, before, after] = [list[at], list[at - 1], list[at + 1]]
+  if (!user) return null
+  return (
+    <Offcanvas
+      open={open} onOpenChange={onOpenChange} title={user.name}
+      actions={
+        <>
+          <span className="me-auto flex items-center gap-1">
+            <Button look="quiet" icon aria-label="Previous person" title="Previous person" disabled={!before} onClick={() => before && onStep(before.email)}><CaretLeftIcon aria-hidden className="rtl:rotate-180" /></Button>
+            <span role="status" className="text-ink-2 tabular-nums"><bdi>{at + 1} of {list.length}</bdi></span>
+            <Button look="quiet" icon aria-label="Next person" title="Next person" disabled={!after} onClick={() => after && onStep(after.email)}><CaretRightIcon aria-hidden className="rtl:rotate-180" /></Button>
+          </span>
+          <Button look="danger" onClick={() => onDelete(user)}>Delete</Button>
+          <Button onClick={() => onEdit(user)}>Edit</Button>
+        </>
+      }
+    >
+      <Details
+        look="above"
+        items={[
+          { name: 'Email address', value: user.email, copy: user.email, wide: true },
+          { name: 'Team', value: user.team },
+          { name: 'Verified', value: <span className="flex items-center gap-2"><span aria-hidden className="flex"><YesNo yes={user.verified} /></span>{user.verified ? 'Yes' : 'Not yet'}</span> },
+        ]}
+      />
+    </Offcanvas>
   )
 }
 

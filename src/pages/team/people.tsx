@@ -162,7 +162,7 @@ export function People() {
           {can('roles') && <LinkButton look="secondary" to="/team/roles">{tr('Roles')}</LinkButton>}
           {can('people', 'add') && <InvitePeople />}
         </div>}
-        label={tr('People')} rows={all} columns={columns} getId={(p) => p.email} nameRow={(p) => p.name} search={tr('Name, email or role')} rules choose file="people" groups={['role', 'state']}
+        label={tr('People')} rows={all} columns={columns} getId={(p) => p.email} nameRow={(p) => p.name} search={tr('Name, email or role')} choose file="people" groups={['role', 'state']}
         line={line}
         actions={change || erase ? (picked, done) => (
           <>

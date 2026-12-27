@@ -38,7 +38,6 @@ const parts: [name: string, label: string, code: string][] = [
   ['group', 'Group by', "groups={['grade', 'unit']}"],
   ['search', 'Search', 'search="Name, email or number"'],
   ['filter', 'Filter box', ''],
-  ['rules', 'More rules, in the filter box', 'rules'],
   ['columns', 'Choose columns', 'choose'],
   ['tick', 'Tick boxes', 'actions={(rows, clear) => <Button look="danger" onClick={() => { remove(rows); clear() }}>Delete</Button>}'],
   ['buttons', 'Edit and Delete in rows', ''],
@@ -55,7 +54,7 @@ function code(v: Values) {
     "  { id: 'verified', header: 'Verified', value: (p) => (p.verified ? 'Yes' : 'No'), cell: (p) => <YesNo yes={p.verified} /> },",
     ...(v.buttons ? ["  {\n    id: 'do', header: 'Actions', width: 190, small: 110, buttons: true, value: () => '',\n    cell: (p) => <RowActions of={p.name} items={[\n      { label: 'Edit', icon: <PencilSimpleIcon aria-hidden />, run: () => edit(p) },\n      { label: 'Delete', icon: <TrashIcon aria-hidden />, danger: true, run: () => askFirst(p) },\n    ]} />,\n  },"] : []),
   ]
-  const on = parts.filter(([name, , line]) => v[name] && line && (name !== 'rules' || v.filter)).map(([, , line]) => `  ${line}\n`)
+  const on = parts.filter(([name, , line]) => v[name] && line).map(([, , line]) => `  ${line}\n`)
   return `const columns: Column<Person>[] = [\n${columns.join('\n')}\n]\n\n<DataTable\n  label="Staff"\n  rows={people}\n  columns={columns}\n  getId={(p) => p.id}\n  nameRow={(p) => p.name}\n${on.join('')}/>`
 }
 
@@ -69,7 +68,6 @@ export const page: Page = {
     ['groups, search, choose', 'The third row: Group by, Search and Columns.'],
     ['filter', 'On a column: adds a field to the filter box. Use words, number, date or choice.', 'no filter button'],
     ['always', 'On a column: people can’t hide it. Its tick in the column box is grey.'],
-    ['rules', 'Adds "More rules" to the filter box, with "and" and "or".'],
     ['actions', 'Adds tick boxes, and returns the buttons for the ticked rows.'],
     ['RowActions', 'Edit, Delete and other buttons at the end of a row. Use look="words" for buttons without a fill.', 'filled'],
     ['sizes', 'Lets people choose how many rows a page holds.'],
@@ -128,7 +126,6 @@ function Staff({ on }: { on: Values }) {
         file={on.export ? 'staff' : undefined}
         groups={on.group ? ['grade', 'unit'] : undefined}
         search={on.search ? 'Name, email or number' : undefined}
-        rules={!!on.rules && !!on.filter}
         choose={!!on.columns}
         actions={on.tick ? (rows, clear) => <Button look="danger" onClick={() => { remove(rows); clear() }}>Delete</Button> : undefined}
         pageSize={on.pages ? 5 : 100}

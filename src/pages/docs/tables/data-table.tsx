@@ -45,7 +45,6 @@ export const page: Page = {
     ['buttons', 'On a column: it holds buttons, such as RowActions, so it can’t be sorted.'],
     ['groups', 'The columns people can group by.'],
     ['filter', 'On a column: adds a field to the filter box. Use words, number, date or choice.', 'no filter button'],
-    ['rules', 'Adds "More rules" to the filter box, with "and" and "or".'],
     ['search', 'Adds a search box, and sets its hint.', 'no search'],
     ['sort', 'The column to sort by at first.', 'the order you give'],
     ['actions', 'Adds tick boxes, and returns the buttons for the ticked rows.', 'no tick boxes'],
@@ -109,7 +108,6 @@ export function Users() {
       sizes={[5, 10, 25]}
       groups={['team', 'verified']}
       search="Search"
-      rules
       choose
       actions={(rows, clear) => <Button look="danger" onClick={() => { remove(rows); clear() }}>Delete</Button>}
     />
@@ -177,7 +175,6 @@ export function MyTable() {
         sizes={[5, 10, 25]}
         groups={['team', 'verified']}
         search={tr('Search')}
-        rules
         choose
         file="users"
         fileButtons="words"

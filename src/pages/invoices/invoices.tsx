@@ -49,7 +49,7 @@ export function Invoices() {
         about={late.length ? <><span className="text-bad">{tr('{late} is late', { late: money(sum(late)) })}</span>{tr(', and {waiting} is still to come.', { waiting: money(sum(waiting)) })}</> : <>{tr('Nothing is late. {waiting} is still to come.', { waiting: money(sum(waiting)) })}</>}
         add={can('invoices', 'add') && <LinkButton to="/invoices/new"><PlusIcon aria-hidden />{tr('New invoice')}</LinkButton>}
         label={tr('Invoices')} rows={rows} columns={columns} getId={(i) => i.id} nameRow={(i) => (i.state === 'Draft' ? tr('the draft for {customer}', { customer: i.customer }) : tr('invoice {id}', { id: i.id }))}
-        sort={{ id: 'day', desc: true }} pageSize={12} sizes={[12, 25, 50]} rules={{ today }} search={tr('Number, customer or order')} choose file="invoices"
+        sort={{ id: 'day', desc: true }} pageSize={12} sizes={[12, 25, 50]} search={tr('Number, customer or order')} choose file="invoices"
         views={views} onViews={(next) => saved.set(() => next)} tint={(i) => (standingOf(i) === 'Late' ? 'bad' : undefined)}
         empty={when.from ? tr('No invoices in these months.') : tr('No invoices here yet.')}
         filters={

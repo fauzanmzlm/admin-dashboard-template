@@ -127,6 +127,8 @@ type Props<T> = TableLook & {
   importer?: (button: ReactElement) => ReactNode
   /** How import and export look: only an icon, or an icon with its word. */
   fileButtons?: 'icons' | 'words'
+  /** Where import and export sit: in a row of their own, or at the start of the row with the search. */
+  filePlace?: 'row' | 'tools'
   /** Puts a funnel in every heading too, for columns that have a `filter`. */
   headFilters?: boolean
   /** Colours rows that need someone. Say why in a column too, since not everyone sees the colour. */
@@ -207,7 +209,7 @@ const watch = (tell: () => void) => {
   return () => query.removeEventListener('change', tell)
 }
 
-export function DataTable<T extends object>({ label, rows, columns, getId, nameRow = getId, search, pageSize = 10, sizes, sort, actions, choose, adjust, file, filters: extra, empty = tr('Nothing here yet.'), look = 'lines', height = 'normal', heading: head, frame = 'box', title, about, add, main, tint, views, onViews, card, line, rules, groups, onArrange, importer, fileButtons, headFilters, waiting, retry }: Props<T>) {
+export function DataTable<T extends object>({ label, rows, columns, getId, nameRow = getId, search, pageSize = 10, sizes, sort, actions, choose, adjust, file, filters: extra, empty = tr('Nothing here yet.'), look = 'lines', height = 'normal', heading: head, frame = 'box', title, about, add, main, tint, views, onViews, card, line, rules, groups, onArrange, importer, fileButtons, filePlace = 'row', headFilters, waiting, retry }: Props<T>) {
   const [{ dir }] = useSettings()
   // Rows in boxes of their own don't sit in another one.
   const boxed = frame === 'box' && look !== 'cards'
@@ -507,17 +509,19 @@ export function DataTable<T extends object>({ label, rows, columns, getId, nameR
 
   const pager = !waiting && !retry && !by && found.length > 0 && (found.length > smallest || (boxed && !!(search || sizes)))
 
+  const fileTools = (importer || file) && (
+    <div role="group" aria-label={tr('Import and export')} className="flex flex-wrap gap-2">
+      {importer?.(<FileButton words={fileButtons === 'words'} label={tr('Import')}><UploadSimpleIcon aria-hidden weight="bold" /></FileButton>)}
+      {file && <FileButton words={fileButtons === 'words'} label={tr('Export')} onClick={() => setExporting(true)}><DownloadSimpleIcon aria-hidden weight="bold" /></FileButton>}
+    </div>
+  )
+
   const drawn = (
     <div className="min-w-0">
       <p role="status" className="sr-only">{said}</p>
       <div className={boxed ? tableBox : undefined}>
       {title && <TableTop {...{ title, about, add, main }} />}
-      {boxed && (importer || file) && (
-        <div role="group" aria-label={tr('Import and export')} className={cx('flex justify-end gap-2 py-2.5', side)}>
-          {importer?.(<FileButton words={fileButtons === 'words'} label={tr('Import')}><UploadSimpleIcon aria-hidden weight="bold" /></FileButton>)}
-          {file && <FileButton words={fileButtons === 'words'} label={tr('Export')} onClick={() => setExporting(true)}><DownloadSimpleIcon aria-hidden weight="bold" /></FileButton>}
-        </div>
-      )}
+      {boxed && filePlace === 'row' && fileTools && <div className={cx('flex justify-end py-2.5', side)}>{fileTools}</div>}
       {views && (
         <TableViews
           className={boxed ? cx('py-2.5 sm:px-4', 'px-2') : undefined}
@@ -526,7 +530,7 @@ export function DataTable<T extends object>({ label, rows, columns, getId, nameR
           onSave={onViews && ((next, to) => { onViews(next); if (to) open(to) })}
         />
       )}
-      {(search || extra || choose || (file && !boxed) || actions || card || line || boxes.length > 0 || groups) && (
+      {(search || extra || choose || (file && !boxed) || (fileTools && filePlace === 'tools') || actions || card || line || boxes.length > 0 || groups) && (
         <div className={cx('flex flex-wrap items-center gap-2', boxed ? cx('min-h-16 py-3', side) : 'min-h-10 pb-4')}>
           {actions && chosen.length ? (
             <div role="group" aria-label={tr('Actions for ticked rows')} className="flex flex-1 flex-wrap items-center gap-2">
@@ -537,6 +541,7 @@ export function DataTable<T extends object>({ label, rows, columns, getId, nameR
             </div>
           ) : (
             <>
+              {boxed && filePlace === 'tools' && fileTools}
               {groups && as === 'table' && <NamedSelect label={tr('Group by')} className="w-36" value={group ?? 'none'} onChange={(id) => { setGroup(id === 'none' ? undefined : id); setTurned([]) }} options={[{ value: 'none', label: tr('None') }, ...groups.map((id) => ({ value: id, label: byId.get(id)?.header ?? id }))]} />}
               {extra}
               {headFilters && as !== 'table' && boxes.map((c) => filterFor(c, true))}

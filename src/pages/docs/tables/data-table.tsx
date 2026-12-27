@@ -31,7 +31,7 @@ export const page: Page = {
   when: 'Use it for a list people work through: finding, sorting and changing many rows. For fewer than about ten rows, a plain table is enough.',
   examples: [
     { show: 'Users', title: 'Title, tools and row buttons', note: 'Delete asks first, and can be undone.', wide: true },
-    { show: 'MyTable', title: 'Your own table', note: 'A copy of the table above to change as you like, with import and export under the heading.', wide: true },
+    { show: 'MyTable', title: 'Your own table', note: 'A copy of the table above to change as you like, with import and export beside the search.', wide: true },
     { show: 'Everything', title: 'Search, filter, sort and select', note: 'Tick a few rows to see what can be done with them. Export then offers only those.', wide: true },
     { show: 'Small', title: 'Only what you need', note: 'Leave an option out and its part goes away.', wide: true },
     { show: 'NothingYet', title: 'Nothing yet', wide: true },
@@ -53,6 +53,7 @@ export const page: Page = {
     ['file', 'Adds an export button, and names the file. People choose Excel, CSV, PDF or a copy, and which columns.'],
     ['importer', 'Adds an import button. Hand the button it gives you to an ImportWindow.'],
     ['fileButtons', 'How import and export look: icons, or words for an icon with its word.', 'icons'],
+    ['filePlace', 'Where import and export sit: row for a row of their own, or tools for the row with the search.', 'row'],
     ['filters', 'Your own filters, beside the search.'],
     ['pageSize', 'Rows on each page.', '10'],
     ['sizes', 'Lets people choose how many rows a page holds.'],
@@ -173,11 +174,11 @@ export function MyTable() {
         sort={{ id: 'name' }}
         pageSize={5}
         sizes={[5, 10, 25]}
-        groups={['team', 'verified']}
         search={tr('Search')}
         choose
         file="users"
         fileButtons="words"
+        filePlace="tools"
         importer={(button) => (
           <ImportWindow
             trigger={button} title={tr('Import users')} names={[tr('user'), tr('users')]} fields={userFields} example={userExample}

@@ -236,11 +236,14 @@ test('the data table counts what it shows, pages, and asks before a row is delet
   await expect(box.getByRole('row', { name: /Aina Yusof/ })).toHaveCount(0)
 })
 
-test('your own table imports and exports from the row under its heading', async ({ page }) => {
+test('your own table imports and exports from the row with the search', async ({ page }) => {
   await page.goto('/tables/data-table')
   const box = page.getByRole('region', { name: 'Your own table', exact: true })
   const files = box.getByRole('group', { name: 'Import and export' })
   await expect(files.getByRole('button', { name: 'Export' })).toHaveText('Export')
+  await expect(box.getByRole('combobox', { name: 'Group by' })).toHaveCount(0)
+  const [mine, search] = [await files.boundingBox(), await box.getByRole('textbox', { name: 'Search my users' }).boundingBox()]
+  expect(Math.abs((mine?.y ?? 0) - (search?.y ?? 99))).toBeLessThan(8)
   await files.getByRole('button', { name: 'Import' }).click()
   const dialog = page.getByRole('dialog', { name: 'Import users' })
   await dialog.getByLabel('CSV file').setInputFiles({ name: 'users.csv', mimeType: 'text/csv', buffer: Buffer.from('Name,Email,Team\nGrace Lim,grace@metadata.example,Shop\n') })

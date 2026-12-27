@@ -99,7 +99,7 @@ export function ThemeMaker() {
           <div role="group" aria-labelledby="brand">
             <p id="brand" className="mb-2 font-[560]">Main colour</p>
             <div className="flex items-start gap-2">
-              <label className={cx('relative grid h-10 w-14 shrink-0 cursor-pointer overflow-hidden p-1.5 has-focus-visible:ring-2 has-focus-visible:ring-focus', fieldBox())}>
+              <label className={cx('relative grid h-(--field) w-14 shrink-0 cursor-pointer overflow-hidden p-1.5 has-focus-visible:ring-2 has-focus-visible:ring-focus', fieldBox())}>
                 <span className="rounded-sm" style={{ background: look.brand }} />
                 <input type="color" aria-label="Pick a main colour" value={look.brand} onChange={(e) => change({ brand: e.target.value })} className="absolute inset-0 size-full cursor-pointer opacity-0" />
               </label>

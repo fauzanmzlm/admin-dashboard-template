@@ -31,5 +31,5 @@ export function Toolbar({ label, tools, className }: Props) {
 
 /** A single button that stays on or off, such as Follow. */
 export function OnOff({ on, onChange, icon, children, disabled }: { on: boolean; onChange: (on: boolean) => void; icon?: ReactNode; children: ReactNode; disabled?: boolean }) {
-  return <Toggle pressed={on} onPressedChange={onChange} disabled={disabled} className="inline-flex h-9 items-center gap-1.5 rounded-lg px-3.5 font-[560] ring-1 ring-line ring-inset hover:bg-fill data-disabled:opacity-45 data-pressed:bg-act data-pressed:text-on-act data-pressed:ring-act">{icon}{children}</Toggle>
+  return <Toggle pressed={on} onPressedChange={onChange} disabled={disabled} className="inline-flex h-(--medium) items-center gap-1.5 rounded-lg px-3.5 font-[560] ring-1 ring-line ring-inset hover:bg-fill data-disabled:opacity-45 data-pressed:bg-act data-pressed:text-on-act data-pressed:ring-act">{icon}{children}</Toggle>
 }

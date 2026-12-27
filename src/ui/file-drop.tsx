@@ -181,7 +181,7 @@ function Slim({ u, label, hint, types, many, input, focus }: Part & { hint: stri
     <>
       <div role="group" aria-label={label} className="grid gap-1.5">
         <p className="font-[560]">{label}</p>
-        <div {...drop} className={cx('flex h-(--field) items-center gap-2 ps-3 pe-1', fieldBox(one?.error), over && 'bg-fill!')}>
+        <div {...drop} className={cx('flex h-(--field) items-center gap-2 ps-3 pe-0.5', fieldBox(one?.error), over && 'bg-fill!')}>
           {one && <FileKind name={one.name} className="text-ink-2" />}
           <span className={cx('min-w-0 flex-1 truncate', !u.items.length && 'text-ink-3')}>{text}</span>
           {one && <FileButtons item={one} u={u} focus={focus} />}

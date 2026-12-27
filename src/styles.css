@@ -9,8 +9,17 @@
 :root {
   --font: 'Mona Sans Variable', ui-sans-serif, system-ui, sans-serif;
   --round: 1;
-  /* The height of every field. Set it on a form to make all of its fields smaller or larger. */
-  --field: 2.5rem;
+  /* The three heights every button and field uses. Change them here for the whole template. */
+  --small: 2rem;
+  --medium: 2.25rem;
+  --large: 2.75rem;
+  /* Set this one on a form to make all of its fields smaller or larger. */
+  --field: var(--medium);
+}
+
+/* Easier to tap. */
+@media (max-width: 39.99rem) {
+  :root { --medium: 2.5rem; }
 }
 
 :root,

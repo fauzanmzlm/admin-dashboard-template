@@ -63,8 +63,8 @@ export function SearchPick({ options, value, onChange, placeholder, none = tr('N
         <Base.InputGroup className={cx('flex h-(--field) items-center gap-2 ps-3 pe-1', fieldBox(frame.error, frame.disabled, frame.good ? 'good' : undefined))}>
           {chosen?.art}
           <Base.Input placeholder={placeholder} className="h-full min-w-0 flex-1 bg-transparent outline-none placeholder:text-ink-3" />
-          {chosen && <Base.Clear aria-label={tr('Clear {label}', { label: frame.label })} className="grid size-8 place-items-center rounded-md hover:bg-fill"><XIcon aria-hidden /></Base.Clear>}
-          <Base.Trigger aria-label={tr('Show choices for {label}', { label: frame.label })} className="grid size-8 place-items-center rounded-md text-ink-3 hover:bg-fill"><CaretUpDownIcon aria-hidden /></Base.Trigger>
+          {chosen && <Base.Clear aria-label={tr('Clear {label}', { label: frame.label })} className="grid size-[calc(var(--field)-0.5rem)] place-items-center rounded-md hover:bg-fill"><XIcon aria-hidden /></Base.Clear>}
+          <Base.Trigger aria-label={tr('Show choices for {label}', { label: frame.label })} className="grid size-[calc(var(--field)-0.5rem)] place-items-center rounded-md text-ink-3 hover:bg-fill"><CaretUpDownIcon aria-hidden /></Base.Trigger>
         </Base.InputGroup>
       </FieldFrame>
       <List none={none} />
@@ -92,7 +92,7 @@ export function SearchPickMany({ options, value, onChange, placeholder, none = t
               <Base.Chip key={o.value} aria-label={o.label} className="flex h-[calc(var(--field)-0.5rem)] max-w-full items-center gap-1.5 rounded-md bg-fill ps-2 outline-none focus-within:bg-fill-strong data-highlighted:bg-fill-strong">
                 {o.art}
                 <span className="truncate">{o.label}</span>
-                <Base.ChipRemove aria-label={tr('Remove {label}', { label: o.label })} className="grid size-8 place-items-center rounded-md hover:bg-fill-strong"><XIcon size={12} aria-hidden /></Base.ChipRemove>
+                <Base.ChipRemove aria-label={tr('Remove {label}', { label: o.label })} className="grid size-[calc(var(--field)-0.5rem)] place-items-center rounded-md hover:bg-fill-strong"><XIcon size={12} aria-hidden /></Base.ChipRemove>
               </Base.Chip>
             ))}
             <Base.Input placeholder={chosen.length ? undefined : placeholder} className="h-[calc(var(--field)-0.5rem)] min-w-24 flex-1 bg-transparent px-2 outline-none placeholder:text-ink-3" />

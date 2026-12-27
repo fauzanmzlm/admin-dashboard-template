@@ -106,7 +106,7 @@ function Conversation({ chat }: { chat: Chat }) {
         className="flex shrink-0 items-end gap-2 border-t border-line py-3 lg:px-5"
       >
         <Menu
-          trigger={<Button look="quiet" icon aria-label={tr('Send a tile')} className="size-10"><PlusIcon /></Button>}
+          trigger={<Button look="quiet" icon aria-label={tr('Send a tile')}><PlusIcon /></Button>}
           entries={[{ heading: tr('Send a tile') }, ...tileIds.map((t) => ({ label: tiles[t].name, icon: <Tile id={t} size={16} className="rounded-xs" />, run: () => add({ tile: t }) }))]}
         />
         <textarea
@@ -121,9 +121,9 @@ function Conversation({ chat }: { chat: Chat }) {
             e.preventDefault()
             send()
           }}
-          className="field-sizing-content max-h-40 min-h-10 min-w-0 flex-1 resize-none rounded-lg bg-panel px-3 py-2.5 leading-5 ring-1 ring-edge/70 outline-none ring-inset placeholder:text-ink-3 focus:ring-2 focus:ring-ink"
+          className="field-sizing-content max-h-40 min-h-(--medium) min-w-0 flex-1 resize-none rounded-lg bg-panel px-3 py-2 leading-5 ring-1 ring-edge/70 outline-none ring-inset placeholder:text-ink-3 focus:ring-2 focus:ring-ink"
         />
-        <Button type="submit" icon aria-label={tr('Send')} disabled={!text.trim()} className="size-10"><PaperPlaneRightIcon weight="fill" className="rtl:-scale-x-100" /></Button>
+        <Button type="submit" icon aria-label={tr('Send')} disabled={!text.trim()}><PaperPlaneRightIcon weight="fill" className="rtl:-scale-x-100" /></Button>
       </form>
     </section>
   )

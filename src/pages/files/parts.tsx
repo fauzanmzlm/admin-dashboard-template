@@ -92,7 +92,7 @@ export function ShareDialog({ e, link, close }: { e: Entry; link: string; close:
     <Dialog open onOpenChange={(o) => !o && close()} size="medium" title={tr('Share {name}', { name: e.name })} actions={<><Button look="secondary" className="sm:me-auto" onClick={() => copyLink(link)}><LinkIcon aria-hidden />{tr('Copy link')}</Button><DialogClose render={<Button>{tr('Done')}</Button>} /></>}>
       <div className="flex items-end gap-2">
         <SearchPick className="min-w-0 flex-1" label={tr('Add someone')} placeholder={tr('Type a name')} options={team.map((m) => ({ value: m.name, label: m.name, note: m.email }))} value={who} onChange={setWho} />
-        <Button size="large" className="h-10!" disabled={!who} onClick={() => { if (who) save([...e.people, { who, can: 'view' }]); setWho(undefined) }}>{tr('Add')}</Button>
+        <Button disabled={!who} onClick={() => { if (who) save([...e.people, { who, can: 'view' }]); setWho(undefined) }}>{tr('Add')}</Button>
       </div>
       <ul aria-label={tr('People who can open it')} className="mt-5 grid gap-3">
         <li className="flex items-center gap-3"><Avatar name={e.by} decorative /><span className="flex-1 font-[560]">{e.by}</span><span className="text-ink-2">{tr('Owner')}</span></li>

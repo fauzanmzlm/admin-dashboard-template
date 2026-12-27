@@ -47,7 +47,7 @@ export function TablePick<T extends object>({ label, one, rows, columns, getId, 
   return (
     <>
     <FieldFrame label={label} className={className} {...look} labelled={(c) => <span className={c}>{label}</span>}>
-      <div role="group" aria-label={label} className={cx('flex min-h-(--field) items-center gap-1 p-1', fieldBox(error, disabled, good ? 'good' : undefined))}>
+      <div role="group" aria-label={label} className={cx('flex min-h-(--field) items-center gap-1 p-0.5', fieldBox(error, disabled, good ? 'good' : undefined))}>
         <ul className="flex min-w-0 flex-1 flex-wrap gap-1">
           {chosen.map((r) => (
             <li key={getId(r)} className="flex h-[calc(var(--field)-0.5rem)] max-w-full items-center gap-1.5 rounded-md bg-fill ps-2">

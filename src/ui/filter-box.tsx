@@ -31,7 +31,7 @@ export function FilterBox({ columns, value, onChange, choices, on, onReset, more
     <PopBox
       label={tr('Filters')} align="end" open={open} onOpenChange={setOpen}
       trigger={
-        <Button look="quiet" icon className="relative h-10 text-ink-2!" title={tr('Filters')} aria-label={on ? `${tr('Filters')}, ${on} ${tr('on')}` : tr('Filters')}>
+        <Button look="quiet" icon className="relative text-ink-2!" title={tr('Filters')} aria-label={on ? `${tr('Filters')}, ${on} ${tr('on')}` : tr('Filters')}>
           <FunnelIcon aria-hidden weight="fill" />
           {/* Drawn by the style sheet, because the button's name already says it. */}
           <span aria-hidden data-on={on} className={cx('before:content-[attr(data-on)] absolute -end-0.5 -top-0.5 grid h-4.5 min-w-4.5 place-items-center rounded-full px-1 text-[0.6875rem] tabular-nums', on ? 'bg-act text-on-act' : 'bg-fill-strong text-ink')} />

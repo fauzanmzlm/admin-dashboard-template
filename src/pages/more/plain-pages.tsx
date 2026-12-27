@@ -147,7 +147,7 @@ export function ComingSoon() {
       ) : (
         <form noValidate onSubmit={submit} className="mt-8 flex items-start gap-2 text-start">
           <TextField className="flex-1" hideLabel label={tr('Email')} type="email" autoComplete="email" placeholder={tr('Your email')} error={error} value={email} onValueChange={(v) => { setEmail(v); setError(undefined) }} />
-          <Button type="submit" className="h-10">{tr('Tell me')}</Button>
+          <Button type="submit">{tr('Tell me')}</Button>
         </form>
       )}
     </Plain>

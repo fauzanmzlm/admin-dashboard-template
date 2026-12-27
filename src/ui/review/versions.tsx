@@ -39,7 +39,7 @@ export function Versions({ doc, versions, now, canChange, onSave, onBack, onClos
       {canChange && (
         <form onSubmit={save} className="flex items-end gap-2">
           <TextField label={tr('Name this version')} placeholder={tr('Before the meeting')} className="flex-1" value={name} onValueChange={setName} />
-          <Button type="submit" className="h-10!" disabled={!name.trim()}>{tr('Save')}</Button>
+          <Button type="submit" disabled={!name.trim()}>{tr('Save')}</Button>
         </form>
       )}
       {list.length ? (

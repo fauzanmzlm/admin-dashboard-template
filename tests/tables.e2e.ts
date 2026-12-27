@@ -1,6 +1,6 @@
 import { readFileSync } from 'node:fs'
 import { AxeBuilder } from '@axe-core/playwright'
-import { expect, test } from '@playwright/test'
+import { expect, type Locator, type Page, test } from '@playwright/test'
 
 test('a data table searches, selects, changes, undoes and exports', async ({ page }) => {
   await page.goto('/tables/data-table')
@@ -327,4 +327,22 @@ test('deleting ticked rows from your own table asks first', async ({ page }) => 
   await remove.click()
   await question.getByRole('button', { name: 'Delete' }).click()
   await expect(box.getByText('Showing 1 to 10 of 118 results')).toBeVisible()
+})
+
+test('buttons and fields on one row are the same height', async ({ page }) => {
+  await page.goto('/experiment/my-page')
+  const tall = async (name: string, role: 'button' | 'textbox' = 'button', at: Page | Locator = page) =>
+    Math.round((await at.getByRole(role, { name, exact: true }).first().evaluate((e) => (e.tagName === 'INPUT' ? e.parentElement! : e).getBoundingClientRect())).height)
+  for (const [width, high] of [[1280, 36], [375, 40]] as const) {
+    await page.setViewportSize({ width, height: 900 })
+    for (const name of ['New user', 'Import', 'Export', 'Filters', 'Columns']) expect(await tall(name), name).toBe(high)
+    expect(await tall('Search my users', 'textbox')).toBe(high)
+    await page.getByRole('button', { name: /^Delete, / }).first().click()
+    const box = page.getByRole('alertdialog')
+    await expect(box.getByRole('button', { name: 'Cancel' })).toBeFocused()
+    await expect.poll(() => tall('Cancel', 'button', box)).toBe(high)
+    await expect.poll(() => tall('Delete', 'button', box)).toBe(high)
+    await page.keyboard.press('Escape')
+    await expect(box).toHaveCount(0)
+  }
 })

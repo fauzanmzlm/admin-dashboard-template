@@ -191,7 +191,7 @@ export function Select2({ value, onChange, placeholder = tr('Choose one'), name,
             <span className={cx('truncate', !value && 'text-ink-3')}>{value?.label ?? placeholder}</span>
             <CaretDownIcon aria-hidden className={cx('absolute end-3 text-ink-3 transition-transform duration-150', open && 'rotate-180')} />
           </Base.Trigger>
-          {value && !disabled && <button type="button" aria-label={tr('Clear {label}', { label })} onClick={() => onChange(undefined)} className="absolute end-9 grid size-8 place-items-center rounded-md hover:bg-fill"><XIcon aria-hidden /></button>}
+          {value && !disabled && <button type="button" aria-label={tr('Clear {label}', { label })} onClick={() => onChange(undefined)} className="absolute end-9 grid size-[calc(var(--field)-0.5rem)] place-items-center rounded-md hover:bg-fill"><XIcon aria-hidden /></button>}
         </div>
       </FieldFrame>
       <Base.Portal>
@@ -250,11 +250,11 @@ export function Select2Many({ value, onChange, most, placeholder, name, ...rest 
               <Base.Chip key={o.value} aria-label={o.label} className="flex h-[calc(var(--field)-0.5rem)] max-w-full items-center gap-1.5 rounded-md bg-fill ps-2 outline-none focus-within:bg-fill-strong data-highlighted:bg-fill-strong">
                 {o.art}
                 <span className="truncate">{o.label}</span>
-                <Base.ChipRemove aria-label={tr('Remove {label}', { label: o.label })} className="grid size-8 place-items-center rounded-md hover:bg-fill-strong"><XIcon size={12} aria-hidden /></Base.ChipRemove>
+                <Base.ChipRemove aria-label={tr('Remove {label}', { label: o.label })} className="grid size-[calc(var(--field)-0.5rem)] place-items-center rounded-md hover:bg-fill-strong"><XIcon size={12} aria-hidden /></Base.ChipRemove>
               </Base.Chip>
             ))}
             <Base.Input placeholder={value.length ? undefined : placeholder} className="h-[calc(var(--field)-0.5rem)] min-w-24 flex-1 bg-transparent px-2 outline-none placeholder:text-ink-3" />
-            {value.length > 1 && !disabled && <button type="button" aria-label={tr('Clear {label}', { label })} onClick={() => onChange([])} className="grid size-8 place-items-center rounded-md hover:bg-fill"><XIcon aria-hidden /></button>}
+            {value.length > 1 && !disabled && <button type="button" aria-label={tr('Clear {label}', { label })} onClick={() => onChange([])} className="grid size-[calc(var(--field)-0.5rem)] place-items-center rounded-md hover:bg-fill"><XIcon aria-hidden /></button>}
           </Base.Chips>
         </Base.InputGroup>
       </FieldFrame>

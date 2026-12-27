@@ -11,7 +11,7 @@ const looks = {
   danger: 'bg-bad-fill text-bad hover:ring-1 hover:ring-inset hover:ring-bad',
   erase: 'bg-[#b3261e] text-white hover:bg-[#921c16]',
 }
-const sizes = { small: 'h-8 px-2.5 text-[0.8125rem]', medium: 'h-9 px-3.5', large: 'h-11 px-5 text-[0.9375rem]' }
+const sizes = { small: 'h-(--small) px-2.5 text-[0.8125rem]', medium: 'h-(--medium) px-3.5', large: 'h-(--large) px-5 text-[0.9375rem]' }
 
 export type ButtonProps = Omit<ComponentProps<typeof Base>, 'className'> & {
   look?: keyof typeof looks

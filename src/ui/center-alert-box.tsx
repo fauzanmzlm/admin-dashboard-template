@@ -108,12 +108,12 @@ function Box({ item, close, setBusy }: { item: Item; close: (answer?: string) =>
   const wide = many ? 'grow sm:basis-24' : 'min-w-fit flex-1'
   const buttons = (
     <div className={cx('mt-6 flex w-full gap-2', many ? 'flex-col-reverse sm:flex-row' : 'flex-row flex-wrap')}>
-      {no && <Button ref={out} look="secondary" size="large" className={wide} disabled={stage === 'busy'} onClick={() => close()}>{!many && <XIcon aria-hidden weight="bold" className="text-ink-3" />}{no}</Button>}
+      {no && <Button ref={out} look="secondary" className={wide} disabled={stage === 'busy'} onClick={() => close()}>{!many && <XIcon aria-hidden weight="bold" className="text-ink-3" />}{no}</Button>}
       {choices.map((c, i) => {
         const isMain = i === choices.length - 1
         return (
           <Button
-            key={c.id} ref={isMain ? main : undefined} size="large" className={wide} look={c.look === 'danger' ? 'erase' : c.look ?? (isMain ? 'primary' : 'secondary')}
+            key={c.id} ref={isMain ? main : undefined} className={wide} look={c.look === 'danger' ? 'erase' : c.look ?? (isMain ? 'primary' : 'secondary')}
             busy={stage === 'busy'} type={item.field ? 'submit' : 'button'} onClick={item.field ? undefined : () => void press(c.id)}
           >
             {no && !many && stage !== 'busy' && <CheckIcon aria-hidden weight="bold" />}
@@ -131,7 +131,7 @@ function Box({ item, close, setBusy }: { item: Item; close: (answer?: string) =>
       className="relative flex max-h-full w-full max-w-sm flex-col overflow-hidden rounded-2xl bg-pop shadow-pop outline-none transition-[opacity,scale] duration-200 ease-out data-ending-style:scale-97 data-ending-style:opacity-0 data-starting-style:scale-95 data-starting-style:opacity-0"
     >
       {no && (
-        <Button look="quiet" icon aria-label={tr('Close')} disabled={stage === 'busy'} className="absolute end-3 top-3 z-1 text-ink-3" onClick={() => close()}><XIcon aria-hidden /></Button>
+        <Button look="quiet" size="small" icon aria-label={tr('Close')} disabled={stage === 'busy'} className="absolute end-3 top-3 z-1 text-ink-3" onClick={() => close()}><XIcon aria-hidden /></Button>
       )}
       <div className="flex min-h-0 flex-col items-center overflow-y-auto p-6 pt-8 text-center">
         {(over || !item.art) && kind ? <Mark key={kind} kind={kind} /> : item.art}

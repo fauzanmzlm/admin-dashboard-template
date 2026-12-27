@@ -160,7 +160,7 @@ function OneRow({ id, name, title, fresh, wrong, look, move, fold, template, but
   // Only up and down, so a row can't leave the list sideways.
   const style = { transform: CSS.Translate.toString(transform && { ...transform, x: 0 }), transition }
   const handle = move && (
-    <button type="button" ref={setActivatorNodeRef} {...attributes} {...listeners} aria-label={tr('Move {name}', { name })} className="grid h-9 w-8 shrink-0 cursor-grab touch-none place-items-center rounded-lg text-ink-3 hover:bg-fill hover:text-ink active:cursor-grabbing"><DotsSixVerticalIcon aria-hidden weight="bold" className="size-4.5" /></button>
+    <button type="button" ref={setActivatorNodeRef} {...attributes} {...listeners} aria-label={tr('Move {name}', { name })} className="grid h-(--medium) w-8 shrink-0 cursor-grab touch-none place-items-center rounded-lg text-ink-3 hover:bg-fill hover:text-ink active:cursor-grabbing"><DotsSixVerticalIcon aria-hidden weight="bold" className="size-4.5" /></button>
   )
   if (look !== 'cards')
     return (
@@ -176,7 +176,7 @@ function OneRow({ id, name, title, fresh, wrong, look, move, fold, template, but
       <div className={cx('flex items-center gap-1 p-1.5', !move && 'ps-3')}>
         {handle}
         {fold ? (
-          <button type="button" aria-expanded={open} aria-controls={panel} onClick={() => setOpen(!open)} className="flex h-9 min-w-0 flex-1 items-center gap-2 rounded-lg px-1.5 text-start">
+          <button type="button" aria-expanded={open} aria-controls={panel} onClick={() => setOpen(!open)} className="flex h-(--medium) min-w-0 flex-1 items-center gap-2 rounded-lg px-1.5 text-start">
             {heading}
             <CaretDownIcon aria-hidden size={14} weight="bold" className={cx('shrink-0 text-ink-3 transition-transform duration-200', open && 'rotate-180')} />
           </button>

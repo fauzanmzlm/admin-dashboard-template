@@ -88,7 +88,7 @@ function StepList({ task: t, still }: { task: Task; still: boolean }) {
       {!still && (
         <form onSubmit={add} className="mt-3 flex gap-2">
           <TextField hideLabel label={tr('New step')} placeholder={tr('Add a step')} autoComplete="off" className="flex-1" value={name} onValueChange={setName} />
-          <Button type="submit" look="secondary" className="h-10!">{tr('Add')}</Button>
+          <Button type="submit" look="secondary">{tr('Add')}</Button>
         </form>
       )}
     </Section>

@@ -40,7 +40,7 @@ export function Segments<T extends string>({ label, options, value, onChange, si
           title={icons ? o.label : undefined}
           className={cx(
             'relative inline-flex cursor-pointer items-center justify-center gap-1.5 rounded-lg text-ink-2 hover:text-ink data-checked:font-[560] data-checked:text-ink data-disabled:cursor-default [&_svg]:size-4.5',
-            size === 'small' ? 'h-7' : 'h-8.5', icons ? 'aspect-square' : 'min-w-0 px-3', wide && 'flex-1',
+            size === 'small' ? 'h-[calc(var(--small)-0.25rem)]' : 'h-[calc(var(--medium)-0.25rem)]', icons ? 'aspect-square' : 'min-w-0 px-3', wide && 'flex-1',
           )}
         >
           {o.value === value && <i aria-hidden data-mark className="absolute inset-y-0 left-0 -z-1 w-full rounded-lg bg-panel shadow-[0_1px_2px_rgb(0_0_0/0.14)] dark:bg-fill-strong" />}

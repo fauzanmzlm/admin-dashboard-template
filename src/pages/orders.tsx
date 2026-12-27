@@ -220,7 +220,7 @@ export function Orders() {
                   const more = (
                     <Menu
                       align="end"
-                      trigger={<Button look="quiet" size="small" icon aria-label={tr('Actions for order {id}', { id: o.id })} className="max-sm:size-11"><DotsThreeIcon weight="bold" /></Button>}
+                      trigger={<Button look="quiet" size="small" icon aria-label={tr('Actions for order {id}', { id: o.id })} className="max-sm:size-9"><DotsThreeIcon weight="bold" /></Button>}
                       entries={[
                         { label: tr('Copy order number'), icon: <CopyIcon />, run: () => void copy(o.id) },
                         { label: tr('See invoice'), icon: <InvoiceIcon />, to: `/invoices/${invoiceFor(o.id)}` },

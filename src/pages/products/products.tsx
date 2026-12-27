@@ -106,8 +106,8 @@ export function Products() {
         <span className="ms-auto flex gap-2">
           {at.view === 'grid' && <Select hideLabel label={tr('Sort by')} className="w-36" value={at.order} onChange={(order) => set({ order })} options={[{ value: 'name', label: tr('By name') }, { value: 'new', label: tr('Newest') }, { value: 'price', label: tr('Cheapest') }, { value: 'stock', label: tr('Least stock') }]} />}
           <ButtonGroup label={tr('View')}>
-            <Button look="secondary" icon className="h-10 aria-pressed:bg-fill-strong" aria-label={tr('Grid')} aria-pressed={at.view === 'grid'} onClick={() => set({ view: 'grid' })}><SquaresFourIcon aria-hidden /></Button>
-            <Button look="secondary" icon className="h-10 aria-pressed:bg-fill-strong" aria-label={tr('List')} aria-pressed={at.view === 'list'} onClick={() => set({ view: 'list' })}><ListIcon aria-hidden /></Button>
+            <Button look="secondary" icon className="aria-pressed:bg-fill-strong" aria-label={tr('Grid')} aria-pressed={at.view === 'grid'} onClick={() => set({ view: 'grid' })}><SquaresFourIcon aria-hidden /></Button>
+            <Button look="secondary" icon className="aria-pressed:bg-fill-strong" aria-label={tr('List')} aria-pressed={at.view === 'list'} onClick={() => set({ view: 'list' })}><ListIcon aria-hidden /></Button>
           </ButtonGroup>
         </span>
       </div>

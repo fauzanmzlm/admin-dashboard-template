@@ -52,7 +52,7 @@ export function RadioPick<T extends string>({ label, options, value, onChange, l
               className={cx(
                 'cursor-pointer text-start ring-1 ring-inset data-checked:bg-fill data-checked:ring-2 data-checked:ring-act data-disabled:cursor-default data-disabled:opacity-45 not-data-disabled:hover:bg-side',
                 error ? 'ring-bad' : 'ring-line',
-                look === 'chips' ? 'flex h-9 items-center rounded-lg px-3.5' : 'flex w-full items-center gap-3 rounded-xl px-3.5 py-3',
+                look === 'chips' ? 'flex h-(--medium) items-center rounded-lg px-3.5' : 'flex w-full items-center gap-3 rounded-xl px-3.5 py-3',
               )}
             >
               {o.art}

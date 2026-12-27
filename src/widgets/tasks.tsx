@@ -48,7 +48,7 @@ function List({ start }: { start: Task[] }) {
         }}
       >
         <TextField hideLabel label={tr('New task')} placeholder={tr('New task for today')} className="flex-1" value={title} onValueChange={setTitle} />
-        <Button type="submit" look="secondary" className="h-10">{tr('Add')}</Button>
+        <Button type="submit" look="secondary">{tr('Add')}</Button>
       </form>
     </>
   )

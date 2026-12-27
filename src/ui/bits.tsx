@@ -33,7 +33,7 @@ type PaginationProps = { page: number; pages: number; onChange: (page: number) =
 
 export function Pagination({ page, pages, onChange, label = tr('Pages'), look = 'loose' }: PaginationProps) {
   if (look === 'joined') {
-    const cell = 'grid h-9 min-w-9 place-items-center px-2.5 -outline-offset-2 first:rounded-s-lg last:rounded-e-lg enabled:hover:bg-fill disabled:text-ink-3 disabled:opacity-60'
+    const cell = 'grid h-(--medium) min-w-(--medium) place-items-center px-2.5 -outline-offset-2 first:rounded-s-lg last:rounded-e-lg enabled:hover:bg-fill disabled:text-ink-3 disabled:opacity-60'
     return (
       <nav aria-label={label} className="inline-flex divide-x divide-line rounded-lg ring-1 ring-line rtl:divide-x-reverse">
         <button type="button" className={cell} aria-label={tr('Previous page')} disabled={page === 1} onClick={() => onChange(page - 1)}><CaretLeftIcon aria-hidden className="rtl:-scale-x-100" /></button>

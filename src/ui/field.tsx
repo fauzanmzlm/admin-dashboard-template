@@ -22,7 +22,7 @@ type FrameProps = FieldLook & {
   className?: string
 }
 
-export const fieldSizes = { small: '[--field:2rem] text-[0.8125rem]', medium: '', large: '[--field:3rem] text-base' }
+export const fieldSizes = { small: '[--field:var(--small)] text-[0.8125rem]', medium: '', large: '[--field:var(--large)] text-base' }
 
 /** The outline shared by every field. */
 export const fieldBox = (error?: string, disabled?: boolean, state?: 'good' | 'fixed') =>

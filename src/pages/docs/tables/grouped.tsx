@@ -62,7 +62,7 @@ export function Groups() {
           }}
           options={(Object.keys(kinds) as (keyof typeof kinds)[]).map((k) => ({ value: k, label: kinds[k].label }))}
         />
-        <Button look="secondary" className="h-10" onClick={() => setOpen(all ? [] : groups.map(([name]) => name))}>{all ? 'Close all' : 'Open all'}</Button>
+        <Button look="secondary" onClick={() => setOpen(all ? [] : groups.map(([name]) => name))}>{all ? 'Close all' : 'Open all'}</Button>
       </div>
       <Table caption="Last 40 orders, in groups">
         <thead><tr><th scope="col">{kinds[by].label}</th><th scope="col">Placed</th><NumberHead>Pieces</NumberHead><NumberHead>Total</NumberHead></tr></thead>

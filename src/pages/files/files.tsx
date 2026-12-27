@@ -299,10 +299,10 @@ export function FilesPage() {
             <Select<Only> hideLabel className="w-36 max-sm:min-w-24 max-sm:flex-1" label={tr('Kind of file')} value={kind} onChange={(k) => { setKind(k); setPicked(new Set()) }} options={[{ value: 'all', label: tr('All kinds') }, { value: 'picture', label: tr('Pictures') }, { value: 'paper', label: tr('Documents') }, { value: 'sheet', label: tr('Spreadsheets') }, { value: 'video', label: tr('Videos') }]} />
             {special?.id !== 'recent' && <Select<Sort> hideLabel className="w-32 max-sm:min-w-24 max-sm:flex-1" label={tr('Order')} value={sort} onChange={(sort) => setView({ sort })} options={[{ value: 'name', label: tr('By name') }, { value: 'new', label: tr('Newest') }, { value: 'large', label: tr('Largest') }]} />}
             <ButtonGroup label={tr('View')}>
-              <Button look="secondary" icon aria-label={tr('Grid')} aria-pressed={!row} className="size-10 aria-pressed:bg-fill-strong" onClick={() => setView({ view: 'grid' })}><SquaresFourIcon /></Button>
-              <Button look="secondary" icon aria-label={tr('List')} aria-pressed={row} className="size-10 aria-pressed:bg-fill-strong" onClick={() => setView({ view: 'list' })}><ListIcon /></Button>
+              <Button look="secondary" icon aria-label={tr('Grid')} aria-pressed={!row} className="aria-pressed:bg-fill-strong" onClick={() => setView({ view: 'grid' })}><SquaresFourIcon /></Button>
+              <Button look="secondary" icon aria-label={tr('List')} aria-pressed={row} className="aria-pressed:bg-fill-strong" onClick={() => setView({ view: 'list' })}><ListIcon /></Button>
             </ButtonGroup>
-            <Button look="secondary" icon aria-label={tr('Details')} title={tr('Details')} aria-pressed={details} className="size-10 min-[85rem]:aria-pressed:bg-fill-strong" onClick={() => (wide() ? setView({ details: !details }) : setAside(matchMedia('(min-width: 40rem)').matches ? 'end' : 'bottom'))}><InfoIcon /></Button>
+            <Button look="secondary" icon aria-label={tr('Details')} title={tr('Details')} aria-pressed={details} className="min-[85rem]:aria-pressed:bg-fill-strong" onClick={() => (wide() ? setView({ details: !details }) : setAside(matchMedia('(min-width: 40rem)').matches ? 'end' : 'bottom'))}><InfoIcon /></Button>
           </div>
         </div>
 

@@ -574,7 +574,7 @@ export function DataTable<T extends object>({ label, rows, columns, getId, nameR
                 {as !== 'table' && (
                   <Menu
                     align="end"
-                    trigger={<Button look="secondary" className="h-10"><ArrowsDownUpIcon aria-hidden /> {tr('Sort')}</Button>}
+                    trigger={<Button look="secondary"><ArrowsDownUpIcon aria-hidden /> {tr('Sort')}</Button>}
                     entries={[
                       ...columns.filter((c) => !c.buttons).map((c): MenuEntry => ({ label: c.header, checked: sorting[0]?.id === c.id, run: () => setSorting([{ id: c.id, desc: !!c.number }]) })),
                       'line',
@@ -588,7 +588,7 @@ export function DataTable<T extends object>({ label, rows, columns, getId, nameR
                     columns={listed} shown={listed.filter((c) => shown[c.id]).map((c) => c.id)}
                     start={listed.filter((c) => !(opened?.hidden ?? columns.filter((o) => o.hidden).map((o) => o.id)).includes(c.id)).map((c) => c.id)}
                     onChange={(ids) => setShown((s) => ({ ...s, ...Object.fromEntries(listed.map((c) => [c.id, !!c.always || ids.includes(c.id)])) }))}
-                    trigger={<Button look="quiet" icon className="h-10 text-ink-2!" aria-label={tr('Columns')} title={tr('Columns')}><Bars /></Button>}
+                    trigger={<Button look="quiet" icon className="text-ink-2!" aria-label={tr('Columns')} title={tr('Columns')}><Bars /></Button>}
                   />
                 )}
                 {file && !boxed && <FileButton label={tr('Export')} onClick={() => setExporting(true)}><DownloadSimpleIcon aria-hidden weight="bold" /></FileButton>}

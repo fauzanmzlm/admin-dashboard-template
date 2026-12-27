@@ -61,7 +61,7 @@ export function TagField({ value, onChange, check, max = 20, placeholder, ...fra
             {value.map((tag) => (
               <li key={tag} className="flex h-[calc(var(--field)-0.5rem)] max-w-full items-center rounded-md bg-fill ps-2.5">
                 <span className="truncate">{tag}</span>
-                <button type="button" disabled={frame.disabled} aria-label={tr('Remove {tag}', { tag })} onClick={() => remove(tag)} className="grid size-8 place-items-center rounded-md hover:bg-fill-strong"><XIcon size={12} aria-hidden /></button>
+                <button type="button" disabled={frame.disabled} aria-label={tr('Remove {tag}', { tag })} onClick={() => remove(tag)} className="grid size-[calc(var(--field)-0.5rem)] place-items-center rounded-md hover:bg-fill-strong"><XIcon size={12} aria-hidden /></button>
               </li>
             ))}
           </ul>

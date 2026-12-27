@@ -85,7 +85,7 @@ export function Inline() {
   return (
     <form onSubmit={save('Code added')} className="flex w-full max-w-sm items-end gap-2">
       <TextField className="flex-1" label="Discount code" autoComplete="off" />
-      <Button type="submit" look="secondary" className="h-10">Use code</Button>
+      <Button type="submit" look="secondary">Use code</Button>
     </form>
   )
 }

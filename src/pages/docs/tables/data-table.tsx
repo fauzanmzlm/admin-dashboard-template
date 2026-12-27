@@ -138,7 +138,7 @@ const sample: [string, string[]][] = [
   ['Anand Deepa Devi Ganesh Gopal Kavita Kumar Meena Priya Rajesh Ravi Shanti Suresh Uma Vimala', ['Raman', 'Menon']],
 ]
 const people = sample.flatMap(([first, last]) => last.flatMap((l, j) => first.split(' ').map((f, i): User => ({
-  name: `${f} ${l}`, email: `${f.toLowerCase()}${j || ''}@meta.example`, team: teams[(i + j) % 3] ?? '', verified: (i + j) % 4 !== 2,
+  name: `${f} ${l}`, email: `${f.toLowerCase()}${j || ''}@my.example`, team: teams[(i + j) % 3] ?? '', verified: (i + j) % 4 !== 2,
 }))))
 
 // Change anything in here. Words inside tr() change with the language: add their Malay to src/languages/ms.ts. The experiment page shows this table too, and no other page does.
@@ -169,11 +169,11 @@ export function MyTable() {
   }
   const columns: Column<User>[] = [
     { id: 'name', header: tr('Name'), width: 134, always: true, value: (u) => u.name },
-    { id: 'email', header: tr('Email address'), width: 180, value: (u) => u.email },
+    { id: 'email', header: tr('Email address'), width: 158, value: (u) => u.email },
     { id: 'team', header: tr('Team'), width: 100, value: (u) => tr(u.team), filter: 'choice', hidden: true },
     { id: 'verified', header: tr('Verified'), width: 90, value: (u) => (u.verified ? tr('Yes') : tr('No')), cell: (u) => <YesNo yes={u.verified} words={[tr('Verified'), tr('Not verified')]} />, filter: 'choice' },
     {
-      id: 'do', header: tr('Actions'), width: 282, small: 152, buttons: true, value: () => '',
+      id: 'do', header: tr('Actions'), width: 306, small: 152, buttons: true, value: () => '',
       cell: (u, inOrder) => (
         <RowActions
           of={u.name}

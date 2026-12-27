@@ -135,10 +135,10 @@ export function People() {
     { id: 'role', header: tr('Role'), width: 130, value: (p) => roleName(p.role), cell: (p) => <RoleCell person={p} />, filter: 'choice' },
     { id: 'state', header: tr('Status'), width: 115, value: (p) => p.state, cell: (p) => <StateMark state={p.state} />, filter: 'choice' },
     { id: 'seen', header: tr('Last seen'), width: 157, value: (p) => p.seen },
-    { id: 'code', header: tr('Code'), width: 80, value: (p) => (p.code ? tr('On') : tr('Off')), cell: (p) => <YesNo yes={p.code} words={[tr('On'), tr('Off')]} />, filter: 'choice' },
+    { id: 'code', header: tr('Code'), width: 70, value: (p) => (p.code ? tr('On') : tr('Off')), cell: (p) => <YesNo yes={p.code} words={[tr('On'), tr('Off')]} />, filter: 'choice' },
     { id: 'joined', header: tr('Joined'), width: 120, value: (p) => p.joined, cell: (p) => shortDate(p.joined), hidden: true },
     {
-      id: 'do', header: tr('Actions'), width: 198, small: 110, buttons: true, value: () => '',
+      id: 'do', header: tr('Actions'), width: 222, small: 110, buttons: true, value: () => '',
       cell: (p) => (
         <RowActions
           of={p.name}
